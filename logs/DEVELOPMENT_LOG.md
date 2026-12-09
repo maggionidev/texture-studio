@@ -53,4 +53,4 @@
 - **Início.** Conferidos Git, regras, logs, roadmap e `prompts/05_mascaras.txt`. O commit `bbfe46d` registra a aprovação da 05A.
 - **Implementação.** `blends.py` diferencia cor, escalares e normais tangentes. A pilha mantém a contribuição de máscara e opacidade, enquanto a interface expõe os modos por canal da Fill Layer. O Bump nativo continua após a conversão Normal Map.
 - **Validação.** Build oficial, regressões, atualização de um `.blend` mascarado da 0.5.0, amostras lineares de cor, escalares e normais, resposta do Bump e render após reabrir em Cycles CPU. A interface foi testada em instância separada, preservando a cena ativa.
-- **Entrega.** `dist/texture_studio-0.6.0.zip`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Entrega.** `dist/texture_studio-0.6.0.zip`. SHA-256 `e7f49e9e948221f27514e1469712f2e68a4da0ed44995ff5efa9edc473f4f234`. Commit de implementação `5814392e059ce79de6c8446fd60d3a3b25ecd3cd`. Estado **AGUARDANDO APROVAÇÃO**.
