@@ -69,6 +69,10 @@ def main():
         args.blender, integration.with_name("verify_materials.py"),
         [str(package.resolve())], scratch, background=True,
     )
+    run_blender(
+        args.blender, integration.with_name("verify_layers.py"),
+        [str(package.resolve())], scratch, background=True,
+    )
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)

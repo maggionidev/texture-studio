@@ -4,16 +4,18 @@ from importlib import reload
 
 import bpy
 
-from . import operators, ui
+from . import layers, operators, ui
 
 
 def register():
     registered = []
     try:
-        for cls in operators.OPERATORS + ui.PANELS:
+        for cls in operators.OPERATORS + ui.CLASSES:
             if not cls.is_registered:
                 bpy.utils.register_class(cls)
                 registered.append(cls)
+        if not hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
+            setattr(bpy.types.Material, layers.ACTIVE_INDEX, bpy.props.IntProperty(min=0))
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -21,9 +23,11 @@ def register():
 
 
 def unregister():
-    for cls in reversed(operators.OPERATORS + ui.PANELS):
+    for cls in reversed(operators.OPERATORS + ui.CLASSES):
         if cls.is_registered:
             bpy.utils.unregister_class(cls)
+    if hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
+        delattr(bpy.types.Material, layers.ACTIVE_INDEX)
 
 
 def reload_ui():

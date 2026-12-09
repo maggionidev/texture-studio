@@ -14,6 +14,12 @@ Entradas ligadas externamente são sinalizadas na UI. Se a saída Surface for su
 
 Base Color e Emission usam valores de cor no espaço linear da cena. Normal é RGB codificado em espaço tangente OpenGL, enquanto Roughness, Metallic, Height, AO e Alpha usam valores escalares. Ao ligar imagens externas ao grupo, interprete mapas de dados como Non-Color e imagens de cor conforme seu perfil. [Normal Map no Blender 5.3](https://docs.blender.org/manual/en/latest/render/shader_nodes/displacement/normal_map.html) · [Materiais Eevee](https://docs.blender.org/manual/en/5.3/render/eevee/material_settings.html).
 
+## Fill Layers da versão 0.3.0
+
+`layers.py` insere a pilha entre os valores originais do material e as entradas do grupo PBR. Cada Fill Layer é uma instância de um grupo nativo com UUID persistente, ordem, nome e sockets para os valores. Cada canal recebe uma mistura linear cujo peso combina opacidade, visibilidade e seleção do canal. A cadeia avalia de baixo para cima na lista, usando cores lineares, escalares e normais ainda em RGB codificado, antes do Normal Map e do Bump.
+
+Ajustes editam os sockets diretamente. Operações estruturais mantêm os nós de camadas existentes e alteram as ligações que precisam mudar. Ligações externas nos canais originais impedem inserir a pilha, e a extensão verifica as ligações gerenciadas antes de alterar a estrutura. Persistência e renderização usam os próprios datablocks do Blender. [UIList no Blender 5.3](https://docs.blender.org/api/5.3/bpy.types.UIList.html)
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

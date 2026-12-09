@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · Etapa 04A · 2026-12-09
+
+- Fill Layers com nomes editáveis, duplicação, remoção, reordenação, visibilidade, opacidade e seleção independente dos canais.
+- Composição por canal em grupos de nós nativos. Os valores do material gerenciado anterior entram como base da pilha.
+- Persistência da pilha no `.blend`, com identificadores persistentes e operações estruturais integradas ao Undo do Blender.
+
 ## 0.2.0 · Etapa 03 · 2026-12-09
 
 - Criação de material com Principled BSDF encapsulado em grupo nativo e identificadores persistentes.

@@ -8,7 +8,9 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 
 - [x] 03 — Materiais PBR — aprovada em 2026-12-09 (0.2.0)
 
-- [ ] 04 — Sistema de camadas — planejada
+- [ ] 04 — Sistema de camadas — em andamento
+  - [ ] 04A — Fill Layers e composição por canal — aguardando aprovação (0.3.0)
+  - [ ] 04B — Grupos e cópia entre materiais — planejada
 
 - [ ] 05 — Máscaras e mesclagem — planejada
 

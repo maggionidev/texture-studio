@@ -18,7 +18,7 @@ class RegistrationTests(unittest.TestCase):
     def test_duplicate_registration_and_unregistration(self):
         texture_studio.register()
         texture_studio.register()
-        classes = texture_studio.operators.OPERATORS + texture_studio.ui.PANELS
+        classes = texture_studio.operators.OPERATORS + texture_studio.ui.CLASSES
         self.assertTrue(all(cls.is_registered for cls in classes))
         texture_studio.unregister()
         texture_studio.unregister()
@@ -35,7 +35,7 @@ class RegistrationTests(unittest.TestCase):
         with patch.object(bpy.utils, "register_class", side_effect=fail_after_first):
             with self.assertRaisesRegex(RuntimeError, "Simulated"):
                 texture_studio.register()
-        classes = texture_studio.operators.OPERATORS + texture_studio.ui.PANELS
+        classes = texture_studio.operators.OPERATORS + texture_studio.ui.CLASSES
         self.assertFalse(any(cls.is_registered for cls in classes))
         texture_studio.register()
         self.assertTrue(all(panel.is_registered for panel in texture_studio.ui.PANELS))

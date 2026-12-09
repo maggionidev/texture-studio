@@ -36,3 +36,16 @@
 | Interface e aparência | Atalho N simulado; criação e ajuste por operadores e sockets; inspeção visual no Material Preview | Botão e rótulos legíveis. Cubo azul e esfera laranja visíveis. [Antes da criação](screenshots/03_materiais_pbr/02-after-reactivation.png) e [depois](screenshots/03_materiais_pbr/03-managed-materials.png) | Passou |
 | Sessão ativa | Consultar pelo MCP sem instalar a extensão na sessão | Cena vazia com Eevee e mesmo estado pendente registrado na etapa 01. PNGs das evidências validados pelo cabeçalho | Passou |
 | Testes complementares | Cliques dos controles e Undo/Redo interativo, mapas externos de normal e altura e render Cycles em GPU | Valores e ligações de Normal e Height foram verificados nos testes de grafo e de persistência. O teste gráfico usou os operadores por API | Não executado |
+
+## 2026-12-09 · Etapa 04A · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Build e regressão | `scripts/build.py` e `scripts/test.py` em perfis descartáveis | Manifesto e ZIP validados, três testes unitários e integrações da fundação e PBR passaram | Passou |
+| Atualização | Instalação da 0.2.0, criação de material e atualização para 0.3.0 antes da primeira camada | Cor e roughness do PBR anterior preservados nas entradas da pilha | Passou |
+| Composição por canal | Três camadas com emissão vermelha, rugosidade e emissão verde parcial. Comparar pixels centrais após reordenar e ocultar | Eevee mostrou verde, vermelho e verde, respectivamente. Ajuste de opacidade conservou as referências de todas as ligações existentes | Passou |
+| Edição e persistência | Renomear, duplicar, remover, alterar ordem e visibilidade, salvar e reabrir | IDs, ordem, nomes e visibilidade persistiram. Duplicata recebeu ID próprio. Ao remover a última camada, a base continuou ligada. Cycles CPU renderizou o resultado persistido com a extensão desativada | Passou |
+| Preservação de ligações | Ligar um nó externo ao PBR antes da pilha e depois alterar uma ligação no interior da pilha | Operações que modificariam as ligações foram canceladas. Nós e conexões externas permaneceram | Passou |
+| Undo/Redo e interface | Cena de teste na interface, atalho N simulado, duplicação por operador e chamada do Undo/Redo nativo | Undo removeu a duplicata e Redo a recuperou. Três camadas e efeito de cor visíveis em Material Preview. [Antes](screenshots/04a_fill_layers/03-managed-materials.png) e [depois](screenshots/04a_fill_layers/04-fill-layers.png) | Passou |
+| Sessão ativa via MCP | Inspeção somente leitura da cena e das evidências | Um cubo em Eevee, sem interferência da instalação de teste. PNGs antes e depois reconhecidos pelo cabeçalho | Passou |
+| Testes complementares | Cliques individuais no painel e nos seletores de cor; render em Cycles GPU | A verificação gráfica usou operações por API. Grupos e cópia entre materiais são escopo da 04B | Não executado |

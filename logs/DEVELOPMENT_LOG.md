@@ -23,3 +23,10 @@
 - **Validação.** `scripts/build.py` validou a fonte e o ZIP. `scripts/test.py --screenshots logs/screenshots/03_materiais_pbr` validou a fundação, os materiais, a persistência, os renders e a viewport em perfis isolados. Um teste separado reinstalou a versão 0.2.0 sobre a 0.1.0. O MCP conferiu a sessão ativa e leu os cabeçalhos dos PNGs do projeto.
 - **Entrega.** `dist/texture_studio-0.2.0.zip`. SHA-256 `6554fd3e3cb55c76a3cdbc982b629998832bcc091016e67bf508d43295e4e237`. Commit de implementação `0e896561acb0e75a7cfaab3581fcbcae5ce9c0c5`. Estado **AGUARDANDO APROVAÇÃO**.
 - **Aprovação humana.** O usuário aprovou a etapa 03 e autorizou a etapa 04. A manifestação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+
+## 2026-12-09 · Etapa 04A
+
+- **Início.** Consultados o estado Git, o roteiro exclusivo da etapa 04 e os logs. O commit `3c13843` registra a aprovação da 03. A etapa 04 foi dividida em Fill Layers e composição (04A) e grupos e cópia entre materiais (04B), com aprovação em cada entrega.
+- **Implementação.** `layers.py` implementa a pilha nativa e a composição por canal. Operador com Undo e lista nativa expõem criação, exclusão, duplicação, ordenação, nomes, visibilidade, opacidade e seleção de canais.
+- **Validação.** `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py --screenshots logs/screenshots/04a_fill_layers` exercitou regressão PBR, composição e persistência, além de Undo/Redo em instância gráfica separada. O teste de atualização partiu de um material criado na 0.2.0.
+- **Entrega.** `dist/texture_studio-0.3.0.zip`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.

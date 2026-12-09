@@ -147,6 +147,42 @@ def run_graphical(package, screenshots, baseline):
         capture_viewport(window, area, screenshots / "03-managed-materials.png")
         print("FOUNDATION_VIEWPORT_OK", flush=True)
         print("PBR_VIEWPORT_OK", flush=True)
+        region = next(region for region in area.regions if region.type == 'WINDOW')
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            material = bpy.context.object.active_material
+            for label, channel, value, opacity in (
+                ("Indigo", "Base Color", (0.045, 0.09, 0.72, 1.0), 1.0),
+                ("Matte Finish", "Roughness", 0.75, 1.0),
+                ("Warm Tint", "Base Color", (0.66, 0.10, 0.025, 1.0), 0.65),
+            ):
+                assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+                _, stack, conflict = module.layers.inspect(material)
+                assert not conflict
+                node = module.layers.active(material, stack.node_tree)
+                node.label = label
+                node.inputs["Use Base Color"].default_value = channel == "Base Color"
+                node.inputs[f"Use {channel}"].default_value = True
+                node.inputs[channel].default_value = value
+                node.inputs["Opacity"].default_value = opacity
+
+            assert bpy.ops.ed.undo_push(message="Before Fill Layer duplication") == {'FINISHED'}
+            assert bpy.ops.texture_studio.edit_layers('EXEC_DEFAULT', True, action='DUPLICATE') == {'FINISHED'}
+            assert len(module.layers.ordered(stack.node_tree)) == 4
+            assert bpy.ops.ed.undo() == {'FINISHED'}
+            material = bpy.context.object.active_material
+            _, stack, conflict = module.layers.inspect(material)
+            assert not conflict and len(module.layers.ordered(stack.node_tree)) == 3
+            assert bpy.ops.ed.redo() == {'FINISHED'}
+            material = bpy.context.object.active_material
+            _, stack, conflict = module.layers.inspect(material)
+            assert not conflict and len(module.layers.ordered(stack.node_tree)) == 4
+            assert bpy.ops.ed.undo() == {'FINISHED'}
+
+        area.tag_redraw()
+        for _ in range(5):
+            yield
+        capture_viewport(window, area, screenshots / "04-fill-layers.png")
+        print("FILL_LAYERS_VIEWPORT_AND_UNDO_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     workflow = steps()

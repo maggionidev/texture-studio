@@ -1,5 +1,11 @@
 # Limitações conhecidas
 
+## Versão 0.3.0
+
+- Grupos de camadas e cópia entre materiais estão planejados para a etapa 04B. A 04A entrega uma pilha plana com mistura linear por canal.
+- Uma ligação externa numa entrada PBR ou uma edição das ligações da pilha pode impedir alterações estruturais pela aba Layers. A mensagem do painel indica o conflito.
+- Quando uma cópia nativa de Material compartilha o mesmo datablock da pilha, a edição da pilha pela interface fica indisponível até que a pilha tenha usuário único. Vários objetos que usam o mesmo Material compartilham intencionalmente suas camadas.
+
 ## Versão 0.2.0
 
 - A interface edita valores uniformes por material. Height precisa de uma fonte espacial para produzir relevo visível. Importação de mapas, procedurais, camadas e bake pertencem às etapas correspondentes.

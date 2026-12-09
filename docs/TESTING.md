@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 04A de Fill Layers
+
+1. [Instale o ZIP 0.3.0](INSTALLATION.md), crie um material em um cubo ou esfera e use **Material Preview**.
+2. Em **Layers**, crie **Azul** com Base Color, **Fosco** com apenas Roughness e **Laranja** com Base Color e opacidade parcial. Espere cor misturada com o acabamento fosco.
+3. Mova Azul acima de Laranja. Espere azul pleno sem alterar Roughness. Oculte Azul, duplique Laranja e desfaça a duplicação. Confira a cor e a contagem de linhas em cada passo.
+4. Renomeie uma camada, salve, feche e reabra o `.blend`. Espere os mesmos nomes, ordem e parâmetros. A geometria e o material de origem devem continuar disponíveis.
+
 ## Etapa 03 de materiais PBR
 
 1. [Instale ou atualize para o ZIP 0.2.0](INSTALLATION.md) e abra uma cena de teste com um cubo que já tenha material e uma esfera com UVs. Ative **Material Preview**.

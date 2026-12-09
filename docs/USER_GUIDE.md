@@ -14,3 +14,11 @@ Após [instalar a extensão](INSTALLATION.md), selecione uma malha no **Object M
 | Alpha | Opacidade. 1 é opaco e 0 é transparente. |
 
 Use **Restore Previous Material** para recuperar a atribuição anterior ou **Ctrl+Z** para desfazer a criação ou restauração. As alterações nos canais são salvas no `.blend`. Os painéis Procedural, Library e Bake indicam os recursos previstos nas etapas seguintes.
+
+## Fill Layers
+
+1. No material gerenciado, escolha **Add Fill Layer**. Use **Base Material** para acessar os valores abaixo da pilha.
+2. Edite o nome na lista. Selecione a camada e ajuste **Opacity**, marque os canais que ela deve afetar e preencha seus valores. Uma camada nova afeta Base Color por padrão.
+3. Use o ícone de olho para mudar a visibilidade, as setas para reordenar e os ícones ao lado da lista para duplicar ou remover. As linhas superiores são compostas depois das inferiores e têm precedência a 100% de opacidade.
+
+Uma camada de cor pode ficar acima de uma camada de rugosidade sem afetar o acabamento. As operações estruturais entram no Undo. Tanto a pilha quanto seus valores são salvos no `.blend`.
