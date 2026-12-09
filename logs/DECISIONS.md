@@ -16,3 +16,6 @@
 | 2026-12-09 | 04A | Dividir a etapa 04 em duas entregas | Validar primeiro a pilha e o resultado de cada canal antes de introduzir hierarquia e transferências | 04B requer aprovação da 04A e nova instrução |
 | 2026-12-09 | 04A | Guardar ordem, identidade e valores diretamente na pilha de nós | Uma única fonte de dados persiste e renderiza sem a extensão | Parâmetros atualizam sockets sem reconstrução da cadeia |
 | 2026-12-09 | 04A | Compor da última para a primeira linha da lista visível | A primeira linha tem precedência e os valores originais ficam abaixo da pilha | Mistura linear por canal, ponderada por opacidade e visibilidade |
+| 2026-12-09 | 04B | Aplicar a opacidade do grupo após a composição dos membros | Evita que camadas inferiores passem a aparecer indevidamente quando duas camadas opacas se sobrepõem dentro do grupo | Mistura nativa independente para cada canal |
+| 2026-12-09 | 04B | Usar um nível de grupos e dissolver o grupo quando removido | Mantém a hierarquia legível na barra N e preserva o conteúdo | Camadas ficam no nível principal na ordem anterior após dissolução |
+| 2026-12-09 | 04B | Acrescentar ao topo do destino com UUIDs novos | Preserva as duas pilhas e suas bases, e dá edição independente à cópia | Entradas manuais ligadas no ramo exigem resolver dependências antes da transferência |

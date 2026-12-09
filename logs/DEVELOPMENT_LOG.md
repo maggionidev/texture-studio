@@ -31,3 +31,10 @@
 - **Validação.** `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py --screenshots logs/screenshots/04a_fill_layers` exercitou regressão PBR, composição e persistência, além de Undo/Redo em instância gráfica separada. O teste de atualização partiu de um material criado na 0.2.0.
 - **Entrega.** `dist/texture_studio-0.3.0.zip`. SHA-256 `cf50fe6076986c6d6c23244a01eef9f7947469a00c8a13efbd89b27bb63cdf82`. Commit de implementação `db389c565445ddb9f7b52b43174ca09f1d507cdb`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.
 - **Aprovação humana.** O usuário aprovou a entrega 04A e solicitou a 04B. A manifestação foi registrada no [roadmap](../ROADMAP.md) e em [APPROVALS.md](APPROVALS.md).
+
+## 2026-12-09 · Etapa 04B
+
+- **Início.** Conferidos Git, regras, roadmap, logs e o roteiro `prompts/04_camadas.txt`. A aprovação da 04A foi registrada no commit `c8c43a5`.
+- **Implementação.** `layers.py` implementa hierarquia com um nível de agrupamento, mistura por grupo, operações estruturais e cópia independente. `operators.py` e `ui.py` expõem criação de grupos, transferência de membros e diálogo de cópia para outro material.
+- **Validação.** O build validou manifesto e ZIP. O teste incluiu atualização de um `.blend` da 0.3.0, regressões da 04A, composição e render dos grupos, cópia, persistência e interface em instância separada. Os resultados estão em [TEST_LOG.md](TEST_LOG.md).
+- **Entrega.** `dist/texture_studio-0.4.0.zip`. Estado **AGUARDANDO APROVAÇÃO**.

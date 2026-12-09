@@ -28,10 +28,37 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         if not layers.is_layer(item):
             return
         row = layout.row(align=True)
+        if layers.parent_id(item):
+            row.label(text="", icon='BLANK1')
         socket = item.inputs["Visible"]
         row.prop(socket, "default_value", text="", emboss=False,
                  icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
-        row.prop(item, "label", text="", emboss=False)
+        row.prop(item, "label", text="", emboss=False,
+                 icon='FILE_FOLDER' if layers.is_group(item) else 'NONE')
+
+
+class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
+    bl_label = "Move to Group"
+
+    def draw(self, context):
+        material = context.object.active_material
+        _, stack, conflict = layers.inspect(material)
+        if conflict or stack is None:
+            return
+        tree = stack.node_tree
+        node = layers.active(material, tree)
+        if node is None or layers.is_group(node):
+            return
+        parent = layers.parent_id(node)
+        if parent:
+            action = self.layout.operator("texture_studio.edit_layers", text="Top Level")
+            action.action = 'REPARENT'
+            action.destination = ""
+        for group in reversed(layers.ordered(tree)):
+            if layers.is_group(group) and group[layers.LAYER_ID] != parent:
+                action = self.layout.operator("texture_studio.edit_layers", text=group.label, icon='FILE_FOLDER')
+                action.action = 'REPARENT'
+                action.destination = group[layers.LAYER_ID]
 
 
 def _draw_base(layout, node):
@@ -55,12 +82,13 @@ def _draw_stack(layout, material, stack):
                       layers.ACTIVE_INDEX, rows=3, maxrows=6)
     tools = row.column(align=True)
     tools.operator("texture_studio.edit_layers", text="", icon='ADD').action = 'ADD'
+    tools.operator("texture_studio.edit_layers", text="", icon='NEWFOLDER').action = 'ADD_GROUP'
     selection = tools.column(align=True)
     selection.enabled = node is not None
     selection.operator("texture_studio.edit_layers", text="", icon='REMOVE').action = 'REMOVE'
     selection.operator("texture_studio.edit_layers", text="", icon='DUPLICATE').action = 'DUPLICATE'
     selection.separator()
-    order = layers.ordered(tree)
+    order = layers.siblings(tree, node) if node is not None else []
     up = selection.row()
     up.enabled = node is not None and node != order[-1]
     up.operator("texture_studio.edit_layers", text="", icon='TRIA_UP').action = 'UP'
@@ -69,7 +97,14 @@ def _draw_stack(layout, material, stack):
     down.operator("texture_studio.edit_layers", text="", icon='TRIA_DOWN').action = 'DOWN'
 
     if node is not None:
+        actions = layout.row(align=True)
+        actions.operator_context = 'INVOKE_DEFAULT'
+        actions.operator("texture_studio.copy_layer_to_material")
+        if not layers.is_group(node) and any(layers.is_group(entry) for entry in layers.ordered(tree)):
+            actions.menu("TEXTURE_STUDIO_MT_move_to_group", text="", icon='FILE_FOLDER')
         layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
+        if layers.is_group(node):
+            return
         for name in layers.CHANNEL_NAMES:
             channel = layout.row(align=True)
             enabled = node.inputs[f"Use {name}"]
@@ -104,7 +139,9 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
         if conflict:
             layout.label(text=conflict, icon='ERROR')
         elif stack is None:
-            layout.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
+            row = layout.row(align=True)
+            row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
+            row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
         else:
             _draw_stack(layout, material, stack)
         if shader is not None and stack is None:
@@ -145,4 +182,4 @@ PANELS = (
     TEXTURE_STUDIO_PT_bake,
 )
 
-CLASSES = (TEXTURE_STUDIO_UL_fill_layers, *PANELS)
+CLASSES = (TEXTURE_STUDIO_UL_fill_layers, TEXTURE_STUDIO_MT_move_to_group, *PANELS)

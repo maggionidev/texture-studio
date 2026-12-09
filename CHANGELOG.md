@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · Etapa 04B · 2026-12-09
+
+- Grupos de camadas com visibilidade, opacidade, reordenação, duplicação e dissolução.
+- Movimentação de Fill Layers entre grupos e nível principal.
+- Cópia de camada ou grupo entre materiais gerenciados com novos IDs e preservação da base e da pilha de destino.
+
 ## 0.3.0 · Etapa 04A · 2026-12-09
 
 - Fill Layers com nomes editáveis, duplicação, remoção, reordenação, visibilidade, opacidade e seleção independente dos canais.

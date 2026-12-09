@@ -1,8 +1,9 @@
 # Limitações conhecidas
 
-## Versão 0.3.0
+## Versão 0.4.0
 
-- Grupos de camadas e cópia entre materiais estão planejados para a etapa 04B. A 04A entrega uma pilha plana com mistura linear por canal.
+- Grupos ficam no nível principal. Cada Fill Layer pode pertencer a um grupo.
+- A cópia entre materiais exige sockets de ajuste sem ligações de entrada externas no ramo escolhido. Uma ligação manual é preservada na origem e a operação é cancelada antes de alterar o destino.
 - Uma ligação externa numa entrada PBR ou uma edição das ligações da pilha pode impedir alterações estruturais pela aba Layers. A mensagem do painel indica o conflito.
 - Quando uma cópia nativa de Material compartilha o mesmo datablock da pilha, a edição da pilha pela interface fica indisponível até que a pilha tenha usuário único. Vários objetos que usam o mesmo Material compartilham intencionalmente suas camadas.
 

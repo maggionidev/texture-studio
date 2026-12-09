@@ -22,3 +22,11 @@ Use **Restore Previous Material** para recuperar a atribuição anterior ou **Ct
 3. Use o ícone de olho para mudar a visibilidade, as setas para reordenar e os ícones ao lado da lista para duplicar ou remover. As linhas superiores são compostas depois das inferiores e têm precedência a 100% de opacidade.
 
 Uma camada de cor pode ficar acima de uma camada de rugosidade sem afetar o acabamento. As operações estruturais entram no Undo. Tanto a pilha quanto seus valores são salvos no `.blend`.
+
+## Grupos e cópia entre materiais
+
+Use **Add Group**, identificado pelo ícone de pasta com mais, para criar um grupo no nível principal. Selecione o grupo e adicione uma Fill Layer dentro dele. Para mover uma camada existente, selecione-a e abra o ícone de pasta ao lado de **Copy to Material**. Escolha outro grupo ou **Top Level**.
+
+O olho controla a visibilidade do grupo inteiro e **Opacity** controla a contribuição do conjunto. As setas movem o grupo como um bloco ou movem uma camada entre as outras do mesmo nível. Duplicar um grupo inclui seus membros. Remover um grupo mantém seus membros no nível principal, na mesma ordem.
+
+Para transferir, prepare um segundo material com **Create PBR Material**. No material de origem, selecione uma camada ou um grupo, clique em **Copy to Material** e escolha o segundo material. A cópia entra no topo da pilha de destino e pode ser editada de forma independente. A base e as camadas existentes permanecem no destino.

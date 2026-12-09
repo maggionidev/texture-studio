@@ -20,6 +20,12 @@ Base Color e Emission usam valores de cor no espaço linear da cena. Normal é R
 
 Ajustes editam os sockets diretamente. Operações estruturais mantêm os nós de camadas existentes e alteram as ligações que precisam mudar. Ligações externas nos canais originais impedem inserir a pilha, e a extensão verifica as ligações gerenciadas antes de alterar a estrutura. Persistência e renderização usam os próprios datablocks do Blender. [UIList no Blender 5.3](https://docs.blender.org/api/5.3/bpy.types.UIList.html)
 
+## Grupos e cópia da versão 0.4.0
+
+Os nós Fill registram o UUID do grupo pai quando agrupados. Camadas com dados da 0.3.0 entram no nível principal. A mesma pilha nativa guarda a hierarquia em ordem de composição. Os membros são compostos sobre a entrada do grupo, e o nó do grupo mistura esse resultado com a entrada original uma vez por canal, conforme seu olho e sua opacidade.
+
+A cópia usa novas instâncias de nós com UUIDs próprios e recria os vínculos de hierarquia. As instâncias reutilizam a definição nativa do grupo Fill e guardam seus valores nos respectivos sockets. A cópia acrescenta as instâncias ao topo e preserva os nós existentes no destino. Configurações do ramo ligadas manualmente a outros nós requerem uma avaliação de dependências e são sinalizadas antes de alterar o destino.
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

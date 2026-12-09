@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 04B de grupos e cópia
+
+1. [Instale ou atualize para a versão 0.4.0](INSTALLATION.md). Crie materiais gerenciados em um cubo e uma esfera.
+2. Na esfera, crie um grupo e adicione duas Fill Layers dentro dele. Ajuste cores distintas, opacidade e visibilidade do grupo. Espere uma transição entre o resultado do grupo e o material abaixo dele.
+3. Mova uma camada para **Top Level** e de volta. Duplique e remova o grupo duplicado. Espere encontrar as camadas duplicadas no nível principal, na ordem anterior.
+4. Selecione o grupo original e use **Copy to Material** para copiá-lo para o cubo. Edite a cor de um membro no cubo, salve e reabra. Espere a hierarquia preservada e a cor da esfera independente da cópia.
+
 ## Etapa 04A de Fill Layers
 
 1. [Instale o ZIP 0.3.0](INSTALLATION.md), crie um material em um cubo ou esfera e use **Material Preview**.

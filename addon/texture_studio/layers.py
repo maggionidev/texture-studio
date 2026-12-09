@@ -10,6 +10,8 @@ from . import materials
 STACK_KEY = "texture_studio_stack_id"
 LAYER_ID = "texture_studio_layer_id"
 LAYER_ORDER = "texture_studio_order"
+LAYER_GROUP = "texture_studio_is_group"
+LAYER_PARENT = "texture_studio_parent_id"
 ACTIVE_INDEX = "texture_studio_active_layer"
 TEMPLATE_KEY = "texture_studio_fill_schema"
 FILL_SCHEMA = 1
@@ -87,6 +89,14 @@ def is_layer(node):
     return node.type == 'GROUP' and bool(node.get(LAYER_ID))
 
 
+def is_group(node):
+    return bool(node.get(LAYER_GROUP))
+
+
+def parent_id(node):
+    return node.get(LAYER_PARENT, "")
+
+
 def ordered(tree):
     return sorted((node for node in tree.nodes if is_layer(node)), key=lambda node: node[LAYER_ORDER])
 
@@ -106,14 +116,51 @@ def _stack_output(tree):
     return next((node for node in tree.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output), None)
 
 
+def _hierarchy(order):
+    groups = {node[LAYER_ID] for node in order if is_group(node)}
+    if "" in groups or len({node[LAYER_ID] for node in order}) != len(order):
+        raise ValueError("Layer IDs are invalid.")
+    children = {"": []}
+    for node in order:
+        parent = parent_id(node)
+        if parent and (parent not in groups or is_group(node)):
+            raise ValueError("Layer hierarchy changed.")
+        children.setdefault(parent, []).append(node)
+    return children
+
+
+def _flatten(children):
+    order = []
+    for root in children[""]:
+        if is_group(root):
+            order.extend(children.get(root[LAYER_ID], ()))
+        order.append(root)
+    return order
+
+
+def siblings(tree, node):
+    return [entry for entry in ordered(tree) if parent_id(entry) == parent_id(node)]
+
+
 def _connections(tree, order):
     source = next((node for node in tree.nodes if node.type == 'GROUP_INPUT' and node.get(STACK_KEY)), None)
     output = _stack_output(tree)
     if source is None or output is None or not output.get(STACK_KEY):
         raise ValueError("Layer stack inputs or output changed.")
-    for node in order:
+    children = _hierarchy(order)
+    for node in children[""]:
         for name in CHANNEL_NAMES:
             yield source.outputs[name], node.inputs[f"Under {name}"]
+        if is_group(node):
+            # Children compose over the incoming channels. The group blends that
+            # complete result against the same incoming channels exactly once.
+            result = source
+            for child in children.get(node[LAYER_ID], ()):
+                for name in CHANNEL_NAMES:
+                    yield result.outputs[name], child.inputs[f"Under {name}"]
+                result = child
+            for name in CHANNEL_NAMES:
+                yield result.outputs[name], node.inputs[name]
         source = node
     for name in CHANNEL_NAMES:
         yield source.outputs[name], output.inputs[name]
@@ -127,7 +174,7 @@ def _sync(tree, order):
     links = _tree_links(tree)
     for index, node in enumerate(order):
         node[LAYER_ORDER] = index
-        node.location = (index * 260, 0)
+        node.location = (index * 260, -180 if parent_id(node) else 0)
     for source, target in _connections(tree, order):
         previous = links.get(target)
         if previous is None or previous.from_socket != source:
@@ -158,9 +205,13 @@ def inspect(material):
             if link is None or link.from_socket != stack.outputs[name]:
                 return shader, stack, "Managed layer stack connection changed."
         nodes = ordered(tree)
+        if nodes != _flatten(_hierarchy(nodes)):
+            return shader, stack, "Layer hierarchy order changed."
         for node in nodes:
             if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) != FILL_SCHEMA:
-                return shader, stack, "A Fill Layer group changed."
+                return shader, stack, "A layer node group changed."
+            if any(name not in node.inputs for name in _setting_names(node)):
+                return shader, stack, "Layer stack interface changed."
         links = _tree_links(tree)
         if any(target not in links or links[target].from_socket != source
                for source, target in _connections(tree, nodes)):
@@ -213,49 +264,145 @@ def _add_node(tree, template, label):
     return node
 
 
-def edit(material, action):
+def _setting_names(node):
+    flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
+    if is_group(node):
+        return ("Visible", "Opacity", *flags)
+    return ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
+
+
+def _settings(node):
+    return (node.inputs[name] for name in _setting_names(node))
+
+
+def _clone_node(tree, original, label, parent=""):
+    node = _add_node(tree, original.node_tree, label)
+    if parent:
+        node[LAYER_PARENT] = parent
+    if is_group(original):
+        node[LAYER_GROUP] = True
+    for source in _settings(original):
+        target = node.inputs[source.name]
+        target.default_value = source.default_value
+        if source.is_linked:
+            tree.links.new(source.links[0].from_socket, target)
+    return node
+
+
+def _clone_branch(tree, source, source_children, destination_children, label, parent=""):
+    clone = _clone_node(tree, source, label, parent)
+    if is_group(source):
+        original_members = source_children.get(source[LAYER_ID], ())
+        key = clone[LAYER_ID]
+        destination_children[key] = [
+            _clone_node(tree, child, child.label, key) for child in original_members
+        ]
+    return clone
+
+
+def copy_to_material(source_material, target_material):
+    if target_material is None or target_material == source_material:
+        raise ValueError("Choose another Texture Studio material.")
+    _, source_stack, conflict = inspect(source_material)
+    if conflict or source_stack is None:
+        raise ValueError(conflict or "Select a layer or group to copy.")
+    source_tree = source_stack.node_tree
+    source = active(source_material, source_tree)
+    if source is None:
+        raise ValueError("Select a layer or group to copy.")
+    source_children = _hierarchy(ordered(source_tree))
+    branch = [source, *source_children.get(source[LAYER_ID], ())]
+    if any(socket.is_linked for node in branch for socket in _settings(node)):
+        raise ValueError("Copy requires layers with unlinked settings.")
+
+    shader, target_stack, conflict = inspect(target_material)
+    if conflict:
+        raise ValueError(conflict)
+    if target_stack is None:
+        target_stack = _create_stack(target_material, shader)
+    tree = target_stack.node_tree
+    children = _hierarchy(ordered(tree))
+    copy = _clone_branch(tree, source, source_children, children, source.label)
+    children[""].append(copy)
+    _sync(tree, _flatten(children))
+    _select(target_material, tree, copy)
+    return copy
+
+
+def edit(material, action, destination=""):
+    if action not in {'ADD', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+        raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
+    adding = action in {'ADD', 'ADD_GROUP'}
     if stack is None:
-        if action != 'ADD':
-            raise ValueError("Create a Fill Layer first.")
+        if not adding:
+            raise ValueError("Create a layer first.")
         template = _fill_template()
         stack = _create_stack(material, shader)
-    elif action == 'ADD':
+    elif adding:
         template = _fill_template()
 
     tree = stack.node_tree
-    nodes = ordered(tree)
+    children = _hierarchy(ordered(tree))
     node = active(material, tree)
-    if action == 'ADD':
-        index = nodes.index(node) + 1 if node is not None else len(nodes)
-        node = _add_node(tree, template, "Fill Layer")
-        nodes.insert(index, node)
+    if adding:
+        group = action == 'ADD_GROUP'
+        parent = ""
+        if node is not None:
+            if group and parent_id(node):
+                node = next(entry for entry in children[""] if entry[LAYER_ID] == parent_id(node))
+            elif not group:
+                parent = node[LAYER_ID] if is_group(node) else parent_id(node)
+        entries = children.setdefault(parent, [])
+        index = entries.index(node) + 1 if node in entries else len(entries)
+        node = _add_node(tree, template, "Layer Group" if group else "Fill Layer")
+        if group:
+            node[LAYER_GROUP] = True
+            for name in CHANNEL_NAMES:
+                node.inputs[f"Use {name}"].default_value = True
+        elif parent:
+            node[LAYER_PARENT] = parent
+        entries.insert(index, node)
     elif node is None:
-        raise ValueError("Select a Fill Layer first.")
+        raise ValueError("Select a layer or group first.")
     else:
-        index = nodes.index(node)
+        parent = parent_id(node)
+        entries = children[parent]
+        index = entries.index(node)
         if action == 'DUPLICATE':
-            original = node
-            node = _add_node(tree, original.node_tree, f"{original.label} Copy")
-            for source in original.inputs:
-                if source.name.startswith("Under "):
-                    continue
-                target = node.inputs[source.name]
-                target.default_value = source.default_value
-                if source.is_linked:
-                    tree.links.new(source.links[0].from_socket, target)
-            nodes.insert(index + 1, node)
+            node = _clone_branch(tree, node, children, children, f"{node.label} Copy", parent)
+            entries.insert(index + 1, node)
         elif action == 'REMOVE':
-            nodes.pop(index)
+            entries.pop(index)
+            if is_group(node):
+                former_members = children.pop(node[LAYER_ID], [])
+                for member in former_members:
+                    del member[LAYER_PARENT]
+                entries[index:index] = former_members
+            parent_group = next((entry for entry in children[""] if entry[LAYER_ID] == parent), None)
             tree.nodes.remove(node)
-            node = nodes[min(index, len(nodes) - 1)] if nodes else None
+            node = entries[min(index, len(entries) - 1)] if entries else parent_group
+        elif action == 'REPARENT':
+            target = next((entry for entry in children[""]
+                           if entry[LAYER_ID] == destination and is_group(entry)), None)
+            if is_group(node) or parent == destination or (destination and target is None):
+                raise ValueError("Choose a different group or the top level.")
+            entries.remove(node)
+            if destination:
+                node[LAYER_PARENT] = destination
+                children.setdefault(destination, []).append(node)
+            else:
+                del node[LAYER_PARENT]
+                roots = children[""]
+                previous_group = next(entry for entry in roots if entry[LAYER_ID] == parent)
+                roots.insert(roots.index(previous_group) + 1, node)
         else:
             target = index + (1 if action == 'UP' else -1)
-            if not 0 <= target < len(nodes):
-                raise ValueError("The layer is already at the edge of the stack.")
-            nodes[index], nodes[target] = nodes[target], nodes[index]
-    _sync(tree, nodes)
+            if not 0 <= target < len(entries):
+                raise ValueError("The layer is already at the edge of this group or stack.")
+            entries[index], entries[target] = entries[target], entries[index]
+    _sync(tree, _flatten(children))
     _select(material, tree, node)
     return node

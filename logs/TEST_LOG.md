@@ -49,3 +49,16 @@
 | Undo/Redo e interface | Cena de teste na interface, atalho N simulado, duplicação por operador e chamada do Undo/Redo nativo | Undo removeu a duplicata e Redo a recuperou. Três camadas e efeito de cor visíveis em Material Preview. [Antes](screenshots/04a_fill_layers/03-managed-materials.png) e [depois](screenshots/04a_fill_layers/04-fill-layers.png) | Passou |
 | Sessão ativa via MCP | Inspeção somente leitura da cena e das evidências | Um cubo em Eevee, sem interferência da instalação de teste. PNGs antes e depois reconhecidos pelo cabeçalho | Passou |
 | Testes complementares | Cliques individuais no painel e nos seletores de cor; render em Cycles GPU | A verificação gráfica usou operações por API. Grupos e cópia entre materiais são escopo da 04B | Não executado |
+
+## 2026-12-09 · Etapa 04B · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Build e regressões | Validar o ZIP e rodar `scripts/test.py` em perfis temporários | Manifesto e ZIP aceitos. Três testes unitários e integrações da fundação, do PBR e da pilha plana passaram | Passou |
+| Atualização | Salvar camada no ZIP 0.3.0, atualizar para 0.4.0, reabrir e mover para um grupo | Hierarquia plana, UUID, nome e opacidade preservados até o agrupamento. `LAYER_GROUP_UPGRADE_0_3_TO_0_4_OK` | Passou |
+| Grupo e composição | Comparar pixel em Eevee com grupo a 50% e oculto. Mover para dentro e para fora, duplicar, reordenar e dissolver | O grupo visível misturou verde e azul sem contribuição relevante do vermelho sobreposto. Ocultar revelou o azul da base. Operações preservaram a ordem e os membros esperados | Passou |
+| Cópia e proteção | Copiar grupo com dois membros e uma camada avulsa. Tentar copiar um ramo com entrada ligada | Novos IDs, ajustes independentes e pilha e base de destino preservadas. A entrada ligada bloqueou a cópia antes de modificar o destino | Passou |
+| Persistência e render nativo | Salvar e reabrir as duas pilhas, comparar IDs e pais, renderizar em Cycles CPU com a extensão desativada | Hierarquias e resultado visual preservados. `LAYER_GROUP_COMPOSITION_AND_COPY_OK` | Passou |
+| Interface e viewport | Inspecionar a lista, grupo selecionado, diálogo de cópia e materiais antes e depois | [Pilha plana](screenshots/04b_layer_groups/04-fill-layers.png), [grupo na esfera](screenshots/04b_layer_groups/05-grouped-layers.png), [diálogo](screenshots/04b_layer_groups/05-target-dialog.png) e [grupo copiado no cubo](screenshots/04b_layer_groups/06-copied-group.png) | Passou |
+| Sessão ativa por MCP | Consulta somente de leitura da cena ativa e dos cabeçalhos PNG | Cena com um cubo em Eevee. Instalação e operações de teste ocorreram em instância separada | Passou |
+| Testes complementares | Seleção do destino por clique na lista do diálogo e render em Cycles GPU | A operação de cópia foi exercitada com destino informado via API | Não executado |

@@ -183,6 +183,48 @@ def run_graphical(package, screenshots, baseline):
             yield
         capture_viewport(window, area, screenshots / "04-fill-layers.png")
         print("FILL_LAYERS_VIEWPORT_AND_UNDO_OK", flush=True)
+
+        material = bpy.context.object.active_material
+        group_api = module.layers
+        _, stack, conflict = group_api.inspect(material)
+        assert not conflict
+        by_label = {node.label: node for node in group_api.ordered(stack.node_tree)}
+        assert bpy.ops.texture_studio.edit_layers(action='ADD_GROUP') == {'FINISHED'}
+        group = group_api.active(material, stack.node_tree)
+        group.label = "Surface Finish"
+        group.inputs["Opacity"].default_value = 0.55
+        for name in ("Matte Finish", "Warm Tint"):
+            node = by_label[name]
+            setattr(material, group_api.ACTIVE_INDEX, stack.node_tree.nodes.find(node.name))
+            assert bpy.ops.texture_studio.edit_layers(
+                action='REPARENT', destination=group[group_api.LAYER_ID],
+            ) == {'FINISHED'}
+        setattr(material, group_api.ACTIVE_INDEX, stack.node_tree.nodes.find(group.name))
+        area.tag_redraw()
+        for _ in range(3):
+            yield
+        capture_viewport(window, area, screenshots / "05-grouped-layers.png")
+
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.copy_layer_to_material('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+        yield
+        capture_viewport(window, area, screenshots / "05-target-dialog.png")
+        window.event_simulate(type='ESC', value='PRESS')
+        window.event_simulate(type='ESC', value='RELEASE')
+        yield
+
+        cube = bpy.context.scene.objects["Cube"]
+        assert bpy.ops.texture_studio.copy_layer_to_material(
+            target=cube.active_material.name,
+        ) == {'FINISHED'}
+        bpy.context.object.select_set(False)
+        cube.select_set(True)
+        bpy.context.view_layer.objects.active = cube
+        area.tag_redraw()
+        for _ in range(3):
+            yield
+        capture_viewport(window, area, screenshots / "06-copied-group.png")
+        print("LAYER_GROUP_COPY_VIEWPORT_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     workflow = steps()
