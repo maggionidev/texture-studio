@@ -4,26 +4,26 @@ from importlib import reload
 
 import bpy
 
-from . import ui
+from . import operators, ui
 
 
 def register():
     registered = []
     try:
-        for panel in ui.PANELS:
-            if not panel.is_registered:
-                bpy.utils.register_class(panel)
-                registered.append(panel)
+        for cls in operators.OPERATORS + ui.PANELS:
+            if not cls.is_registered:
+                bpy.utils.register_class(cls)
+                registered.append(cls)
     except Exception:
-        for panel in reversed(registered):
-            bpy.utils.unregister_class(panel)
+        for cls in reversed(registered):
+            bpy.utils.unregister_class(cls)
         raise
 
 
 def unregister():
-    for panel in reversed(ui.PANELS):
-        if panel.is_registered:
-            bpy.utils.unregister_class(panel)
+    for cls in reversed(operators.OPERATORS + ui.PANELS):
+        if cls.is_registered:
+            bpy.utils.unregister_class(cls)
 
 
 def reload_ui():

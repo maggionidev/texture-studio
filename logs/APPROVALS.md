@@ -6,3 +6,4 @@
 | 2026-12-09 | 01 · Preparação | `e285aa3492bb3c1150032569e8031131f24279ae` | “APROVADO: ETAPA 01.” | **APROVADA** | Na mesma mensagem, o usuário instruiu: “siga pro prompt 2” |
 | 2026-12-09 | 02 · Fundação e interface | 0.1.0 · `82fceb90fbcadd9df7f7d5fbebed10a166496527` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega do primeiro ZIP instalável |
 | 2026-12-09 | 02 · Fundação e interface | 0.1.0 · `82fceb90fbcadd9df7f7d5fbebed10a166496527` | “etapa aprovada, pode ir pra proxima” | **APROVADA** | A mensagem também autorizou a etapa 03 |
+| 2026-12-09 | 03 · Materiais PBR | 0.2.0 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega dos materiais gerenciados |

@@ -15,3 +15,10 @@
 - **Validação.** `scripts/build.py` validou fonte e pacote. `scripts/test.py --screenshots logs/screenshots/02_fundacao` validou o ciclo de vida, preservou os dados verificados da cena de teste e gerou evidências da interface. O MCP confirmou o estado da sessão ativa e leu os cabeçalhos das capturas gravadas no projeto. Os detalhes estão em [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** `dist/texture_studio-0.1.0.zip`. SHA-256 `43d713777d0f2461a408e908119e8f51489552ad147f81910835eb2f51302a00`. Commit de implementação `82fceb90fbcadd9df7f7d5fbebed10a166496527`. Estado **AGUARDANDO APROVAÇÃO**.
 - **Aprovação humana.** O usuário aprovou a etapa 02 e autorizou a etapa seguinte. A manifestação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+
+## 2026-12-09 · Etapa 03
+
+- **Início.** Foram conferidos o estado Git, o roadmap, o prompt, as regras do projeto e os logs. A aprovação da etapa 02 foi registrada no commit `e06636a`.
+- **Implementação.** `materials.py` compõe o grupo PBR e gerencia atribuições. `operators.py` expõe criação e restauração. `ui.py` edita os canais do grupo no slot ativo. O manifesto passou à versão 0.2.0.
+- **Validação.** `scripts/build.py` validou a fonte e o ZIP. `scripts/test.py --screenshots logs/screenshots/03_materiais_pbr` validou a fundação, os materiais, a persistência, os renders e a viewport em perfis isolados. Um teste separado reinstalou a versão 0.2.0 sobre a 0.1.0. O MCP conferiu a sessão ativa e leu os cabeçalhos dos PNGs do projeto.
+- **Entrega.** `dist/texture_studio-0.2.0.zip`. SHA-256 `6554fd3e3cb55c76a3cdbc982b629998832bcc091016e67bf508d43295e4e237`. Estado **AGUARDANDO APROVAÇÃO**.

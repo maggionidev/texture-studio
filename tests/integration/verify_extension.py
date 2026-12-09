@@ -125,7 +125,28 @@ def run_graphical(package, screenshots, baseline):
         yield
         assert sidebar.active_panel_category == "Texture Studio"
         capture_viewport(window, area, screenshots / "02-after-reactivation.png")
+        bpy.ops.object.select_all(action='DESELECT')
+        for object_name, color, roughness, metallic in (
+            ("Cube", (0.035, 0.3, 0.62, 1.0), 0.24, 0.65),
+            ("Sphere", (0.68, 0.12, 0.025, 1.0), 0.36, 0.25),
+        ):
+            obj = bpy.context.scene.objects[object_name]
+            bpy.context.view_layer.objects.active = obj
+            obj.select_set(True)
+            assert bpy.ops.texture_studio.create_material() == {'FINISHED'}
+            group = module.materials.editable_group(obj.active_material)
+            group.inputs["Base Color"].default_value = color
+            group.inputs["Roughness"].default_value = roughness
+            group.inputs["Metallic"].default_value = metallic
+            if object_name == "Cube":
+                obj.select_set(False)
+        area.spaces.active.shading.type = 'MATERIAL'
+        area.tag_redraw()
+        for _ in range(5):
+            yield
+        capture_viewport(window, area, screenshots / "03-managed-materials.png")
         print("FOUNDATION_VIEWPORT_OK", flush=True)
+        print("PBR_VIEWPORT_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     workflow = steps()

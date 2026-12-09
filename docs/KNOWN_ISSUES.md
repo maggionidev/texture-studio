@@ -1,9 +1,10 @@
 # Limitações conhecidas
 
-## Versão 0.1.0
+## Versão 0.2.0
 
-- Os quatro painéis mostram o andamento dos recursos. A edição de materiais, camadas, texturas, biblioteca e bake será implementada nas etapas correspondentes.
-- O teste gráfico usa o operador nativo de instalação, simula N e seleciona a aba pela API. O fluxo de clique dos menus de Preferências e a atualização sobre uma versão anterior ficam para validação manual ou para uma entrega com versão anterior compatível.
+- A interface edita valores uniformes por material. Height precisa de uma fonte espacial para produzir relevo visível. Importação de mapas, procedurais, camadas e bake pertencem às etapas correspondentes.
+- A primeira atribuição a uma malha sem slots e compartilhada cria uma cópia local para evitar alterações em outros objetos. Restaurar a atribuição preserva essa cópia e as edições de malha que ela possa conter.
+- A restauração requer o mesmo material no slot original. Se os slots forem reordenados manualmente, a atribuição anterior continua no registro do objeto e o material de origem pode ser reassociado em Material Properties.
 
 ## Validação do ambiente
 

@@ -1,4 +1,4 @@
-"""Run foundation tests in Blender with temporary user profiles."""
+"""Run Texture Studio tests in Blender with temporary user profiles."""
 
 import argparse
 import os
@@ -65,6 +65,10 @@ def main():
     )
     integration = root / "tests" / "integration" / "verify_extension.py"
     run_blender(args.blender, integration, [str(package.resolve())], scratch, background=True)
+    run_blender(
+        args.blender, integration.with_name("verify_materials.py"),
+        [str(package.resolve())], scratch, background=True,
+    )
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)

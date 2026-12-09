@@ -2,6 +2,8 @@
 
 import bpy
 
+from . import materials
+
 
 class TextureStudioSection:
     bl_space_type = 'VIEW_3D'
@@ -15,7 +17,37 @@ class TextureStudioSection:
 class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
     bl_label = "Layers"
     bl_order = 0
-    status = "Layer editing is planned."
+
+    def draw(self, context):
+        layout = self.layout
+        obj = context.object
+        if not materials.can_edit(obj):
+            layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
+            return
+
+        material = obj.active_material
+        if not materials.is_managed(material):
+            layout.operator("texture_studio.create_material", icon='MATERIAL')
+            return
+
+        layout.label(text=material.name, icon='MATERIAL')
+        group = materials.editable_group(material)
+        if group is None:
+            layout.label(text="Managed shader changed or unavailable.", icon='ERROR')
+        else:
+            channels = layout.column(align=True)
+            channels.use_property_split = True
+            channels.use_property_decorate = False
+            for label, _, maximum, _ in materials.CHANNELS:
+                socket = group.inputs[label]
+                if socket.is_linked:
+                    channels.label(text=f"{label} is linked", icon='LINKED')
+                else:
+                    display_name = "Strength" if label == "Emission Strength" else label
+                    channels.prop(socket, "default_value", text=display_name, slider=maximum == 1.0)
+        if materials.restore_record(obj) is not None:
+            layout.separator()
+            layout.operator("texture_studio.restore_material", icon='LOOP_BACK')
 
 
 class TEXTURE_STUDIO_PT_procedural(TextureStudioSection, bpy.types.Panel):

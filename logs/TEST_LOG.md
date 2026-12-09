@@ -23,3 +23,16 @@
 | Vista gráfica | `scripts/test.py --screenshots logs/screenshots/02_fundacao`; atalho N simulado, aba selecionada pela API | Barra lateral abriu. Aba Texture Studio exibiu Layers, Procedural, Library e Bake, com textos legíveis e sem sobreposição. [Antes](screenshots/02_fundacao/01-before-install.png) e [depois da reativação](screenshots/02_fundacao/02-after-reactivation.png) | Passou |
 | Sessão ativa via MCP | Inspeção sem instalar a extensão nessa sessão. Verificação de cabeçalhos dos PNGs nas evidências do projeto | Sessão ativa observada sem Texture Studio, com cena vazia, Eevee e o mesmo estado pendente já registrado na etapa 01 | Passou |
 | Validação manual complementar | Fluxo por cliques de Preferências, recolher e expandir por clique, atualização pela interface | A instalação e o ciclo de ativação foram exercitados pela API. A versão 0.1.0 é o primeiro ZIP | Não executado |
+
+## 2026-12-09 · Etapa 03 · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Build e instalação | `scripts/build.py`; instalar ZIP em perfil descartável e executar os três testes unitários da fundação | Fonte e ZIP aceitos. Registro, desregistro, recarga e recuperação de registro parcial passaram | Passou |
+| Atualização | Instalar 0.1.0 e reinstalar com o ZIP 0.2.0 pelo operador nativo com substituição habilitada | Classes antigas removidas, classes novas registradas e criação de material disponível. `PBR_UPGRADE_0_1_TO_0_2_OK` | Passou |
+| Atribuições e conflitos | Cubo, esfera, plano, cilindro e cópias com malha compartilhada; nós e slots de origem, saída Surface desconectada e parâmetros alterados pelo grupo | Material externo, outro slot, índices de face, malhas compartilhadas e nó externo preservados. A saída desconectada impediu acesso aos controles do grupo | Passou |
+| Persistência e restauração | Salvar e reabrir em perfil separado com material e grupo renomeados; comparar valores e ligações; restaurar atribuições DATA, OBJECT e originalmente vazia | IDs e valores persistiram. Três restaurações corretas, incluindo recuperação de um material vinculado só ao objeto. `PBR_PERSISTENCE_AND_RESTORE_OK` | Passou |
+| Render | Renderizar o plano com a extensão desativada e comparar o pixel central para emissão azul e Alpha 1/0 | Eevee e Cycles em CPU produziram cor e opacidade esperadas. `PBR_RENDER_OK` nos dois motores | Passou |
+| Interface e aparência | Atalho N simulado; criação e ajuste por operadores e sockets; inspeção visual no Material Preview | Botão e rótulos legíveis. Cubo azul e esfera laranja visíveis. [Antes da criação](screenshots/03_materiais_pbr/02-after-reactivation.png) e [depois](screenshots/03_materiais_pbr/03-managed-materials.png) | Passou |
+| Sessão ativa | Consultar pelo MCP sem instalar a extensão na sessão | Cena vazia com Eevee e mesmo estado pendente registrado na etapa 01. PNGs das evidências validados pelo cabeçalho | Passou |
+| Testes complementares | Cliques dos controles e Undo/Redo interativo, mapas externos de normal e altura e render Cycles em GPU | Valores e ligações de Normal e Height foram verificados nos testes de grafo e de persistência. O teste gráfico usou os operadores por API | Não executado |

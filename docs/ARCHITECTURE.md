@@ -4,6 +4,16 @@
 
 O manifesto em `addon/texture_studio/blender_manifest.toml` identifica a extensão. `__init__.py` controla o ciclo de registro e `ui.py` define os quatro painéis nativos em `VIEW_3D/UI`. As classes são removidas em ordem inversa. A recarga de desenvolvimento substitui as classes da interface e mantém o estado de ativação.
 
+## Materiais da versão 0.2.0
+
+`materials.py` cria um material e um grupo nativos por atribuição, com UUIDs persistentes e versão de esquema no material. `operators.py` integra criação e restauração ao Undo do Blender. A interface edita os valores dos sockets do grupo diretamente. O grupo alimenta a saída de material com um Principled BSDF, com Base Color multiplicado por AO e um nó Bump que combina Height com o Normal Map em espaço tangente.
+
+A atribuição usa `MaterialSlot.link = 'OBJECT'` para preservar a referência na malha e o material de outras instâncias. O objeto guarda a atribuição anterior e uma referência ao material gerenciado, de modo que restaurar exige correspondência entre o material e o slot. Caso uma malha compartilhada esteja sem slots, o addon cria uma cópia local antes de adicionar o primeiro slot. A restauração mantém essa cópia para preservar edições posteriores na geometria.
+
+Entradas ligadas externamente são sinalizadas na UI. Se a saída Surface for substituída ou deixar de usar o grupo identificado, os controles ficam indisponíveis e os nós existentes são preservados. As conexões são nativas e continuam renderizando com a extensão desativada.
+
+Base Color e Emission usam valores de cor no espaço linear da cena. Normal é RGB codificado em espaço tangente OpenGL, enquanto Roughness, Metallic, Height, AO e Alpha usam valores escalares. Ao ligar imagens externas ao grupo, interprete mapas de dados como Non-Color e imagens de cor conforme seu perfil. [Normal Map no Blender 5.3](https://docs.blender.org/manual/en/latest/render/shader_nodes/displacement/normal_map.html) · [Materiais Eevee](https://docs.blender.org/manual/en/5.3/render/eevee/material_settings.html).
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

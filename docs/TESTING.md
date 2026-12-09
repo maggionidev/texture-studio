@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 03 de materiais PBR
+
+1. [Instale ou atualize para o ZIP 0.2.0](INSTALLATION.md) e abra uma cena de teste com um cubo que já tenha material e uma esfera com UVs. Ative **Material Preview**.
+2. Em cada objeto, use **N > Texture Studio > Layers > Create PBR Material**. Espere ver os controles PBR e **Restore Previous Material**. Atribua cores diferentes e varie Roughness, Metallic, AO, Emission e Alpha para observar reflexo, escurecimento, emissão e transparência.
+3. Salve a cena e reabra o `.blend`. Espere as mesmas atribuições e valores. Para inspecionar o resultado, o Shader Editor mostra um grupo Texture Studio conectado a **Material Output**. Dentro do grupo estão o Principled, o Normal Map e o Bump.
+4. No cubo, use **Restore Previous Material**. Espere recuperar o material que estava no slot ativo. Repita em duas peças com a mesma malha e confirme a independência da atribuição.
+
 ## Etapa 02 de fundação
 
 1. [Instale a versão 0.1.0](INSTALLATION.md) e abra uma cena descartável. Espere ver **Texture Studio** ativado na lista de complementos.
