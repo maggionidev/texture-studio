@@ -6,7 +6,7 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 
 - [x] 02 — Fundação e interface — aprovada em 2026-12-09 (0.1.0)
 
-- [ ] 03 — Materiais PBR — aguardando aprovação (0.2.0)
+- [x] 03 — Materiais PBR — aprovada em 2026-12-09 (0.2.0)
 
 - [ ] 04 — Sistema de camadas — planejada
 
