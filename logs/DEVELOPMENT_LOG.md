@@ -37,4 +37,4 @@
 - **Início.** Conferidos Git, regras, roadmap, logs e o roteiro `prompts/04_camadas.txt`. A aprovação da 04A foi registrada no commit `c8c43a5`.
 - **Implementação.** `layers.py` implementa hierarquia com um nível de agrupamento, mistura por grupo, operações estruturais e cópia independente. `operators.py` e `ui.py` expõem criação de grupos, transferência de membros e diálogo de cópia para outro material.
 - **Validação.** O build validou manifesto e ZIP. O teste incluiu atualização de um `.blend` da 0.3.0, regressões da 04A, composição e render dos grupos, cópia, persistência e interface em instância separada. Os resultados estão em [TEST_LOG.md](TEST_LOG.md).
-- **Entrega.** `dist/texture_studio-0.4.0.zip`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Entrega.** `dist/texture_studio-0.4.0.zip`. SHA-256 `31f4ca8385694dc216c4dd9d1d3f3d0ad4b049525e2791c9e758271af2ebd004`. Commit de implementação `3d2f7fca21be9dbb6704a161957a5161973b5aac`. Estado **AGUARDANDO APROVAÇÃO**.
