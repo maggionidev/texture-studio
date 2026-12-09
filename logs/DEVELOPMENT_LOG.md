@@ -21,4 +21,4 @@
 - **Início.** Foram conferidos o estado Git, o roadmap, o prompt, as regras do projeto e os logs. A aprovação da etapa 02 foi registrada no commit `e06636a`.
 - **Implementação.** `materials.py` compõe o grupo PBR e gerencia atribuições. `operators.py` expõe criação e restauração. `ui.py` edita os canais do grupo no slot ativo. O manifesto passou à versão 0.2.0.
 - **Validação.** `scripts/build.py` validou a fonte e o ZIP. `scripts/test.py --screenshots logs/screenshots/03_materiais_pbr` validou a fundação, os materiais, a persistência, os renders e a viewport em perfis isolados. Um teste separado reinstalou a versão 0.2.0 sobre a 0.1.0. O MCP conferiu a sessão ativa e leu os cabeçalhos dos PNGs do projeto.
-- **Entrega.** `dist/texture_studio-0.2.0.zip`. SHA-256 `6554fd3e3cb55c76a3cdbc982b629998832bcc091016e67bf508d43295e4e237`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Entrega.** `dist/texture_studio-0.2.0.zip`. SHA-256 `6554fd3e3cb55c76a3cdbc982b629998832bcc091016e67bf508d43295e4e237`. Commit de implementação `0e896561acb0e75a7cfaab3581fcbcae5ce9c0c5`. Estado **AGUARDANDO APROVAÇÃO**.
