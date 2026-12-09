@@ -1,5 +1,10 @@
 # Limitações conhecidas
 
+## Versão 0.6.1
+
+- O Eevee ainda pode exibir o material claro enquanto compila a primeira prévia de um grafo ou após adicionar uma camada ou máscara. A 0.6.1 reduz o trabalho nessas operações.
+- A migração é aplicada ao material selecionado. Em grafos de máscara com conexões externas na saída, a rota original é preservada.
+
 ## Versão 0.6.0
 
 - Os modos de cor, escalares e de normal tangente aparecem conforme o canal da Fill Layer. A opacidade de grupo continua controlando a contribuição do grupo composto.

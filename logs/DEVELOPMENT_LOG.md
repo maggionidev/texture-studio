@@ -54,3 +54,10 @@
 - **Implementação.** `blends.py` diferencia cor, escalares e normais tangentes. A pilha mantém a contribuição de máscara e opacidade, enquanto a interface expõe os modos por canal da Fill Layer. O Bump nativo continua após a conversão Normal Map.
 - **Validação.** Build oficial, regressões, atualização de um `.blend` mascarado da 0.5.0, amostras lineares de cor, escalares e normais, resposta do Bump e render após reabrir em Cycles CPU. A interface foi testada em instância separada, preservando a cena ativa.
 - **Entrega.** `dist/texture_studio-0.6.0.zip`. SHA-256 `e7f49e9e948221f27514e1469712f2e68a4da0ed44995ff5efa9edc473f4f234`. Commit de implementação `5814392e059ce79de6c8446fd60d3a3b25ecd3cd`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-09 · Correção de desempenho da 05B
+
+- **Reprodução.** O usuário relatou material branco temporário ao ocultar máscaras e ao adicionar camadas ou máscaras. A inspeção via MCP encontrou quatro camadas mascaradas no cubo de teste, com 56 a 60 nós em cada definição Fill. A mesma cena foi copiada para teste com `bpy.data.libraries.write`, mantendo a sessão ativa intacta.
+- **Implementação.** As fontes podem ser desligadas sem refazer suas ligações. A saída isolada passa a usar uma chave numérica reutilizável. As novas camadas constroem RNM sob demanda e o sincronizador escreve somente propriedades alteradas. **Optimize Preview** adapta as árvores anteriores na pilha selecionada.
+- **Validação.** `scripts/build.py`, `scripts/test.py` e `verify_preview_performance.py` compararam saídas e topologia. A cópia do cubo foi renderizada antes e após migrar quatro definições Fill e quatro máscaras. As amostras coincidiram. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.6.1.zip`. SHA-256 `50a776e66c05c46d3f5b31ed8f47eaef1678555bdfc66655ca992a752e205793`. Estado **AGUARDANDO APROVAÇÃO**.

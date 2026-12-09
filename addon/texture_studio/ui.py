@@ -212,6 +212,8 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
             row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
             row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
         else:
+            if layers.needs_preview_optimization(stack.node_tree):
+                layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
             _draw_stack(layout, material, stack)
         if shader is not None and stack is None:
             layout.label(text="Base Material")

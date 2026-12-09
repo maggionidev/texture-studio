@@ -26,3 +26,5 @@
 | 2026-12-09 | 05B | Separar os modos de cor, escalares e normal tangente | Cada sinal tem domínio e significado próprios | Cores preservam faixa alta, operações escalares são limitadas e normais são normalizadas |
 | 2026-12-09 | 05B | Aplicar Detail por RNM e Height por Bump nativo | RNM reorienta o detalhe sobre a normal inferior e o Bump usa os gradientes da altura | A máscara mantém o controle da influência sobre cada canal |
 | 2026-12-09 | 05B | Atualizar árvore antiga por camada na primeira alteração de modo | Abertura sem mudança automática de aparência e sem alterar outras camadas que compartilham o grupo | Ligações, máscara e identidade preservadas durante a transição |
+| 2026-12-09 | 05B · Correção | Usar valores nativos para alternar fontes e prévia | Evita desmontar as ligações existentes em alternâncias recorrentes | A primeira configuração ou uma fonte diferente ainda pode mudar o grafo |
+| 2026-12-09 | 05B · Correção | Construir Detail (RNM) sob demanda e expor migração por material | Reduz o shader comum e mantém o arquivo antigo sem migração implícita | O teste de migração preserva render, IDs e modos |

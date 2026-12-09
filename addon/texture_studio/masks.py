@@ -8,6 +8,8 @@ from .materials import MASK_PREVIEW
 OWNER = "texture_studio_mask_owner"
 ROLE = "texture_studio_mask_role"
 SOURCE = "texture_studio_mask_source"
+STABLE_ROUTES = "texture_studio_stable_mask_routes"
+PREVIEW_GATE = "Mask Preview Active"
 PREVIEW_SOCKET = "Texture Studio Mask Preview"
 SLOTS = ("A", "B")
 COMBINATIONS = (
@@ -53,37 +55,47 @@ def combination_node(mask):
     return _nodes(mask)["Combine"]
 
 
-def _route_sources(mask, nodes):
-    tree = mask.node_tree
-    links = tree.links
-    active = []
-    for slot in SLOTS:
-        mode = source_type(mask, slot)
-        sockets = nodes[f"Switch {slot}"].inputs
-        inverse = nodes[f"Invert {slot}"].inputs[1]
-        if mode == 'NONE':
-            for socket in (sockets["A"], inverse):
-                if socket.is_linked:
-                    links.remove(socket.links[0])
-            continue
-        source = (nodes[f"Noise {slot}"].outputs["Fac"] if mode == 'NOISE'
-                  else nodes[f"Luminance {slot}"].outputs[0])
-        links.new(source, sockets["A"])
-        links.new(source, inverse)
-        active.append(nodes[f"Switch {slot}"].outputs["Result"])
+def _connect(tree, origin, target):
+    if not target.is_linked or target.links[0].from_socket != origin:
+        tree.links.new(origin, target)
 
+
+def _mix(tree, label, x, y, factor, a, b):
+    node = _new(tree, 'ShaderNodeMix', label, x, y)
+    node.data_type = 'FLOAT'
+    for value, name in ((factor, "Factor"), (a, "A"), (b, "B")):
+        tree.links.new(value, node.inputs[name])
+    return node.outputs["Result"]
+
+
+def optimize_routes(mask):
+    tree = mask.node_tree
+    if tree.get(STABLE_ROUTES):
+        return False
+    nodes = _nodes(mask)
+    switches = {slot: nodes[f"Switch {slot}"].outputs["Result"] for slot in SLOTS}
     operation = nodes["Combine"]
-    for socket in operation.inputs[:2]:
-        if socket.is_linked:
-            links.remove(socket.links[0])
-    if len(active) == 2:
-        for index, output in enumerate(active):
-            links.new(output, operation.inputs[index])
-        result = operation.outputs[0]
-    else:
-        result = active[0] if active else nodes["White"].outputs[0]
-    links.new(result, nodes["Outputs"].inputs["Mask"])
-    links.new(result, nodes["Weight"].inputs[0])
+    output = nodes["Outputs"].inputs["Mask"]
+    weight = nodes["Weight"].inputs[0]
+    white = nodes["White"].outputs[0]
+    legacy_outputs = (white, *switches.values(), operation.outputs[0])
+    if any(socket.is_linked and socket.links[0].from_socket not in legacy_outputs for socket in (output, weight)):
+        return False
+    gates = {}
+    for slot in SLOTS:
+        gate = _new(tree, 'ShaderNodeValue', f"Use {slot}", -180, -920 if slot == "A" else -1070)
+        gate.outputs[0].default_value = float(source_type(mask, slot) != 'NONE')
+        gates[slot] = gate.outputs[0]
+        _connect(tree, switches[slot], operation.inputs[SLOTS.index(slot)])
+    without_b = _mix(tree, "A or White", 230, -290, gates["A"], white, switches["A"])
+    with_b = _mix(tree, "B or Combined", 230, -90, gates["A"], switches["B"], operation.outputs[0])
+    result = _mix(tree, "Mask Coverage", 440, -130, gates["B"], without_b, with_b)
+    tree.links.new(result, output)
+    tree.links.new(result, weight)
+    nodes["Outputs"].location.x = 850
+    nodes["Weight"].location.x = 650
+    tree[STABLE_ROUTES] = True
+    return True
 
 
 def _make_mask():
@@ -153,8 +165,18 @@ def set_source(mask, slot, mode):
     nodes = _nodes(mask)
     if mode == 'IMAGE' and nodes[f"Image {slot}"].image is None:
         raise ValueError("Load a mask image first.")
+    if source_type(mask, slot) == mode:
+        return
+    if not mask.node_tree.get(STABLE_ROUTES) and not optimize_routes(mask):
+        raise ValueError("The mask output has an external connection.")
+    nodes = _nodes(mask)
+    if mode != 'NONE':
+        origin = (nodes[f"Noise {slot}"].outputs["Fac"] if mode == 'NOISE'
+                  else nodes[f"Luminance {slot}"].outputs[0])
+        _connect(mask.node_tree, origin, nodes[f"Switch {slot}"].inputs["A"])
+        _connect(mask.node_tree, origin, nodes[f"Invert {slot}"].inputs[1])
+    nodes[f"Use {slot}"].outputs[0].default_value = float(mode != 'NONE')
     mask.node_tree[f"{SOURCE}_{slot}"] = mode
-    _route_sources(mask, nodes)
 
 
 def load_image(mask, slot, filepath):
@@ -195,49 +217,73 @@ def remove(material, layer, mask):
     layer.id_data.nodes.remove(mask)
 
 
-def preview_owner(material):
+def _preview_router(material):
     tree = material.node_tree
     output = tree.get_output_node('ALL')
     if output and output.inputs["Surface"].is_linked:
         node = output.inputs["Surface"].links[0].from_node
-        if node.type == 'MIX_SHADER':
-            return node.get(MASK_PREVIEW)
+        if node.type == 'MIX_SHADER' and node.get(MASK_PREVIEW):
+            return node
     return None
 
 
+def preview_owner(material):
+    router = _preview_router(material)
+    if router is None:
+        return None
+    factor = router.inputs[0]
+    if factor.is_linked:
+        gate = factor.links[0].from_node
+        if gate.get(ROLE) != PREVIEW_GATE or gate.type != 'VALUE':
+            return router[MASK_PREVIEW]
+        value = gate.outputs[0].default_value
+    else:
+        value = factor.default_value
+    return router[MASK_PREVIEW] if value > 0.5 else None
+
+
+def _set_preview(material, router, value):
+    factor = router.inputs[0]
+    if factor.is_linked:
+        gate = factor.links[0].from_node
+        if gate.get(ROLE) != PREVIEW_GATE or gate.type != 'VALUE':
+            raise ValueError("The preview switch has an external connection.")
+    else:
+        graph = material.node_tree
+        gate = _new(graph, 'ShaderNodeValue', PREVIEW_GATE, -45, -15)
+        graph.links.new(gate.outputs[0], factor)
+    if gate.outputs[0].default_value != value:
+        gate.outputs[0].default_value = value
+
+
 def show_preview(material, stack, mask):
-    clear_preview(material)
     tree = stack.node_tree
     output = next(node for node in tree.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output)
     if PREVIEW_SOCKET not in output.inputs:
         tree.interface.new_socket(PREVIEW_SOCKET, in_out='OUTPUT', socket_type='NodeSocketFloat')
-    tree.links.new(mask.outputs["Mask"], output.inputs[PREVIEW_SOCKET])
+    _connect(tree, mask.outputs["Mask"], output.inputs[PREVIEW_SOCKET])
 
     graph = material.node_tree
     surface = graph.get_output_node('ALL').inputs["Surface"]
-    original = surface.links[0].from_socket
-    emission = _new(graph, 'ShaderNodeEmission', "Mask Preview", -10, -180)
-    router = _new(graph, 'ShaderNodeMixShader', "Mask Preview Switch", 155, -40)
-    router[MASK_PREVIEW] = mask[OWNER]
-    router.inputs[0].default_value = 1.0
-    graph.links.new(stack.outputs[PREVIEW_SOCKET], emission.inputs["Color"])
-    graph.links.new(original, router.inputs[1])
-    graph.links.new(emission.outputs[0], router.inputs[2])
-    graph.links.new(router.outputs[0], surface)
+    router = _preview_router(material)
+    if router is None:
+        original = surface.links[0].from_socket
+        emission = _new(graph, 'ShaderNodeEmission', "Mask Preview", -10, -180)
+        router = _new(graph, 'ShaderNodeMixShader', "Mask Preview Switch", 155, -40)
+        router[MASK_PREVIEW] = mask[OWNER]
+        graph.links.new(stack.outputs[PREVIEW_SOCKET], emission.inputs["Color"])
+        graph.links.new(original, router.inputs[1])
+        graph.links.new(emission.outputs[0], router.inputs[2])
+        graph.links.new(router.outputs[0], surface)
+    _set_preview(material, router, 1.0)
+    if router[MASK_PREVIEW] != mask[OWNER]:
+        router[MASK_PREVIEW] = mask[OWNER]
 
 
 def clear_preview(material):
-    if not preview_owner(material):
+    router = _preview_router(material)
+    if router is None:
         return
-    graph = material.node_tree
-    surface = graph.get_output_node('ALL').inputs["Surface"]
-    router = surface.links[0].from_node
-    original = router.inputs[1]
-    if not original.is_linked:
+    if not router.inputs[1].is_linked:
         raise ValueError("Preview wiring changed. Restore the original shader connection.")
-    source = original.links[0].from_socket
-    preview = router.inputs[2].links[0].from_node if router.inputs[2].is_linked else None
-    graph.links.new(source, surface)
-    graph.nodes.remove(router)
-    if preview is not None and preview.get(ROLE) == "Mask Preview":
-        graph.nodes.remove(preview)
+    _set_preview(material, router, 0.0)

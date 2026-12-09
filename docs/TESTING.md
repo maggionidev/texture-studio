@@ -2,7 +2,7 @@
 
 ## Etapa 05B de mesclagem, normal e bump
 
-1. [Instale ou atualize para a 0.6.0](INSTALLATION.md). Sobre uma base metálica, crie uma camada de ferrugem com Base Color e Roughness ativos. Adicione máscara.
+1. [Instale ou atualize para a 0.6.1](INSTALLATION.md). Sobre uma base metálica, crie uma camada de ferrugem com Base Color e Roughness ativos. Adicione máscara.
 2. Em **Blend Modes**, alterne **Base Color** entre **Normal**, **Multiply** e **Overlay**. Em **Roughness**, teste **Add**. Reduza a opacidade da camada e confira que as áreas escuras da máscara continuam protegidas.
 3. Ative **Normal** e escolha um RGB tangente não neutro. Compare os modos **Normal** e **Detail (RNM)** sobre uma base inclinada. Ative **Height** com valor positivo e use uma máscara com variação espacial. Espere mudanças no relevo em Material Preview.
 4. Duplique a camada e altere um modo na cópia. Confira a independência da original. Salve e reabra para verificar os valores, modos e máscara.

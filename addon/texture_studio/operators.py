@@ -235,6 +235,26 @@ class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_optimize_preview(bpy.types.Operator):
+    bl_idname = "texture_studio.optimize_preview"
+    bl_label = "Optimize Preview"
+    bl_description = "Update the selected material's layer and mask graphs for lighter viewport edits"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        try:
+            count = layers.optimize_preview(context.object.active_material)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        self.report({'INFO'}, f"Updated {count} layer and mask graphs.")
+        return {'FINISHED'}
+
+
 OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
@@ -243,4 +263,5 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_edit_mask,
     TEXTURE_STUDIO_OT_load_mask_image,
     TEXTURE_STUDIO_OT_set_layer_blend,
+    TEXTURE_STUDIO_OT_optimize_preview,
 )

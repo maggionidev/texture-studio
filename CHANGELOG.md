@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 · Correção de desempenho da 05B · 2026-12-09
+
+- Máscaras reutilizam ligações para ocultar e mostrar uma fonte já definida. A prévia da máscara também reutiliza sua rota após a primeira configuração.
+- Novas camadas constroem a composição RNM somente quando **Detail (RNM)** é selecionado.
+- **Optimize Preview** atualiza materiais da 0.6.0 preservando parâmetros, modos, IDs e aparência.
+
 ## 0.6.0 · Etapa 05B · 2026-12-09
 
 - Modos Normal, Multiply, Add, Subtract, Screen e Overlay em Base Color e Emission.

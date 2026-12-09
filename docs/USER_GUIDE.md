@@ -52,3 +52,7 @@ Selecione uma **Fill Layer**, marque os canais que deseja usar e abra **Blend Mo
 **Normal** usa o valor da camada superior sob a cobertura da máscara e da opacidade. Os outros modos calculam um resultado com o canal inferior e então aplicam essa cobertura. Por exemplo, use **Multiply** em Base Color da ferrugem e **Add** em Roughness. Onde a máscara é preta, o metal preserva a cor e o acabamento anteriores.
 
 Normais usam RGB codificado em espaço tangente OpenGL. Height é um valor escalar de relevo, e uma máscara com variação espacial fornece diferenças de altura ao Bump nativo. Ao editar o primeiro modo de uma camada antiga, a extensão atualiza o grupo dessa camada e preserva seus valores, ligações e máscara.
+
+### Atualizar a prévia de um material existente
+
+Na 0.6.1, **Optimize Preview** aparece em **Layers** quando o material ainda usa árvores da versão anterior. Clique uma vez por material. Em seguida, alterne **Off** e o tipo da mesma fonte de máscara, ou **Preview Mask** e **Return to Material**, para experimentar as rotas reutilizáveis. A primeira visualização e a adição de camadas, máscaras ou tipos diferentes de fonte ainda podem levar o Eevee a compilar o shader. [Material Preview no Blender](https://docs.blender.org/manual/en/5.2/editors/3dview/display/shading.html#material-preview)

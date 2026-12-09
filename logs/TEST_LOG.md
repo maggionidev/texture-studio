@@ -87,3 +87,14 @@
 | Interface e viewport | Metal e ferrugem mascarados, Base Color Multiply, Roughness Add, Normal Detail e Height Add | [Antes](screenshots/05b_blends/08-masked-rust.png), [modos aplicados](screenshots/05b_blends/10-channel-blends.png) e [diálogo de normal](screenshots/05b_blends/11-normal-mode-dialog.png) | Passou |
 | Sessão ativa | MCP em leitura e conferência dos arquivos de evidência | A validação não instalou nem alterou a extensão na sessão ativa | Passou |
 | Testes complementares | Escolha do novo modo por clique no diálogo, normal maps externos e Cycles GPU | Modos selecionados via operador, normais tangentes testadas com vetores de referência e Cycles executado em CPU | Não executado |
+
+## 2026-12-09 · Correção de desempenho 0.6.1
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Regressão completa | `scripts/build.py` e `scripts/test.py` em perfis Blender descartáveis | Três unitários, PBR, camadas, grupos, máscaras, mesclagem, RNM, bump e persistência passaram | Passou |
+| Estabilidade da topologia | Alternar fonte Off e Noise e entrar, sair e retornar à prévia. Comparar referências nativas de nós e ligações e amostras do render | Ocultar e reativar fonte mantiveram as referências. Sair e retornar à prévia após a configuração mantiveram as ligações e o resultado esperado. Add Fill Layer preservou ligações alheias | Passou |
+| Comparação local em Eevee | `verify_preview_performance.py --benchmark`, quatro camadas, 32 × 32, uma amostra, versões em sequência. Inclui edição, render e leitura dos pixels | 0.6.0 → 0.6.1 em segundos: ocultar fonte 4,4435 → 1,8590; adicionar camada 5,0832 → 2,3279; adicionar máscara 6,5514 → 2,7921. Medição diagnóstica com possível efeito de cache e sem duração direta do quadro branco | Passou |
+| Migração do cubo | Cópia temporária da cena de teste via MCP. Aplicar Optimize Preview em perfil isolado, comparar UUIDs, modos e cinco pixels em Eevee | Quatro definições de camada e quatro máscaras atualizadas. Diferença máxima das amostras igual a zero. A sessão ativa continuou sem salvar | Passou |
+| Verificação gráfica | Anexar a cópia do cubo a uma instância separada, usar Optimize Preview, alternar a fonte B quatro vezes, entrar e sair da prévia | Material preservado. As ligações permaneceram entre alternâncias. [Antes](screenshots/05b_preview_performance/01-before-optimization.png), [cubo otimizado](screenshots/05b_preview_performance/02-optimized-cube.png) e [máscara](screenshots/05b_preview_performance/03-mask-preview.png) | Passou |
+| Testes complementares | Temporização da tela durante a compilação em Material Preview e comparação em outros drivers | O teste de tempo mede Eevee em segundo plano. A cena ativa permaneceu fora das operações de teste | Não executado |

@@ -5,6 +5,9 @@ MODE = "texture_studio_blend_mode"
 SCALAR = "texture_studio_scalar_blend"
 CLAMP = "texture_studio_scalar_clamp"
 DEFAULT_TEMPLATE = "texture_studio_default_fill"
+LAZY_NORMAL = "texture_studio_lazy_normal"
+DETAIL_VECTOR = "texture_studio_detail_vector"
+RNM_VECTOR = "texture_studio_rnm_vector"
 
 NORMAL = ('MIX', "Normal", "Mix the upper channel with the channel underneath")
 SCALAR_MODES = (
@@ -74,6 +77,23 @@ def _unit(tree, frame, value):
     return _vector(tree, frame, 'NORMALIZE', safe)
 
 
+def _reorient(tree, frame, base, detail):
+    # RNM: normalize(t * dot(t, u) - u * t.z). The equivalent scaled form
+    # avoids dividing by t.z. See Barré-Brisebois and Hill, Blending in Detail.
+    t = _vector(tree, frame, 'ADD', base, (0, 0, 1))
+    u = _vector(tree, frame, 'MULTIPLY', detail, (-1, -1, 1))
+    xyz = tree.nodes.new('ShaderNodeSeparateXYZ')
+    xyz.parent = frame
+    xyz.location = (585, -850)
+    tree.links.new(t, xyz.inputs[0])
+    rotated = _vector(tree, frame, 'SUBTRACT',
+                      _vector(tree, frame, 'SCALE', t, _vector(tree, frame, 'DOT_PRODUCT', t, u)),
+                      _vector(tree, frame, 'SCALE', u, xyz.outputs["Z"]))
+    result = _unit(tree, frame, rotated)
+    result.node[RNM_VECTOR] = True
+    return result
+
+
 def _normal_mixer(tree, base_color, detail_color, weight, output, location):
     frame = tree.nodes.new('NodeFrame')
     frame.label = "Texture Studio · Tangent Normal"
@@ -85,43 +105,55 @@ def _normal_mixer(tree, base_color, detail_color, weight, output, location):
 
     base = decode(base_color)
     detail = decode(detail_color)
-
-    # RNM: normalize(t * dot(t, u) - u * t.z). The equivalent scaled form
-    # avoids dividing by t.z. See Barré-Brisebois and Hill, Blending in Detail.
-    t = _vector(tree, frame, 'ADD', base, (0, 0, 1))
-    u = _vector(tree, frame, 'MULTIPLY', detail, (-1, -1, 1))
-    xyz = tree.nodes.new('ShaderNodeSeparateXYZ')
-    xyz.parent = frame
-    xyz.location = (195, -1190)
-    tree.links.new(t, xyz.inputs[0])
-    rotated = _vector(tree, frame, 'SUBTRACT',
-                      _vector(tree, frame, 'SCALE', t, _vector(tree, frame, 'DOT_PRODUCT', t, u)),
-                      _vector(tree, frame, 'SCALE', u, xyz.outputs["Z"]))
-    rnm = _unit(tree, frame, rotated)
-
-    choice = tree.nodes.new('ShaderNodeMix')
-    choice.data_type = 'VECTOR'
-    choice.parent = frame
-    choice.location = (390, -1200)
-    choice[CHANNEL] = "Normal"
-    choice[MODE] = 'MIX'
-    slots = _enabled_inputs(choice)
-    slots["Factor"].default_value = 0.0
-    tree.links.new(detail, slots["A"])
-    tree.links.new(rnm, slots["B"])
-
+    detail.node[DETAIL_VECTOR] = True
     mix = tree.nodes.new('ShaderNodeMix')
     mix.data_type = 'VECTOR'
     mix.parent = frame
-    mix.location = (585, -1200)
+    mix.location = (390, 0)
+    mix[CHANNEL] = "Normal"
+    mix[MODE] = 'MIX'
     slots = _enabled_inputs(mix)
     tree.links.new(weight, slots["Factor"])
     tree.links.new(base, slots["A"])
-    tree.links.new(next(socket for socket in choice.outputs if socket.enabled), slots["B"])
+    tree.links.new(detail, slots["B"])
     normal = _unit(tree, frame, next(socket for socket in mix.outputs if socket.enabled))
     packed = _vector(tree, frame, 'ADD', _vector(tree, frame, 'SCALE', normal, 0.5), (0.5, 0.5, 0.5))
     tree.links.new(packed, output)
     del frame["layout_index"]
+    tree[LAZY_NORMAL] = True
+
+
+def slim_template(tree):
+    """Bypass the 0.6.0 normal selector when its original sockets are intact."""
+    if tree.get(LAZY_NORMAL):
+        return False
+    choice = _mixer(tree, "Normal")
+    if choice is None or choice.type != 'MIX' or choice.data_type != 'VECTOR' or choice.mute:
+        return False
+    source = _enabled_inputs(choice)
+    selected = choice.get(MODE, 'MIX')
+    factor = source["Factor"]
+    if (selected not in {'MIX', 'DETAIL'} or factor.is_linked
+            or factor.default_value != float(selected == 'DETAIL')):
+        return False
+    outgoing = next(socket for socket in choice.outputs if socket.enabled).links
+    if len(outgoing) != 1 or not source["A"].is_linked or not source["B"].is_linked:
+        return False
+    target = outgoing[0].to_socket
+    mix = target.node
+    if mix.type != 'MIX' or mix.data_type != 'VECTOR' or target.name != "B" or mix.parent != choice.parent:
+        return False
+    detail, rnm = (source[name].links[0].from_socket for name in ("A", "B"))
+    if any(socket.node.type != 'VECT_MATH' or socket.node.parent != choice.parent for socket in (detail, rnm)):
+        return False
+    detail.node[DETAIL_VECTOR] = True
+    rnm.node[RNM_VECTOR] = True
+    tree.links.new(rnm if selected == 'DETAIL' else detail, target)
+    mix[CHANNEL] = "Normal"
+    mix[MODE] = selected
+    tree.nodes.remove(choice)
+    tree[LAZY_NORMAL] = True
+    return True
 
 
 def prepare(tree, channels):
@@ -158,7 +190,24 @@ def apply_mode(tree, channel, selected, maximum):
     if mixer is None:
         raise ValueError("The Fill blend nodes changed.")
     if channel == "Normal":
-        _enabled_inputs(mixer)["Factor"].default_value = float(selected == 'DETAIL')
+        inputs = _enabled_inputs(mixer)
+        if not tree.get(LAZY_NORMAL):
+            inputs["Factor"].default_value = float(selected == 'DETAIL')
+        else:
+            detail = next((node for node in tree.nodes if node.get(DETAIL_VECTOR)), None)
+            rnm = next((node for node in tree.nodes if node.get(RNM_VECTOR)), None)
+            if detail is None or not inputs["A"].is_linked or not inputs["B"].is_linked:
+                raise ValueError("The tangent normal inputs changed.")
+            if inputs["B"].links[0].from_node not in (detail, rnm):
+                raise ValueError("The tangent normal input has an external connection.")
+            if selected == 'DETAIL' and rnm is None:
+                frame = mixer.parent
+                frame["layout_index"] = sum(node.parent == frame for node in tree.nodes)
+                result = _reorient(tree, frame, inputs["A"].links[0].from_socket, detail.outputs["Vector"])
+                del frame["layout_index"]
+            else:
+                result = (rnm if selected == 'DETAIL' else detail).outputs["Vector"]
+            tree.links.new(result, inputs["B"])
     elif maximum is None:
         mixer.blend_type = selected
     else:

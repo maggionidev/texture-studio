@@ -37,7 +37,7 @@ def _socket(interface, channel, name, direction):
 def _fill_template():
     template = next((group for group in bpy.data.node_groups
                      if group.bl_idname == 'ShaderNodeTree' and group.get(TEMPLATE_KEY) == FILL_SCHEMA
-                     and group.get(blends.DEFAULT_TEMPLATE)), None)
+                     and group.get(blends.DEFAULT_TEMPLATE) and group.get(blends.LAZY_NORMAL)), None)
     if template is not None:
         return template
 
@@ -177,13 +177,19 @@ def _tree_links(tree):
 def _sync(tree, order):
     links = _tree_links(tree)
     for index, node in enumerate(order):
-        node[LAYER_ORDER] = index
-        node.location = (index * 260, -180 if parent_id(node) else 0)
+        if node.get(LAYER_ORDER) != index:
+            node[LAYER_ORDER] = index
+        location = (index * 260, -180 if parent_id(node) else 0)
+        if tuple(node.location) != location:
+            node.location = location
     for source, target in _connections(tree, order):
         previous = links.get(target)
         if previous is None or previous.from_socket != source:
             tree.links.new(source, target)
-    _stack_output(tree).location = (len(order) * 260, 0)
+    output = _stack_output(tree)
+    location = (len(order) * 260, 0)
+    if tuple(output.location) != location:
+        output.location = location
 
 
 def inspect(material):
@@ -339,6 +345,42 @@ def set_blend(material, channel, selected):
     except Exception:
         bpy.data.node_groups.remove(variant)
         raise
+
+
+def needs_preview_optimization(tree):
+    for node in ordered(tree):
+        if node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA and not node.node_tree.get(blends.LAZY_NORMAL):
+            return True
+        mask = masks.attached(node, node[LAYER_ID])
+        if mask is not None and not mask.node_tree.get(masks.STABLE_ROUTES):
+            return True
+    return False
+
+
+def optimize_preview(material):
+    _, stack, conflict = inspect(material)
+    if conflict or stack is None:
+        raise ValueError(conflict or "This material has no layer stack.")
+    replacements = {}
+    count = 0
+    for node in ordered(stack.node_tree):
+        current = node.node_tree
+        if current.get(TEMPLATE_KEY) == FILL_SCHEMA and not current.get(blends.LAZY_NORMAL):
+            if current not in replacements:
+                candidate = current.copy()
+                if blends.slim_template(candidate):
+                    replacements[current] = candidate
+                else:
+                    bpy.data.node_groups.remove(candidate)
+                    replacements[current] = None
+            replacement = replacements[current]
+            if replacement is not None:
+                _rebind_fill(node, replacement)
+                count += 1
+        mask = masks.attached(node, node[LAYER_ID])
+        if mask is not None and masks.owns_opacity(mask, node.inputs["Opacity"]):
+            count += int(masks.optimize_routes(mask))
+    return count
 
 
 def _clone_node(tree, original, label, parent=""):

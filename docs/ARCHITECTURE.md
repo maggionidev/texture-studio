@@ -44,6 +44,14 @@ A definição Fill padrão é compartilhada. A primeira escolha de um modo espec
 
 Referências [Mix Node do Blender 5.3](https://docs.blender.org/manual/en/5.3/modeling/geometry_nodes/utilities/math/mix.html) e [Blending in Detail](https://blog.selfshadow.com/publications/blending-in-detail/).
 
+## Prévia da versão 0.6.1
+
+Valores nativos de shader controlam a participação de cada fonte. Uma fonte desligada mantém a ligação anterior e pode ser reativada com a mesma topologia. A rota da máscara isolada permanece instalada após o primeiro uso, e um valor alterna a saída entre a prévia e o material composto. Trocar o tipo de fonte ou criar uma camada altera o grafo usado pelo Eevee.
+
+Novas árvores montam o ramo RNM ao selecionar Detail. Em árvores da 0.6.0 com a fiação original, **Optimize Preview** liga diretamente o ramo apropriado da normal e estabiliza as rotas de máscara. Grupos usados por outros materiais recebem cópia quando o material selecionado muda de definição.
+
+Referência [Shader Value no código do Blender](https://projects.blender.org/blender/blender/src/branch/main/source/blender/nodes/shader/nodes/node_shader_value.cc).
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |
