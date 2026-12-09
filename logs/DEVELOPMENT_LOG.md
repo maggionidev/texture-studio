@@ -39,3 +39,10 @@
 - **Validação.** O build validou manifesto e ZIP. O teste incluiu atualização de um `.blend` da 0.3.0, regressões da 04A, composição e render dos grupos, cópia, persistência e interface em instância separada. Os resultados estão em [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** `dist/texture_studio-0.4.0.zip`. SHA-256 `31f4ca8385694dc216c4dd9d1d3f3d0ad4b049525e2791c9e758271af2ebd004`. Commit de implementação `3d2f7fca21be9dbb6704a161957a5161973b5aac`. Estado **AGUARDANDO APROVAÇÃO**.
 - **Aprovação humana.** O usuário autorizou a próxima etapa após a entrega da 04B. O roadmap e o log de aprovações registram a etapa 04 como aprovada.
+
+## 2026-12-09 · Etapa 05A
+
+- **Início.** Conferidos Git, regras, logs, roadmap e `prompts/05_mascaras.txt`. O commit `6bd1134` registra a aprovação da etapa 04. O trabalho foi dividido em máscaras (05A) e mesclagem por canal, normal e bump (05B).
+- **Implementação.** `masks.py` mantém duas fontes por grupo nativo, com inversão, composição e controle de opacidade. Operadores de máscara e de carregamento ficam na aba Layers. A pilha preserva as máscaras na duplicação e na cópia. Preview Mask e Return to Material alternam a saída entre máscara e material composto.
+- **Validação.** Build oficial, regressão da fundação ao sistema de camadas, atualização de um `.blend` 0.4.0, renders de máscara e persistência de imagens empacotadas. O fluxo gráfico em instância isolada registrou metal e ferrugem e a visualização em cinza. Consulte [TEST_LOG.md](TEST_LOG.md).
+- **Entrega.** `dist/texture_studio-0.5.0.zip`. Estado **AGUARDANDO APROVAÇÃO**.

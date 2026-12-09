@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import bpy
+from bpy_extras.io_utils import ImportHelper
 
-from . import layers, materials
+from . import layers, masks, materials
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -108,9 +109,101 @@ class TEXTURE_STUDIO_OT_copy_layer_to_material(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def _mask_context(context):
+    material = context.object.active_material
+    _, stack, conflict = layers.inspect(material)
+    layer = layers.active(material, stack.node_tree) if stack is not None else None
+    if conflict or layer is None:
+        raise ValueError(conflict or "Select a layer or group first.")
+    mask = masks.attached(layer, layer[layers.LAYER_ID])
+    if mask is not None and not masks.owns_opacity(mask, layer.inputs["Opacity"]):
+        raise ValueError("Mask wiring changed.")
+    return material, stack, layer, mask
+
+
+class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
+    bl_idname = "texture_studio.edit_mask"
+    bl_label = "Edit Mask"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    action: bpy.props.EnumProperty(items=[
+        ('ADD', "Add Mask", "Add a noise mask to the selected layer or group"),
+        ('REMOVE', "Remove Mask", "Remove the mask and restore the layer's opacity control"),
+        ('SOURCE', "Mask Source", "Change the mask source"),
+        ('COMBINE', "Combine Masks", "Change how masks A and B are combined"),
+        ('PREVIEW', "Preview Mask", "Show the selected mask in grayscale on this material"),
+        ('RETURN', "Return to Material", "Turn off the isolated mask preview"),
+    ])
+    slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
+    source: bpy.props.EnumProperty(items=[
+        ('NONE', "Off", "Disable this source"),
+        ('NOISE', "Noise", "Use Blender's Noise Texture"),
+        ('IMAGE', "Image", "Use the loaded image with the mesh UVs"),
+    ])
+    operation: bpy.props.EnumProperty(items=masks.COMBINATIONS)
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        try:
+            material = context.object.active_material
+            if self.action == 'RETURN':
+                masks.clear_preview(material)
+            else:
+                material, stack, layer, mask = _mask_context(context)
+                if self.action == 'ADD':
+                    masks.add(layer, layer[layers.LAYER_ID])
+                elif mask is None:
+                    raise ValueError("Add a mask to this layer first.")
+                elif self.action == 'REMOVE':
+                    masks.remove(material, layer, mask)
+                elif self.action == 'SOURCE':
+                    masks.set_source(mask, self.slot, self.source)
+                elif self.action == 'COMBINE':
+                    masks.combination_node(mask).operation = self.operation
+                elif self.action == 'PREVIEW':
+                    masks.show_preview(material, stack, mask)
+        except (ValueError, RuntimeError, OSError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_load_mask_image(bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.load_mask_image"
+    bl_label = "Load Mask Image"
+    bl_description = "Load and pack an image as non-color mask data"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    filter_glob: bpy.props.StringProperty(
+        default="*.png;*.jpg;*.jpeg;*.tga;*.tiff;*.tif;*.exr;*.bmp;*.webp",
+        options={'HIDDEN'},
+    )
+    slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        try:
+            _, _, _, mask = _mask_context(context)
+            if mask is None:
+                raise ValueError("Add a mask to this layer first.")
+            masks.load_image(mask, self.slot, bpy.path.abspath(self.filepath))
+        except (ValueError, RuntimeError, OSError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
     TEXTURE_STUDIO_OT_edit_layers,
     TEXTURE_STUDIO_OT_copy_layer_to_material,
+    TEXTURE_STUDIO_OT_edit_mask,
+    TEXTURE_STUDIO_OT_load_mask_image,
 )

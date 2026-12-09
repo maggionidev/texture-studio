@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import materials
+from . import masks, materials
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -277,6 +277,7 @@ def _settings(node):
 
 def _clone_node(tree, original, label, parent=""):
     node = _add_node(tree, original.node_tree, label)
+    mask = masks.attached(original, original[LAYER_ID])
     if parent:
         node[LAYER_PARENT] = parent
     if is_group(original):
@@ -284,8 +285,10 @@ def _clone_node(tree, original, label, parent=""):
     for source in _settings(original):
         target = node.inputs[source.name]
         target.default_value = source.default_value
-        if source.is_linked:
+        if source.is_linked and not masks.owns_opacity(mask, source):
             tree.links.new(source.links[0].from_socket, target)
+    if masks.owns_opacity(mask, original.inputs["Opacity"]):
+        masks.clone(mask, node, node[LAYER_ID])
     return node
 
 
@@ -312,8 +315,11 @@ def copy_to_material(source_material, target_material):
         raise ValueError("Select a layer or group to copy.")
     source_children = _hierarchy(ordered(source_tree))
     branch = [source, *source_children.get(source[LAYER_ID], ())]
-    if any(socket.is_linked for node in branch for socket in _settings(node)):
-        raise ValueError("Copy requires layers with unlinked settings.")
+    for node in branch:
+        mask = masks.attached(node, node[LAYER_ID])
+        if (any(socket.is_linked and not masks.owns_opacity(mask, socket) for socket in _settings(node))
+                or (mask and any(socket.is_linked for socket in mask.inputs))):
+            raise ValueError("Copy requires layers with unlinked settings.")
 
     shader, target_stack, conflict = inspect(target_material)
     if conflict:
@@ -375,6 +381,11 @@ def edit(material, action, destination=""):
             node = _clone_branch(tree, node, children, children, f"{node.label} Copy", parent)
             entries.insert(index + 1, node)
         elif action == 'REMOVE':
+            mask = masks.attached(node, node[LAYER_ID])
+            if mask is not None:
+                if not masks.owns_opacity(mask, node.inputs["Opacity"]):
+                    raise ValueError("Mask wiring changed.")
+                masks.remove(material, node, mask)
             entries.pop(index)
             if is_group(node):
                 former_members = children.pop(node[LAYER_ID], [])

@@ -26,6 +26,14 @@ Os nós Fill registram o UUID do grupo pai quando agrupados. Camadas com dados d
 
 A cópia usa novas instâncias de nós com UUIDs próprios e recria os vínculos de hierarquia. As instâncias reutilizam a definição nativa do grupo Fill e guardam seus valores nos respectivos sockets. A cópia acrescenta as instâncias ao topo e preserva os nós existentes no destino. Configurações do ramo ligadas manualmente a outros nós requerem uma avaliação de dependências e são sinalizadas antes de alterar o destino.
 
+## Máscaras da versão 0.5.0
+
+`masks.py` insere um grupo auxiliar ligado à opacidade da camada. O nó refere-se ao UUID da camada e multiplica a opacidade pela máscara combinada. Com duas fontes, cada fonte passa pela própria inversão. A saída combinada permanece no intervalo de preto a branco. A máscara afeta a contribuição do conjunto de canais já escolhido pela camada, incluindo valores escalares como Roughness.
+
+Os nós de imagem usam UV e arquivos empacotados como Non-Color. O ruído usa coordenadas Generated. Duplicação e cópia criam grupos de máscara independentes e reutilizam somente a referência ao arquivo de imagem empacotado. A visualização isolada insere uma rota nativa de emissão em cinza que **Return to Material** remove.
+
+Referências [Noise Texture](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/noise.html) e [Image Texture](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/image.html).
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

@@ -62,3 +62,15 @@
 | Interface e viewport | Inspecionar a lista, grupo selecionado, diálogo de cópia e materiais antes e depois | [Pilha plana](screenshots/04b_layer_groups/04-fill-layers.png), [grupo na esfera](screenshots/04b_layer_groups/05-grouped-layers.png), [diálogo](screenshots/04b_layer_groups/05-target-dialog.png) e [grupo copiado no cubo](screenshots/04b_layer_groups/06-copied-group.png) | Passou |
 | Sessão ativa por MCP | Consulta somente de leitura da cena ativa e dos cabeçalhos PNG | Cena com um cubo em Eevee. Instalação e operações de teste ocorreram em instância separada | Passou |
 | Testes complementares | Seleção do destino por clique na lista do diálogo e render em Cycles GPU | A operação de cópia foi exercitada com destino informado via API | Não executado |
+
+## 2026-12-09 · Etapa 05A · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Build e regressões | `scripts/build.py` e `scripts/test.py` em perfis separados | Manifesto e ZIP válidos, testes unitários e integração de fundação, materiais, camadas e grupos passaram | Passou |
+| Atualização | Criar grupo com camada em 0.4.0, salvar, instalar 0.5.0 e reabrir | Camada, UUID, pai e opacidade preservados. Adição de máscara e retorno do preview disponíveis. `MASK_UPGRADE_0_4_TO_0_5_OK` | Passou |
+| Imagem, ruído e máscara combinada | Render em Eevee com máscara UV bipartida, cinza uniforme e ruído. Medir cores e cinza com inversão e cada combinação | Áreas preservadas e cobertas, inversão, variação do ruído e Multiply, Add, Subtract e Maximum conferidos por amostras | Passou |
+| Cópia, remoção e persistência | Copiar camada mascarada, editar e remover a cópia. Salvar, remover as imagens externas de teste e reabrir. Renderizar em Cycles CPU com a extensão desativada | Grupos de máscara independentes, opacidade recuperada, imagem empacotada e resultado nativo preservados. Um datablock de imagem preexistente conservou sua configuração de cor | Passou |
+| Interface e aparência | Ver metal e ferrugem com máscara de ruído e alternar Preview Mask / Return to Material em cena isolada | [Ferrugem sem máscara](screenshots/05a_masks/07-unmasked-rust.png), [material mascarado](screenshots/05a_masks/08-masked-rust.png) e [máscara isolada](screenshots/05a_masks/09-isolated-mask.png) | Passou |
+| Sessão ativa e evidências | Consulta somente de leitura por MCP | Blender 5.3.0, cena em Eevee, evidências em PNG verificadas pelo cabeçalho | Passou |
+| Testes complementares | Interação de clique no seletor nativo de arquivos, outros formatos além de PNG e render em Cycles GPU | Testes usaram a ação de carregamento via API e imagens PNG temporárias | Não executado |

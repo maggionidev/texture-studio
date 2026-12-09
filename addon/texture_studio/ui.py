@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import layers, materials
+from . import layers, masks, materials
 
 
 class TextureStudioSection:
@@ -74,6 +74,60 @@ def _draw_base(layout, node):
             channels.prop(socket, "default_value", text=display, slider=maximum == 1.0)
 
 
+class TEXTURE_STUDIO_MT_mask_combination(bpy.types.Menu):
+    bl_label = "Combine Masks"
+
+    def draw(self, context):
+        for operation, label, _ in masks.COMBINATIONS:
+            action = self.layout.operator("texture_studio.edit_mask", text=label)
+            action.action = 'COMBINE'
+            action.operation = operation
+
+
+def _draw_masks(layout, material, node, mask):
+    header, body = layout.panel("texture_studio_masks", default_closed=False)
+    header.label(text="Masks")
+    if body is None:
+        return
+    if mask is None:
+        if node.inputs["Opacity"].is_linked:
+            body.label(text="Opacity is linked.", icon='LINKED')
+        else:
+            body.operator("texture_studio.edit_mask", text="Add Mask", icon='MOD_MASK').action = 'ADD'
+        return
+    if not masks.owns_opacity(mask, node.inputs["Opacity"]):
+        body.label(text="Mask wiring changed.", icon='ERROR')
+        return
+    for slot in masks.SLOTS:
+        column = body.column(align=True)
+        noise, image = masks.source_nodes(mask, slot)
+        mode = masks.source_type(mask, slot)
+        row = column.row(align=True)
+        row.label(text=slot)
+        for source, title in (('NONE', "Off"), ('NOISE', "Noise"), ('IMAGE', "Image")):
+            option = row.row(align=True)
+            option.enabled = source != 'IMAGE' or image.image is not None
+            operator = option.operator("texture_studio.edit_mask", text=title, depress=source == mode)
+            operator.action, operator.slot, operator.source = 'SOURCE', slot, source
+        column.operator("texture_studio.load_mask_image", text="Load Image", icon='FILE_IMAGE').slot = slot
+        if mode == 'NOISE':
+            column.prop(noise.inputs["Scale"], "default_value", text="Scale")
+        elif mode == 'IMAGE':
+            column.label(text=image.image.name, icon='IMAGE_DATA')
+        if mode != 'NONE':
+            column.prop(mask.inputs[f"Invert {slot}"], "default_value", text="Invert")
+    if all(masks.source_type(mask, slot) != 'NONE' for slot in masks.SLOTS):
+        current = masks.combination_node(mask).operation
+        row = body.row(align=True)
+        row.label(text="Combine")
+        label = next((name for mode, name, _ in masks.COMBINATIONS if mode == current), current)
+        row.menu("TEXTURE_STUDIO_MT_mask_combination", text=label)
+    row = body.row(align=True)
+    if masks.preview_owner(material) != node[layers.LAYER_ID]:
+        row.operator("texture_studio.edit_mask", text="Preview Mask", icon='HIDE_OFF').action = 'PREVIEW'
+    row.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
+
+
 def _draw_stack(layout, material, stack):
     tree = stack.node_tree
     node = layers.active(material, tree)
@@ -102,20 +156,23 @@ def _draw_stack(layout, material, stack):
         actions.operator("texture_studio.copy_layer_to_material")
         if not layers.is_group(node) and any(layers.is_group(entry) for entry in layers.ordered(tree)):
             actions.menu("TEXTURE_STUDIO_MT_move_to_group", text="", icon='FILE_FOLDER')
-        layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
-        if layers.is_group(node):
-            return
-        for name in layers.CHANNEL_NAMES:
-            channel = layout.row(align=True)
-            enabled = node.inputs[f"Use {name}"]
-            channel.prop(enabled, "default_value", text="Strength" if name == "Emission Strength" else name)
-            value = channel.row()
-            value.enabled = enabled.default_value
-            socket = node.inputs[name]
-            if socket.is_linked:
-                value.label(text="Linked", icon='LINKED')
-            else:
-                value.prop(socket, "default_value", text="")
+        mask = masks.attached(node, node[layers.LAYER_ID])
+        opacity = mask.inputs["Opacity"] if masks.owns_opacity(mask, node.inputs["Opacity"]) else node.inputs["Opacity"]
+        if not opacity.is_linked:
+            layout.prop(opacity, "default_value", text="Opacity", slider=True)
+        _draw_masks(layout, material, node, mask)
+        if not layers.is_group(node):
+            for name in layers.CHANNEL_NAMES:
+                channel = layout.row(align=True)
+                enabled = node.inputs[f"Use {name}"]
+                channel.prop(enabled, "default_value", text="Strength" if name == "Emission Strength" else name)
+                value = channel.row()
+                value.enabled = enabled.default_value
+                socket = node.inputs[name]
+                if socket.is_linked:
+                    value.label(text="Linked", icon='LINKED')
+                else:
+                    value.prop(socket, "default_value", text="")
 
 
 class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
@@ -135,6 +192,8 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
             return
 
         layout.label(text=material.name, icon='MATERIAL')
+        if masks.preview_owner(material):
+            layout.operator("texture_studio.edit_mask", text="Return to Material", icon='LOOP_BACK').action = 'RETURN'
         shader, stack, conflict = layers.inspect(material)
         if conflict:
             layout.label(text=conflict, icon='ERROR')
@@ -182,4 +241,9 @@ PANELS = (
     TEXTURE_STUDIO_PT_bake,
 )
 
-CLASSES = (TEXTURE_STUDIO_UL_fill_layers, TEXTURE_STUDIO_MT_move_to_group, *PANELS)
+CLASSES = (
+    TEXTURE_STUDIO_UL_fill_layers,
+    TEXTURE_STUDIO_MT_move_to_group,
+    TEXTURE_STUDIO_MT_mask_combination,
+    *PANELS,
+)

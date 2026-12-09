@@ -11,7 +11,7 @@ python scripts/build.py --blender 'C:\Program Files\Blender Foundation\Blender 5
 python scripts/test.py --blender 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 ```
 
-Acrescente `--screenshots logs/screenshots/04b_layer_groups` ao teste para abrir uma instância gráfica isolada e capturar a Viewport 3D. Para recarregar a interface durante desenvolvimento, importe o módulo instalado e chame `reload_ui()` antes de repetir a interação.
+Acrescente `--screenshots logs/screenshots/05a_masks` ao teste para abrir uma instância gráfica isolada e capturar a Viewport 3D. Para recarregar a interface durante desenvolvimento, importe o módulo instalado e chame `reload_ui()` antes de repetir a interação.
 
 ## Fluxo de trabalho
 

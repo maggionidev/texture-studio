@@ -1,0 +1,145 @@
+"""Render masked channels and verify image, graph, and copy persistence."""
+
+import os
+from pathlib import Path
+import struct
+import sys
+import zlib
+
+import addon_utils
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_extension import install
+from verify_layer_groups import create_group_scene
+
+
+def write_gray_png(path, values):
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+
+    header = struct.pack(">IIBBBBB", len(values), 4, 8, 0, 0, 0, 0)
+    rows = (b"\0" + bytes(values)) * 4
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+                     + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def sample_row(scene, temp, columns=(10, 22)):
+    scene.render.filepath = str(temp / "mask_sample.png")
+    assert bpy.ops.render.render(write_still=True) == {'FINISHED'}
+    image = bpy.data.images.load(scene.render.filepath, check_existing=False)
+    row = [(4 * (16 * 32 + x)) for x in columns]
+    pixels = [tuple(image.pixels[index:index + 3]) for index in row]
+    bpy.data.images.remove(image)
+    return pixels
+
+
+def assert_contrast(pixels):
+    left, right = pixels
+    assert left[2] - left[0] > 0.55, left
+    assert right[0] - right[2] > 0.45, right
+
+
+def run(package, temp):
+    extension = install(package)
+    api, masks = extension.layers, extension.masks
+    scene, cube, plane = create_group_scene()
+    material = extension.materials.create_material(plane)
+    target = extension.materials.create_material(cube)
+    bpy.context.view_layer.objects.active = plane
+    shader = extension.materials.editable_group(material)
+    shader.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    shader.inputs["Emission"].default_value = (0, 0, 0.85, 1)
+    shader.inputs["Roughness"].default_value = 0.2
+    layer = api.edit(material, 'ADD')
+    layer.label = "Rust highlights"
+    layer.inputs["Use Base Color"].default_value = False
+    layer.inputs["Use Emission"].default_value = True
+    layer.inputs["Emission"].default_value = (0.85, 0.08, 0.0, 1.0)
+    layer.inputs["Use Roughness"].default_value = True
+    layer.inputs["Roughness"].default_value = 0.8
+    assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+    mask = masks.attached(layer, layer[api.LAYER_ID])
+    assert masks.owns_opacity(mask, layer.inputs["Opacity"])
+    assert masks.source_type(mask, "A") == "NOISE"
+
+    image_a = temp / "split_mask.png"
+    image_b = temp / "quarter_mask.png"
+    write_gray_png(image_a, [0] * 8 + [255] * 8)
+    write_gray_png(image_b, [64] * 16)
+    existing = bpy.data.images.load(str(image_a))
+    old_color_space = existing.colorspace_settings.name
+    assert bpy.ops.texture_studio.load_mask_image(slot='A', filepath=str(image_a)) == {'FINISHED'}
+    image = masks.source_nodes(mask, "A")[1].image
+    assert image != existing and existing.colorspace_settings.name == old_color_space
+    assert image.colorspace_settings.name == "Non-Color" and image.packed_file
+    assert_contrast(sample_row(scene, temp))
+
+    assert bpy.ops.texture_studio.edit_mask(action='PREVIEW') == {'FINISHED'}
+    assert api.inspect(material)[2] is None and masks.preview_owner(material) == layer[api.LAYER_ID]
+    low, high = sample_row(scene, temp)
+    assert max(low) < 0.18 and min(high) > 0.85, (low, high)
+    mask.inputs["Invert A"].default_value = True
+    high, low = sample_row(scene, temp)
+    assert max(low) < 0.18 and min(high) > 0.85, (low, high)
+    mask.inputs["Invert A"].default_value = False
+    assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(image_b)) == {'FINISHED'}
+    multiply = sample_row(scene, temp)
+    assert max(multiply[0]) < 0.18 and 0.43 < multiply[1][0] < 0.62, multiply
+    assert bpy.ops.texture_studio.edit_mask(action='COMBINE', operation='ADD') == {'FINISHED'}
+    added = sample_row(scene, temp)
+    assert 0.43 < added[0][0] < 0.62 and min(added[1]) > 0.85, added
+    assert bpy.ops.texture_studio.edit_mask(action='COMBINE', operation='SUBTRACT') == {'FINISHED'}
+    difference = sample_row(scene, temp)
+    assert max(difference[0]) < 0.18 and 0.8 < difference[1][0] < 0.94, difference
+    assert bpy.ops.texture_studio.edit_mask(action='COMBINE', operation='MAXIMUM') == {'FINISHED'}
+    maximum = sample_row(scene, temp)
+    assert 0.43 < maximum[0][0] < 0.62 and min(maximum[1]) > 0.85, maximum
+
+    masks.set_source(mask, "B", 'NONE')
+    masks.set_source(mask, "A", 'NOISE')
+    noise = [pixel[0] for pixel in sample_row(scene, temp, range(8, 25))]
+    assert max(noise) - min(noise) > 0.08, noise
+    masks.set_source(mask, "A", 'IMAGE')
+    assert bpy.ops.texture_studio.edit_mask(action='RETURN') == {'FINISHED'}
+    assert not masks.preview_owner(material) and extension.materials.editable_group(material) == shader
+
+    copy = api.copy_to_material(material, target)
+    copied_mask = masks.attached(copy, copy[api.LAYER_ID])
+    assert copied_mask and copied_mask.node_tree != mask.node_tree
+    assert masks.source_nodes(copied_mask, "A")[1].image == image
+    copied_mask.inputs["Invert A"].default_value = True
+    assert not mask.inputs["Invert A"].default_value
+    copied_mask.inputs["Opacity"].default_value = 0.3125
+    masks.remove(target, copy, copied_mask)
+    assert masks.attached(copy, copy[api.LAYER_ID]) is None
+    assert copy.inputs["Opacity"].default_value == 0.3125 and not copy.inputs["Opacity"].is_linked
+    mask.inputs["Opacity"].default_value = 0.75
+    partial = sample_row(scene, temp)
+    assert partial[1][2] > 0.25 and partial[1][0] > 0.65, partial
+    mask.inputs["Opacity"].default_value = 1.0
+
+    plane_name = plane.name
+    saved = temp / "masked.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    image_a.unlink()
+    image_b.unlink()
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved), load_ui=False) == {'FINISHED'}
+    scene = bpy.context.scene
+    material = scene.objects[plane_name].active_material
+    _, stack, conflict = api.inspect(material)
+    assert not conflict
+    layer, = api.ordered(stack.node_tree)
+    mask = masks.attached(layer, layer[api.LAYER_ID])
+    assert masks.source_nodes(mask, "A")[1].image.packed_file
+    addon_utils.disable(extension.__name__, default_set=True)
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 2
+    assert_contrast(sample_row(scene, temp))
+    print("MASK_IMAGE_NOISE_COMBINE_PREVIEW_COPY_REOPEN_OK", flush=True)
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[sys.argv.index("--") + 1]), Path(os.environ["TMP"]))

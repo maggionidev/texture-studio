@@ -30,3 +30,11 @@ Use **Add Group**, identificado pelo ícone de pasta com mais, para criar um gru
 O olho controla a visibilidade do grupo inteiro e **Opacity** controla a contribuição do conjunto. As setas movem o grupo como um bloco ou movem uma camada entre as outras do mesmo nível. Duplicar um grupo inclui seus membros. Remover um grupo mantém seus membros no nível principal, na mesma ordem.
 
 Para transferir, prepare um segundo material com **Create PBR Material**. No material de origem, selecione uma camada ou um grupo, clique em **Copy to Material** e escolha o segundo material. A cópia entra no topo da pilha de destino e pode ser editada de forma independente. A base e as camadas existentes permanecem no destino.
+
+## Máscaras de camada e grupo
+
+Selecione uma Fill Layer ou um grupo e abra **Masks > Add Mask**. A fonte **A** começa em **Noise**. Ajuste **Scale** para mudar o tamanho das manchas. Para usar um arquivo, clique em **Load Image** na fonte desejada. A imagem usa as UVs da malha, é lida em luminosidade como Non-Color e vai empacotada no `.blend`.
+
+Branco deixa a camada visível, preto revela as camadas inferiores e cinza reduz a contribuição. **Invert** inverte a fonte correspondente. Com **A** e **B** ligadas, **Combine** permite usar Multiply, Add, Subtract (A menos B) ou Maximum. A opacidade da camada ainda controla a intensidade do efeito.
+
+Clique em **Preview Mask** para conferir a área de influência em cinza. Use **Return to Material** para retomar o material composto antes de renderizar ou entregar o arquivo. **Remove Mask** recupera o controle original de opacidade da camada.

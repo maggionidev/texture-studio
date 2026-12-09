@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 · Etapa 05A · 2026-12-09
+
+- Até duas fontes por máscara, com entrada de imagem UV empacotada como Non-Color ou Noise Texture em coordenadas Generated.
+- Inversão independente e combinação de máscaras por Multiply, Add, Subtract e Maximum.
+- Visualização isolada da máscara e retorno ao material composto.
+- Máscaras persistentes em Fill Layers e grupos, incluídas na duplicação e na transferência entre materiais.
+
 ## 0.4.0 · Etapa 04B · 2026-12-09
 
 - Grupos de camadas com visibilidade, opacidade, reordenação, duplicação e dissolução.

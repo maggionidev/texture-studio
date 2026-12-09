@@ -1,5 +1,11 @@
 # Limitações conhecidas
 
+## Versão 0.5.0
+
+- A 05A permite até duas fontes de máscara por camada ou grupo. Imagens usam UV e luminosidade RGB. A mesclagem por canal e o tratamento de normal e bump da etapa 05 ficam na entrega 05B.
+- **Preview Mask** afeta a saída do material e pode persistir se o arquivo for salvo nesse modo. Use **Return to Material** para renderizar o material composto.
+- Cópias entre materiais compartilham o arquivo de imagem empacotado. Ajustes dos nós de máscara e a troca de imagem são independentes por cópia.
+
 ## Versão 0.4.0
 
 - Grupos ficam no nível principal. Cada Fill Layer pode pertencer a um grupo.

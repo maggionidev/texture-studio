@@ -12,7 +12,9 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
   - [x] 04A — Fill Layers e composição por canal — aprovada em 2026-12-09 (0.3.0)
   - [x] 04B — Grupos e cópia entre materiais — aprovada em 2026-12-09 (0.4.0)
 
-- [ ] 05 — Máscaras e mesclagem — planejada
+- [ ] 05 — Máscaras e mesclagem — em andamento
+  - [ ] 05A — Máscaras de imagem e ruído — aguardando aprovação (0.5.0)
+  - [ ] 05B — Modos de mesclagem, normal e bump — planejada
 
 - [ ] 06 — Texturas procedurais — planejada
 

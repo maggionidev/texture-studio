@@ -225,6 +225,52 @@ def run_graphical(package, screenshots, baseline):
             yield
         capture_viewport(window, area, screenshots / "06-copied-group.png")
         print("LAYER_GROUP_COPY_VIEWPORT_OK", flush=True)
+
+        material = cube.active_material
+        _, stack, conflict = group_api.inspect(material)
+        assert not conflict
+        while group_api.ordered(stack.node_tree):
+            previous = group_api.ordered(stack.node_tree)[-1]
+            setattr(material, group_api.ACTIVE_INDEX, stack.node_tree.nodes.find(previous.name))
+            assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'FINISHED'}
+        stack.inputs["Base Color"].default_value = (0.26, 0.32, 0.40, 1.0)
+        stack.inputs["Metallic"].default_value = 0.95
+        stack.inputs["Roughness"].default_value = 0.25
+        assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+        rust = group_api.active(material, stack.node_tree)
+        rust.label = "Rust"
+        for channel, value in (
+            ("Base Color", (0.52, 0.12, 0.025, 1.0)), ("Metallic", 0.08), ("Roughness", 0.83),
+        ):
+            rust.inputs[f"Use {channel}"].default_value = True
+            rust.inputs[channel].default_value = value
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            bpy.ops.view3d.view_selected(use_all_regions=False)
+        yield
+        area.spaces.active.region_3d.view_distance *= 1.45
+        for _ in range(8):
+            yield
+        capture_viewport(window, area, screenshots / "07-unmasked-rust.png")
+
+        assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+        mask = module.masks.attached(rust, rust[group_api.LAYER_ID])
+        noise, _ = module.masks.source_nodes(mask, "A")
+        noise.inputs["Scale"].default_value = 4.0
+        assert bpy.ops.texture_studio.edit_mask(action='SOURCE', slot='B', source='NOISE') == {'FINISHED'}
+        noise, _ = module.masks.source_nodes(mask, "B")
+        noise.inputs["Scale"].default_value = 11.0
+        area.tag_redraw()
+        for _ in range(16):
+            yield
+        capture_viewport(window, area, screenshots / "08-masked-rust.png")
+        assert bpy.ops.texture_studio.edit_mask(action='PREVIEW') == {'FINISHED'}
+        area.tag_redraw()
+        for _ in range(10):
+            yield
+        capture_viewport(window, area, screenshots / "09-isolated-mask.png")
+        assert bpy.ops.texture_studio.edit_mask(action='RETURN') == {'FINISHED'}
+        assert not module.masks.preview_owner(material)
+        print("MASK_VIEWPORT_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     workflow = steps()

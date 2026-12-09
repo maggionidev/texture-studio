@@ -9,6 +9,7 @@ ID_KEY = "texture_studio_id"
 GROUP_KEY = "texture_studio_group_id"
 SCHEMA_KEY = "texture_studio_schema"
 SCHEMA = 1
+MASK_PREVIEW = "texture_studio_mask_preview"
 
 CHANNELS = (
     ("Base Color", (0.8, 0.8, 0.8, 1.0), None, "Surface color in scene-linear space"),
@@ -45,6 +46,8 @@ def editable_group(material):
         return None
     link = output.inputs["Surface"].links[0]
     group = link.from_node
+    if group.type == 'MIX_SHADER' and group.get(MASK_PREVIEW) and group.inputs[1].is_linked:
+        group = group.inputs[1].links[0].from_node
     if group.type == 'GROUP' and group.node_tree and group.node_tree.get(ID_KEY) == group_id:
         if all(name in group.inputs for name, *_ in CHANNELS):
             return group

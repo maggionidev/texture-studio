@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 05A de máscaras
+
+1. [Instale ou atualize para 0.5.0](INSTALLATION.md). Crie um material metálico em uma malha com UVs e uma Fill Layer acima, com cor de ferrugem e Roughness mais alta.
+2. Em **Masks > Add Mask**, ajuste a escala do ruído em **A**. Espere ver áreas de metal e ferrugem. Use **Load Image** em **B** para testar uma imagem com áreas pretas e brancas e compare **Multiply** e **Add**.
+3. Clique em **Preview Mask**, inverta uma fonte e confira a troca entre áreas claras e escuras. Volte com **Return to Material** e ajuste **Opacity**. O metal de base deve permanecer nas áreas escuras.
+4. Salve e reabra o `.blend`. Confirme que o ruído, a imagem empacotada e o resultado da máscara persistem.
+
 ## Etapa 04B de grupos e cópia
 
 1. [Instale ou atualize para a versão 0.4.0](INSTALLATION.md). Crie materiais gerenciados em um cubo e uma esfera.
