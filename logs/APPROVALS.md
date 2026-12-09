@@ -13,3 +13,4 @@
 | 2026-12-09 | 04B · Grupos e cópia entre materiais | 0.4.0 · `3d2f7fca21be9dbb6704a161957a5161973b5aac` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final do escopo da etapa 04 |
 | 2026-12-09 | 04B · Sistema de camadas | 0.4.0 · `3d2f7fca21be9dbb6704a161957a5161973b5aac` | “ok, pode ir pra proxima etapa” | **APROVADA** | A mensagem também autorizou a etapa 05 |
 | 2026-12-09 | 05A · Máscaras de imagem e ruído | 0.5.0 · `a46f3de07584672cb04dd2708448e46250e04835` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Mesclagem por canal, normal e bump ficam na 05B |
+| 2026-12-09 | 05A · Máscaras de imagem e ruído | 0.5.0 · `a46f3de07584672cb04dd2708448e46250e04835` | “perfeito. continue” | **APROVADA** | A mensagem também autorizou a 05B |

@@ -46,3 +46,4 @@
 - **Implementação.** `masks.py` mantém duas fontes por grupo nativo, com inversão, composição e controle de opacidade. Operadores de máscara e de carregamento ficam na aba Layers. A pilha preserva as máscaras na duplicação e na cópia. Preview Mask e Return to Material alternam a saída entre máscara e material composto.
 - **Validação.** Build oficial, regressão da fundação ao sistema de camadas, atualização de um `.blend` 0.4.0, renders de máscara e persistência de imagens empacotadas. O fluxo gráfico em instância isolada registrou metal e ferrugem e a visualização em cinza. Consulte [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** `dist/texture_studio-0.5.0.zip`. SHA-256 `b8e16b4d77a4fbac76aefafad3a8cca6c122da635b07ad5a229f516337a7715f`. Commit de implementação `a46f3de07584672cb04dd2708448e46250e04835`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Aprovação humana.** O usuário aprovou a 05A após a explicação da prévia de máscara e autorizou a continuação da etapa 05.
