@@ -2,7 +2,7 @@
 
 Cada etapa após a primeira começa mediante aprovação explícita da anterior e nova instrução do usuário.
 
-- [ ] 01 — Preparação do projeto — aguardando aprovação
+- [x] 01 — Preparação do projeto — aprovada em 2026-12-09
 
 - [ ] 02 — Fundação e interface — planejada
 
