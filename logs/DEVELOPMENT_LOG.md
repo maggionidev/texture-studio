@@ -13,4 +13,4 @@
 - **Início.** Consultados `git status --short --branch`, `git log`, `AGENTS.md`, `ROADMAP.md`, `prompts/02_fundacao.txt` e os logs. O commit `06115e5` registra a autorização da etapa 01.
 - **Implementação.** Criados manifesto e licença da extensão, ciclo de registro e recarga, quatro painéis nativos informativos, scripts de build e teste, testes unitários e integração com o ZIP em perfis temporários.
 - **Validação.** `scripts/build.py` validou fonte e pacote. `scripts/test.py --screenshots logs/screenshots/02_fundacao` validou o ciclo de vida, preservou os dados verificados da cena de teste e gerou evidências da interface. O MCP confirmou o estado da sessão ativa e leu os cabeçalhos das capturas gravadas no projeto. Os detalhes estão em [TEST_LOG.md](TEST_LOG.md).
-- **Entrega.** `dist/texture_studio-0.1.0.zip`. SHA-256 `43d713777d0f2461a408e908119e8f51489552ad147f81910835eb2f51302a00`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Entrega.** `dist/texture_studio-0.1.0.zip`. SHA-256 `43d713777d0f2461a408e908119e8f51489552ad147f81910835eb2f51302a00`. Commit de implementação `82fceb90fbcadd9df7f7d5fbebed10a166496527`. Estado **AGUARDANDO APROVAÇÃO**.
