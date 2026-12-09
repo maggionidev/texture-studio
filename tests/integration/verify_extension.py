@@ -248,6 +248,7 @@ def run_graphical(package, screenshots, baseline):
             bpy.ops.view3d.view_selected(use_all_regions=False)
         yield
         area.spaces.active.region_3d.view_distance *= 1.45
+        area.spaces.active.overlay.show_overlays = False
         for _ in range(8):
             yield
         capture_viewport(window, area, screenshots / "07-unmasked-rust.png")
@@ -262,12 +263,21 @@ def run_graphical(package, screenshots, baseline):
         area.tag_redraw()
         for _ in range(16):
             yield
-        capture_viewport(window, area, screenshots / "08-masked-rust.png")
+        composed_path = screenshots / "08-masked-rust.png"
+        capture_viewport(window, area, composed_path)
         assert bpy.ops.texture_studio.edit_mask(action='PREVIEW') == {'FINISHED'}
-        area.tag_redraw()
-        for _ in range(10):
+        for _ in range(16):
+            area.tag_redraw()
             yield
-        capture_viewport(window, area, screenshots / "09-isolated-mask.png")
+        preview_path = screenshots / "09-isolated-mask.png"
+        capture_viewport(window, area, preview_path)
+        assert preview_path.read_bytes() != composed_path.read_bytes(), "Viewport buffer did not refresh"
+        preview_image = bpy.data.images.load(str(preview_path), check_existing=False)
+        width, height = preview_image.size
+        center = 4 * ((height // 2 + 40) * width + width // 2 + 40)
+        rgb = tuple(preview_image.pixels[center:center + 3])
+        bpy.data.images.remove(preview_image)
+        assert max(rgb) - min(rgb) < 0.04, rgb
         assert bpy.ops.texture_studio.edit_mask(action='RETURN') == {'FINISHED'}
         assert not module.masks.preview_owner(material)
         print("MASK_VIEWPORT_OK", flush=True)
