@@ -1,0 +1,78 @@
+"""Run foundation tests in Blender with temporary user profiles."""
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import tomllib
+
+
+def run_blender(blender, script, arguments, scratch, *, background):
+    with TemporaryDirectory(prefix="texture-studio-test-", dir=scratch) as profile:
+        resources = Path(profile)
+        temporary = resources / "tmp"
+        temporary.mkdir()
+        env = {
+            **os.environ,
+            "BLENDER_USER_RESOURCES": profile,
+            "BLENDER_USER_CONFIG": str(resources / "config"),
+            "BLENDER_USER_EXTENSIONS": str(resources / "extensions"),
+            "TMP": str(temporary),
+            "TEMP": str(temporary),
+            "TMPDIR": str(temporary),
+        }
+        command = [blender, "--offline-mode"]
+        if background:
+            command.extend(["--background", "--factory-startup"])
+        else:
+            subprocess.run(
+                [*command, "--background", "--factory-startup", "--python-exit-code", "1",
+                 "--python-expr", "import bpy; bpy.context.preferences.view.show_splash = False; "
+                 "assert bpy.ops.wm.save_userpref() == {'FINISHED'}"],
+                env=env,
+                check=True,
+                timeout=30,
+            )
+            command.append("--enable-event-simulate")
+        subprocess.run(
+            [*command, "--python-exit-code", "1", "--python", str(script), "--", *arguments],
+            env=env,
+            check=True,
+            timeout=120,
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--blender", default="blender", help="Blender executable")
+    parser.add_argument("--zip", type=Path, help="Built extension ZIP")
+    parser.add_argument("--screenshots", type=Path, help="Also run the graphical test and save screenshots")
+    args = parser.parse_args()
+
+    root = Path(__file__).resolve().parents[1]
+    source = root / "addon" / "texture_studio"
+    manifest = tomllib.loads((source / "blender_manifest.toml").read_text(encoding="utf-8"))
+    scratch = root / "dist"
+    package = args.zip or scratch / f"{manifest['id']}-{manifest['version']}.zip"
+    if not package.is_file():
+        parser.error(f"Extension ZIP not found: {package}. Run scripts/build.py first.")
+    scratch.mkdir(exist_ok=True)
+
+    run_blender(
+        args.blender, root / "tests" / "unit" / "test_lifecycle.py",
+        [str(source.parent)], scratch, background=True,
+    )
+    integration = root / "tests" / "integration" / "verify_extension.py"
+    run_blender(args.blender, integration, [str(package.resolve())], scratch, background=True)
+    if args.screenshots:
+        screenshots = args.screenshots.resolve()
+        screenshots.mkdir(parents=True, exist_ok=True)
+        run_blender(
+            args.blender, integration, [str(package.resolve()), str(screenshots)],
+            scratch, background=False,
+        )
+
+
+if __name__ == "__main__":
+    main()

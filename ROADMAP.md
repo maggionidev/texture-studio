@@ -4,7 +4,7 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 
 - [x] 01 — Preparação do projeto — aprovada em 2026-12-09
 
-- [ ] 02 — Fundação e interface — planejada
+- [ ] 02 — Fundação e interface — aguardando aprovação (0.1.0)
 
 - [ ] 03 — Materiais PBR — planejada
 

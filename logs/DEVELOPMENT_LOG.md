@@ -7,3 +7,10 @@
 - **Validação.** O MCP identificou a instalação e capturou a viewport. Uma instância Blender em segundo plano renderizou a cena de fábrica com Eevee e com Cycles configurado para CPU. Os procedimentos e resultados estão em [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** A regra de liberação da etapa 02 foi explicitada em `AGENTS.md`. O roadmap e o log de aprovações registram **AGUARDANDO APROVAÇÃO**. Commit de preparação `e285aa3492bb3c1150032569e8031131f24279ae` em `main`.
 - **Aprovação humana.** O usuário aprovou explicitamente a etapa 01 e solicitou a execução do prompt de fundação. A aprovação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+
+## 2026-12-09 · Etapa 02
+
+- **Início.** Consultados `git status --short --branch`, `git log`, `AGENTS.md`, `ROADMAP.md`, `prompts/02_fundacao.txt` e os logs. O commit `06115e5` registra a autorização da etapa 01.
+- **Implementação.** Criados manifesto e licença da extensão, ciclo de registro e recarga, quatro painéis nativos informativos, scripts de build e teste, testes unitários e integração com o ZIP em perfis temporários.
+- **Validação.** `scripts/build.py` validou fonte e pacote. `scripts/test.py --screenshots logs/screenshots/02_fundacao` validou o ciclo de vida, preservou os dados verificados da cena de teste e gerou evidências da interface. O MCP confirmou o estado da sessão ativa e leu os cabeçalhos das capturas gravadas no projeto. Os detalhes estão em [TEST_LOG.md](TEST_LOG.md).
+- **Entrega.** `dist/texture_studio-0.1.0.zip`. SHA-256 `43d713777d0f2461a408e908119e8f51489552ad147f81910835eb2f51302a00`. Estado **AGUARDANDO APROVAÇÃO**.

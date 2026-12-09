@@ -1,5 +1,9 @@
 # Arquitetura proposta
 
+## Fundação implementada
+
+O manifesto em `addon/texture_studio/blender_manifest.toml` identifica a extensão. `__init__.py` controla o ciclo de registro e `ui.py` define os quatro painéis nativos em `VIEW_3D/UI`. As classes são removidas em ordem inversa. A recarga de desenvolvimento substitui as classes da interface e mantém o estado de ativação.
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

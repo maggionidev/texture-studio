@@ -12,3 +12,14 @@
 | Estrutura e Git | Validar arquivos esperados, links locais, estados no roadmap, `git check-ignore`, `git diff --cached --check`, `git rev-parse HEAD` e `git status --short --branch` | Estrutura, links e cinco padrões de exclusão conferidos. A revisão detectou e corrigiu uma linha vazia final em `.gitignore`. Commit inicial `e285aa3` verificado em `main` limpa | Passou |
 | Unitários, integração e regressão do addon | Aplicáveis a partir da implementação | A etapa 01 valida o ambiente e a estrutura. Os testes de funções, operadores, persistência e interface dependem do addon | Aguardando etapa correspondente |
 | Interação e distribuição | Clique por coordenadas, aparência de materiais, instalação do ZIP e Cycles em GPU | Clique e aparência reservados a uma cena de teste dedicada, instalação depende do pacote e render Cycles desta etapa usou CPU | Não executado |
+
+## 2026-12-09 · Etapa 02 · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Manifesto e empacotamento | `scripts/build.py` com o Blender local | Manifesto e ZIP aceitos pelo validador do Blender. Pacote 0.1.0 tem manifesto, código e licença, sem cache Python | Passou |
+| Registro e recarga | `scripts/test.py` em segundo plano, `tests/unit/test_lifecycle.py` | Três testes passaram: ciclos repetidos, reversão após falha simulada e recarga preservando o estado de ativação | Passou |
+| Instalação e regressão | ZIP instalado com `bpy.ops.extensions.package_install_files` em repositório local descartável com modo offline | Instalação e ativação confirmadas. Desativação, reativação e recarga preservaram objetos, seleção, motor, UVs, vínculos de materiais e nós da cena de teste com cubo, esfera, plano e cilindro | Passou |
+| Vista gráfica | `scripts/test.py --screenshots logs/screenshots/02_fundacao`; atalho N simulado, aba selecionada pela API | Barra lateral abriu. Aba Texture Studio exibiu Layers, Procedural, Library e Bake, com textos legíveis e sem sobreposição. [Antes](screenshots/02_fundacao/01-before-install.png) e [depois da reativação](screenshots/02_fundacao/02-after-reactivation.png) | Passou |
+| Sessão ativa via MCP | Inspeção sem instalar a extensão nessa sessão. Verificação de cabeçalhos dos PNGs nas evidências do projeto | Sessão ativa observada sem Texture Studio, com cena vazia, Eevee e o mesmo estado pendente já registrado na etapa 01 | Passou |
+| Validação manual complementar | Fluxo por cliques de Preferências, recolher e expandir por clique, atualização pela interface | A instalação e o ciclo de ativação foram exercitados pela API. A versão 0.1.0 é o primeiro ZIP | Não executado |

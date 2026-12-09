@@ -1,0 +1,156 @@
+"""Verify the packaged extension in a dedicated Blender process."""
+
+import os
+from pathlib import Path
+import sys
+import traceback
+from zipfile import ZipFile
+
+import addon_utils
+import bpy
+
+
+PANEL_LABELS = ("Layers", "Procedural", "Library", "Bake")
+
+
+def install(package):
+    with ZipFile(package) as archive:
+        names = set(archive.namelist())
+        assert {"blender_manifest.toml", "__init__.py", "ui.py", "LICENSE"} <= names
+        assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)
+
+    repo = next(repo for repo in bpy.context.preferences.extensions.repos
+                if repo.module == "user_default")
+    assert Path(repo.directory).resolve().is_relative_to(
+        Path(os.environ["BLENDER_USER_EXTENSIONS"]).resolve()
+    )
+    assert bpy.ops.extensions.package_install_files(
+        filepath=str(package), repo=repo.module, enable_on_install=True,
+    ) == {'FINISHED'}
+    module_name = f"bl_ext.{repo.module}.texture_studio"
+    assert addon_utils.check(module_name) == (True, True)
+    module = sys.modules[module_name]
+    assert Path(module.__file__).resolve().is_relative_to(Path(repo.directory).resolve())
+    return module
+
+
+def make_fixture():
+    scene = bpy.context.scene
+    cube = scene.objects["Cube"]
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.65, location=(2.5, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 2.5, 0))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.65, depth=1.5, location=(-2.5, 0, 0))
+    material = bpy.data.materials.new("Fixture Material")
+    cube.data.materials.append(material)
+    bpy.context.object.data.materials.append(material)
+
+
+def scene_state():
+    scene = bpy.context.scene
+    meshes = tuple(
+        (obj.name, obj.data.as_pointer(), tuple(obj.location),
+         tuple(tuple(uv.vector) for layer in obj.data.uv_layers for uv in layer.uv),
+         tuple(mat.name for mat in obj.data.materials))
+        for obj in scene.objects if obj.type == 'MESH'
+    )
+    materials = tuple(
+        (mat.name, tuple(node.type for node in mat.node_tree.nodes),
+         tuple((link.from_node.type, link.to_node.type) for link in mat.node_tree.links))
+        for mat in bpy.data.materials if mat.node_tree
+    )
+    assert len(meshes) == 4 and all(mesh[3] for mesh in meshes) and materials
+    return meshes, materials, tuple(obj.name for obj in bpy.context.selected_objects), scene.render.engine
+
+
+def check_panels(module, enabled):
+    panels = module.ui.PANELS
+    assert tuple(panel.bl_label for panel in panels) == PANEL_LABELS
+    assert tuple(panel.bl_order for panel in panels) == tuple(range(len(PANEL_LABELS)))
+    for panel in panels:
+        assert (panel.bl_space_type, panel.bl_region_type, panel.bl_category) == (
+            'VIEW_3D', 'UI', "Texture Studio",
+        )
+        assert panel.is_registered == enabled
+        assert (getattr(bpy.types, panel.__name__, None) is panel) == enabled
+
+
+def run_lifecycle(module, baseline):
+    check_panels(module, True)
+    name = module.__name__
+    addon_utils.disable(name, default_set=True)
+    assert addon_utils.check(name) == (False, False)
+    check_panels(module, False)
+    assert scene_state() == baseline
+
+    module = addon_utils.enable(name, default_set=True)
+    assert module is not None and addon_utils.check(name) == (True, True)
+    check_panels(module, True)
+    old_panels = module.ui.PANELS
+    module.reload_ui()
+    assert not any(panel.is_registered for panel in old_panels)
+    check_panels(module, True)
+    assert scene_state() == baseline
+    print("FOUNDATION_LIFECYCLE_OK", flush=True)
+
+
+def capture_viewport(window, area, path):
+    main_region = next(region for region in area.regions if region.type == 'WINDOW')
+    with bpy.context.temp_override(window=window, area=area, region=main_region):
+        assert bpy.ops.screen.screenshot_area(filepath=str(path), hide_props_region=False) == {'FINISHED'}
+    assert path.stat().st_size > 100
+
+
+def run_graphical(package, screenshots, baseline):
+    window = bpy.context.window_manager.windows[0]
+    area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+    sidebar = next(region for region in area.regions if region.type == 'UI')
+
+    def steps():
+        area.spaces.active.show_region_ui = False
+        area.tag_redraw()
+        yield
+        x, y = area.x + area.width // 2, area.y + area.height // 2
+        window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+        window.event_simulate(type='N', value='PRESS', x=x, y=y)
+        window.event_simulate(type='N', value='RELEASE', x=x, y=y)
+        yield
+        assert area.spaces.active.show_region_ui
+        capture_viewport(window, area, screenshots / "01-before-install.png")
+        module = install(package)
+        run_lifecycle(module, baseline)
+        area.tag_redraw()
+        yield
+        sidebar.active_panel_category = "Texture Studio"
+        area.tag_redraw()
+        yield
+        assert sidebar.active_panel_category == "Texture Studio"
+        capture_viewport(window, area, screenshots / "02-after-reactivation.png")
+        print("FOUNDATION_VIEWPORT_OK", flush=True)
+        bpy.ops.wm.quit_blender()
+
+    workflow = steps()
+
+    def advance():
+        try:
+            next(workflow)
+        except StopIteration:
+            return None
+        except Exception:
+            traceback.print_exc()
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os._exit(1)
+        return 0.6
+
+    bpy.app.timers.register(advance, first_interval=0.6)
+
+
+if __name__ == "__main__":
+    paths = [Path(path) for path in sys.argv[sys.argv.index("--") + 1:]]
+    assert Path(bpy.app.tempdir).resolve().is_relative_to(Path(os.environ["TMP"]).resolve())
+    make_fixture()
+    baseline = scene_state()
+    if bpy.app.background:
+        run_lifecycle(install(paths[0]), baseline)
+    else:
+        run_graphical(paths[0], paths[1], baseline)

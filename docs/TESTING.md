@@ -1,5 +1,12 @@
 # Validação
 
+## Etapa 02 de fundação
+
+1. [Instale a versão 0.1.0](INSTALLATION.md) e abra uma cena descartável. Espere ver **Texture Studio** ativado na lista de complementos.
+2. Na Viewport 3D, pressione **N** e selecione **Texture Studio**. Espere quatro painéis nesta ordem, **Layers**, **Procedural**, **Library** e **Bake**. Expanda e recolha cada cabeçalho para conferir os estados informativos.
+3. Em **Preferences > Add-ons**, desative o complemento. Espere a aba desaparecer. Reative-o e espere a aba reaparecer com as mesmas seções.
+4. Repita em uma cena com malhas e materiais, ou use a cena criada pelos [scripts de teste](DEVELOPMENT.md). Espere que a ativação e a recarga preservem objetos, vínculos de materiais e UVs.
+
 ## Etapa 01 de preparação
 
 ### Revisão manual

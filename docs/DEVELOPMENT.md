@@ -2,7 +2,16 @@
 
 Na etapa 01, a referência é Blender 5.3.0 para Windows, build `02f0899d78e3`, com Python 3.13.13 integrado. As APIs devem ser validadas nessa instalação. Qualquer ampliação da matriz exige teste na versão e na plataforma de destino.
 
-O código será mantido em `addon/texture_studio/`, com scripts de build e testes em `scripts/`. O ZIP será montado com as ferramentas de extensão do próprio Blender e gravado em `dist/`. [Guia oficial de extensões](https://docs.blender.org/manual/en/5.0/advanced/extensions/getting_started.html).
+O código está em `addon/texture_studio/`, com scripts de build e testes em `scripts/`. O build usa as ferramentas do Blender para validar o manifesto e o ZIP antes de publicar em `dist/`. [Comandos de extensões do Blender 5.3](https://docs.blender.org/manual/en/5.3/advanced/command_line/extension_arguments.html).
+
+Na raiz, rode com Python 3.11 ou superior. O executável pode ser o Python incluído com o Blender.
+
+```powershell
+python scripts/build.py --blender 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+python scripts/test.py --blender 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+```
+
+Acrescente `--screenshots logs/screenshots/02_fundacao` ao teste para abrir uma instância gráfica isolada e capturar a Viewport 3D. Para recarregar a interface durante desenvolvimento, importe o módulo instalado e chame `reload_ui()` antes de repetir a interação.
 
 ## Fluxo de trabalho
 

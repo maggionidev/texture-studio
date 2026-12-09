@@ -1,3 +1,12 @@
 # Guia do usuário
 
-A entrega de preparação pode ser revisada com o [roteiro da etapa 01](TESTING.md#etapa-01-de-preparação). O guia de uso da extensão começa na etapa 02, com a interface e os fluxos verificados naquela entrega.
+Após [instalar a extensão](INSTALLATION.md), pressione **N** com o cursor na Viewport 3D e selecione a aba **Texture Studio**. Ela funciona na cena vazia e com objetos presentes. Clique no cabeçalho de cada painel para expandir ou recolher a seção.
+
+| Seção | Funcionalidade prevista |
+| --- | --- |
+| Layers | Edição da pilha de camadas |
+| Procedural | Fontes de textura procedurais |
+| Library | Biblioteca de recursos locais |
+| Bake | Consolidação de mapas PBR |
+
+A versão 0.1.0 mostra o status desses recursos dentro de cada painel.
