@@ -47,3 +47,10 @@
 - **Validação.** Build oficial, regressão da fundação ao sistema de camadas, atualização de um `.blend` 0.4.0, renders de máscara e persistência de imagens empacotadas. O fluxo gráfico em instância isolada registrou metal e ferrugem e a visualização em cinza. Consulte [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** `dist/texture_studio-0.5.0.zip`. SHA-256 `b8e16b4d77a4fbac76aefafad3a8cca6c122da635b07ad5a229f516337a7715f`. Commit de implementação `a46f3de07584672cb04dd2708448e46250e04835`. Estado **AGUARDANDO APROVAÇÃO**.
 - **Aprovação humana.** O usuário aprovou a 05A após a explicação da prévia de máscara e autorizou a continuação da etapa 05.
+
+## 2026-12-09 · Etapa 05B
+
+- **Início.** Conferidos Git, regras, logs, roadmap e `prompts/05_mascaras.txt`. O commit `bbfe46d` registra a aprovação da 05A.
+- **Implementação.** `blends.py` diferencia cor, escalares e normais tangentes. A pilha mantém a contribuição de máscara e opacidade, enquanto a interface expõe os modos por canal da Fill Layer. O Bump nativo continua após a conversão Normal Map.
+- **Validação.** Build oficial, regressões, atualização de um `.blend` mascarado da 0.5.0, amostras lineares de cor, escalares e normais, resposta do Bump e render após reabrir em Cycles CPU. A interface foi testada em instância separada, preservando a cena ativa.
+- **Entrega.** `dist/texture_studio-0.6.0.zip`. Estado **AGUARDANDO APROVAÇÃO**.

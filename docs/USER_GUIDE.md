@@ -38,3 +38,17 @@ Selecione uma Fill Layer ou um grupo e abra **Masks > Add Mask**. A fonte **A** 
 Branco deixa a camada visível, preto revela as camadas inferiores e cinza reduz a contribuição. **Invert** inverte a fonte correspondente. Com **A** e **B** ligadas, **Combine** permite usar Multiply, Add, Subtract (A menos B) ou Maximum. A opacidade da camada ainda controla a intensidade do efeito.
 
 Clique em **Preview Mask** para conferir a área de influência em cinza. Use **Return to Material** para retomar o material composto antes de renderizar ou entregar o arquivo. **Remove Mask** recupera o controle original de opacidade da camada.
+
+## Modos de mesclagem por canal
+
+Selecione uma **Fill Layer**, marque os canais que deseja usar e abra **Blend Modes**. Cada botão mostra o canal e seu modo atual. Selecione o modo e confirme no diálogo.
+
+| Canal | Modos disponíveis |
+| --- | --- |
+| Base Color e Emission | Normal, Multiply, Add, Subtract, Screen e Overlay |
+| Roughness, Metallic, Height, AO, Strength e Alpha | Normal, Multiply, Add e Subtract |
+| Normal Map | Normal para transição direcional, Detail (RNM) para reorientar o detalhe sobre a normal inferior |
+
+**Normal** usa o valor da camada superior sob a cobertura da máscara e da opacidade. Os outros modos calculam um resultado com o canal inferior e então aplicam essa cobertura. Por exemplo, use **Multiply** em Base Color da ferrugem e **Add** em Roughness. Onde a máscara é preta, o metal preserva a cor e o acabamento anteriores.
+
+Normais usam RGB codificado em espaço tangente OpenGL. Height é um valor escalar de relevo, e uma máscara com variação espacial fornece diferenças de altura ao Bump nativo. Ao editar o primeiro modo de uma camada antiga, a extensão atualiza o grupo dessa camada e preserva seus valores, ligações e máscara.

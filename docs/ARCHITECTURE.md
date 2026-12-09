@@ -34,6 +34,16 @@ Os nós de imagem usam UV e arquivos empacotados como Non-Color. O ruído usa co
 
 Referências [Noise Texture](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/noise.html) e [Image Texture](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/image.html).
 
+## Mesclagem por canal da versão 0.6.0
+
+`blends.py` usa Mix Color do Blender para Base Color e Emission e Math/Clamp seguido de interpolação float para os canais escalares. O peso continua vindo da máscara, da opacidade, da visibilidade e da seleção de canal. As operações de cor preservam valores de alta intensidade. Operações escalares limitam o resultado intermediário ao intervalo do canal antes da interpolação.
+
+O fluxo de normal decodifica RGB em vetores tangentes unitários, aplica interpolação normalizada ou **Reoriented Normal Mapping** (RNM) e recodifica antes do Normal Map nativo. O Bump recebe essa normal e a altura escalar composta. Um grupo estrutural mistura seu resultado com a base uma vez, usando a interpolação apropriada de cada tipo de dado.
+
+A definição Fill padrão é compartilhada. A primeira escolha de um modo específico cria uma variante local. As alterações seguintes atuam no nó daquele canal. A cópia compartilha a variante até uma das instâncias editar um modo. Árvores antigas continuam funcionais e são atualizadas em cópia quando um modo é editado, após verificar a fiação nativa e preservar as ligações externas.
+
+Referências [Mix Node do Blender 5.3](https://docs.blender.org/manual/en/5.3/modeling/geometry_nodes/utilities/math/mix.html) e [Blending in Detail](https://blog.selfshadow.com/publications/blending-in-detail/).
+
 ## Divisão de responsabilidades
 
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |

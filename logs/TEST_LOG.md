@@ -74,3 +74,16 @@
 | Interface e aparência | Ver metal e ferrugem com máscara de ruído e alternar Preview Mask / Return to Material em cena isolada | [Ferrugem sem máscara](screenshots/05a_masks/07-unmasked-rust.png), [material mascarado](screenshots/05a_masks/08-masked-rust.png) e [máscara isolada](screenshots/05a_masks/09-isolated-mask.png) | Passou |
 | Sessão ativa e evidências | Consulta somente de leitura por MCP | Blender 5.3.0, cena em Eevee, evidências em PNG verificadas pelo cabeçalho | Passou |
 | Testes complementares | Interação de clique no seletor nativo de arquivos, outros formatos além de PNG e render em Cycles GPU | Testes usaram a ação de carregamento via API e imagens PNG temporárias | Não executado |
+
+## 2026-12-09 · Etapa 05B · Blender 5.3.0 no Windows
+
+| Teste | Procedimento | Resultado observado | Estado |
+| --- | --- | --- | --- |
+| Build e regressão | Validação nativa do ZIP e execução de `scripts/test.py` | Três testes unitários e integrações de fundação, PBR, camadas, grupos e máscaras passaram | Passou |
+| Atualização | Salvar uma camada mascarada em 0.5.0, atualizar para 0.6.0, reabrir e escolher Multiply | A máscara, UUID e ligações persistiram. A camada inferior conservou sua árvore original. `BLEND_UPGRADE_0_5_TO_0_6_OK` | Passou |
+| Cor e roughness | Medir amostras EXR lineares em Eevee nos lados preto e branco de máscara UV e opacidade 0,5 | Seis modos de cor e quatro escalares conferidos. As regiões pretas conservaram a base. Roughness recusou Screen | Passou |
+| Normal e bump | Comparar Normal e RNM com vetores calculados, comparar Height Add e resposta do Bump com ruído e duas distâncias | Normal unitária preservada fora da máscara, com direção esperada dentro. Altura aditiva conferida. O Bump recebeu Normal Map e Height e respondeu à variação de distância | Passou |
+| Cópia, persistência e barreira de dependência | Editar modo da cópia, salvar, reabrir e amostrar a normal em Cycles CPU com a extensão desativada | Modos independentes e persistentes. A máscara e a normal reorientada permaneceram renderizáveis. `COLOR_SCALAR_RNM_BUMP_MASK_COPY_REOPEN_OK` | Passou |
+| Interface e viewport | Metal e ferrugem mascarados, Base Color Multiply, Roughness Add, Normal Detail e Height Add | [Antes](screenshots/05b_blends/08-masked-rust.png), [modos aplicados](screenshots/05b_blends/10-channel-blends.png) e [diálogo de normal](screenshots/05b_blends/11-normal-mode-dialog.png) | Passou |
+| Sessão ativa | MCP em leitura e conferência dos arquivos de evidência | A validação não instalou nem alterou a extensão na sessão ativa | Passou |
+| Testes complementares | Escolha do novo modo por clique no diálogo, normal maps externos e Cycles GPU | Modos selecionados via operador, normais tangentes testadas com vetores de referência e Cycles executado em CPU | Não executado |

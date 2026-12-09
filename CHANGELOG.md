@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 · Etapa 05B · 2026-12-09
+
+- Modos Normal, Multiply, Add, Subtract, Screen e Overlay em Base Color e Emission.
+- Mesclagem escalar para roughness, metallic, altura, AO, intensidade de emissão e alpha, com operações limitadas ao intervalo do canal.
+- Normais tangentes interpoladas e normalizadas ou combinadas com Detail (RNM). A altura alimenta o Bump nativo junto da saída do Normal Map.
+- Modos preservados em cópias, com edição independente e atualização sob demanda das camadas anteriores.
+
 ## 0.5.0 · Etapa 05A · 2026-12-09
 
 - Até duas fontes por máscara, com entrada de imagem UV empacotada como Non-Color ou Noise Texture em coordenadas Generated.

@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import layers, masks, materials
+from . import blends, layers, masks, materials
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -199,6 +199,42 @@ class TEXTURE_STUDIO_OT_load_mask_image(bpy.types.Operator, ImportHelper):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
+    bl_idname = "texture_studio.set_layer_blend"
+    bl_label = "Blend Mode"
+    bl_description = "Choose how one channel combines with the layers underneath"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    channel: bpy.props.StringProperty(name="Channel", options={'HIDDEN', 'SKIP_SAVE'})
+    mode: bpy.props.EnumProperty(name="Mode", items=lambda self, context: blends.choices(self.channel))
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def invoke(self, context, event):
+        material = context.object.active_material
+        _, stack, conflict = layers.inspect(material)
+        node = layers.active(material, stack.node_tree) if stack is not None else None
+        if conflict or node is None or layers.is_group(node):
+            self.report({'WARNING'}, conflict or "Select a Fill Layer.")
+            return {'CANCELLED'}
+        self.mode = blends.mode(node.node_tree, self.channel)
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        self.layout.label(text="Normal Map" if self.channel == "Normal" else self.channel)
+        self.layout.prop(self, "mode", text="")
+
+    def execute(self, context):
+        try:
+            layers.set_blend(context.object.active_material, self.channel, self.mode)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
@@ -206,4 +242,5 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_copy_layer_to_material,
     TEXTURE_STUDIO_OT_edit_mask,
     TEXTURE_STUDIO_OT_load_mask_image,
+    TEXTURE_STUDIO_OT_set_layer_blend,
 )

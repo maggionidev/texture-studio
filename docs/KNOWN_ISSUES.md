@@ -1,8 +1,13 @@
 # Limitações conhecidas
 
+## Versão 0.6.0
+
+- Os modos de cor, escalares e de normal tangente aparecem conforme o canal da Fill Layer. A opacidade de grupo continua controlando a contribuição do grupo composto.
+- Camadas de versões anteriores conservam seu shader até uma alteração de modo. Quando há fiação interna personalizada nos canais originais, a atualização pode ser recusada para preservar a edição.
+
 ## Versão 0.5.0
 
-- A 05A permite até duas fontes de máscara por camada ou grupo. Imagens usam UV e luminosidade RGB. A mesclagem por canal e o tratamento de normal e bump da etapa 05 ficam na entrega 05B.
+- Uma máscara aceita até duas fontes por camada ou grupo. Imagens usam UV e luminosidade RGB.
 - **Preview Mask** afeta a saída do material e pode persistir se o arquivo for salvo nesse modo. Use **Return to Material** para renderizar o material composto.
 - Cópias entre materiais compartilham o arquivo de imagem empacotado. Ajustes dos nós de máscara e a troca de imagem são independentes por cópia.
 

@@ -23,3 +23,6 @@
 | 2026-12-09 | 05A | Usar duas fontes em um grupo auxiliar por camada ou grupo | Combinação básica com nós nativos, sem reconstruir a pilha de Fill Layers | Opacidade original multiplicada pela cobertura |
 | 2026-12-09 | 05A | Importar e empacotar a imagem como dado Non-Color independente | Preserva o espaço de cor do datablock eventualmente já usado no projeto | O arquivo externo pode ser movido após salvar |
 | 2026-12-09 | 05A | Mostrar a máscara com uma saída nativa de emissão removível | Visualização em Material Preview e render acompanha a máscara real | Return to Material restaura a saída original. O estado de preview pode ser salvo no arquivo |
+| 2026-12-09 | 05B | Separar os modos de cor, escalares e normal tangente | Cada sinal tem domínio e significado próprios | Cores preservam faixa alta, operações escalares são limitadas e normais são normalizadas |
+| 2026-12-09 | 05B | Aplicar Detail por RNM e Height por Bump nativo | RNM reorienta o detalhe sobre a normal inferior e o Bump usa os gradientes da altura | A máscara mantém o controle da influência sobre cada canal |
+| 2026-12-09 | 05B | Atualizar árvore antiga por camada na primeira alteração de modo | Abertura sem mudança automática de aparência e sem alterar outras camadas que compartilham o grupo | Ligações, máscara e identidade preservadas durante a transição |

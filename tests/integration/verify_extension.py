@@ -281,6 +281,30 @@ def run_graphical(package, screenshots, baseline):
         assert bpy.ops.texture_studio.edit_mask(action='RETURN') == {'FINISHED'}
         assert not module.masks.preview_owner(material)
         print("MASK_VIEWPORT_OK", flush=True)
+
+        rust.inputs["Use Normal"].default_value = True
+        rust.inputs["Normal"].default_value = (0.67, 0.52, 0.97, 1.0)
+        rust.inputs["Use Height"].default_value = True
+        rust.inputs["Height"].default_value = 0.37
+        for channel, mode in (
+            ("Base Color", 'MULTIPLY'), ("Roughness", 'ADD'), ("Normal", 'DETAIL'), ("Height", 'ADD'),
+        ):
+            assert bpy.ops.texture_studio.set_layer_blend(channel=channel, mode=mode) == {'FINISHED'}
+        for _ in range(16):
+            area.tag_redraw()
+            yield
+        capture_viewport(window, area, screenshots / "10-channel-blends.png")
+        x, y = area.x + area.width // 2, area.y + area.height // 2
+        window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+        yield
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.set_layer_blend('INVOKE_DEFAULT', channel="Normal") == {'RUNNING_MODAL'}
+        yield
+        capture_viewport(window, area, screenshots / "11-normal-mode-dialog.png")
+        window.event_simulate(type='ESC', value='PRESS')
+        window.event_simulate(type='ESC', value='RELEASE')
+        yield
+        print("CHANNEL_BLEND_VIEWPORT_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     workflow = steps()

@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import layers, masks, materials
+from . import blends, layers, masks, materials
 
 
 class TextureStudioSection:
@@ -162,6 +162,16 @@ def _draw_stack(layout, material, stack):
             layout.prop(opacity, "default_value", text="Opacity", slider=True)
         _draw_masks(layout, material, node, mask)
         if not layers.is_group(node):
+            header, body = layout.panel("texture_studio_blend_modes", default_closed=False)
+            header.label(text="Blend Modes")
+            if body is not None:
+                for name in layers.CHANNEL_NAMES:
+                    if node.inputs[f"Use {name}"].default_value:
+                        mode = blends.mode(node.node_tree, name)
+                        label = next(label for value, label, _ in blends.choices(name) if value == mode)
+                        display = "Normal Map" if name == "Normal" else name
+                        operator = body.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
+                        operator.channel = name
             for name in layers.CHANNEL_NAMES:
                 channel = layout.row(align=True)
                 enabled = node.inputs[f"Use {name}"]

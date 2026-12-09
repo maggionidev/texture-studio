@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import masks, materials
+from . import blends, masks, materials
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -14,7 +14,8 @@ LAYER_GROUP = "texture_studio_is_group"
 LAYER_PARENT = "texture_studio_parent_id"
 ACTIVE_INDEX = "texture_studio_active_layer"
 TEMPLATE_KEY = "texture_studio_fill_schema"
-FILL_SCHEMA = 1
+LEGACY_FILL_SCHEMA = 1
+FILL_SCHEMA = 2
 CHANNEL_NAMES = tuple(channel[0] for channel in materials.CHANNELS)
 
 
@@ -35,7 +36,8 @@ def _socket(interface, channel, name, direction):
 
 def _fill_template():
     template = next((group for group in bpy.data.node_groups
-                     if group.bl_idname == 'ShaderNodeTree' and group.get(TEMPLATE_KEY) == FILL_SCHEMA), None)
+                     if group.bl_idname == 'ShaderNodeTree' and group.get(TEMPLATE_KEY) == FILL_SCHEMA
+                     and group.get(blends.DEFAULT_TEMPLATE)), None)
     if template is not None:
         return template
 
@@ -81,7 +83,9 @@ def _fill_template():
         link(source.outputs[f"Under {name}"], mix_inputs["A"])
         link(source.outputs[name], mix_inputs["B"])
         link(next(socket for socket in mix.outputs if socket.enabled), output.inputs[name])
+    blends.prepare(template, materials.CHANNELS)
     template[TEMPLATE_KEY] = FILL_SCHEMA
+    template[blends.DEFAULT_TEMPLATE] = True
     return template
 
 
@@ -208,7 +212,7 @@ def inspect(material):
         if nodes != _flatten(_hierarchy(nodes)):
             return shader, stack, "Layer hierarchy order changed."
         for node in nodes:
-            if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) != FILL_SCHEMA:
+            if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) not in {LEGACY_FILL_SCHEMA, FILL_SCHEMA}:
                 return shader, stack, "A layer node group changed."
             if any(name not in node.inputs for name in _setting_names(node)):
                 return shader, stack, "Layer stack interface changed."
@@ -273,6 +277,68 @@ def _setting_names(node):
 
 def _settings(node):
     return (node.inputs[name] for name in _setting_names(node))
+
+
+def _rebind_fill(node, template):
+    """Preserve instance settings and links when a Fill template becomes local."""
+    graph = node.id_data
+    previous = node.node_tree
+    defaults = {}
+    for socket in node.inputs:
+        value = socket.default_value
+        defaults[socket.name] = tuple(value) if socket.type in {'RGBA', 'VECTOR'} else value
+    incoming = [(link.from_socket, link.to_socket.name) for link in graph.links if link.to_node == node]
+    outgoing = [(link.from_socket.name, link.to_socket) for link in graph.links if link.from_node == node]
+
+    def bind(group):
+        node.node_tree = group
+        for name, value in defaults.items():
+            node.inputs[name].default_value = value
+        for origin, name in incoming:
+            socket = node.inputs[name]
+            if not socket.is_linked or socket.links[0].from_socket != origin:
+                graph.links.new(origin, socket)
+        for name, socket in outgoing:
+            origin = node.outputs[name]
+            if not socket.is_linked or socket.links[0].from_socket != origin:
+                graph.links.new(origin, socket)
+
+    try:
+        bind(template)
+    except Exception:
+        bind(previous)
+        raise
+
+
+def set_blend(material, channel, selected):
+    _, stack, conflict = inspect(material)
+    node = active(material, stack.node_tree) if stack is not None else None
+    if conflict or node is None or is_group(node):
+        raise ValueError(conflict or "Select a Fill Layer.")
+    if channel not in CHANNEL_NAMES or selected not in {mode[0] for mode in blends.choices(channel)}:
+        raise ValueError("This blend mode is unavailable for the selected channel.")
+    current = node.node_tree
+    schema = current.get(TEMPLATE_KEY)
+    if schema == FILL_SCHEMA and blends.mode(current, channel) == selected:
+        return
+    maximum = next(entry[2] for entry in materials.CHANNELS if entry[0] == channel)
+    if schema == FILL_SCHEMA and not current.get(blends.DEFAULT_TEMPLATE) and current.users == 1:
+        blends.apply_mode(current, channel, selected, maximum)
+        return
+
+    variant = current.copy()
+    variant.name = f"Texture Studio Fill · {node.label}"
+    try:
+        if schema == LEGACY_FILL_SCHEMA:
+            blends.prepare(variant, materials.CHANNELS)
+            variant[TEMPLATE_KEY] = FILL_SCHEMA
+        if blends.DEFAULT_TEMPLATE in variant:
+            del variant[blends.DEFAULT_TEMPLATE]
+        blends.apply_mode(variant, channel, selected, maximum)
+        _rebind_fill(node, variant)
+    except Exception:
+        bpy.data.node_groups.remove(variant)
+        raise
 
 
 def _clone_node(tree, original, label, parent=""):
