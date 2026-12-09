@@ -30,3 +30,4 @@
 - **Implementação.** `layers.py` implementa a pilha nativa e a composição por canal. Operador com Undo e lista nativa expõem criação, exclusão, duplicação, ordenação, nomes, visibilidade, opacidade e seleção de canais.
 - **Validação.** `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py --screenshots logs/screenshots/04a_fill_layers` exercitou regressão PBR, composição e persistência, além de Undo/Redo em instância gráfica separada. O teste de atualização partiu de um material criado na 0.2.0.
 - **Entrega.** `dist/texture_studio-0.3.0.zip`. SHA-256 `cf50fe6076986c6d6c23244a01eef9f7947469a00c8a13efbd89b27bb63cdf82`. Commit de implementação `db389c565445ddb9f7b52b43174ca09f1d507cdb`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.
+- **Aprovação humana.** O usuário aprovou a entrega 04A e solicitou a 04B. A manifestação foi registrada no [roadmap](../ROADMAP.md) e em [APPROVALS.md](APPROVALS.md).
