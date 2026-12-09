@@ -1,0 +1,7 @@
+Exemplos de mensagens ao Codex:
+
+APROVADO: ETAPA 01. Registre minha aprovação nos logs e no roadmap, faça commit de documentação e aguarde a próxima instrução.
+
+REJEITADO: ETAPA 04. Ao reordenar camadas, a cor não muda. Reproduza, corrija, teste, atualize logs e gere nova entrega. Não avance.
+
+RETOMAR: Leia AGENTS.md, ROADMAP.md, logs e git status. Informe a etapa atual e continue somente o trabalho explicitamente autorizado, sem avançar automaticamente.

@@ -1,0 +1,11 @@
+ETAPA 01 — Preparação do projeto
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+Inspecione diretório, versão Blender e MCP; confirme execução Python, captura de viewport, Cycles/Eevee e limitações. Inicialize Git, .gitignore, diretórios, docs e logs. Defina arquitetura e compatibilidade. Crie roteiro de teste e primeiro commit. Não implemente addon ainda.
+
+CRITÉRIOS E TESTE MANUAL
+Estrutura e documentos existem; git status e histórico verificados; capacidades MCP registradas; nenhum arquivo do usuário alterado.
+
+Ao concluir, pare e aguarde minha aprovação explícita.

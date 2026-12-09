@@ -1,0 +1,11 @@
+ETAPA 08 — Balde seletivo
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+Polygon Fill, Mesh Fill por componente conectado, UV Island Fill, Selection Fill, Full Fill e Flood Fill 2D por tolerância. Raycast, conectividade e rasterização UV robusta para triângulos, quads e n-gons; adicionar/remover, undo, margens e aviso de UV sobreposta. Preencher cor ou máscara de material editável; considerar atributos quando compatível.
+
+CRITÉRIOS E TESTE MANUAL
+Modelo com peças desconectadas e ilhas UV; preencher uma face/peça/ilha sem afetar demais; teste flood fill, sobreposição e undo.
+
+Ao concluir, pare e aguarde minha aprovação explícita.

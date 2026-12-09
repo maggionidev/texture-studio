@@ -1,0 +1,11 @@
+ETAPA 02 — Fundação e interface
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+Crie addon registrável, manifesto compatível, painel N com quatro seções e scripts build/test. Implemente registro/desregistro e recarga segura. Não crie botões fictícios.
+
+CRITÉRIOS E TESTE MANUAL
+ZIP instala e ativa; painel aparece; desativação e reativação sem erros; teste em cena separada.
+
+Ao concluir, pare e aguarde minha aprovação explícita.

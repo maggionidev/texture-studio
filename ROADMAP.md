@@ -1,0 +1,39 @@
+# Roadmap
+
+Cada etapa após a primeira começa mediante aprovação explícita da anterior e nova instrução do usuário.
+
+- [ ] 01 — Preparação do projeto — aguardando aprovação
+
+- [ ] 02 — Fundação e interface — planejada
+
+- [ ] 03 — Materiais PBR — planejada
+
+- [ ] 04 — Sistema de camadas — planejada
+
+- [ ] 05 — Máscaras e mesclagem — planejada
+
+- [ ] 06 — Texturas procedurais — planejada
+
+- [ ] 07 — Pintura e borracha — planejada
+
+- [ ] 08 — Balde seletivo — planejada
+
+- [ ] 09 — Decalques — planejada
+
+- [ ] 10 — Textos personalizados — planejada
+
+- [ ] 11 — Filtros e efeitos — planejada
+
+- [ ] 12 — Biblioteca e presets — planejada
+
+- [ ] 13 — Importação PBR — planejada
+
+- [ ] 14 — Bake unificado PBR — planejada
+
+- [ ] 15 — Consolidação e atlas — planejada
+
+- [ ] 16 — Perfis de exportação — planejada
+
+- [ ] 17 — Otimização e estabilidade — planejada
+
+- [ ] 18 — Empacotamento final — planejada

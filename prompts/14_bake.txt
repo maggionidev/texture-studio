@@ -1,0 +1,11 @@
+ETAPA 14 — Bake unificado PBR
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+Cycles: consolidar camadas, pinturas, máscaras, procedurais, decalques e textos em Base Color sem iluminação, Roughness, Metallic, Normal tangente, AO, Height, Emission, Alpha. Extração por emissão temporária quando necessária. Resoluções 512–8K, formatos, profundidade, margem, samples, canais, nomes e pasta. Validação UV, progresso, cancelamento quando possível, restauração segura, material final e preservação original.
+
+CRITÉRIOS E TESTE MANUAL
+Material complexo; comparar original e reconstruído, verificar pixels, resolução, espaços de cor e mapas não vazios; testar falha/restauração. Começar em baixa resolução.
+
+Ao concluir, pare e aguarde minha aprovação explícita.

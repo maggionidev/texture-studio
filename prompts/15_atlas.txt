@@ -1,0 +1,11 @@
+ETAPA 15 — Consolidação e atlas
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+Consolidar múltiplos materiais de um objeto e, em subetapa, múltiplos objetos sem união destrutiva. UV de bake separado, margens, detecção de sobreposição, geração opcional mediante confirmação, aplicação opcional do material final.
+
+CRITÉRIOS E TESTE MANUAL
+Objeto com vários materiais; atlas sem sobreposição indesejada; original e UVs preservados; teste de objetos múltiplos.
+
+Ao concluir, pare e aguarde minha aprovação explícita.

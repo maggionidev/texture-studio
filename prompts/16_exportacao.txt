@@ -1,0 +1,11 @@
+ETAPA 16 — Perfis de exportação
+
+Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe somente nesta etapa, com aprovação explícita da anterior (exceto a primeira). Divida entregas grandes em subetapas aprováveis. Execute testes automatizados e de regressão, use Blender MCP para inspeção e validação real quando possível, corrija falhas, atualize documentação e logs, revise o diff e faça commit local. Gere ZIP instalável quando houver addon funcional e informe seu caminho, hash do commit, passos de teste manual e resultados esperados. Registre AGUARDANDO APROVAÇÃO e pare. Não avance automaticamente. Se houver bloqueios, registre-os sem declarar sucesso.
+
+ESCOPO
+PBR genérico, Unity URP, Unreal e glTF/GLB. Consultar documentação oficial. ORM quando aplicável, Metallic/Smoothness para URP, inversão roughness e orientação normal conforme destino, espaços de cor e empacotamento. Compatibilidade exportador Blender glTF.
+
+CRITÉRIOS E TESTE MANUAL
+Validar canais/pixels e nomes, reconstruir material e exportar GLB de teste; não afirmar teste em engines indisponíveis.
+
+Ao concluir, pare e aguarde minha aprovação explícita.
