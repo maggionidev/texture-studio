@@ -8,4 +8,4 @@
 | 2026-12-09 | 02 · Fundação e interface | 0.1.0 · `82fceb90fbcadd9df7f7d5fbebed10a166496527` | “etapa aprovada, pode ir pra proxima” | **APROVADA** | A mensagem também autorizou a etapa 03 |
 | 2026-12-09 | 03 · Materiais PBR | 0.2.0 · `0e896561acb0e75a7cfaab3581fcbcae5ce9c0c5` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega dos materiais gerenciados |
 | 2026-12-09 | 03 · Materiais PBR | 0.2.0 · `0e896561acb0e75a7cfaab3581fcbcae5ce9c0c5` | “perfeito, proxima etapa” | **APROVADA** | A mensagem também autorizou a etapa 04 |
-| 2026-12-09 | 04A · Fill Layers | 0.3.0 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Grupos e cópia entre materiais ficam na 04B |
+| 2026-12-09 | 04A · Fill Layers | 0.3.0 · `db389c565445ddb9f7b52b43174ca09f1d507cdb` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Grupos e cópia entre materiais ficam na 04B |

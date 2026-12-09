@@ -29,4 +29,4 @@
 - **Início.** Consultados o estado Git, o roteiro exclusivo da etapa 04 e os logs. O commit `3c13843` registra a aprovação da 03. A etapa 04 foi dividida em Fill Layers e composição (04A) e grupos e cópia entre materiais (04B), com aprovação em cada entrega.
 - **Implementação.** `layers.py` implementa a pilha nativa e a composição por canal. Operador com Undo e lista nativa expõem criação, exclusão, duplicação, ordenação, nomes, visibilidade, opacidade e seleção de canais.
 - **Validação.** `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py --screenshots logs/screenshots/04a_fill_layers` exercitou regressão PBR, composição e persistência, além de Undo/Redo em instância gráfica separada. O teste de atualização partiu de um material criado na 0.2.0.
-- **Entrega.** `dist/texture_studio-0.3.0.zip`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.
+- **Entrega.** `dist/texture_studio-0.3.0.zip`. SHA-256 `cf50fe6076986c6d6c23244a01eef9f7947469a00c8a13efbd89b27bb63cdf82`. Commit de implementação `db389c565445ddb9f7b52b43174ca09f1d507cdb`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.
