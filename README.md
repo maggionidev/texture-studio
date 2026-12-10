@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.7.4 melhora a fidelidade do bake de Base Color com resoluções de até 2048 px. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.8.0 adiciona Paint Layers de Base Color com pincel e borracha na viewport e no Editor de Imagens. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 
@@ -13,6 +13,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação da etapa 06A](docs/TESTING.md#etapa-06a--texturas-procedurais)
 - [Roteiro de validação da etapa 06B1](docs/TESTING.md#etapa-06b1--combinação-de-padrões)
 - [Roteiro de validação da etapa 06B2](docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
+- [Roteiro de validação da etapa 07A](docs/TESTING.md#etapa-07a--pintura-e-borracha-de-base-color)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)

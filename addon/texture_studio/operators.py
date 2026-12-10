@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import bake_proof, blends, layers, masks, materials, procedural, workspace
+from . import bake_proof, blends, layers, masks, materials, painting, procedural, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -305,7 +305,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -352,7 +352,103 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_add_paint_layer(bpy.types.Operator):
+    bl_idname = "texture_studio.add_paint_layer"
+    bl_label = "Add Paint Layer"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    resolution: bpy.props.EnumProperty(name="Resolution", items=painting.RESOLUTIONS, default='1024')
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.object
+        return (obj is not None and obj.type == 'MESH' and obj.is_editable
+                and obj.mode in {'OBJECT', 'TEXTURE_PAINT'} and materials.is_managed(obj.active_material))
+
+    def invoke(self, context, _event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        obj = context.object
+        uv = obj.data.uv_layers.active
+        if uv is None:
+            self.report({'WARNING'}, "The mesh needs a UV map.")
+            return {'CANCELLED'}
+        if obj.mode == 'TEXTURE_PAINT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        try:
+            layers.edit(obj.active_material, 'ADD_PAINT', resolution=int(self.resolution), uv_name=uv.name)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        if painting.can_paint_mesh(obj):
+            if bpy.ops.texture_studio.paint_layer(action='PAINT') != {'FINISHED'}:
+                self.report({'WARNING'}, "Layer created. Use Paint in 3D or Paint in 2D to select it.")
+        else:
+            self.report({'INFO'}, "Layer created. Use Paint in 2D for this mesh.")
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
+    bl_idname = "texture_studio.paint_layer"
+    bl_label = "Paint Layer"
+    bl_options = {'UNDO'}
+
+    action: bpy.props.EnumProperty(items=[
+        ('PAINT', "Paint in 3D", ""),
+        ('IMAGE', "Paint in 2D", ""),
+        ('PACK', "Pack Image", ""),
+        ('EXIT', "Exit Texture Paint", ""),
+    ], options={'SKIP_SAVE'})
+
+    def execute(self, context):
+        obj = context.object
+        if self.action == 'EXIT' and obj and obj.mode == 'TEXTURE_PAINT':
+            return bpy.ops.object.mode_set(mode='OBJECT')
+        if not TEXTURE_STUDIO_OT_add_paint_layer.poll(context):
+            return {'CANCELLED'}
+        material = obj.active_material
+        _, stack, conflict = layers.inspect(material)
+        layer = layers.active(material, stack.node_tree) if stack and not conflict else None
+        texture = painting.image_node(layer)
+        if texture is None:
+            self.report({'WARNING'}, conflict or "Select a Paint Layer.")
+            return {'CANCELLED'}
+        try:
+            if self.action == 'PACK':
+                painting.pack(texture.image)
+            elif self.action == 'IMAGE':
+                screen = context.screen
+                area = next((a for a in screen.areas if a.type == 'IMAGE_EDITOR'), None)
+                if area is None:
+                    area = next((a for a in screen.areas if a.ui_type == 'ASSETS'), context.area)
+                if area is None:
+                    raise ValueError("Open an Image Editor to paint in 2D.")
+                area.type = 'IMAGE_EDITOR'
+                area.spaces.active.image = texture.image
+                area.spaces.active.mode = 'PAINT'
+            else:
+                if not painting.can_paint_mesh(obj):
+                    raise ValueError("For meshes with faces in multiple material slots, use Paint in 2D.")
+                if texture.id_data.nodes[painting.UV_NODE].uv_map not in obj.data.uv_layers:
+                    raise ValueError("The Paint Layer's UV map is missing from this mesh.")
+                entered = obj.mode == 'OBJECT'
+                if entered and bpy.ops.object.mode_set(mode='TEXTURE_PAINT') != {'FINISHED'}:
+                    raise ValueError("Could not enter Texture Paint.")
+                if not painting.select_target(context, material, layer):
+                    if entered:
+                        bpy.ops.object.mode_set(mode='OBJECT')
+                    raise ValueError("The Paint Layer is unavailable in Texture Paint.")
+        except (RuntimeError, ValueError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+
 OPERATORS = (
+    TEXTURE_STUDIO_OT_add_paint_layer,
+    TEXTURE_STUDIO_OT_paint_layer,
     workspace.TEXTURE_STUDIO_OT_open_workspace,
     bake_proof.TEXTURE_STUDIO_OT_bake_proof,
     TEXTURE_STUDIO_OT_create_material,

@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, masks, materials, procedural
+from . import blends, masks, materials, painting, procedural
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -288,6 +288,8 @@ def _add_node(tree, template, label):
 
 
 def _setting_names(node):
+    if painting.image_node(node):
+        return ("Visible", "Opacity", "Use Base Color")
     flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
     if is_group(node):
         return ("Visible", "Opacity", *flags)
@@ -377,6 +379,8 @@ def set_channel_enabled(material, channel, enabled):
     node = active(material, stack.node_tree) if stack is not None else None
     if conflict or node is None or channel not in CHANNEL_NAMES:
         raise ValueError(conflict or "Select a layer and a valid channel.")
+    if painting.image_node(node) and channel != "Base Color":
+        raise ValueError("Paint Layers support Base Color.")
     socket = node.inputs[f"Use {channel}"]
     if socket.is_linked:
         raise ValueError("This channel switch has a link.")
@@ -433,7 +437,8 @@ def optimize_preview(material):
 
 
 def _clone_node(tree, original, label, parent=""):
-    node = _add_node(tree, original.node_tree, label)
+    template = painting.duplicate(original.node_tree) if painting.image_node(original) else original.node_tree
+    node = _add_node(tree, template, label)
     mask = masks.attached(original, original[LAYER_ID])
     source = procedural.attached(original, original[LAYER_ID])
     if parent:
@@ -501,13 +506,15 @@ def copy_to_material(source_material, target_material):
     return copy
 
 
-def edit(material, action, destination=""):
-    if action not in {'ADD', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+def edit(material, action, destination="", *, resolution=1024, uv_name=""):
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_GROUP'}
+    if action == 'ADD_PAINT' and (not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}):
+        raise ValueError("Choose a UV map and a supported image resolution.")
     if stack is None:
         if not adding:
             raise ValueError("Create a layer first.")
@@ -529,7 +536,16 @@ def edit(material, action, destination=""):
                 parent = node[LAYER_ID] if is_group(node) else parent_id(node)
         entries = children.setdefault(parent, [])
         index = entries.index(node) + 1 if node in entries else len(entries)
-        node = _add_node(tree, template, "Layer Group" if group else "Fill Layer")
+        label = "Layer Group" if group else "Fill Layer"
+        if action == 'ADD_PAINT':
+            template = painting.make_template(template, resolution, uv_name)
+            labels = {entry.label for entry in ordered(tree)}
+            label = "Paint Layer"
+            number = 2
+            while label in labels:
+                label = f"Paint Layer {number}"
+                number += 1
+        node = _add_node(tree, template, label)
         if group:
             node[LAYER_GROUP] = True
             for name in CHANNEL_NAMES:

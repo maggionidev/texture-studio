@@ -99,3 +99,9 @@ No modo triplanar, `triplanar.py` amostra cada padrão em três instâncias de u
 O Workspace evolui junto com o addon. O inspetor recebe os controles de material, camada e máscara. As ferramentas de pintura entram na viewport nativa e a biblioteca visual usa a área inferior. A barra N oferece os pontos de acesso correspondentes nos Workspaces convencionais.
 
 Seleção, parâmetros e resultados ficam nos dados do material ou da cena, conforme o recurso. O layout do Workspace guarda somente a organização da interface. Atualizações disponibilizam os novos controles também nos Workspaces já salvos, preservando a disposição dos editores. Cada entrega com mudança de interface verifica os dois pontos de acesso usando o mesmo material, incluindo a atualização dos controles enquanto as duas interfaces estiverem abertas.
+
+## Pintura de Base Color
+
+`painting.py` cria uma variante do grupo de Fill Layer com uma imagem sRGB e UV explícito. O alfa da imagem multiplica o peso existente da composição de Base Color. Opacidade e máscaras existentes continuam no mesmo fluxo. A cópia da camada usa uma imagem própria.
+
+A seleção compartilhada aponta o Texture Paint nativo para a imagem da camada. O alvo também é definido nos grupos de nós ativos para persistir depois de atualizações do material. O manipulador `save_pre` empacota as imagens da extensão ao salvar o `.blend`.

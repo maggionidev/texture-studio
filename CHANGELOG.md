@@ -7,6 +7,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.8.0 · Etapa 07A · 2026-12-10
+
+- Adiciona Paint Layers de Base Color com imagem transparente de 256 a 2048 px no UV ativo.
+- Integra o alvo de pintura às duas interfaces do Texture Studio e às ferramentas nativas de Texture Paint 3D e 2D.
+- Usa borracha de alfa para revelar as camadas inferiores e empacota as imagens ao salvar o `.blend`.
+
 ## 0.7.4 · Fidelidade do bake da 06B2 · 2026-12-10
 
 - Oferece bake de prova de Base Color em até 2048 px. A resolução padrão passa a ser 2048 px.

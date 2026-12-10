@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, layers, masks, materials, procedural, workspace
+from . import bake_proof, blends, layers, masks, materials, painting, procedural, workspace
 
 
 class TextureStudioSection:
@@ -34,7 +34,7 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         row.prop(socket, "default_value", text="", emboss=False,
                  icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
         row.prop(item, "label", text="", emboss=False,
-                 icon='FILE_FOLDER' if layers.is_group(item) else 'NONE')
+                 icon='FILE_FOLDER' if layers.is_group(item) else 'IMAGE_DATA' if painting.image_node(item) else 'NONE')
 
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
@@ -128,7 +128,7 @@ def _draw_masks(layout, material, node, mask, *, compact):
     row.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
 
 
-def _draw_stack(layout, material, stack, compact):
+def _draw_stack(layout, context, material, stack, compact):
     tree = stack.node_tree
     node = layers.active(material, tree)
     row = layout.row()
@@ -161,7 +161,9 @@ def _draw_stack(layout, material, stack, compact):
         if not opacity.is_linked:
             layout.prop(opacity, "default_value", text="Opacity", slider=True)
         _draw_masks(layout, material, node, mask, compact=compact)
-        if not layers.is_group(node):
+        if texture := painting.image_node(node):
+            _draw_paint(layout, context, texture.image)
+        elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
                 header.label(text="Channels")
@@ -169,6 +171,28 @@ def _draw_stack(layout, material, stack, compact):
                 content = layout
             if content is not None:
                 _draw_channels(content, node)
+    layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
+
+
+def _draw_paint(layout, context, image):
+    layout.label(text=f"{image.size[0]} × {image.size[1]} px", icon='IMAGE_DATA')
+    row = layout.row(align=True)
+    row.operator("texture_studio.paint_layer", text="Paint in 3D", icon='BRUSH_DATA').action = 'PAINT'
+    row.operator("texture_studio.paint_layer", text="Paint in 2D").action = 'IMAGE'
+    layout.operator("texture_studio.paint_layer", text="Pack Image", icon='PACKAGE').action = 'PACK'
+    if context.object.mode == 'TEXTURE_PAINT':
+        paint = context.tool_settings.image_paint
+        brush = paint.brush
+        if brush is None:
+            return
+        row = layout.row(align=True)
+        row.prop_enum(brush, "blend", 'MIX', text="Brush")
+        row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")
+        unified = paint.unified_paint_settings
+        for name in ("color", "size", "strength"):
+            settings = unified if getattr(brush, f"use_unified_{name}") else brush
+            layout.prop(settings, name)
+        layout.prop(brush, "curve_distance_falloff_preset", text="Falloff")
 
 
 def _draw_channels(layout, node):
@@ -214,7 +238,7 @@ class LayersPanel:
         if not workspace.is_texture_studio(context.workspace):
             layout.operator("texture_studio.open_workspace", text="Open Workspace", icon='WORKSPACE')
         obj = context.object
-        if not materials.can_edit(obj):
+        if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
             return
 
@@ -222,6 +246,8 @@ class LayersPanel:
             layout.template_list("MATERIAL_UL_matslots", "", obj, "material_slots",
                                  obj, "active_material_index", rows=2, maxrows=3)
         material = obj.active_material
+        if obj.mode == 'TEXTURE_PAINT':
+            layout.operator("texture_studio.paint_layer", text="Exit Texture Paint", icon='LOOP_BACK').action = 'EXIT'
         if not materials.is_managed(material):
             layout.operator("texture_studio.create_material", icon='MATERIAL')
             return
@@ -236,10 +262,11 @@ class LayersPanel:
             row = layout.row(align=True)
             row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
             row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
+            layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
-            _draw_stack(layout, material, stack, self.compact)
+            _draw_stack(layout, context, material, stack, self.compact)
         if shader is not None and stack is None:
             layout.label(text="Base Material")
             _draw_base(layout, shader)
@@ -277,7 +304,7 @@ class ProceduralPanel:
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])

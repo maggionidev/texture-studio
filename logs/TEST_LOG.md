@@ -175,3 +175,14 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Cor reaplicada | Usar na mesma geometria o procedural, o bake de 256 e o de 2048. Manter câmera, luz, UVs e shader. O erro absoluto médio RGB linear no centro da face foi de 0,11096 em 256 e de 0,01026 em 2048, redução de aproximadamente 91%. [Procedural](screenshots/06b2_bake_fidelity/01-procedural.png) · [Bake 256](screenshots/06b2_bake_fidelity/02-bake-256.png) · [Bake 2048](screenshots/06b2_bake_fidelity/03-bake-2048.png) |
 | Interface e persistência | Executar o bake padrão no Workspace. O inspetor e a barra N exibiram 2048 × 2048 px após a mesma operação. O arquivo reabriu com a imagem empacotada. [Dois painéis](screenshots/06b2_bake_fidelity/04-bake-sync.png) |
 | Fora da execução | Vulkan e Cycles GPU. A comparação manteve os demais canais do material e usou a mesma iluminação para isolar a fidelidade de Base Color. |
+
+## 2026-12-10 · Etapa 07A · Blender 5.3.0 no Windows
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py` validou a origem e o ZIP 0.8.0. `scripts/test.py --gpu-backend opengl --screenshots dist/regression-07-final` passou nos três testes unitários, nas integrações em Eevee e Cycles CPU e nos roteiros gráficos, incluindo migração e reabertura do Workspace. |
+| Pincel e borracha | Eventos de mouse no Texture Paint alteraram a cobertura alfa da imagem de 256 px. No mesmo traçado, a borracha reduziu a cobertura em mais de 20% e revelou o azul da Fill Layer. [Antes](screenshots/07a_paint_layers/01-before-stroke.png) · [Pintado](screenshots/07a_paint_layers/02-painted.png) · [Apagado](screenshots/07a_paint_layers/03-erased.png) |
+| Alvo e 2D | Duas Paint Layers de 256 e 512 px receberam traços separados. O teste comparou os alvos desenhados no inspetor e na barra N, verificou o slot ativo depois do redesenho e pintou também no Editor de Imagens. [Pintura 2D](screenshots/07a_paint_layers/04-paint-2d.png) |
+| Persistência | Alternar para Layout e voltar ao Texture Studio. O arquivo reaberto preservou o layout, o alvo e as duas imagens empacotadas, com a cobertura alfa medida antes do salvamento. Duplicar a camada criou uma imagem independente com a mesma cobertura. A criação sem UV foi recusada. |
+| Malhas e UVs | Sonda em instância separada com esfera, plano e cilindro confirmou imagens e materiais independentes e seleção do segundo UV. Malha com faces em dois slots recusou Paint in 3D e permitiu criar a camada para edição 2D. |
+| Fora da execução | Mesa digitalizadora, Vulkan, Cycles GPU e pincelada gráfica em esfera e cilindro. O MCP confirmou versão e motor da sessão existente em leitura. As pinceladas e capturas foram executadas em perfis descartáveis do Blender. |

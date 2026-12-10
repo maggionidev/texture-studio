@@ -4,7 +4,18 @@ from importlib import reload
 
 import bpy
 
-from . import layers, operators, ui
+from . import layers, operators, painting, ui
+
+
+def _active_layer_changed(material, context):
+    obj = context.object
+    if obj is None or obj.active_material != material:
+        return
+    editors = tuple(painting.paint_editors(context.screen))
+    if obj.mode == 'TEXTURE_PAINT' or editors:
+        _, stack, conflict = layers.inspect(material)
+        layer = layers.active(material, stack.node_tree) if stack is not None and not conflict else None
+        painting.selection_changed(material, context, layer, editors)
 
 
 def register():
@@ -15,7 +26,10 @@ def register():
                 bpy.utils.register_class(cls)
                 registered.append(cls)
         if not hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
-            setattr(bpy.types.Material, layers.ACTIVE_INDEX, bpy.props.IntProperty(min=0))
+            setattr(bpy.types.Material, layers.ACTIVE_INDEX,
+                    bpy.props.IntProperty(min=0, update=_active_layer_changed))
+        if painting.pack_on_save not in bpy.app.handlers.save_pre:
+            bpy.app.handlers.save_pre.append(painting.pack_on_save)
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -23,6 +37,8 @@ def register():
 
 
 def unregister():
+    if painting.pack_on_save in bpy.app.handlers.save_pre:
+        bpy.app.handlers.save_pre.remove(painting.pack_on_save)
     for cls in reversed(operators.OPERATORS + ui.CLASSES):
         if cls.is_registered:
             bpy.utils.unregister_class(cls)

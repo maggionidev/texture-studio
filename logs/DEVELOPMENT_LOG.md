@@ -118,3 +118,11 @@
 ## 2026-12-10 · Planejamento de importação e exportação PBR
 
 - O usuário pediu registrar a importação de pasta ou ZIP como material, Fill Layer ou máscara e a exportação de camadas isoladas em ZIP PBR. O roadmap, os prompts das etapas 13, 14 e 16 e o guia de exportação descrevem o fluxo e a reimportação de teste. Revisão documental por `git diff --check` e conferência dos critérios nos três prompts.
+
+## 2026-12-10 · 07A · Pintura e borracha de Base Color
+
+- **Autorização.** O usuário autorizou iniciar a etapa 07, executar somente `prompts/07_pintura.txt` e parar após a primeira entrega. A etapa 06 já estava aprovada em `e8a2c37`.
+- **Critérios.** Criar imagem transparente com resolução selecionável, pintar e apagar no alvo ativo, manter as demais camadas, sincronizar Workspace e barra N e preservar imagens ao salvar e reabrir.
+- **Implementação.** `painting.py` configura imagem, UV, composição de Base Color e empacotamento. `layers.py` usa a mesma pilha nas duas interfaces. `operators.py` e `ui.py` oferecem criação, pintura 3D e 2D e controles nativos. Nenhum template de Workspace foi substituído.
+- **Validação.** O ensaio gráfico isolado aplicou pinceladas, mediu cobertura alfa antes e depois da borracha, pintou duas imagens independentes, abriu o editor 2D e reabriu o arquivo salvo. As capturas foram inspecionadas. O MCP confirmou o Blender 5.3.0 e Eevee em uma cena ativa sem arquivo salvo, em leitura. O primeiro comando no sandbox falhou na inicialização do auxiliar do Windows. As operações do projeto seguiram pelo executor com revisão automática.
+- **Próxima entrega.** Paint Masks da 07B aguardam aprovação da primeira entrega e nova instrução.

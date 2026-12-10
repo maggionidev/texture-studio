@@ -94,3 +94,11 @@ Em **Layout**, pressione **N** e abra **Texture Studio > Layers > Open Workspace
 - Para liberar espaço, arraste as divisões entre os editores ou recolha as seções do inspetor. A barra **N** também pode ser aberta dentro do Workspace.
 
 O inspetor e a barra N refletem a mesma camada, máscara e material ativos quando mostram o mesmo objeto. Alterne para **Layout** a qualquer momento para continuar o trabalho. Salve o `.blend` para manter a organização dos editores e deixe **Load UI** habilitado ao reabrir. [Workspaces do Blender](https://docs.blender.org/manual/en/5.3/interface/window_system/workspaces.html)
+
+## Paint Layers
+
+Em **Layers**, selecione um material gerenciado numa malha com UV. Clique em **Add Paint Layer**, escolha a resolução e confirme. O Texture Studio cria uma imagem transparente e seleciona o alvo. A viewport e a barra de ferramentas usam o modo **Texture Paint** do Blender. No inspetor do Workspace, a seção **Layers** aparece abaixo das opções nativas de pincel. A barra N oferece os mesmos controles.
+
+Use **Brush** ou **Eraser** e ajuste cor, tamanho, força e falloff. A borracha reduz o alfa da imagem e revela a pilha abaixo. Para pintar no Editor de Imagens, clique em **Paint in 2D**. Se o Workspace estiver usando o Asset Browser inferior e ainda não houver um Editor de Imagens, esse botão usa a área inferior. Para retornar ao Asset Browser, escolha-o no seletor de tipo de editor.
+
+**Pack Image** empacota a imagem selecionada. Ao salvar o `.blend`, o Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.
