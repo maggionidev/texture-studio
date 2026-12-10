@@ -5,7 +5,10 @@ Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe some
 ESCOPO
 PBR genérico, Unity URP, Unreal e glTF/GLB. Consultar documentação oficial. ORM quando aplicável, Metallic/Smoothness para URP, inversão roughness e orientação normal conforme destino, espaços de cor e empacotamento. Compatibilidade exportador Blender glTF.
 
+No perfil PBR genérico, oferecer a exportação em um único ZIP com os mapas PBR selecionados. Permitir escolher a camada selecionada ou a pilha composta como origem do bake da etapa 14. Nomear os arquivos por canal para que o importador da etapa 13 reconheça o ZIP. Disponibilizar o fluxo no Workspace e na barra N.
+
 CRITÉRIOS E TESTE MANUAL
 Validar canais/pixels e nomes, reconstruir material e exportar GLB de teste; não afirmar teste em engines indisponíveis.
+Exportar uma camada isolada em ZIP e reimportar o arquivo diretamente no Texture Studio. Conferir o reconhecimento dos canais e a aparência da Fill Layer reconstruída. Verificar que o ZIP da pilha composta contém o resultado da mesclagem.
 
 Ao concluir, pare e aguarde minha aprovação explícita.

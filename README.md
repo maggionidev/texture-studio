@@ -15,6 +15,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação da etapa 06B2](docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
+- [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)
 - [Roadmap](ROADMAP.md) e [aprovações](logs/APPROVALS.md)
 
 Após a distribuição, a etapa 19 prevê ampliar a biblioteca com coleções de materiais PBR, efeitos de desgaste e padrões repetíveis. [Plano das coleções](prompts/19_colecoes_de_presets.txt)

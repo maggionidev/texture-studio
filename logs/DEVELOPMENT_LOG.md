@@ -114,3 +114,7 @@
 - **Critério.** O bake de 2048 px reaplicado com as mesmas UVs deve reproduzir o Brick denso com erro RGB linear médio abaixo de 0,04, sem alterar a escala, a câmera ou a iluminação. As duas interfaces devem exibir a nova resolução.
 - **Validação.** O erro médio caiu de 0,11096 para 0,01026 no ensaio com Brick triplanar em Scale 5. Os dois painéis exibiram 2048 × 2048 px após o bake padrão. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.7.4.zip`. SHA-256 `019fc9e88b91ed195372869613cf9ee8c80de4238211007effb2961f2244a9ae`. Commit de implementação `8575db2673d3e3d4c47bc25acc6a8ade68ad770a`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-10 · Planejamento de importação e exportação PBR
+
+- O usuário pediu registrar a importação de pasta ou ZIP como material, Fill Layer ou máscara e a exportação de camadas isoladas em ZIP PBR. O roadmap, os prompts das etapas 13, 14 e 16 e o guia de exportação descrevem o fluxo e a reimportação de teste. Revisão documental por `git diff --check` e conferência dos critérios nos três prompts.

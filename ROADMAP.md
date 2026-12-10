@@ -38,13 +38,13 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — planejada
 
-- [ ] 13 — Importação PBR — planejada
+- [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 
-- [ ] 14 — Bake unificado PBR com controles no Workspace e na barra N — planejada
+- [ ] 14 — Bake PBR de camada isolada ou pilha composta, com controles no Workspace e na barra N — planejada
 
 - [ ] 15 — Consolidação e atlas — planejada
 
-- [ ] 16 — Perfis de exportação — planejada
+- [ ] 16 — Exportação de camada isolada ou pilha composta em ZIP PBR reimportável e perfis para outros destinos — planejada
 
 - [ ] 17 — Otimização e estabilidade — planejada
 
