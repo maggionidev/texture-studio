@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bake a small Base Color proof without changing the source shader."""
+"""Bake a Base Color proof without changing the source shader."""
 
 import bpy
 
@@ -7,7 +7,8 @@ from . import layers, materials
 
 
 LAST_PROOF = "texture_studio_bake_proof"
-RESOLUTIONS = tuple((str(size), str(size), f"{size} × {size} pixels") for size in (64, 128, 256))
+RESOLUTIONS = tuple((str(size), str(size), f"{size} × {size} pixels")
+                    for size in (64, 128, 256, 512, 1024, 2048))
 
 
 def _prepare_material(material, group, image):
@@ -95,10 +96,10 @@ def proof(context, resolution):
 class TEXTURE_STUDIO_OT_bake_proof(bpy.types.Operator):
     bl_idname = "texture_studio.bake_proof"
     bl_label = "Bake Base Color Proof"
-    bl_description = "Bake the active material's Base Color into a small packed image"
+    bl_description = "Bake the active material's Base Color into a packed image"
     bl_options = {'UNDO'}
 
-    resolution: bpy.props.EnumProperty(name="Resolution", items=RESOLUTIONS, default='128')
+    resolution: bpy.props.EnumProperty(name="Resolution", items=RESOLUTIONS, default='2048')
 
     @classmethod
     def poll(cls, context):

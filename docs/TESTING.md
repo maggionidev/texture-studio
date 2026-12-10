@@ -118,3 +118,7 @@ Execute `scripts/test.py --blender <executável> --gpu-backend opengl --screensh
 3. Em uma malha com um material e UVs sem sobreposição, execute **Bake > Bake Base Color Proof** em 128 px. Abra a imagem no Image Editor e compare com o padrão composto. Salve e reabra o `.blend` para verificar a imagem empacotada.
 
 `verify_triplanar.py` amostra as faces nos três eixos, verifica a edição e cópia de padrões e compara a cor renderizada com a textura gerada pelo bake.
+
+### Fidelidade com Brick denso
+
+Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no Brick. Compare o resultado reaplicado em **256 px** e **2048 px**, usando o mesmo material, câmera e luzes. A resolução maior deve conservar melhor as juntas. Confira as dimensões da imagem também no painel Bake nos dois pontos de acesso. A regressão compara os valores RGB lineares na face do cubo.

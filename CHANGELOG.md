@@ -6,6 +6,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.7.4 · Fidelidade do bake da 06B2 · 2026-12-10
+
+- Oferece bake de prova de Base Color em até 2048 px. A resolução padrão passa a ser 2048 px.
+- Mostra as dimensões da última imagem no painel Bake, no Workspace e na barra N.
+- Valida a textura de 2048 px reaplicada a um Brick triplanar denso, comparando com o procedural sob a mesma iluminação.
+
 ## 0.7.3 · Etapa 06B2 · 2026-12-10
 
 - Oferece projeção triplanar em coordenadas locais para os dois padrões da Fill Layer, preservando seus parâmetros ao trocar o mapeamento.

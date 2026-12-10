@@ -80,7 +80,9 @@ Em **Procedural > Mapping**, escolha **Triplanar**. Os padrões são amostrados 
 
 ### Bake de prova
 
-Selecione uma malha cujas faces usem o material ativo e cujo mapa UV de render tenha ilhas separadas. Abra **Bake > Bake Base Color Proof**, escolha **64**, **128** ou **256** e confirme. O resultado é uma imagem da cor composta, sem iluminação, empacotada no arquivo. Para visualizá-la, escolha a imagem com o sufixo **Base Color Proof** no editor **Image Editor**. Salve o `.blend` para conservar a imagem. [Bake no Cycles](https://docs.blender.org/manual/en/5.3/render/cycles/baking.html)
+Selecione uma malha cujas faces usem o material ativo e cujo mapa UV de render tenha ilhas separadas. Abra **Bake > Bake Base Color Proof** e confirme. A resolução padrão de **2048 px** ajuda a conservar juntas finas e outros detalhes em ilhas UV pequenas. Use os tamanhos menores para provas rápidas. O painel mostra as dimensões da imagem mais recente.
+
+A imagem empacotada contém a cor composta sem iluminação. No **Image Editor**, selecione a imagem **Base Color Proof** e confira o detalhe. Para comparar a aparência no objeto, use a imagem com as mesmas UVs e mantenha a iluminação e os demais canais do material. Salve o `.blend` para conservar a imagem. [Bake no Cycles](https://docs.blender.org/manual/en/5.3/render/cycles/baking.html)
 
 ## Workspace Texture Studio
 

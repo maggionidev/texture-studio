@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.7.3 acrescenta projeção triplanar aos padrões e um bake de prova da cor composta. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.7.4 melhora a fidelidade do bake de Base Color com resoluções de até 2048 px. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 

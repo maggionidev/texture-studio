@@ -1,5 +1,10 @@
 # Limitações conhecidas
 
+## Versão 0.7.4
+
+- A fidelidade do bake depende da área ocupada pelas ilhas UV e da densidade do padrão. Para Brick triplanar denso, use 2048 px para preservar melhor as juntas. Bases com ilhas pequenas ou frequências mais altas ainda podem perder detalhe.
+- O bake de prova exporta Base Color em Cycles CPU. A aparência iluminada da viewport também depende de luzes e dos demais canais. O bake PBR multicanal segue para sua etapa.
+
 ## Versão 0.7.3
 
 - O bake de prova produz um único mapa Base Color em baixa resolução, usando Cycles em CPU. Exige um mapa UV ativo para render e que todas as faces usem o material ativo. Para resultados previsíveis, prepare UVs sem sobreposição.

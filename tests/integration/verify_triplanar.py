@@ -31,7 +31,85 @@ def variation(samples):
     return max(color[0] for color in samples) - min(color[0] for color in samples)
 
 
-def run(package, scratch):
+def brick_fidelity(addon, scratch, evidence):
+    context = bpy.context
+    scene = context.scene
+    cube = scene.objects["Cube"]
+    scene.objects["Plane"].hide_render = True
+    cube.hide_render = False
+    context.view_layer.objects.active = cube
+    material = cube.active_material
+    edit = bpy.ops.texture_studio.edit_procedural
+    assert edit(action='REMOVE_SECOND') == {'FINISHED'}
+    assert edit(action='PATTERN', pattern='BRICK') == {'FINISHED'}
+    _, _, source = selected(addon, material)
+    tree = source.node_tree
+    tree.nodes["Mapping"].inputs["Scale"].default_value = (1, 1, 1)
+    tree.nodes["Mapping"].inputs["Location"].default_value = (0, 0, 0)
+    brick = addon.procedural.triplanar.native(tree.nodes["Pattern"])
+    assert brick.inputs["Scale"].default_value == 5
+    ramp = tree.nodes["Color Ramp"].color_ramp
+    ramp.elements[0].color = (0.17, 0.012, 0.09, 1)
+    ramp.elements[1].color = (0.95, 0.72, 0.8, 1)
+    scene.camera.location = (5, 0, 0)
+    scene.camera.rotation_euler = Vector((-1, 0, 0)).to_track_quat('-Z', 'Y').to_euler()
+    scene.render.resolution_x = scene.render.resolution_y = 240
+    scene.eevee.taa_render_samples = 32
+    light = scene.objects["Light"]
+    light.location = (4, -1, 2)
+    light.data.energy = 540
+
+    def render(name):
+        scene.render.filepath = str(scratch / "fidelity.exr")
+        assert bpy.ops.render.render(write_still=True) == {'FINISHED'}
+        image = bpy.data.images.load(scene.render.filepath, check_existing=False)
+        try:
+            samples = []
+            for row in range(56, 184):
+                start = 4 * (row * 240 + 56)
+                samples.extend(image.pixels[start:start + 4 * 128])
+        finally:
+            bpy.data.images.remove(image)
+        if evidence is not None:
+            evidence.mkdir(parents=True, exist_ok=True)
+            scene.render.image_settings.file_format = 'PNG'
+            try:
+                bpy.data.images["Render Result"].save_render(str(evidence / name), scene=scene)
+            finally:
+                scene.render.image_settings.file_format = 'OPEN_EXR'
+                scene.render.image_settings.color_depth = '32'
+        return samples
+
+    reference = render("01-procedural.png")
+    before = snapshot(scene, context)
+    images = []
+    for size in (256, 2048):
+        assert bpy.ops.texture_studio.bake_proof(resolution=str(size)) == {'FINISHED'}
+        image = material[addon.bake_proof.LAST_PROOF]
+        assert tuple(image.size) == (size, size) and image.packed_file
+        images.append(image)
+    assert snapshot(scene, context) == before
+
+    graph = material.node_tree
+    color = addon.materials.editable_group(material).inputs["Base Color"]
+    original = color.links[0].from_socket
+    image_node = graph.nodes.new('ShaderNodeTexImage')
+    graph.links.new(image_node.outputs["Color"], color)
+    errors = []
+    try:
+        for image, name in zip(images, ("02-bake-256.png", "03-bake-2048.png"), strict=True):
+            image_node.image = image
+            pixels = render(name)
+            errors.append(sum(abs(a - b) for i, (a, b) in enumerate(zip(pixels, reference, strict=True))
+                              if i % 4 != 3) / (128 * 128 * 3))
+    finally:
+        graph.links.new(original, color)
+        graph.nodes.remove(image_node)
+    print(f"BRICK_BAKE_FIDELITY mean_abs_linear_rgb 256={errors[0]:.5f} 2048={errors[1]:.5f}", flush=True)
+    assert errors[1] < 0.65 * errors[0] and errors[1] < 0.04, errors
+
+
+def run(package, scratch, evidence=None):
     previous = package.with_name("texture_studio-0.7.2.zip")
     addon = install(previous if previous.is_file() else package)
     context = bpy.context
@@ -160,6 +238,7 @@ def run(package, scratch):
     assert snapshot(bpy.context.scene, bpy.context) == before
     assert material[addon.bake_proof.LAST_PROOF] == image
     print("BAKE_PROOF_COLOR_MATCH_PACK_REOPEN_AND_RESTORE_OK", flush=True)
+    brick_fidelity(addon, scratch, evidence)
 
 
 def variance_across(image):
@@ -170,4 +249,5 @@ def variance_across(image):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[sys.argv.index("--") + 1]), Path(os.environ["TMP"]))
+    paths = [Path(item) for item in sys.argv[sys.argv.index("--") + 1:]]
+    run(paths[0], Path(os.environ["TMP"]), paths[1] if len(paths) > 1 else None)

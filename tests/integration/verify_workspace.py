@@ -109,6 +109,7 @@ def workflow(package, screenshots):
     ramp.elements[1].color = (0.8, 0.25, 0.04, 1)
 
     seen = {}
+    baked = {}
 
     def observe(surface):
         def record(self, context):
@@ -117,11 +118,20 @@ def workflow(package, screenshots):
                 seen[surface] = (context.workspace.name, ui_state(addon, active))
         return record
 
+    def observe_bake(surface):
+        def record(self, context):
+            active = context.object.active_material if context.object else None
+            if active and (image := active.get(addon.bake_proof.LAST_PROOF)):
+                baked[surface] = (image.name, tuple(image.size))
+        return record
+
     draw_hooks = [
         (addon.ui.TEXTURE_STUDIO_PT_layers, observe("sidebar")),
         (addon.ui.TEXTURE_STUDIO_PT_procedural, observe("sidebar_procedural")),
         (addon.ui.TEXTURE_STUDIO_PT_workspace_layers, observe("workspace")),
         (addon.ui.TEXTURE_STUDIO_PT_workspace_procedural, observe("procedural")),
+        (addon.ui.TEXTURE_STUDIO_PT_bake, observe_bake("sidebar")),
+        (addon.ui.TEXTURE_STUDIO_PT_workspace_bake, observe_bake("workspace")),
     ]
     for panel, hook in draw_hooks:
         panel.append(hook)
@@ -272,10 +282,21 @@ def workflow(package, screenshots):
     capture(window, screenshots / "05-triplanar.png")
     print("WORKSPACE_TRIPLANAR_SYNC_OK", flush=True)
 
+    yield from click(window, inspector_region, 21, 238)
+    yield from click(window, inspector_region, 21, 264)
+    yield from click(window, studio_sidebar, 12, 39)
     with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
-        assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
+        assert bpy.ops.texture_studio.bake_proof() == {'FINISHED'}
     proof = material[addon.bake_proof.LAST_PROOF]
-    assert proof.packed_file and tuple(proof.size) == (128, 128)
+    assert proof.packed_file and tuple(proof.size) == (2048, 2048)
+    for _ in range(8):
+        if len(baked) == 2 and all(value == (proof.name, (2048, 2048)) for value in baked.values()):
+            break
+        yield
+    else:
+        raise AssertionError(("bake proof in both panels", baked))
+    capture(window, screenshots / "07-bake-sync.png")
+    print("WORKSPACE_BAKE_RESOLUTION_SYNC_OK", flush=True)
 
     names = tuple(entry.name for entry in bpy.data.workspaces)
     browser.spaces.active.params.filter_search = "Cobalt"

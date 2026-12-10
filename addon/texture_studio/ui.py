@@ -423,6 +423,7 @@ class BakePanel:
         self.layout.operator("texture_studio.bake_proof", icon='RENDER_STILL')
         if image := obj.active_material.get(bake_proof.LAST_PROOF):
             self.layout.label(text=image.name, icon='IMAGE_DATA')
+            self.layout.label(text=f"{image.size[0]} × {image.size[1]} px")
 
 
 class TEXTURE_STUDIO_PT_bake(BakePanel, TextureStudioSection, bpy.types.Panel):
