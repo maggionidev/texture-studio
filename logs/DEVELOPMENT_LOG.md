@@ -81,3 +81,11 @@
 - **Implementação.** `procedural.py` cria a fonte nativa e mantém o estado no grupo, associado ao UUID da camada. `layers.py` integra cópia e remoção. `operators.py` e `ui.py` permitem selecionar o tipo, ajustar parâmetros e controlar o relevo pela aba Procedural.
 - **Validação.** `verify_procedurals.py` mede a composição em Eevee e a persistência em Cycles CPU. Na interface OpenGL, o roteiro recolhe Layers, ativa Relief por clique e abre Mapping e Color Ramp. A sessão ativa foi consultada pelo MCP em leitura. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.7.0.zip`. SHA-256 `1050b62cb6eea366516a6b08bc4a174f7bd97524ef23d3e395c961066709128a`. Commit de implementação `db56e1d4eaad9af04d8bba67e8c1328b46024965`. Estado **AGUARDANDO APROVAÇÃO**. [Teste manual](../docs/TESTING.md#etapa-06a--texturas-procedurais)
+
+## 2026-12-10 · Workspace Texture Studio
+
+- **Escopo.** Direção e implementação inicial autorizadas pelo usuário no registro `285220a`. A entrega usa a funcionalidade da 0.7.0 e mantém a barra N nos Workspaces convencionais. Pintura e presets seguem as etapas previstas.
+- **Critérios.** Abrir o Workspace pelo botão da barra N sem trocar a cena, reutilizar o layout, editar o mesmo material nos dois painéis e preservar seleção e valores ao trocar de aba e reabrir o arquivo.
+- **Implementação.** `workspace.py` acrescenta o operador de abertura. `assets/workspace.blend` contém o layout e `scripts/create_workspace_template.py` reproduz sua geração. Layers e Procedural compartilham o código de desenho e os operadores. O Asset Browser inferior usa a biblioteca do arquivo atual.
+- **Validação.** `verify_workspace.py` abriu o layout por clique, conferiu redesenho simultâneo com a barra N, alternância para Layout e reabertura. A sessão ativa foi consultada pelo MCP somente em leitura. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.7.1.zip`. SHA-256 `c524d8f3900e2d3daedfc7659eea4f76639ccb823ca1bec2d9b8ce1745d90ed5`. Commit de implementação `206c8b0ce083c1ec6a1e2a1bd5ced9e2435f72ec`. Estado **AGUARDANDO APROVAÇÃO**. [Teste manual](../docs/TESTING.md#workspace-texture-studio)

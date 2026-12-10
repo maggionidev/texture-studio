@@ -20,7 +20,7 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
   - [ ] 06A — Padrões individuais, controles e coordenadas UV, Object e Generated — aguardando aprovação (0.7.0)
   - [ ] 06B — Combinação de padrões, projeção triplanar e bake de prova — planejada
 
-- [ ] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, em andamento como entrega autorizada à parte
+- [ ] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aguardando aprovação (0.7.1). Entrega autorizada à parte.
 
 - [ ] 07 — Pintura e borracha — planejada
 

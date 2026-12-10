@@ -132,3 +132,15 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Material Preview em OpenGL, instância separada. A inspeção mostrou o preenchimento azul antes da edição e as faixas do Wave depois. Layers, Relief, Mapping e Color Ramp foram acionados por cliques simulados. As mudanças de tipo e de valores no roteiro usaram a API. [Antes](screenshots/06a_procedurais/01-before-pattern.png) · [Wave](screenshots/06a_procedurais/02-wave-and-relief.png) · [Mapping e Color Ramp](screenshots/06a_procedurais/03-mapping-and-ramp.png) |
 | Sessão ativa via MCP | Blender 5.3.0 com Cycles disponível. A cena ativa estava vazia, sem arquivo salvo, e usava Eevee. As três capturas de 1574 × 888 tiveram seus cabeçalhos verificados. |
 | Fora da execução | Arrastar todos os controles e testar todos os padrões individualmente por clique, Cycles GPU, Vulkan nesta entrega, combinação no mesmo grupo, triplanar e bake de prova. A instalação teve como destino os perfis de teste. |
+
+## 2026-12-10 · Workspace Texture Studio · Blender 5.3.0 no Windows
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py --blender <executável>` validou o manifesto e o ZIP 0.7.1. `scripts/test.py --blender <executável> --gpu-backend opengl --screenshots <pasta>` passou nos três testes unitários, nas integrações em Eevee e Cycles CPU e nas verificações gráficas em OpenGL. |
+| Layout e template | Instalar em perfil descartável, abrir por clique em **Open Workspace** e conferir o conteúdo do template. Viewport, inspetor em Active Tool e Asset Browser em Current File exibidos. O arquivo importado não lista cenas, objetos nem materiais. [Layout antes](screenshots/workspace_texture_studio/01-sidebar-before-workspace.png) · [Workspace](screenshots/workspace_texture_studio/02-workspace.png) |
+| Compatibilidade 0.7.0 | Criar camada com máscara Noise e padrão Wave na 0.7.0, salvar o `.blend`, instalar a 0.7.1 e reabrir. O UUID, a seleção, a máscara e o padrão foram preservados. |
+| Sincronização | Acionar a fonte da máscara no contexto do inspetor e trocar Wave por Checker no contexto da barra N. Clicar nas listas dos dois painéis e arrastar Opacity na barra N. O teste observou o redesenho dos painéis sem troca de aba e com o botão do mouse ainda pressionado durante a mudança de opacidade. [Captura dos dois painéis](screenshots/workspace_texture_studio/03-live-sync.png) |
+| Troca e reabertura | Voltar para Layout, confirmar a barra N e reabrir pelo botão. A mesma aba foi reutilizada e o filtro do Asset Browser continuou durante a troca. Salvar e reabrir com Load UI preservou o Workspace, o layout, a seleção e os valores esperados. |
+| Sessão do usuário | Consulta somente em leitura via Blender MCP. Blender 5.3.0, Eevee e Cycles disponível. A sessão ativa estava em Layout, com um objeto e sem arquivo salvo. Instalações e interações ocorreram em instâncias separadas. |
+| Fora da execução | Vulkan, Cycles GPU, outras plataformas e exibição simultânea em duas janelas. Pintura, presets e miniaturas próprias de máscaras seguem o roadmap. |
