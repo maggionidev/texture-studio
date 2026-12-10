@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import blends, layers, masks, materials, procedural
+from . import blends, layers, masks, materials, procedural, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -344,6 +344,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
 
 
 OPERATORS = (
+    workspace.TEXTURE_STUDIO_OT_open_workspace,
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
     TEXTURE_STUDIO_OT_edit_layers,

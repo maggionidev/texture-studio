@@ -1,7 +1,7 @@
 # Texture Studio — regras permanentes
 
 ## Objetivo
-Addon Blender simples, offline e não destrutivo, inspirado em ferramentas de pintura por camadas. Use bpy, Principled BSDF e nodes nativos encapsulados em Node Groups. O usuário não deve precisar abrir o Shader Editor. Interface nativa na barra N: Layers, Procedural, Library, Bake. Priorize estabilidade, simplicidade, fidelidade, manutenção e desempenho.
+Addon Blender simples, offline e não destrutivo, inspirado em ferramentas de pintura por camadas. Use bpy, Principled BSDF e nodes nativos encapsulados em Node Groups. O usuário não deve precisar abrir o Shader Editor. Ofereça o Workspace Texture Studio e mantenha os painéis da barra N nos Workspaces convencionais: Layers, Procedural, Library, Bake. As duas interfaces devem ler e editar os mesmos dados e usar os mesmos operadores. Priorize estabilidade, simplicidade, fidelidade, manutenção e desempenho.
 
 ## Estrutura
 Raiz: `./blender-texture-studio/`. Código em `addon/texture_studio/` (manifesto e registro, core, layers, materials, procedural, masks, painting, tools, decals, text, library, baking, ui, operators, properties, utils, assets). Testes em `tests/` (unit, integration, scenes); scripts em `scripts/` (build.py, test.py, create_test_scene.py); distribuição em `dist/`; documentação em `docs/`; logs em `logs/`. Na raiz: README.md, AGENTS.md, ROADMAP.md, CHANGELOG.md, .gitignore. Crie módulos conforme a necessidade, sem placeholders apresentados como prontos.
@@ -49,6 +49,8 @@ Utilize essa capacidade para validar efetivamente cada funcionalidade implementa
 - Registre no log quaisquer interações que não puderam ser testadas.
 
 Sempre que possível, teste a funcionalidade como um usuário real, utilizando a interface do addon, e não apenas executando diretamente suas funções Python.
+
+Ao alterar os controles do Texture Studio, execute a regressão gráfica do Workspace com `scripts/test.py --screenshots <pasta>`. Verifique a sincronização nos dois sentidos com os painéis abertos, a troca para um Workspace convencional e a preservação do material ao reabrir o `.blend`.
 
 A ausência de erros no código não significa que uma funcionalidade esteja funcionando corretamente.
 

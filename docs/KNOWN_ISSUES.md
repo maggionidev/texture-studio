@@ -1,5 +1,11 @@
 # Limitações conhecidas
 
+## Versão 0.7.1
+
+- O Asset Browser usa a coleção do arquivo atual ou uma biblioteca Blender local configurada pelo usuário. As coleções de presets do Texture Studio, miniaturas próprias de máscaras e ferramentas de pintura seguem as etapas do roadmap.
+- A organização do Workspace é salva por arquivo. Ao abrir com **Load UI** desabilitado, o Blender usa o layout atual.
+- Em janelas baixas, recolha **Masks** e **Channels** ou role o inspetor. As alterações estruturais ainda podem exigir compilação no Material Preview.
+
 ## Versão 0.7.0
 
 - Cada Fill Layer recebe uma fonte procedural. Combinação de padrões no mesmo grupo, projeção triplanar e bake de prova estão planejados para a 06B.

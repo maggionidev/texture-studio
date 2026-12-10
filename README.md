@@ -2,13 +2,14 @@
 
 Projeto de extensão offline para texturização não destrutiva no Blender. A proposta é editar camadas e materiais PBR na barra lateral da Viewport 3D, usando Principled BSDF e grupos de nós nativos.
 
-## Etapa 06A · Texturas procedurais
+## Workspace Texture Studio
 
-A versão 0.7.0 adiciona oito padrões nativos às Fill Layers, com controles de cor, relevo e mapeamento no painel **Procedural** da barra N. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.7.1 adiciona um Workspace com Viewport 3D, inspetor de camadas e procedurais, e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 - [Instalação do ZIP](docs/INSTALLATION.md) e [uso da interface](docs/USER_GUIDE.md)
 - [Arquitetura](docs/ARCHITECTURE.md) e [ambiente de desenvolvimento](docs/DEVELOPMENT.md)
 - [Roteiro de validação da etapa 06A](docs/TESTING.md#etapa-06a--texturas-procedurais)
+- [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Roadmap](ROADMAP.md) e [aprovações](logs/APPROVALS.md)
 

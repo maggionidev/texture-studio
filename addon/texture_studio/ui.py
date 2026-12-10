@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import blends, layers, masks, materials, procedural
+from . import blends, layers, masks, materials, procedural, workspace
 
 
 class TextureStudioSection:
@@ -84,8 +84,8 @@ class TEXTURE_STUDIO_MT_mask_combination(bpy.types.Menu):
             action.operation = operation
 
 
-def _draw_masks(layout, material, node, mask):
-    header, body = layout.panel("texture_studio_masks", default_closed=False)
+def _draw_masks(layout, material, node, mask, *, compact):
+    header, body = layout.panel("texture_studio_masks", default_closed=compact)
     header.label(text="Masks")
     if body is None:
         return
@@ -128,7 +128,7 @@ def _draw_masks(layout, material, node, mask):
     row.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
 
 
-def _draw_stack(layout, material, stack):
+def _draw_stack(layout, material, stack, compact):
     tree = stack.node_tree
     node = layers.active(material, tree)
     row = layout.row()
@@ -160,53 +160,67 @@ def _draw_stack(layout, material, stack):
         opacity = mask.inputs["Opacity"] if masks.owns_opacity(mask, node.inputs["Opacity"]) else node.inputs["Opacity"]
         if not opacity.is_linked:
             layout.prop(opacity, "default_value", text="Opacity", slider=True)
-        _draw_masks(layout, material, node, mask)
+        _draw_masks(layout, material, node, mask, compact=compact)
         if not layers.is_group(node):
-            header, body = layout.panel("texture_studio_blend_modes", default_closed=False)
-            header.label(text="Blend Modes")
-            if body is not None:
-                for name in layers.CHANNEL_NAMES:
-                    if node.inputs[f"Use {name}"].default_value:
-                        mode = blends.mode(node.node_tree, name)
-                        label = next(label for value, label, _ in blends.choices(name) if value == mode)
-                        display = "Normal Map" if name == "Normal" else name
-                        operator = body.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
-                        operator.channel = name
-            for name in layers.CHANNEL_NAMES:
-                channel = layout.row(align=True)
-                enabled = node.inputs[f"Use {name}"]
-                toggle = channel.row()
-                toggle.enabled = not enabled.is_linked
-                operator = toggle.operator(
-                    "texture_studio.set_layer_channel",
-                    text="Strength" if name == "Emission Strength" else name,
-                    icon='CHECKBOX_HLT' if enabled.default_value else 'CHECKBOX_DEHLT',
-                    emboss=False,
-                )
+            if compact:
+                header, content = layout.panel("texture_studio_channels", default_closed=True)
+                header.label(text="Channels")
+            else:
+                content = layout
+            if content is not None:
+                _draw_channels(content, node)
+
+
+def _draw_channels(layout, node):
+    header, body = layout.panel("texture_studio_blend_modes", default_closed=False)
+    header.label(text="Blend Modes")
+    if body is not None:
+        for name in layers.CHANNEL_NAMES:
+            if node.inputs[f"Use {name}"].default_value:
+                mode = blends.mode(node.node_tree, name)
+                label = next(label for value, label, _ in blends.choices(name) if value == mode)
+                display = "Normal Map" if name == "Normal" else name
+                operator = body.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
                 operator.channel = name
-                operator.enabled = not enabled.default_value
-                value = channel.row()
-                value.enabled = enabled.default_value or enabled.is_linked
-                socket = node.inputs[name]
-                if socket.is_linked:
-                    source = socket.links[0].from_node
-                    label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
-                    value.label(text=label, icon='LINKED')
-                else:
-                    value.prop(socket, "default_value", text="")
+    for name in layers.CHANNEL_NAMES:
+        channel = layout.row(align=True)
+        enabled = node.inputs[f"Use {name}"]
+        toggle = channel.row()
+        toggle.enabled = not enabled.is_linked
+        operator = toggle.operator(
+            "texture_studio.set_layer_channel",
+            text="Strength" if name == "Emission Strength" else name,
+            icon='CHECKBOX_HLT' if enabled.default_value else 'CHECKBOX_DEHLT',
+            emboss=False,
+        )
+        operator.channel = name
+        operator.enabled = not enabled.default_value
+        value = channel.row()
+        value.enabled = enabled.default_value or enabled.is_linked
+        socket = node.inputs[name]
+        if socket.is_linked:
+            source = socket.links[0].from_node
+            label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
+            value.label(text=label, icon='LINKED')
+        else:
+            value.prop(socket, "default_value", text="")
 
 
-class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
-    bl_label = "Layers"
-    bl_order = 0
+class LayersPanel:
+    compact = False
 
     def draw(self, context):
         layout = self.layout
+        if not workspace.is_texture_studio(context.workspace):
+            layout.operator("texture_studio.open_workspace", text="Open Workspace", icon='WORKSPACE')
         obj = context.object
         if not materials.can_edit(obj):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
             return
 
+        if self.compact and len(obj.material_slots) > 1:
+            layout.template_list("MATERIAL_UL_matslots", "", obj, "material_slots",
+                                 obj, "active_material_index", rows=2, maxrows=3)
         material = obj.active_material
         if not materials.is_managed(material):
             layout.operator("texture_studio.create_material", icon='MATERIAL')
@@ -225,7 +239,7 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
-            _draw_stack(layout, material, stack)
+            _draw_stack(layout, material, stack, self.compact)
         if shader is not None and stack is None:
             layout.label(text="Base Material")
             _draw_base(layout, shader)
@@ -239,9 +253,7 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
             layout.operator("texture_studio.restore_material", icon='LOOP_BACK')
 
 
-class TEXTURE_STUDIO_PT_procedural(TextureStudioSection, bpy.types.Panel):
-    bl_label = "Procedural"
-    bl_order = 1
+class ProceduralPanel:
     def draw(self, context):
         layout = self.layout
         obj = context.object
@@ -326,6 +338,36 @@ class TEXTURE_STUDIO_MT_procedural_projection(bpy.types.Menu):
             action.action, action.projection = 'PROJECTION', key
 
 
+class TEXTURE_STUDIO_PT_layers(LayersPanel, TextureStudioSection, bpy.types.Panel):
+    bl_label = "Layers"
+    bl_order = 0
+
+
+class TEXTURE_STUDIO_PT_procedural(ProceduralPanel, TextureStudioSection, bpy.types.Panel):
+    bl_label = "Procedural"
+    bl_order = 1
+
+
+class WorkspaceInspector(TextureStudioSection):
+    bl_category = "Tool"
+
+    @classmethod
+    def poll(cls, context):
+        return (context.area is not None and context.area.type == 'PROPERTIES'
+                and workspace.is_texture_studio(context.workspace))
+
+
+class TEXTURE_STUDIO_PT_workspace_layers(LayersPanel, WorkspaceInspector, bpy.types.Panel):
+    bl_label = "Layers"
+    bl_order = -50
+    compact = True
+
+
+class TEXTURE_STUDIO_PT_workspace_procedural(ProceduralPanel, WorkspaceInspector, bpy.types.Panel):
+    bl_label = "Procedural"
+    bl_order = -49
+
+
 class TEXTURE_STUDIO_PT_library(TextureStudioSection, bpy.types.Panel):
     bl_label = "Library"
     bl_order = 2
@@ -352,4 +394,6 @@ CLASSES = (
     TEXTURE_STUDIO_MT_procedural_patterns,
     TEXTURE_STUDIO_MT_procedural_projection,
     *PANELS,
+    TEXTURE_STUDIO_PT_workspace_layers,
+    TEXTURE_STUDIO_PT_workspace_procedural,
 )

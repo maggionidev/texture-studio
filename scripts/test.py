@@ -108,6 +108,13 @@ def main():
             [str(package.resolve()), str(screenshots)],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
+        workspace_screens = screenshots / "workspace"
+        workspace_screens.mkdir(exist_ok=True)
+        run_blender(
+            args.blender, integration.with_name("verify_workspace.py"),
+            [str(package.resolve()), str(workspace_screens)],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
 
 
 if __name__ == "__main__":

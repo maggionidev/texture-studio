@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "texture_studio"
-version = "0.7.0"
+version = "0.7.1"
 name = "Texture Studio"
 tagline = "Offline, non-destructive texturing in the 3D Viewport"
 maintainer = "Texture Studio"
@@ -13,4 +13,5 @@ license = ["SPDX:GPL-3.0-or-later"]
 paths_exclude_pattern = [
   "__pycache__/",
   "*.py[cod]",
+  "*.blend1",
 ]

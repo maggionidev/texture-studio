@@ -93,3 +93,13 @@ for backend in ("vulkan", "opengl"):
 6. Remova o padrão com **X** e confirme que a cor de preenchimento volta.
 
 `scripts/test.py` chama `verify_procedurals.py` para comparar amostras, ligações, cópias e persistência.
+
+## Workspace Texture Studio
+
+1. Em `Layout`, abra **N > Texture Studio > Layers > Open Workspace**. A nova aba deve mostrar a Viewport 3D, a barra de ferramentas, o inspetor e o Asset Browser. A cena selecionada deve continuar a mesma.
+2. Selecione uma Fill Layer com máscara e um padrão. Abra também **N > Texture Studio** na viewport do Workspace.
+3. Selecione outra camada no inspetor. A lista da barra N deve destacar a mesma camada. Repita na barra N e confira o inspetor.
+4. Arraste **Opacity** com as duas interfaces abertas. Os dois valores devem acompanhar a alteração. Alterne uma fonte de máscara no inspetor e troque o padrão pela barra N. Os dois painéis devem mostrar a alteração quando a seção correspondente estiver aberta.
+5. Volte a **Layout**, confira a camada e seus valores e use **Open Workspace** de novo. O Blender deve reutilizar a aba e conservar o layout. Salve o `.blend` e reabra com **Load UI**. Confira a seleção, os valores e a disposição dos editores.
+
+Execute `scripts/test.py --blender <executável> --gpu-backend opengl --screenshots <pasta>` para reproduzir a bateria gráfica, incluindo a sincronização. O teste observa o redesenho dos painéis nos dois contextos, além dos dados gravados.

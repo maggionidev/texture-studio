@@ -4,6 +4,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.7.1 · Workspace Texture Studio · 2026-12-10
+
+- Adiciona uma aba de Workspace com Viewport 3D, barra de ferramentas nativa, inspetor e Asset Browser local.
+- Reutiliza os operadores e propriedades dos painéis Layers e Procedural da barra N.
+- Abre o layout sob demanda e reutiliza o Workspace já existente no arquivo.
+
 ## 0.7.0 · Etapa 06A · 2026-12-10
 
 - Adiciona Noise, Voronoi, Wave, Brick, Gradient, White Noise, Checker e Magic às Fill Layers.

@@ -84,3 +84,7 @@ Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/lates
 ## Fontes procedurais da Fill Layer
 
 `procedural.py` usa um grupo nativo por camada, identificado na pilha pelo UUID da Fill Layer. A fonte liga a saída da Color Ramp a Base Color e, quando habilitada, liga o sinal escalar a Height. Os valores ficam nos nós e persistem no `.blend`. Ajustar escala, rampa, intensidade ou relevo altera os sockets existentes. Trocar o padrão substitui apenas o nó do padrão, e trocar a projeção altera a entrada do Mapping. A duplicação da camada copia o grupo de forma independente.
+
+## Workspace
+
+`workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.

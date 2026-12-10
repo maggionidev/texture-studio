@@ -1,12 +1,12 @@
 # Instalação
 
-## Instalar a versão 0.7.0
+## Instalar a versão 0.7.1
 
-Use `dist/texture_studio-0.7.0.zip` com Blender 5.3.0. Esta versão foi validada no Windows.
+Use `dist/texture_studio-0.7.1.zip` com Blender 5.3.0. Esta versão foi validada no Windows.
 
 1. Abra **Edit > Preferences > Get Extensions**. No menu do canto superior direito, escolha **Install from Disk**.
 2. Selecione o ZIP, confirme a instalação e mantenha a opção de ativação marcada. Se necessário, ative **Texture Studio** em **Preferences > Add-ons**.
-3. Na Viewport 3D, pressione **N** e selecione **Texture Studio**.
+3. Na Viewport 3D, pressione **N** e selecione **Texture Studio**. Use **Layers > Open Workspace** para abrir o layout dedicado.
 
 ## Desativar, reativar e atualizar
 
