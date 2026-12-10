@@ -88,6 +88,10 @@ Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/lates
 
 O segundo padrão opcional combina os fatores em um Mix escalar com um nó Math para as operações aritméticas. O resultado segue pela rota original de contraste e intensidade antes de se dividir entre Color Ramp e Height. Adicionar e remover o segundo padrão preserva as configurações e o identificador existentes. Ajustar Amount escreve no socket do Mix sem reconstruir a rede. [Mix escalar](https://docs.blender.org/manual/sr/5.3/render/shader_nodes/utilities/math/mix.html) · [Nó Math](https://docs.blender.org/manual/en/5.3/render/shader_nodes/utilities/math/math.html)
 
+No modo triplanar, `triplanar.py` amostra cada padrão em três instâncias de um único grupo nativo. Os parâmetros do padrão são compartilhados pelos três eixos. A normal geométrica é convertida para o espaço do objeto e fornece os pesos normalizados. Trocar a projeção reaproveita os parâmetros e mantém a saída da Fill Layer e suas ligações na pilha. Duplicar a camada copia os grupos dos padrões.
+
+`bake_proof.py` extrai a entrada Base Color composta para uma saída temporária de emissão. O Cycles renderiza a imagem a partir de uma cópia avaliada da malha e de uma cópia do material em uma cena temporária. A imagem empacotada fica acessível pelo material original. A seleção, a cena e as ligações originais são preservadas.
+
 ## Workspace
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.

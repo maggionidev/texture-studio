@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import blends, layers, masks, materials, procedural, workspace
+from . import bake_proof, blends, layers, masks, materials, procedural, workspace
 
 
 class TextureStudioSection:
@@ -255,12 +255,13 @@ class LayersPanel:
 
 def _draw_pattern_controls(controls, tree, pattern):
     key = pattern["pattern"]
+    native = procedural.triplanar.native(pattern)
     for name in procedural.PATTERNS[key][3]:
-        socket = pattern.inputs.get(name)
+        socket = native.inputs.get(name)
         if socket is not None and socket.enabled:
             controls.prop(socket, "default_value", text=name)
     for name, label in procedural.TEXTURE_PROPERTIES.get(key, ()):
-        controls.prop(pattern, name, text=label)
+        controls.prop(native, name, text=label)
     if key == 'WHITE_NOISE':
         name = "Second Cell Scale" if pattern.name == procedural.SECOND_PATTERN else "Cell Scale"
         controls.prop(tree.nodes[name].inputs["Scale"], "default_value", text="Cells")
@@ -412,10 +413,27 @@ class TEXTURE_STUDIO_PT_library(TextureStudioSection, bpy.types.Panel):
     status = "The local library is planned."
 
 
-class TEXTURE_STUDIO_PT_bake(TextureStudioSection, bpy.types.Panel):
+class BakePanel:
+    def draw(self, context):
+        obj = context.object
+        if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
+            self.layout.label(text="Select a Texture Studio mesh.", icon='INFO')
+            return
+        self.layout.operator_context = 'INVOKE_DEFAULT'
+        self.layout.operator("texture_studio.bake_proof", icon='RENDER_STILL')
+        if image := obj.active_material.get(bake_proof.LAST_PROOF):
+            self.layout.label(text=image.name, icon='IMAGE_DATA')
+
+
+class TEXTURE_STUDIO_PT_bake(BakePanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Bake"
     bl_order = 3
-    status = "PBR map baking is planned."
+
+
+class TEXTURE_STUDIO_PT_workspace_bake(BakePanel, WorkspaceInspector, bpy.types.Panel):
+    bl_label = "Bake"
+    bl_order = -48
+    bl_options = {'DEFAULT_CLOSED'}
 
 
 PANELS = (
@@ -436,4 +454,5 @@ CLASSES = (
     *PANELS,
     TEXTURE_STUDIO_PT_workspace_layers,
     TEXTURE_STUDIO_PT_workspace_procedural,
+    TEXTURE_STUDIO_PT_workspace_bake,
 )

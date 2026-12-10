@@ -2,6 +2,7 @@
 
 import bpy
 
+from . import triplanar
 
 OWNER = "texture_studio_procedural_owner"
 AUTO_HEIGHT = "texture_studio_auto_height"
@@ -15,7 +16,7 @@ PATTERNS = {
     'CHECKER': ("Checker", 'ShaderNodeTexChecker', "Fac", ("Scale",)),
     'MAGIC': ("Magic", 'ShaderNodeTexMagic', "Fac", ("Scale", "Distortion")),
 }
-PROJECTIONS = ("Generated", "UV", "Object")
+PROJECTIONS = ("Generated", "UV", "Object", "Triplanar")
 TEXTURE_PROPERTIES = {
     'VORONOI': (("distance", "Metric"),),
     'WAVE': (("wave_type", "Shape"), ("wave_profile", "Profile")),
@@ -69,6 +70,9 @@ def _combination_valid(tree):
         (secondary if mode == 'MIX' else calculated, inputs["B"]),
         (_mix_output(mix), tree.nodes["Center"].inputs[0]),
     }
+    if triplanar.WEIGHTS in tree.nodes:
+        weights = tree.nodes[triplanar.WEIGHTS].outputs["Vector"]
+        expected.update((weights, node.inputs["Weights"]) for node in (first, second))
     nodes = {first, second, math, mix, cell_scale, cells}
     return {(link.from_socket, link.to_socket) for link in tree.links
             if link.from_node in nodes or link.to_node in nodes} == expected
@@ -76,16 +80,37 @@ def _combination_valid(tree):
 
 def _managed_nodes(tree):
     names = {node.name for node in tree.nodes}
-    if not _valid_pattern(tree.nodes.get("Pattern")):
-        return False
-    return names == REQUIRED_NODES or (
-        names == REQUIRED_NODES | COMBINATION_NODES and _combination_valid(tree)
-    )
+    projected = triplanar.WEIGHTS in names
+    slots = ("Pattern", SECOND_PATTERN) if SECOND_PATTERN in names else ("Pattern",)
+    for slot in slots:
+        node = tree.nodes.get(slot)
+        if not _valid_pattern(node) or triplanar.is_projected(node) != projected:
+            return False
+    base = REQUIRED_NODES | set(triplanar.WEIGHT_NODES) if projected else REQUIRED_NODES
+    if projected:
+        weights = tree.nodes.get(triplanar.WEIGHTS)
+        normal = tree.nodes.get("Triplanar Object Normal")
+        geometry = tree.nodes.get("Triplanar Surface")
+        if (weights.type != 'VECT_MATH' or normal is None or geometry is None
+                or normal.type != 'VECT_TRANSFORM' or geometry.type != 'NEW_GEOMETRY'):
+            return False
+        expected = {(geometry.outputs["True Normal"], normal.inputs["Vector"]),
+                    (normal.outputs["Vector"], weights.inputs[0])}
+        expected.update((weights.outputs["Vector"], tree.nodes[name].inputs["Weights"]) for name in slots)
+        nodes = {weights, normal, geometry}
+        if {(link.from_socket, link.to_socket) for link in tree.links
+                if link.from_node in nodes or link.to_node in nodes} != expected:
+            return False
+    return names == base or (names == base | COMBINATION_NODES and _combination_valid(tree))
 
 
 def _valid_pattern(node):
     pattern = PATTERNS.get(node.get("pattern")) if node else None
-    return pattern is not None and node.bl_idname == pattern[1]
+    try:
+        return (pattern is not None and triplanar.native(node).bl_idname == pattern[1]
+                and (not triplanar.is_projected(node) or triplanar.intact(node)))
+    except (AttributeError, KeyError):
+        return False
 
 
 def attached(layer, owner):
@@ -127,6 +152,8 @@ def _math(tree, name, operation, x, y=0):
 
 
 def projection(tree):
+    if triplanar.WEIGHTS in tree.nodes:
+        return "Triplanar"
     socket = tree.nodes["Mapping"].inputs["Vector"]
     return socket.links[0].from_socket.name if socket.is_linked else ""
 
@@ -135,15 +162,18 @@ def set_projection(tree, value):
     if value not in PROJECTIONS:
         raise ValueError("Unknown procedural coordinates.")
     mapping = tree.nodes["Mapping"].inputs["Vector"]
-    output = tree.nodes["Coordinates"].outputs[value]
+    projected = value == "Triplanar"
+    output = tree.nodes["Coordinates"].outputs["Object" if projected else value]
     if mapping.is_linked and mapping.links[0].from_node != output.node:
         raise ValueError("Mapping has an external link.")
+    if projected != (triplanar.WEIGHTS in tree.nodes):
+        _convert_projection(tree, projected)
     if not mapping.is_linked or mapping.links[0].from_socket != output:
         tree.links.new(output, mapping)
 
 
 def _pattern_output(node):
-    return node.outputs[PATTERNS[node["pattern"]][2]]
+    return node.outputs["Value" if triplanar.is_projected(node) else PATTERNS[node["pattern"]][2]]
 
 
 def _mix_output(node):
@@ -160,33 +190,88 @@ def _pattern_vector(tree, pattern, *, second=False):
     return tree.nodes["Mapping"].outputs["Vector"]
 
 
-def _new_pattern(tree, pattern, *, second=False):
-    label, node_type, _, _ = PATTERNS[pattern]
+def _new_pattern(tree, pattern, *, second=False, projected=False, previous=None):
+    label, node_type, output, _ = PATTERNS[pattern]
     node = _node(tree, node_type, label, -350, -440 if second else 0)
     try:
         if pattern == 'BRICK':
             node.inputs["Color1"].default_value = (0.3, 0.3, 0.3, 1)
             node.inputs["Color2"].default_value = (1, 1, 1, 1)
             node.inputs["Mortar"].default_value = (0, 0, 0, 1)
+        node["pattern"] = pattern
+        if previous is not None:
+            triplanar.copy_settings(triplanar.native(previous), node)
+        if projected:
+            wrapper = triplanar.create(tree, node, output)
+            tree.nodes.remove(node)
+            node = wrapper
+            tree.links.new(tree.nodes[triplanar.WEIGHTS].outputs["Vector"], node.inputs["Weights"])
         tree.links.new(_pattern_vector(tree, pattern, second=second), node.inputs["Vector"])
     except Exception:
-        tree.nodes.remove(node)
+        _remove_pattern(tree, node)
         raise
-    node["pattern"] = pattern
     return node
+
+
+def _remove_pattern(tree, node):
+    group = node.node_tree if triplanar.is_projected(node) else None
+    tree.nodes.remove(node)
+    triplanar.discard(group)
+
+
+def _convert_projection(tree, projected):
+    if SECOND_PATTERN in tree.nodes:
+        if not _combination_valid(tree):
+            raise ValueError("Pattern combination wiring changed.")
+        slots = ("Pattern", SECOND_PATTERN)
+    else:
+        _solo_target(tree)
+        slots = ("Pattern",)
+    replacements = []
+    try:
+        if projected:
+            triplanar.new_weights(tree)
+        for name in slots:
+            previous = tree.nodes[name]
+            replacement = _new_pattern(tree, previous["pattern"], second=name == SECOND_PATTERN,
+                                       projected=projected, previous=previous)
+            targets = [link.to_socket for link in _pattern_output(previous).links]
+            replacements.append((name, previous, replacement, targets))
+        for _, _, replacement, targets in replacements:
+            for target in targets:
+                tree.links.new(_pattern_output(replacement), target)
+    except Exception:
+        for _, previous, replacement, targets in replacements:
+            _remove_pattern(tree, replacement)
+            for target in targets:
+                if not target.is_linked:
+                    tree.links.new(_pattern_output(previous), target)
+        if projected:
+            _remove_weights(tree)
+        raise
+    for name, previous, replacement, _ in replacements:
+        _remove_pattern(tree, previous)
+        replacement.name = name
+    if not projected:
+        _remove_weights(tree)
+
+
+def _remove_weights(tree):
+    for name in triplanar.WEIGHT_NODES:
+        if (node := tree.nodes.get(name)) is not None:
+            tree.nodes.remove(node)
 
 
 def _solo_target(tree):
     center = tree.nodes["Center"].inputs[0]
     old = tree.nodes.get("Pattern")
-    if old is not None and (
-        not center.is_linked or center.links[0].from_socket != _pattern_output(old)
-        or not old.inputs["Vector"].is_linked
-        or old.inputs["Vector"].links[0].from_socket != _pattern_vector(tree, old["pattern"])
-        or any(link.from_node == old and link.to_socket != center for link in tree.links)
-        or any(link.to_node == old and link.to_socket != old.inputs["Vector"] for link in tree.links)
-    ):
-        raise ValueError("Pattern has an external link or its output was changed.")
+    if old is not None:
+        links = {(_pattern_vector(tree, old["pattern"]), old.inputs["Vector"]), (_pattern_output(old), center)}
+        if triplanar.is_projected(old):
+            links.add((tree.nodes[triplanar.WEIGHTS].outputs["Vector"], old.inputs["Weights"]))
+        if {(link.from_socket, link.to_socket) for link in tree.links
+                if link.from_node == old or link.to_node == old} != links:
+            raise ValueError("Pattern has an external link or its output was changed.")
     return center
 
 
@@ -204,11 +289,11 @@ def set_pattern(tree, pattern, *, second=False):
         targets = [link.to_socket for link in _pattern_output(old).links]
     else:
         targets = [_solo_target(tree)]
-    node = _new_pattern(tree, pattern, second=second)
+    node = _new_pattern(tree, pattern, second=second, projected=triplanar.WEIGHTS in tree.nodes)
     for target in targets:
         tree.links.new(_pattern_output(node), target)
     if old is not None:
-        tree.nodes.remove(old)
+        _remove_pattern(tree, old)
     node.name = name
 
 
@@ -218,7 +303,7 @@ def _add_second_pattern(tree, pattern):
     created = []
     try:
         created.extend(_cell_nodes(tree, "Second ", -740))
-        secondary = _new_pattern(tree, pattern, second=True)
+        secondary = _new_pattern(tree, pattern, second=True, projected=triplanar.WEIGHTS in tree.nodes)
         created.append(secondary)
         secondary.name = SECOND_PATTERN
         math = _math(tree, "Pattern Math", 'MULTIPLY', -230, -180)
@@ -238,7 +323,7 @@ def _add_second_pattern(tree, pattern):
             tree.links.new(origin, target)
     except Exception:
         for node in reversed(created):
-            tree.nodes.remove(node)
+            _remove_pattern(tree, node)
         if not center.is_linked:
             tree.links.new(primary, center)
         raise
@@ -267,7 +352,7 @@ def remove_second_pattern(tree):
         raise ValueError("Add a second pattern or restore its wiring.")
     tree.links.new(_pattern_output(tree.nodes["Pattern"]), tree.nodes["Center"].inputs[0])
     for name in COMBINATION_NODES:
-        tree.nodes.remove(tree.nodes[name])
+        _remove_pattern(tree, tree.nodes[name])
 
 
 def _cell_nodes(tree, prefix, y):
@@ -334,6 +419,9 @@ def clone(source, original, layer, owner):
     graph = layer.id_data
     node = _node(graph, 'ShaderNodeGroup', "Procedural", layer.location.x, layer.location.y - 440)
     node.node_tree = source.node_tree.copy()
+    for pattern in node.node_tree.nodes:
+        if triplanar.is_projected(pattern):
+            triplanar.duplicate(pattern)
     node[OWNER] = owner
     if source.get(AUTO_HEIGHT):
         node[AUTO_HEIGHT] = True
@@ -346,7 +434,10 @@ def remove(source):
     tree = source.node_tree
     source.id_data.nodes.remove(source)
     if tree is not None and not tree.users:
+        groups = {node.node_tree for node in tree.nodes if triplanar.is_projected(node)}
         bpy.data.node_groups.remove(tree)
+        for group in groups:
+            triplanar.discard(group)
 
 
 def set_relief(source, layer, enabled):

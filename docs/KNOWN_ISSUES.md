@@ -1,5 +1,10 @@
 # Limitações conhecidas
 
+## Versão 0.7.3
+
+- O bake de prova produz um único mapa Base Color em baixa resolução, usando Cycles em CPU. Exige um mapa UV ativo para render e que todas as faces usem o material ativo. Para resultados previsíveis, prepare UVs sem sobreposição.
+- A projeção triplanar pondera as três direções pela normal geométrica local. Em curvas com malha pouco subdividida, a transição acompanha as faces.
+
 ## Versão 0.7.2
 
 - A combinação aceita dois padrões com coordenadas compartilhadas. O resultado alimenta cor e relevo. A projeção triplanar e o bake de prova ficam para a 06B2.

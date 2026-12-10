@@ -6,6 +6,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.7.3 · Etapa 06B2 · 2026-12-10
+
+- Oferece projeção triplanar em coordenadas locais para os dois padrões da Fill Layer, preservando seus parâmetros ao trocar o mapeamento.
+- Adiciona bake de prova de Base Color em Cycles CPU, com imagem empacotada no `.blend`.
+- Expõe projeção e bake no Workspace e na barra N.
+
 ## 0.7.2 · Etapa 06B1 · 2026-12-10
 
 - Adiciona um segundo padrão opcional à Fill Layer com Mix, Multiply, Add, Subtract e Maximum, com controle de Amount.

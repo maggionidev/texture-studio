@@ -74,6 +74,14 @@ Em **Procedural**, abra **Second Pattern > Add Second Pattern** e escolha um seg
 
 **Amount** interpola o resultado do modo escolhido com o primeiro padrão. Em zero aparece o primeiro padrão. Em um aparece o resultado integral de **Mix**, **Multiply**, **Add**, **Subtract** ou **Maximum**. Por exemplo, escolha **Brick** como primeiro padrão e **Noise** como segundo, aplique **Multiply** e reduza **Amount** para variar suavemente os tijolos. O **X** em **Second Pattern** recupera a fonte única e preserva os ajustes do primeiro padrão.
 
+### Projeção triplanar
+
+Em **Procedural > Mapping**, escolha **Triplanar**. Os padrões são amostrados nos três planos locais do objeto e combinados conforme a orientação de cada face. Use **Scale**, **Rotation** e **Offset** para ajustar o mapeamento, e gire a viewport para conferir as laterais. A projeção triplanar funciona sem UVs na viewport. [Transformação vetorial no Blender](https://docs.blender.org/manual/en/5.3/render/shader_nodes/utilities/vector/transform.html)
+
+### Bake de prova
+
+Selecione uma malha cujas faces usem o material ativo e cujo mapa UV de render tenha ilhas separadas. Abra **Bake > Bake Base Color Proof**, escolha **64**, **128** ou **256** e confirme. O resultado é uma imagem da cor composta, sem iluminação, empacotada no arquivo. Para visualizá-la, escolha a imagem com o sufixo **Base Color Proof** no editor **Image Editor**. Salve o `.blend` para conservar a imagem. [Bake no Cycles](https://docs.blender.org/manual/en/5.3/render/cycles/baking.html)
+
 ## Workspace Texture Studio
 
 Em **Layout**, pressione **N** e abra **Texture Studio > Layers > Open Workspace**. O Blender adiciona a aba **Texture Studio** ao arquivo e ativa o layout. Nos próximos acessos, selecione a aba no topo ou use **Open Workspace** novamente.

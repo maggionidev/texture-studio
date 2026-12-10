@@ -110,3 +110,11 @@ Execute `scripts/test.py --blender <executável> --gpu-backend opengl --screensh
 2. Altere **Amount** de 0 para 1. Em zero, confira os tijolos originais. Ao aumentar o valor, observe o ruído variando a cor e o relevo.
 3. Abra a barra N. Alterne o segundo padrão ou o modo em um painel e confira o mesmo resultado no outro. Duplique a camada e altere **Amount** na cópia para confirmar que a original conserva o valor.
 4. Remova o segundo padrão com o **X** da seção e confira a aparência da fonte original. Desfaça, salve e reabra para confirmar a persistência da composição.
+
+## Etapa 06B2 — Projeção triplanar e bake de prova
+
+1. Em um cubo, aplique **Brick** a uma Fill Layer. Abra **Mapping > Triplanar** e gire a vista. O padrão deve variar também nas faces laterais. Volte a **Object** e selecione **Triplanar** de novo para conferir que os ajustes de escala e cores foram preservados.
+2. Abra a barra N junto do inspetor. Troque a projeção nos dois sentidos e confira se o menu e a viewport acompanham a seleção.
+3. Em uma malha com um material e UVs sem sobreposição, execute **Bake > Bake Base Color Proof** em 128 px. Abra a imagem no Image Editor e compare com o padrão composto. Salve e reabra o `.blend` para verificar a imagem empacotada.
+
+`verify_triplanar.py` amostra as faces nos três eixos, verifica a edição e cópia de padrões e compara a cor renderizada com a textura gerada pelo bake.

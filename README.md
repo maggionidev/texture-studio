@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.7.2 permite combinar dois padrões na mesma Fill Layer. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.7.3 acrescenta projeção triplanar aos padrões e um bake de prova da cor composta. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 
@@ -12,6 +12,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Arquitetura](docs/ARCHITECTURE.md) e [ambiente de desenvolvimento](docs/DEVELOPMENT.md)
 - [Roteiro de validação da etapa 06A](docs/TESTING.md#etapa-06a--texturas-procedurais)
 - [Roteiro de validação da etapa 06B1](docs/TESTING.md#etapa-06b1--combinação-de-padrões)
+- [Roteiro de validação da etapa 06B2](docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Roadmap](ROADMAP.md) e [aprovações](logs/APPROVALS.md)

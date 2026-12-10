@@ -63,7 +63,8 @@ def ui_state(addon, material):
         second = (node["pattern"], pattern.node_tree.nodes["Pattern Mix"]["mode"])
     return (key, layer.label, round(opacity.default_value, 3),
             addon.masks.source_type(mask, "A") if mask else None,
-            pattern.node_tree.nodes["Pattern"]["pattern"] if pattern else None, second)
+            pattern.node_tree.nodes["Pattern"]["pattern"] if pattern else None, second,
+            addon.procedural.projection(pattern.node_tree) if pattern else None)
 
 
 def workflow(package, screenshots):
@@ -96,7 +97,7 @@ def workflow(package, screenshots):
         scene = window.scene
         cube = bpy.context.object
         material = cube.active_material
-        assert ui_state(addon, material) == (layer_key, "Surface Pattern", 1.0, 'NOISE', 'WAVE', None)
+        assert ui_state(addon, material) == (layer_key, "Surface Pattern", 1.0, 'NOISE', 'WAVE', None, 'Generated')
         print("WORKSPACE_UPGRADE_0_7_0_OK", flush=True)
     _, layer = selection(addon, material)
     assert layer[addon.layers.LAYER_ID] == layer_key
@@ -118,6 +119,7 @@ def workflow(package, screenshots):
 
     draw_hooks = [
         (addon.ui.TEXTURE_STUDIO_PT_layers, observe("sidebar")),
+        (addon.ui.TEXTURE_STUDIO_PT_procedural, observe("sidebar_procedural")),
         (addon.ui.TEXTURE_STUDIO_PT_workspace_layers, observe("workspace")),
         (addon.ui.TEXTURE_STUDIO_PT_workspace_procedural, observe("procedural")),
     ]
@@ -181,10 +183,10 @@ def workflow(package, screenshots):
     studio_sidebar.active_panel_category = "Texture Studio"
     inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
 
-    def verify_live(label):
+    def verify_live(label, surfaces=("sidebar", "workspace", "procedural")):
         expected = target.name, ui_state(addon, material)
         for _ in range(8):
-            if len(seen) == 3 and all(state == expected for state in seen.values()):
+            if all(seen.get(surface) == expected for surface in surfaces):
                 return
             yield
         raise AssertionError((label, expected, seen))
@@ -248,6 +250,33 @@ def workflow(package, screenshots):
     assert max(abs(a - b) for a, b in zip(viewport_samples(before), viewport_samples(after), strict=True)) > 0.03
     print("WORKSPACE_PATTERN_COMBINATION_SYNC_OK", flush=True)
 
+    yield from click(window, inspector_region, 36, 383)
+    yield from click(window, studio_sidebar, 12, 12)
+    yield from click(window, studio_sidebar, 27, 185)
+    projection_surfaces = ("sidebar_procedural", "procedural")
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='BRICK') == {'FINISHED'}
+        assert bpy.ops.texture_studio.edit_procedural(action='PROJECTION', projection='Triplanar') == {'FINISHED'}
+    assert ui_state(addon, material)[6] == 'Triplanar'
+    yield from verify_live("triplanar selected in the N sidebar", projection_surfaces)
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.edit_procedural(action='PROJECTION', projection='Object') == {'FINISHED'}
+    assert ui_state(addon, material)[6] == 'Object'
+    yield from verify_live("projection changed from the inspector", projection_surfaces)
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.edit_procedural(action='PROJECTION', projection='Triplanar') == {'FINISHED'}
+    for _ in range(14):
+        yield
+    capture(window, screenshots / "05-triplanar.png")
+    print("WORKSPACE_TRIPLANAR_SYNC_OK", flush=True)
+
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
+    proof = material[addon.bake_proof.LAST_PROOF]
+    assert proof.packed_file and tuple(proof.size) == (128, 128)
+
     names = tuple(entry.name for entry in bpy.data.workspaces)
     browser.spaces.active.params.filter_search = "Cobalt"
     window.workspace = layout
@@ -274,6 +303,19 @@ def workflow(package, screenshots):
     assert tuple(entry.name for entry in bpy.data.workspaces) == names
     assert ui_state(addon, window.scene.objects["Cube"].active_material) == expected
     assert {area.type for area in window.screen.areas} == {'VIEW_3D', 'PROPERTIES', 'FILE_BROWSER'}
+    proof = window.scene.objects["Cube"].active_material[addon.bake_proof.LAST_PROOF]
+    assert proof.packed_file
+    asset_area = next(area for area in window.screen.areas if area.ui_type == 'ASSETS')
+    asset_area.type = 'IMAGE_EDITOR'
+    asset_area.spaces.active.image = proof
+    yield
+    preview_region = next(region for region in asset_area.regions if region.type == 'WINDOW')
+    with bpy.context.temp_override(window=window, area=asset_area, region=preview_region):
+        assert bpy.ops.image.view_all(fit_view=True) == {'FINISHED'}
+    yield
+    capture(window, screenshots / "06-bake-proof.png")
+    asset_area.ui_type = 'ASSETS'
+    print("WORKSPACE_BAKE_PROOF_OK", flush=True)
     print("WORKSPACE_LAYOUT_REUSE_AND_REOPEN_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
