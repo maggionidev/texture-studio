@@ -7,6 +7,10 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.8.1 · Etapa 07A · 2026-12-10
+
+- Mostra uma confirmação ao empacotar a imagem e ao preparar a pintura 3D ou 2D.
+
 ## 0.8.0 · Etapa 07A · 2026-12-10
 
 - Adiciona Paint Layers de Base Color com imagem transparente de 256 a 2048 px no UV ativo.

@@ -101,4 +101,4 @@ Em **Layers**, selecione um material gerenciado numa malha com UV. Clique em **A
 
 Use **Brush** ou **Eraser** e ajuste cor, tamanho, força e falloff. A borracha reduz o alfa da imagem e revela a pilha abaixo. Para pintar no Editor de Imagens, clique em **Paint in 2D**. Se o Workspace estiver usando o Asset Browser inferior e ainda não houver um Editor de Imagens, esse botão usa a área inferior. Para retornar ao Asset Browser, escolha-o no seletor de tipo de editor.
 
-**Pack Image** empacota a imagem selecionada. Ao salvar o `.blend`, o Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.
+**Pack Image** empacota a imagem selecionada e mostra uma confirmação temporária no Blender. **Paint in 3D** e **Paint in 2D** também confirmam qual camada está pronta para pintar. Ao salvar o `.blend`, o Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.

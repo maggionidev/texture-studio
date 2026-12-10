@@ -186,3 +186,9 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Persistência | Alternar para Layout e voltar ao Texture Studio. O arquivo reaberto preservou o layout, o alvo e as duas imagens empacotadas, com a cobertura alfa medida antes do salvamento. Duplicar a camada criou uma imagem independente com a mesma cobertura. A criação sem UV foi recusada. |
 | Malhas e UVs | Sonda em instância separada com esfera, plano e cilindro confirmou imagens e materiais independentes e seleção do segundo UV. Malha com faces em dois slots recusou Paint in 3D e permitiu criar a camada para edição 2D. |
 | Fora da execução | Mesa digitalizadora, Vulkan, Cycles GPU e pincelada gráfica em esfera e cilindro. O MCP confirmou versão e motor da sessão existente em leitura. As pinceladas e capturas foram executadas em perfis descartáveis do Blender. |
+
+## 2026-12-10 · Etapa 07A · Confirmações da v0.8.1
+
+- O build validou o ZIP no Blender 5.3.0. A regressão unitária, de integração e gráfica executou via `scripts/test.py --gpu-backend opengl --screenshots dist/regression-07a-feedback`.
+- O ensaio gráfico clicou nos três botões pela barra N e mostrou cada confirmação com o nome da camada. A mensagem de empacotamento pediu para salvar o `.blend`. [Pack Image](screenshots/07a_paint_feedback/05-pack-confirmation.png) · [Paint in 3D](screenshots/07a_paint_feedback/06-paint-3d-confirmation.png) · [Paint in 2D](screenshots/07a_paint_feedback/07-paint-2d-confirmation.png)
+- As pinceladas, a borracha, a seleção compartilhada e a reabertura continuaram no roteiro de regressão. Os cliques ocorreram em uma instância de teste. Vulkan, outros sistemas e a sessão ativa ficaram fora deste teste.

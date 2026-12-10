@@ -417,6 +417,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
         try:
             if self.action == 'PACK':
                 painting.pack(texture.image)
+                self.report({'INFO'}, f"Image packed for {layer.label}. Save the .blend to keep it.")
             elif self.action == 'IMAGE':
                 screen = context.screen
                 area = next((a for a in screen.areas if a.type == 'IMAGE_EDITOR'), None)
@@ -427,6 +428,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
                 area.type = 'IMAGE_EDITOR'
                 area.spaces.active.image = texture.image
                 area.spaces.active.mode = 'PAINT'
+                self.report({'INFO'}, f"2D painting ready for {layer.label}.")
             else:
                 if not painting.can_paint_mesh(obj):
                     raise ValueError("For meshes with faces in multiple material slots, use Paint in 2D.")
@@ -439,6 +441,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
                     if entered:
                         bpy.ops.object.mode_set(mode='OBJECT')
                     raise ValueError("The Paint Layer is unavailable in Texture Paint.")
+                self.report({'INFO'}, f"3D painting ready for {layer.label}.")
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}

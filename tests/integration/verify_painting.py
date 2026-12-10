@@ -10,7 +10,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_extension import install
-from verify_workspace import capture
+from verify_workspace import capture, click
 
 
 def coverage(image):
@@ -148,6 +148,15 @@ def workflow(package, screenshots):
     final = coverage(image)
     assert final > preserved and coverage(other) == other_painted, (final, preserved)
     capture(window, screenshots / "04-paint-2d.png")
+    sidebar = region(view, 'UI')
+    for x, y, filename in (
+        (100, 378, "05-pack-confirmation.png"),
+        (65, 354, "06-paint-3d-confirmation.png"),
+        (175, 354, "07-paint-2d-confirmation.png"),
+    ):
+        yield from click(window, sidebar, x, y)
+        capture(window, screenshots / filename)
+    assert image.packed_file
 
     window.workspace = layout
     for _ in range(5):

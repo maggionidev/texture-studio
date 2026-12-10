@@ -125,9 +125,10 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 
 ## Etapa 07A · Pintura e borracha de Base Color
 
-1. Instale `dist/texture_studio-0.8.0.zip` e use um cubo com UV. Crie um material gerenciado e uma **Fill Layer** azul.
+1. Instale `dist/texture_studio-0.8.1.zip` e use um cubo com UV. Crie um material gerenciado e uma **Fill Layer** azul.
 2. Em **Layers** no Workspace, clique em **Add Paint Layer** e escolha 256 px. A camada deve começar transparente, mantendo o azul visível. Confirme que a viewport entrou em **Texture Paint** e tem a barra de ferramentas de pintura.
 3. Selecione **Brush**, ajuste cor, tamanho, força e **Falloff**, e pinte na viewport. Use **Eraser** sobre parte do traço. O azul deve reaparecer somente na região apagada.
 4. Abra **Texture Studio > Layers** na barra N. Crie outra Paint Layer e pinte com outra cor. Selecione as duas camadas alternadamente pelo inspetor e pela barra N. O alvo deve mudar nas duas interfaces, preservando os traços de cada imagem.
 5. Clique em **Paint in 2D** e pinte no Editor de Imagens. O traço deve aparecer no material da viewport. Alterne para **Layout**, volte a **Texture Studio**, salve o `.blend` e reabra. Confira se os traços, a seleção e o Editor de Imagens foram preservados.
-6. Em uma malha sem UV, a criação deve ser recusada. Em uma malha com faces em diferentes slots de material, use **Paint in 2D** para editar apenas a imagem escolhida.
+6. Clique em **Pack Image**, **Paint in 3D** e **Paint in 2D**. Confira a mensagem de confirmação e o nome da camada em cada ação.
+7. Em uma malha sem UV, a criação deve ser recusada. Em uma malha com faces em diferentes slots de material, use **Paint in 2D** para editar apenas a imagem escolhida.
