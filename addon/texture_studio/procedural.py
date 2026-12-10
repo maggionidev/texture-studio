@@ -26,6 +26,66 @@ REQUIRED_NODES = {
     "Pattern", "Coordinates", "Mapping", "Center", "Contrast", "Intensity",
     "Color Ramp", "Relief", "Cell Scale", "Cells", "Procedural Output",
 }
+SECOND_PATTERN = "Second Pattern"
+COMBINATION_NODES = {SECOND_PATTERN, "Pattern Math", "Pattern Mix", "Second Cell Scale", "Second Cells"}
+COMBINATIONS = (
+    ('MIX', "Mix", "Interpolate between the two patterns"),
+    ('MULTIPLY', "Multiply", "Multiply the two patterns"),
+    ('ADD', "Add", "Add the second pattern to the first"),
+    ('SUBTRACT', "Subtract", "Subtract the second pattern from the first"),
+    ('MAXIMUM', "Maximum", "Use the larger value at each point"),
+)
+
+
+def _combination_valid(tree):
+    first = tree.nodes["Pattern"]
+    second = tree.nodes[SECOND_PATTERN]
+    math = tree.nodes["Pattern Math"]
+    mix = tree.nodes["Pattern Mix"]
+    cell_scale = tree.nodes["Second Cell Scale"]
+    cells = tree.nodes["Second Cells"]
+    mode = mix.get("mode")
+    if (not _valid_pattern(second) or mix.type != 'MIX' or mix.data_type != 'FLOAT'
+            or math.type != 'MATH' or mode not in {item[0] for item in COMBINATIONS}
+            or tree.nodes["Center"].type != 'MATH'
+            or tree.nodes["Mapping"].type != 'MAPPING'
+            or tree.nodes["Cells"].type != 'VECT_MATH'
+            or cell_scale.type != 'VECT_MATH' or cell_scale.operation != 'SCALE'
+            or cells.type != 'VECT_MATH' or cells.operation != 'FLOOR'
+            or (mode != 'MIX' and math.operation != mode)):
+        return False
+    inputs = mix_inputs(tree)
+    if inputs["Factor"].is_linked:
+        return False
+    primary = _pattern_output(first)
+    secondary = _pattern_output(second)
+    calculated = math.outputs[0]
+    expected = {
+        (_pattern_vector(tree, first["pattern"]), first.inputs["Vector"]),
+        (_pattern_vector(tree, second["pattern"], second=True), second.inputs["Vector"]),
+        (tree.nodes["Mapping"].outputs["Vector"], cell_scale.inputs[0]),
+        (cell_scale.outputs["Vector"], cells.inputs[0]),
+        (primary, inputs["A"]), (primary, math.inputs[0]), (secondary, math.inputs[1]),
+        (secondary if mode == 'MIX' else calculated, inputs["B"]),
+        (_mix_output(mix), tree.nodes["Center"].inputs[0]),
+    }
+    nodes = {first, second, math, mix, cell_scale, cells}
+    return {(link.from_socket, link.to_socket) for link in tree.links
+            if link.from_node in nodes or link.to_node in nodes} == expected
+
+
+def _managed_nodes(tree):
+    names = {node.name for node in tree.nodes}
+    if not _valid_pattern(tree.nodes.get("Pattern")):
+        return False
+    return names == REQUIRED_NODES or (
+        names == REQUIRED_NODES | COMBINATION_NODES and _combination_valid(tree)
+    )
+
+
+def _valid_pattern(node):
+    pattern = PATTERNS.get(node.get("pattern")) if node else None
+    return pattern is not None and node.bl_idname == pattern[1]
 
 
 def attached(layer, owner):
@@ -43,8 +103,7 @@ def inspect(source, layer):
         if layer.inputs["Base Color"].is_linked:
             return "Base Color has an external link."
     elif (source.node_tree is None or not source.node_tree.is_editable or source.node_tree.users != 1
-          or {node.name for node in source.node_tree.nodes} != REQUIRED_NODES
-          or source.node_tree.nodes["Pattern"].get("pattern") not in PATTERNS
+          or not _managed_nodes(source.node_tree)
           or not owns_input(source, layer.inputs["Base Color"])
           or any(link.from_node == source and (
               link.to_node != layer or link.to_socket.name not in {"Base Color", "Height"}
@@ -83,32 +142,143 @@ def set_projection(tree, value):
         tree.links.new(output, mapping)
 
 
-def set_pattern(tree, pattern):
-    label, node_type, output_name, _ = PATTERNS[pattern]
-    old = tree.nodes.get("Pattern")
-    if old is not None and old.bl_idname == node_type:
-        return
-    node = _node(tree, node_type, label, -350)
+def _pattern_output(node):
+    return node.outputs[PATTERNS[node["pattern"]][2]]
+
+
+def _mix_output(node):
+    return next(socket for socket in node.outputs if socket.enabled)
+
+
+def mix_inputs(tree):
+    return {socket.name: socket for socket in tree.nodes["Pattern Mix"].inputs if socket.enabled}
+
+
+def _pattern_vector(tree, pattern, *, second=False):
+    if pattern == 'WHITE_NOISE':
+        return tree.nodes["Second Cells" if second else "Cells"].outputs["Vector"]
+    return tree.nodes["Mapping"].outputs["Vector"]
+
+
+def _new_pattern(tree, pattern, *, second=False):
+    label, node_type, _, _ = PATTERNS[pattern]
+    node = _node(tree, node_type, label, -350, -440 if second else 0)
     try:
-        center = tree.nodes["Center"].inputs[0]
-        if old is not None and (len(old.outputs[PATTERNS[old["pattern"]][2]].links) != 1
-                                or not center.is_linked or center.links[0].from_node != old
-                                or any(link.from_node == old and link.to_socket != center for link in tree.links)):
-            raise ValueError("Pattern has an external link or its output was changed.")
         if pattern == 'BRICK':
             node.inputs["Color1"].default_value = (0.3, 0.3, 0.3, 1)
             node.inputs["Color2"].default_value = (1, 1, 1, 1)
             node.inputs["Mortar"].default_value = (0, 0, 0, 1)
-        vector = tree.nodes["Cells"] if pattern == 'WHITE_NOISE' else tree.nodes["Mapping"]
-        tree.links.new(vector.outputs["Vector"], node.inputs["Vector"])
-        tree.links.new(node.outputs[output_name], center)
+        tree.links.new(_pattern_vector(tree, pattern, second=second), node.inputs["Vector"])
     except Exception:
         tree.nodes.remove(node)
         raise
+    node["pattern"] = pattern
+    return node
+
+
+def _solo_target(tree):
+    center = tree.nodes["Center"].inputs[0]
+    old = tree.nodes.get("Pattern")
+    if old is not None and (
+        not center.is_linked or center.links[0].from_socket != _pattern_output(old)
+        or not old.inputs["Vector"].is_linked
+        or old.inputs["Vector"].links[0].from_socket != _pattern_vector(tree, old["pattern"])
+        or any(link.from_node == old and link.to_socket != center for link in tree.links)
+        or any(link.to_node == old and link.to_socket != old.inputs["Vector"] for link in tree.links)
+    ):
+        raise ValueError("Pattern has an external link or its output was changed.")
+    return center
+
+
+def set_pattern(tree, pattern, *, second=False):
+    name = SECOND_PATTERN if second else "Pattern"
+    old = tree.nodes.get(name)
+    if old is not None and old.get("pattern") == pattern:
+        return
+    if second and old is None:
+        _add_second_pattern(tree, pattern)
+        return
+    if SECOND_PATTERN in tree.nodes:
+        if not _combination_valid(tree):
+            raise ValueError("Pattern combination wiring changed.")
+        targets = [link.to_socket for link in _pattern_output(old).links]
+    else:
+        targets = [_solo_target(tree)]
+    node = _new_pattern(tree, pattern, second=second)
+    for target in targets:
+        tree.links.new(_pattern_output(node), target)
     if old is not None:
         tree.nodes.remove(old)
-    node.name = "Pattern"
-    node["pattern"] = pattern
+    node.name = name
+
+
+def _add_second_pattern(tree, pattern):
+    center = _solo_target(tree)
+    primary = _pattern_output(tree.nodes["Pattern"])
+    created = []
+    try:
+        created.extend(_cell_nodes(tree, "Second ", -740))
+        secondary = _new_pattern(tree, pattern, second=True)
+        created.append(secondary)
+        secondary.name = SECOND_PATTERN
+        math = _math(tree, "Pattern Math", 'MULTIPLY', -230, -180)
+        created.append(math)
+        mix = _node(tree, 'ShaderNodeMix', "Pattern Mix", -125, -300)
+        created.append(mix)
+        mix.data_type = 'FLOAT'
+        mix.clamp_factor = True
+        mix["mode"] = 'MIX'
+        inputs = mix_inputs(tree)
+        inputs["Factor"].default_value = 0.5
+        for origin, target in (
+            (primary, math.inputs[0]), (_pattern_output(secondary), math.inputs[1]),
+            (primary, inputs["A"]), (_pattern_output(secondary), inputs["B"]),
+            (_mix_output(mix), center),
+        ):
+            tree.links.new(origin, target)
+    except Exception:
+        for node in reversed(created):
+            tree.nodes.remove(node)
+        if not center.is_linked:
+            tree.links.new(primary, center)
+        raise
+
+
+def set_combination(tree, mode):
+    if SECOND_PATTERN not in tree.nodes or not _combination_valid(tree):
+        raise ValueError("Add a second pattern or restore its wiring.")
+    if mode not in {value for value, _, _ in COMBINATIONS}:
+        raise ValueError("Unknown combination.")
+    mix = tree.nodes["Pattern Mix"]
+    previous = mix["mode"]
+    if previous == mode:
+        return
+    math = tree.nodes["Pattern Math"]
+    if mode != 'MIX':
+        math.operation = mode
+    if mode == 'MIX' or previous == 'MIX':
+        origin = _pattern_output(tree.nodes[SECOND_PATTERN]) if mode == 'MIX' else math.outputs[0]
+        tree.links.new(origin, mix_inputs(tree)["B"])
+    mix["mode"] = mode
+
+
+def remove_second_pattern(tree):
+    if SECOND_PATTERN not in tree.nodes or not _combination_valid(tree):
+        raise ValueError("Add a second pattern or restore its wiring.")
+    tree.links.new(_pattern_output(tree.nodes["Pattern"]), tree.nodes["Center"].inputs[0])
+    for name in COMBINATION_NODES:
+        tree.nodes.remove(tree.nodes[name])
+
+
+def _cell_nodes(tree, prefix, y):
+    cell_scale = _node(tree, 'ShaderNodeVectorMath', f"{prefix}Cell Scale", -610, y)
+    cell_scale.operation = 'SCALE'
+    cell_scale.inputs["Scale"].default_value = 32
+    cells = _node(tree, 'ShaderNodeVectorMath', f"{prefix}Cells", -410, y)
+    cells.operation = 'FLOOR'
+    tree.links.new(tree.nodes["Mapping"].outputs["Vector"], cell_scale.inputs[0])
+    tree.links.new(cell_scale.outputs["Vector"], cells.inputs[0])
+    return cell_scale, cells
 
 
 def _build(tree, pattern):
@@ -131,13 +301,7 @@ def _build(tree, pattern):
     relief.use_clamp = True
     output = _node(tree, 'NodeGroupOutput', "Procedural Output", 760)
     link = tree.links.new
-    cell_scale = _node(tree, 'ShaderNodeVectorMath', "Cell Scale", -610, -440)
-    cell_scale.operation = 'SCALE'
-    cell_scale.inputs["Scale"].default_value = 32
-    cells = _node(tree, 'ShaderNodeVectorMath', "Cells", -410, -440)
-    cells.operation = 'FLOOR'
-    link(mapping.outputs["Vector"], cell_scale.inputs[0])
-    link(cell_scale.outputs["Vector"], cells.inputs[0])
+    _cell_nodes(tree, "", -440)
     link(center.outputs[0], contrast.inputs[0])
     link(contrast.outputs[0], intensity.inputs[0])
     link(intensity.outputs[0], ramp.inputs["Fac"])

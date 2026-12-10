@@ -86,8 +86,45 @@ def run(package, temp):
     assert difference(patterns['CHECKER'], patterns['NOISE']) > 0.2
 
     assert edit(action='PATTERN', pattern='GRADIENT') == {'FINISHED'}
-    assert edit(action='PROJECTION', projection='UV') == {'FINISHED'}
+    assert edit(action='SECOND_PATTERN', pattern='CHECKER') == {'FINISHED'}
     tree = source.node_tree
+    amount = addon.procedural.mix_inputs(tree)["Factor"]
+    assert tree.nodes["Pattern"]["pattern"] == 'GRADIENT'
+    links = {link.as_pointer() for link in tree.links}
+    amount.default_value = 0
+    assert difference(render(), patterns['GRADIENT']) < 0.01
+    amount.default_value = 1
+    assert difference(render(), patterns['CHECKER']) < 0.01
+    assert {link.as_pointer() for link in tree.links} == links
+    amount.default_value = 0.35
+    recipes = {
+        'MIX': lambda a, b: b,
+        'MULTIPLY': lambda a, b: a * b,
+        'ADD': lambda a, b: a + b,
+        'SUBTRACT': lambda a, b: a - b,
+        'MAXIMUM': max,
+    }
+    for operation, combine in recipes.items():
+        assert edit(action='COMBINE', combination=operation) == {'FINISHED'}
+        expected = [[max(0, min(1, 0.65 * a + 0.35 * combine(a, b)))
+                     for a, b in zip(first, second, strict=True)]
+                    for first, second in zip(patterns['GRADIENT'], patterns['CHECKER'], strict=True)]
+        measured = render()
+        # Exclude checker boundaries where averaging precedes the nonlinear clamp in the expectation.
+        stable = [index for index, color in enumerate(patterns['CHECKER'])
+                  if color[0] < 0.02 or color[0] > 0.98]
+        assert len(stable) >= 8
+        error = difference([measured[index] for index in stable], [expected[index] for index in stable])
+        assert error < 0.02, (operation, error)
+    secondary = tree.nodes[addon.procedural.SECOND_PATTERN]
+    assert edit(action='PATTERN', pattern='WAVE') == {'FINISHED'}
+    assert tree.nodes[addon.procedural.SECOND_PATTERN] == secondary
+    assert edit(action='SECOND_PATTERN', pattern='WAVE') == {'FINISHED'}
+    assert tree.nodes["Pattern"] != tree.nodes[addon.procedural.SECOND_PATTERN]
+    assert edit(action='PATTERN', pattern='GRADIENT') == {'FINISHED'}
+    assert edit(action='REMOVE_SECOND') == {'FINISHED'}
+    assert difference(render(), patterns['GRADIENT']) < 0.01
+    assert edit(action='PROJECTION', projection='UV') == {'FINISHED'}
     manual_node = tree.nodes.new('ShaderNodeValue')
     assert edit(action='REMOVE') == {'CANCELLED'}
     assert tree.nodes.get(manual_node.name) == manual_node
@@ -120,11 +157,17 @@ def run(package, temp):
     assert edit(action='RELIEF', enabled=False) == {'FINISHED'}
     assert not fill.inputs["Height"].is_linked and not fill.inputs["Use Height"].default_value
     assert edit(action='RELIEF', enabled=True) == {'FINISHED'}
+    assert edit(action='SECOND_PATTERN', pattern='WHITE_NOISE') == {'FINISHED'}
+    tree.nodes["Second Cell Scale"].inputs["Scale"].default_value = 12
+    assert edit(action='COMBINE', combination='MULTIPLY') == {'FINISHED'}
+    assert difference(render("Height"), height) > 0.01
     assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
     assert bpy.ops.texture_studio.set_layer_blend(channel="Height", mode='ADD') == {'FINISHED'}
     addon.layers.edit(material, 'DUPLICATE')
     _, _, duplicate = selected(addon, material)
     assert duplicate.node_tree != tree
+    addon.procedural.mix_inputs(duplicate.node_tree)["Factor"].default_value = 0.25
+    assert addon.procedural.mix_inputs(tree)["Factor"].default_value == 0.5
     duplicate.node_tree.nodes["Intensity"].inputs[1].default_value = 0.3
     assert abs(tree.nodes["Intensity"].inputs[1].default_value - 0.9) < 0.001
     addon.layers.edit(material, 'REMOVE')
@@ -145,6 +188,9 @@ def run(package, temp):
     graph = material.node_tree
     surface = next(node for node in graph.nodes if node.type == 'OUTPUT_MATERIAL').inputs["Surface"]
     assert addon.procedural.projection(source.node_tree) == "Object"
+    assert source.node_tree.nodes["Pattern Mix"]["mode"] == 'MULTIPLY'
+    assert source.node_tree.nodes[addon.procedural.SECOND_PATTERN]["pattern"] == 'WHITE_NOISE'
+    assert source.node_tree.nodes["Second Cell Scale"].inputs["Scale"].default_value == 12
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
     scene.cycles.samples = 4
@@ -176,6 +222,7 @@ def run(package, temp):
     assert shared_fill.inputs["Height"].links[0] == external_link
     assert shared_fill.inputs["Use Height"].default_value
     print("PROCEDURAL_PATTERNS_MAPPING_RELIEF_COPY_REOPEN_OK", flush=True)
+    print("PROCEDURAL_PATTERN_COMBINATION_OK", flush=True)
 
 
 def graphical(package, screenshots):

@@ -103,3 +103,10 @@ for backend in ("vulkan", "opengl"):
 5. Volte a **Layout**, confira a camada e seus valores e use **Open Workspace** de novo. O Blender deve reutilizar a aba e conservar o layout. Salve o `.blend` e reabra com **Load UI**. Confira a seleção, os valores e a disposição dos editores.
 
 Execute `scripts/test.py --blender <executável> --gpu-backend opengl --screenshots <pasta>` para reproduzir a bateria gráfica, incluindo a sincronização. O teste observa o redesenho dos painéis nos dois contextos, além dos dados gravados.
+
+## Etapa 06B1 — Combinação de padrões
+
+1. No Workspace, selecione uma Fill Layer com **Brick** e ative **Relief**. Em **Second Pattern**, adicione **Noise** e escolha **Multiply**.
+2. Altere **Amount** de 0 para 1. Em zero, confira os tijolos originais. Ao aumentar o valor, observe o ruído variando a cor e o relevo.
+3. Abra a barra N. Alterne o segundo padrão ou o modo em um painel e confira o mesmo resultado no outro. Duplique a camada e altere **Amount** na cópia para confirmar que a original conserva o valor.
+4. Remova o segundo padrão com o **X** da seção e confira a aparência da fonte original. Desfaça, salve e reabra para confirmar a persistência da composição.

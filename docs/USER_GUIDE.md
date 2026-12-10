@@ -66,7 +66,13 @@ Selecione uma Fill Layer em **Layers** e abra **Procedural > Add Pattern**. A fo
 - **Relief** envia a intensidade do padrão ao canal **Height** em valores escalares. **Strength** controla a contribuição ao Bump. A cor da rampa pode mudar sem alterar o relevo.
 - **White Noise** distribui valores aleatórios por célula. Use **Cells** para controlar a densidade. Em **Brick**, a argamassa recebe o extremo escuro da rampa e os tijolos variam ao longo dela.
 
-O **X** remove o padrão e recupera os valores de preenchimento anteriores. Cada Fill Layer recebe um padrão nesta entrega. [Nós de textura do Blender](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/index.html)
+O **X** ao lado do padrão principal recupera os valores de preenchimento anteriores. [Nós de textura do Blender](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/index.html)
+
+### Combinar dois padrões
+
+Em **Procedural**, abra **Second Pattern > Add Second Pattern** e escolha um segundo tipo. Os dois padrões compartilham as coordenadas de **Mapping** e têm seus próprios parâmetros. A combinação passa pelos controles comuns de contraste e intensidade e, depois, alimenta a rampa de cores e o relevo.
+
+**Amount** interpola o resultado do modo escolhido com o primeiro padrão. Em zero aparece o primeiro padrão. Em um aparece o resultado integral de **Mix**, **Multiply**, **Add**, **Subtract** ou **Maximum**. Por exemplo, escolha **Brick** como primeiro padrão e **Noise** como segundo, aplique **Multiply** e reduza **Amount** para variar suavemente os tijolos. O **X** em **Second Pattern** recupera a fonte única e preserva os ajustes do primeiro padrão.
 
 ## Workspace Texture Studio
 

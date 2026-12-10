@@ -253,6 +253,19 @@ class LayersPanel:
             layout.operator("texture_studio.restore_material", icon='LOOP_BACK')
 
 
+def _draw_pattern_controls(controls, tree, pattern):
+    key = pattern["pattern"]
+    for name in procedural.PATTERNS[key][3]:
+        socket = pattern.inputs.get(name)
+        if socket is not None and socket.enabled:
+            controls.prop(socket, "default_value", text=name)
+    for name, label in procedural.TEXTURE_PROPERTIES.get(key, ()):
+        controls.prop(pattern, name, text=label)
+    if key == 'WHITE_NOISE':
+        name = "Second Cell Scale" if pattern.name == procedural.SECOND_PATTERN else "Cell Scale"
+        controls.prop(tree.nodes[name].inputs["Scale"], "default_value", text="Cells")
+
+
 class ProceduralPanel:
     def draw(self, context):
         layout = self.layout
@@ -282,19 +295,10 @@ class ProceduralPanel:
             layout.label(text="Base Color is disabled in Layers.", icon='INFO')
         row.operator("texture_studio.edit_procedural", text="", icon='X').action = 'REMOVE'
         tree = source.node_tree
-        pattern = tree.nodes["Pattern"]
-        key = pattern["pattern"]
         controls = layout.column(align=True)
         controls.use_property_split = True
         controls.use_property_decorate = False
-        for name in procedural.PATTERNS[key][3]:
-            socket = pattern.inputs.get(name)
-            if socket is not None and socket.enabled:
-                controls.prop(socket, "default_value", text=name)
-        for name, label in procedural.TEXTURE_PROPERTIES.get(key, ()):
-            controls.prop(pattern, name, text=label)
-        if key == 'WHITE_NOISE':
-            controls.prop(tree.nodes["Cell Scale"].inputs["Scale"], "default_value", text="Cells")
+        _draw_pattern_controls(controls, tree, tree.nodes["Pattern"])
         controls.prop(tree.nodes["Contrast"].inputs[1], "default_value", text="Contrast")
         controls.prop(tree.nodes["Intensity"].inputs[1], "default_value", text="Intensity")
         mapping_header, body = layout.panel("texture_studio_procedural_mapping", default_closed=True)
@@ -317,14 +321,48 @@ class ProceduralPanel:
         if enabled:
             layout.prop(tree.nodes["Relief"].inputs[1], "default_value", text="Strength")
 
+        secondary = tree.nodes.get(procedural.SECOND_PATTERN)
+        header, body = layout.panel("texture_studio_procedural_combination", default_closed=secondary is None)
+        header.label(text="Second Pattern")
+        if body is not None:
+            row = body.row(align=True)
+            row.menu("TEXTURE_STUDIO_MT_second_pattern",
+                     text=secondary.label if secondary else "Add Second Pattern", icon='TEXTURE')
+            if secondary is not None:
+                row.operator("texture_studio.edit_procedural", text="", icon='X').action = 'REMOVE_SECOND'
+                mode = tree.nodes["Pattern Mix"]["mode"]
+                label = next(label for key, label, _ in procedural.COMBINATIONS if key == mode)
+                body.menu("TEXTURE_STUDIO_MT_pattern_combination", text=label)
+                body.prop(procedural.mix_inputs(tree)["Factor"], "default_value", text="Amount", slider=True)
+                controls = body.column(align=True)
+                controls.use_property_split = True
+                controls.use_property_decorate = False
+                _draw_pattern_controls(controls, tree, secondary)
+
 
 class TEXTURE_STUDIO_MT_procedural_patterns(bpy.types.Menu):
     bl_label = "Procedural Pattern"
+    pattern_action = 'PATTERN'
 
     def draw(self, context):
         for key, info in procedural.PATTERNS.items():
             action = self.layout.operator("texture_studio.edit_procedural", text=info[0])
-            action.action, action.pattern = 'PATTERN', key
+            action.action, action.pattern = self.pattern_action, key
+
+
+class TEXTURE_STUDIO_MT_second_pattern(bpy.types.Menu):
+    bl_label = "Second Pattern"
+    pattern_action = 'SECOND_PATTERN'
+    draw = TEXTURE_STUDIO_MT_procedural_patterns.draw
+
+
+class TEXTURE_STUDIO_MT_pattern_combination(bpy.types.Menu):
+    bl_label = "Combine Patterns"
+
+    def draw(self, context):
+        for key, label, _ in procedural.COMBINATIONS:
+            action = self.layout.operator("texture_studio.edit_procedural", text=label)
+            action.action, action.combination = 'COMBINE', key
 
 
 class TEXTURE_STUDIO_MT_procedural_projection(bpy.types.Menu):
@@ -392,6 +430,8 @@ CLASSES = (
     TEXTURE_STUDIO_MT_move_to_group,
     TEXTURE_STUDIO_MT_mask_combination,
     TEXTURE_STUDIO_MT_procedural_patterns,
+    TEXTURE_STUDIO_MT_second_pattern,
+    TEXTURE_STUDIO_MT_pattern_combination,
     TEXTURE_STUDIO_MT_procedural_projection,
     *PANELS,
     TEXTURE_STUDIO_PT_workspace_layers,

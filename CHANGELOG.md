@@ -6,6 +6,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.7.2 · Etapa 06B1 · 2026-12-10
+
+- Adiciona um segundo padrão opcional à Fill Layer com Mix, Multiply, Add, Subtract e Maximum, com controle de Amount.
+- A combinação alimenta Color Ramp e Relief e pode ser editada no Workspace ou na barra N.
+
 ## 0.7.1 · Workspace Texture Studio · 2026-12-10
 
 - Adiciona uma aba de Workspace com Viewport 3D, barra de ferramentas nativa, inspetor e Asset Browser local.

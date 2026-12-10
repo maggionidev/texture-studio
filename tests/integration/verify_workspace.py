@@ -18,6 +18,20 @@ def capture(window, path):
     assert path.stat().st_size > 100
 
 
+def viewport_samples(path):
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        width, height = image.size
+        result = []
+        for y in (0.36, 0.42, 0.50, 0.57):
+            for x in (0.35, 0.39, 0.43, 0.47, 0.51):
+                index = 4 * (round(y * height) * width + round(x * width))
+                result.extend(image.pixels[index:index + 3])
+        return result
+    finally:
+        bpy.data.images.remove(image)
+
+
 def selection(addon, material):
     _, stack, conflict = addon.layers.inspect(material)
     assert stack and not conflict
@@ -44,9 +58,12 @@ def ui_state(addon, material):
     mask = addon.masks.attached(layer, key)
     pattern = addon.procedural.attached(layer, key)
     opacity = mask.inputs["Opacity"] if mask else layer.inputs["Opacity"]
+    second = None
+    if pattern and (node := pattern.node_tree.nodes.get("Second Pattern")):
+        second = (node["pattern"], pattern.node_tree.nodes["Pattern Mix"]["mode"])
     return (key, layer.label, round(opacity.default_value, 3),
             addon.masks.source_type(mask, "A") if mask else None,
-            pattern.node_tree.nodes["Pattern"]["pattern"] if pattern else None)
+            pattern.node_tree.nodes["Pattern"]["pattern"] if pattern else None, second)
 
 
 def workflow(package, screenshots):
@@ -79,7 +96,7 @@ def workflow(package, screenshots):
         scene = window.scene
         cube = bpy.context.object
         material = cube.active_material
-        assert ui_state(addon, material) == (layer_key, "Surface Pattern", 1.0, 'NOISE', 'WAVE')
+        assert ui_state(addon, material) == (layer_key, "Surface Pattern", 1.0, 'NOISE', 'WAVE', None)
         print("WORKSPACE_UPGRADE_0_7_0_OK", flush=True)
     _, layer = selection(addon, material)
     assert layer[addon.layers.LAYER_ID] == layer_key
@@ -176,13 +193,13 @@ def workflow(package, screenshots):
     seen.clear()
     with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
         assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='NONE', slot='A') == {'FINISHED'}
-    assert ui_state(addon, material)[-2] == 'NONE'
+    assert ui_state(addon, material)[3] == 'NONE'
     yield from verify_live("mask edited in the inspector")
 
     seen.clear()
     with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
         assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='CHECKER') == {'FINISHED'}
-    assert ui_state(addon, material)[-1] == 'CHECKER'
+    assert ui_state(addon, material)[4] == 'CHECKER'
     yield from verify_live("procedural edited in the N sidebar")
 
     seen.clear()
@@ -208,8 +225,28 @@ def workflow(package, screenshots):
     yield from verify_live("opacity dragged in the N sidebar before release")
     window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
     yield
-    capture(window, screenshots / "03-live-sync.png")
+    before = screenshots / "03-live-sync.png"
+    capture(window, before)
     print("WORKSPACE_BIDIRECTIONAL_LIVE_DRAW_OK", flush=True)
+
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.edit_procedural(action='SECOND_PATTERN', pattern='NOISE') == {'FINISHED'}
+    assert ui_state(addon, material)[5] == ('NOISE', 'MIX')
+    yield from verify_live("second pattern added in the inspector")
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        assert bpy.ops.texture_studio.edit_procedural(action='COMBINE', combination='MULTIPLY') == {'FINISHED'}
+    assert ui_state(addon, material)[5] == ('NOISE', 'MULTIPLY')
+    yield from verify_live("combination set in the N sidebar")
+    yield from click(window, inspector_region, 36, 771)
+    yield from click(window, inspector_region, 21, 210)
+    for _ in range(24):
+        yield
+    after = screenshots / "04-pattern-combination.png"
+    capture(window, after)
+    assert max(abs(a - b) for a, b in zip(viewport_samples(before), viewport_samples(after), strict=True)) > 0.03
+    print("WORKSPACE_PATTERN_COMBINATION_SYNC_OK", flush=True)
 
     names = tuple(entry.name for entry in bpy.data.workspaces)
     browser.spaces.active.params.filter_search = "Cobalt"

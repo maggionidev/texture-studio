@@ -285,6 +285,8 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
     action: bpy.props.EnumProperty(items=[
         ('PATTERN', "Pattern", ""), ('PROJECTION', "Coordinates", ""),
         ('RELIEF', "Relief", ""), ('REMOVE', "Remove", ""),
+        ('SECOND_PATTERN', "Second Pattern", ""), ('COMBINE', "Combine Patterns", ""),
+        ('REMOVE_SECOND', "Remove Second Pattern", ""),
     ], options={'HIDDEN', 'SKIP_SAVE'})
     pattern: bpy.props.EnumProperty(items=[
         (key, info[0], "") for key, info in procedural.PATTERNS.items()
@@ -292,6 +294,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
     projection: bpy.props.EnumProperty(items=[
         (key, key, "") for key in procedural.PROJECTIONS
     ], options={'SKIP_SAVE'})
+    combination: bpy.props.EnumProperty(items=procedural.COMBINATIONS, options={'SKIP_SAVE'})
     enabled: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
 
     @classmethod
@@ -317,6 +320,12 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
                     procedural.set_pattern(source.node_tree, self.pattern)
             elif source is None:
                 raise ValueError("Add a procedural pattern first.")
+            elif self.action == 'SECOND_PATTERN':
+                procedural.set_pattern(source.node_tree, self.pattern, second=True)
+            elif self.action == 'COMBINE':
+                procedural.set_combination(source.node_tree, self.combination)
+            elif self.action == 'REMOVE_SECOND':
+                procedural.remove_second_pattern(source.node_tree)
             elif self.action == 'PROJECTION':
                 if self.projection == "UV" and not context.object.data.uv_layers.active:
                     raise ValueError("The active mesh needs a UV map.")

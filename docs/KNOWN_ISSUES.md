@@ -1,5 +1,9 @@
 # Limitações conhecidas
 
+## Versão 0.7.2
+
+- A combinação aceita dois padrões com coordenadas compartilhadas. O resultado alimenta cor e relevo. A projeção triplanar e o bake de prova ficam para a 06B2.
+
 ## Versão 0.7.1
 
 - O Asset Browser usa a coleção do arquivo atual ou uma biblioteca Blender local configurada pelo usuário. As coleções de presets do Texture Studio, miniaturas próprias de máscaras e ferramentas de pintura seguem as etapas do roadmap.

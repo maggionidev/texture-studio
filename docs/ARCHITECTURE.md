@@ -86,6 +86,8 @@ Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/lates
 
 `procedural.py` usa um grupo nativo por camada, identificado na pilha pelo UUID da Fill Layer. A fonte liga a saída da Color Ramp a Base Color e, quando habilitada, liga o sinal escalar a Height. Os valores ficam nos nós e persistem no `.blend`. Ajustar escala, rampa, intensidade ou relevo altera os sockets existentes. Trocar o padrão substitui apenas o nó do padrão, e trocar a projeção altera a entrada do Mapping. A duplicação da camada copia o grupo de forma independente.
 
+O segundo padrão opcional combina os fatores em um Mix escalar com um nó Math para as operações aritméticas. O resultado segue pela rota original de contraste e intensidade antes de se dividir entre Color Ramp e Height. Adicionar e remover o segundo padrão preserva as configurações e o identificador existentes. Ajustar Amount escreve no socket do Mix sem reconstruir a rede. [Mix escalar](https://docs.blender.org/manual/sr/5.3/render/shader_nodes/utilities/math/mix.html) · [Nó Math](https://docs.blender.org/manual/en/5.3/render/shader_nodes/utilities/math/math.html)
+
 ## Workspace
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
