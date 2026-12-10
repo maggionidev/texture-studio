@@ -80,3 +80,7 @@ As etapas criam os módulos à medida que suas funcionalidades entram no escopo.
 Compor cores no espaço de trabalho linear, interpretando imagens de cor conforme seu perfil. Tratar mapas escalares, normal e altura como dados. Converter normal por um nó Normal Map e altura por Bump ou deslocamento conforme o destino. Usar UVs para mapas de superfície e documentar limites de cada fonte projetada. Validar o resultado dos mapas consolidados contra a composição original.
 
 Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/latest/render/shader_nodes/shader/principled.html), [gerenciamento de cor](https://docs.blender.org/manual/en/4.5/render/color_management.html) e [nós suportados no Eevee](https://docs.blender.org/manual/en/5.3/render/eevee/limitations/nodes_support.html).
+
+## Fontes procedurais da Fill Layer
+
+`procedural.py` usa um grupo nativo por camada, identificado na pilha pelo UUID da Fill Layer. A fonte liga a saída da Color Ramp a Base Color e, quando habilitada, liga o sinal escalar a Height. Os valores ficam nos nós e persistem no `.blend`. Ajustar escala, rampa, intensidade ou relevo altera os sockets existentes. Trocar o padrão substitui apenas o nó do padrão, e trocar a projeção altera a entrada do Mapping. A duplicação da camada copia o grupo de forma independente.

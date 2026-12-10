@@ -1,5 +1,10 @@
 # Limitações conhecidas
 
+## Versão 0.7.0
+
+- Cada Fill Layer recebe uma fonte procedural. Combinação de padrões no mesmo grupo, projeção triplanar e bake de prova estão planejados para a 06B.
+- UV usa o mapa ativo para renderização. A disponibilidade e a distribuição variam conforme as UVs de cada malha que usa o material.
+
 ## Versão 0.6.2
 
 - O Eevee ainda pode exibir o material claro enquanto compila a primeira prévia de um grafo ou após adicionar uma camada ou máscara. O tempo depende dos canais ativos, da complexidade da pilha, da GPU e do cache de shaders.

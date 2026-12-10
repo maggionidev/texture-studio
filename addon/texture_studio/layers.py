@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, masks, materials
+from . import blends, masks, materials, procedural
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -435,17 +435,22 @@ def optimize_preview(material):
 def _clone_node(tree, original, label, parent=""):
     node = _add_node(tree, original.node_tree, label)
     mask = masks.attached(original, original[LAYER_ID])
+    source = procedural.attached(original, original[LAYER_ID])
     if parent:
         node[LAYER_PARENT] = parent
     if is_group(original):
         node[LAYER_GROUP] = True
-    for source in _settings(original):
-        target = node.inputs[source.name]
-        target.default_value = source.default_value
-        if source.is_linked and not masks.owns_opacity(mask, source):
-            tree.links.new(source.links[0].from_socket, target)
+    for source_socket in _settings(original):
+        target = node.inputs[source_socket.name]
+        target.default_value = source_socket.default_value
+        if source_socket.is_linked and not (
+            masks.owns_opacity(mask, source_socket) or procedural.owns_input(source, source_socket)
+        ):
+            tree.links.new(source_socket.links[0].from_socket, target)
     if masks.owns_opacity(mask, original.inputs["Opacity"]):
         masks.clone(mask, node, node[LAYER_ID])
+    if source is not None:
+        procedural.clone(source, original, node, node[LAYER_ID])
     return node
 
 
@@ -474,7 +479,11 @@ def copy_to_material(source_material, target_material):
     branch = [source, *source_children.get(source[LAYER_ID], ())]
     for node in branch:
         mask = masks.attached(node, node[LAYER_ID])
-        if (any(socket.is_linked and not masks.owns_opacity(mask, socket) for socket in _settings(node))
+        pattern = procedural.attached(node, node[LAYER_ID])
+        if pattern is not None and (error := procedural.inspect(pattern, node)):
+            raise ValueError(error)
+        if (any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket))
+                for socket in _settings(node))
                 or (mask and any(socket.is_linked for socket in mask.inputs))):
             raise ValueError("Copy requires layers with unlinked settings.")
 
@@ -535,14 +544,23 @@ def edit(material, action, destination=""):
         entries = children[parent]
         index = entries.index(node)
         if action == 'DUPLICATE':
+            for member in (node, *children.get(node[LAYER_ID], ())):
+                source = procedural.attached(member, member[LAYER_ID])
+                if source is not None and (error := procedural.inspect(source, member)):
+                    raise ValueError(error)
             node = _clone_branch(tree, node, children, children, f"{node.label} Copy", parent)
             entries.insert(index + 1, node)
         elif action == 'REMOVE':
+            source = procedural.attached(node, node[LAYER_ID])
+            if source is not None and (error := procedural.inspect(source, node)):
+                raise ValueError(error)
             mask = masks.attached(node, node[LAYER_ID])
             if mask is not None:
                 if not masks.owns_opacity(mask, node.inputs["Opacity"]):
                     raise ValueError("Mask wiring changed.")
                 masks.remove(material, node, mask)
+            if source is not None:
+                procedural.remove(source)
             entries.pop(index)
             if is_group(node):
                 former_members = children.pop(node[LAYER_ID], [])

@@ -82,3 +82,14 @@ for backend in ("vulkan", "opengl"):
         run_blender(blender, script, [str(package), str(evidence)], dist,
                     background=False, gpu_backend=backend)
 ```
+
+## Etapa 06A — Texturas procedurais
+
+1. Instale a versão 0.7.0. Em um cubo ou plano com UVs, crie um material Texture Studio e uma Fill Layer. Ative **Material Preview**.
+2. Abra **Procedural > Add Pattern**, escolha **Wave** e altere **Scale** e **Distortion**. As faixas devem mudar de tamanho e de forma na viewport.
+3. Abra **Color Ramp** e troque as cores das paradas. Em **Mapping**, alterne entre **Generated**, **UV** e **Object** e ajuste escala, rotação e deslocamento. A distribuição do padrão deve acompanhar a projeção.
+4. Ligue **Relief**, ajuste **Strength** e gire a vista para observar o relevo sob iluminação lateral. Desligue para recuperar o valor de altura anterior.
+5. Duplique a camada e edite o padrão da cópia. Confira se os valores da original foram preservados. Desfaça a duplicação, salve e reabra o `.blend` e confira se o padrão original continua visível.
+6. Remova o padrão com **X** e confirme que a cor de preenchimento volta.
+
+`scripts/test.py` chama `verify_procedurals.py` para comparar amostras, ligações, cópias e persistência.

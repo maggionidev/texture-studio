@@ -92,11 +92,20 @@ def main():
         args.blender, integration.with_name("verify_preview_performance.py"),
         [str(package.resolve())], scratch, background=True,
     )
+    run_blender(
+        args.blender, integration.with_name("verify_procedurals.py"),
+        [str(package.resolve())], scratch, background=True,
+    )
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)
         run_blender(
             args.blender, integration, [str(package.resolve()), str(screenshots)],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
+            args.blender, integration.with_name("verify_procedurals.py"),
+            [str(package.resolve()), str(screenshots)],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
 

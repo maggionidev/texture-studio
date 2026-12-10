@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import blends, layers, masks, materials
+from . import blends, layers, masks, materials, procedural
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -277,6 +277,72 @@ class TEXTURE_STUDIO_OT_optimize_preview(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
+    bl_idname = "texture_studio.edit_procedural"
+    bl_label = "Procedural Texture"
+    bl_options = {'UNDO'}
+
+    action: bpy.props.EnumProperty(items=[
+        ('PATTERN', "Pattern", ""), ('PROJECTION', "Coordinates", ""),
+        ('RELIEF', "Relief", ""), ('REMOVE', "Remove", ""),
+    ], options={'HIDDEN', 'SKIP_SAVE'})
+    pattern: bpy.props.EnumProperty(items=[
+        (key, info[0], "") for key, info in procedural.PATTERNS.items()
+    ], options={'SKIP_SAVE'})
+    projection: bpy.props.EnumProperty(items=[
+        (key, key, "") for key in procedural.PROJECTIONS
+    ], options={'SKIP_SAVE'})
+    enabled: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        material = context.object.active_material
+        _, stack, conflict = layers.inspect(material)
+        layer = layers.active(material, stack.node_tree) if stack is not None else None
+        if conflict or layer is None or layers.is_group(layer):
+            self.report({'WARNING'}, conflict or "Select a Fill Layer.")
+            return {'CANCELLED'}
+        owner = layer[layers.LAYER_ID]
+        source = procedural.attached(layer, owner)
+        try:
+            if error := procedural.inspect(source, layer):
+                raise ValueError(error)
+            if self.action == 'PATTERN':
+                if source is None:
+                    procedural.add(layer, owner, self.pattern)
+                else:
+                    procedural.set_pattern(source.node_tree, self.pattern)
+            elif source is None:
+                raise ValueError("Add a procedural pattern first.")
+            elif self.action == 'PROJECTION':
+                if self.projection == "UV" and not context.object.data.uv_layers.active:
+                    raise ValueError("The active mesh needs a UV map.")
+                procedural.set_projection(source.node_tree, self.projection)
+            elif self.action == 'RELIEF':
+                height = layer.inputs["Height"]
+                if height.is_linked and not procedural.owns_input(source, height):
+                    raise ValueError("Height has an external link.")
+                active = layer.inputs["Use Height"]
+                if self.enabled and not active.default_value:
+                    layers.set_channel_enabled(material, "Height", True)
+                    source[procedural.AUTO_HEIGHT] = True
+                elif not self.enabled and source.get(procedural.AUTO_HEIGHT):
+                    layers.set_channel_enabled(material, "Height", False)
+                    del source[procedural.AUTO_HEIGHT]
+                procedural.set_relief(source, layer, self.enabled)
+            else:
+                if source.get(procedural.AUTO_HEIGHT) and procedural.owns_input(source, layer.inputs["Height"]):
+                    layers.set_channel_enabled(material, "Height", False)
+                procedural.remove(source)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
@@ -287,4 +353,5 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_set_layer_blend,
     TEXTURE_STUDIO_OT_set_layer_channel,
     TEXTURE_STUDIO_OT_optimize_preview,
+    TEXTURE_STUDIO_OT_edit_procedural,
 )

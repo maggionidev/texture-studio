@@ -56,3 +56,14 @@ Normais usam RGB codificado em espaço tangente OpenGL. Height é um valor escal
 ### Atualizar a prévia de um material existente
 
 **Optimize Preview** aparece em **Layers** quando o material ainda usa o roteamento de uma versão anterior. Clique uma vez por material. As caixas de seleção dos canais determinam quais camadas participam do cálculo de cada canal. A primeira visualização e a adição de camadas, máscaras ou tipos diferentes de fonte ainda podem levar o Eevee a compilar o shader. [Material Preview no Blender](https://docs.blender.org/manual/en/5.2/editors/3dview/display/shading.html#material-preview)
+
+## Texturas procedurais
+
+Selecione uma Fill Layer em **Layers** e abra **Procedural > Add Pattern**. A fonte alimenta **Base Color** e acompanha a opacidade, as máscaras e o modo de mesclagem da camada. Mantenha **Base Color** marcado para ver o padrão. Os controles de cada tipo retornam aos valores padrão na troca. O mapeamento e a rampa são preservados.
+
+- **Contrast** ajusta a diferença em torno do meio-tom. **Intensity** escala o sinal que chega à rampa. Em **Color Ramp**, clique nas cores e ajuste a posição das paradas.
+- Em **Mapping**, **Generated** usa a caixa do objeto, **UV** usa o mapa marcado como ativo para renderização e **Object** usa as coordenadas locais. Ajuste **Scale**, **Rotation** e **Offset** no mesmo painel. [Coordenadas de textura no Blender](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/texture_coordinate.html)
+- **Relief** envia a intensidade do padrão ao canal **Height** em valores escalares. **Strength** controla a contribuição ao Bump. A cor da rampa pode mudar sem alterar o relevo.
+- **White Noise** distribui valores aleatórios por célula. Use **Cells** para controlar a densidade. Em **Brick**, a argamassa recebe o extremo escuro da rampa e os tijolos variam ao longo dela.
+
+O **X** remove o padrão e recupera os valores de preenchimento anteriores. Cada Fill Layer recebe um padrão nesta entrega. [Nós de textura do Blender](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/index.html)

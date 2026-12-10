@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import blends, layers, masks, materials
+from . import blends, layers, masks, materials, procedural
 
 
 class TextureStudioSection:
@@ -189,7 +189,9 @@ def _draw_stack(layout, material, stack):
                 value.enabled = enabled.default_value or enabled.is_linked
                 socket = node.inputs[name]
                 if socket.is_linked:
-                    value.label(text="Linked", icon='LINKED')
+                    source = socket.links[0].from_node
+                    label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
+                    value.label(text=label, icon='LINKED')
                 else:
                     value.prop(socket, "default_value", text="")
 
@@ -240,7 +242,88 @@ class TEXTURE_STUDIO_PT_layers(TextureStudioSection, bpy.types.Panel):
 class TEXTURE_STUDIO_PT_procedural(TextureStudioSection, bpy.types.Panel):
     bl_label = "Procedural"
     bl_order = 1
-    status = "Procedural textures are planned."
+    def draw(self, context):
+        layout = self.layout
+        obj = context.object
+        if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
+            layout.label(text="Create a Texture Studio material in Layers.", icon='INFO')
+            return
+        material = obj.active_material
+        _, stack, conflict = layers.inspect(material)
+        layer = layers.active(material, stack.node_tree) if stack is not None else None
+        if conflict or layer is None or layers.is_group(layer):
+            layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
+            return
+        source = procedural.attached(layer, layer[layers.LAYER_ID])
+        if error := procedural.inspect(source, layer):
+            layout.label(text=error, icon='ERROR')
+            return
+
+        layout.label(text=layer.label, icon='MATERIAL')
+        row = layout.row(align=True)
+        row.menu("TEXTURE_STUDIO_MT_procedural_patterns",
+                 text=source.node_tree.nodes["Pattern"].label if source else "Add Pattern",
+                 icon='TEXTURE')
+        if source is None:
+            return
+        if not layer.inputs["Use Base Color"].default_value:
+            layout.label(text="Base Color is disabled in Layers.", icon='INFO')
+        row.operator("texture_studio.edit_procedural", text="", icon='X').action = 'REMOVE'
+        tree = source.node_tree
+        pattern = tree.nodes["Pattern"]
+        key = pattern["pattern"]
+        controls = layout.column(align=True)
+        controls.use_property_split = True
+        controls.use_property_decorate = False
+        for name in procedural.PATTERNS[key][3]:
+            socket = pattern.inputs.get(name)
+            if socket is not None and socket.enabled:
+                controls.prop(socket, "default_value", text=name)
+        for name, label in procedural.TEXTURE_PROPERTIES.get(key, ()):
+            controls.prop(pattern, name, text=label)
+        if key == 'WHITE_NOISE':
+            controls.prop(tree.nodes["Cell Scale"].inputs["Scale"], "default_value", text="Cells")
+        controls.prop(tree.nodes["Contrast"].inputs[1], "default_value", text="Contrast")
+        controls.prop(tree.nodes["Intensity"].inputs[1], "default_value", text="Intensity")
+        mapping_header, body = layout.panel("texture_studio_procedural_mapping", default_closed=True)
+        mapping_header.label(text="Mapping")
+        if body is not None:
+            body.menu("TEXTURE_STUDIO_MT_procedural_projection", text=procedural.projection(tree) or "Coordinates")
+            mapping = tree.nodes["Mapping"]
+            for name, label in (("Scale", "Scale"), ("Rotation", "Rotation"), ("Location", "Offset")):
+                body.prop(mapping.inputs[name], "default_value", text=label)
+            if procedural.projection(tree) == "UV" and not obj.data.uv_layers.active:
+                body.label(text="This mesh has no active UV map.", icon='ERROR')
+        header, body = layout.panel("texture_studio_procedural_colors", default_closed=True)
+        header.label(text="Color Ramp")
+        if body is not None:
+            body.template_color_ramp(tree.nodes["Color Ramp"], "color_ramp")
+        enabled = procedural.owns_input(source, layer.inputs["Height"])
+        action = layout.operator("texture_studio.edit_procedural", text="Relief",
+                                 icon='CHECKBOX_HLT' if enabled else 'CHECKBOX_DEHLT', emboss=False)
+        action.action, action.enabled = 'RELIEF', not enabled
+        if enabled:
+            layout.prop(tree.nodes["Relief"].inputs[1], "default_value", text="Strength")
+
+
+class TEXTURE_STUDIO_MT_procedural_patterns(bpy.types.Menu):
+    bl_label = "Procedural Pattern"
+
+    def draw(self, context):
+        for key, info in procedural.PATTERNS.items():
+            action = self.layout.operator("texture_studio.edit_procedural", text=info[0])
+            action.action, action.pattern = 'PATTERN', key
+
+
+class TEXTURE_STUDIO_MT_procedural_projection(bpy.types.Menu):
+    bl_label = "Procedural Coordinates"
+
+    def draw(self, context):
+        for key in procedural.PROJECTIONS:
+            row = self.layout.row()
+            row.enabled = key != "UV" or bool(context.object.data.uv_layers.active)
+            action = row.operator("texture_studio.edit_procedural", text=key)
+            action.action, action.projection = 'PROJECTION', key
 
 
 class TEXTURE_STUDIO_PT_library(TextureStudioSection, bpy.types.Panel):
@@ -266,5 +349,7 @@ CLASSES = (
     TEXTURE_STUDIO_UL_fill_layers,
     TEXTURE_STUDIO_MT_move_to_group,
     TEXTURE_STUDIO_MT_mask_combination,
+    TEXTURE_STUDIO_MT_procedural_patterns,
+    TEXTURE_STUDIO_MT_procedural_projection,
     *PANELS,
 )
