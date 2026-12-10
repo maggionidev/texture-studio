@@ -127,3 +127,9 @@
 - **Validação.** O ensaio gráfico isolado aplicou pinceladas, mediu cobertura alfa antes e depois da borracha, pintou duas imagens independentes, abriu o editor 2D e reabriu o arquivo salvo. As capturas foram inspecionadas. O MCP confirmou o Blender 5.3.0 e Eevee em uma cena ativa sem arquivo salvo, em leitura. O primeiro comando no sandbox falhou na inicialização do auxiliar do Windows. As operações do projeto seguiram pelo executor com revisão automática.
 - **Próxima entrega.** Paint Masks da 07B aguardam aprovação da primeira entrega e nova instrução.
 - **Entrega.** `dist/texture_studio-0.8.0.zip`. SHA-256 `6dab7c7924bfc2192970f8f010740e65ddc105337014fa4d0671ab07236c0a9d`. Commit de implementação `a421daff986e920164863ea200553d19a3376536`. Estado **AGUARDANDO APROVAÇÃO**. [Roteiro](../docs/TESTING.md#etapa-07a--pintura-e-borracha-de-base-color)
+
+## 2026-12-10 · 07A · Confirmações da v0.8.1
+
+- O usuário pediu uma mensagem ao clicar em **Pack Image**, **Paint in 3D** e **Paint in 2D**. Os operadores existentes emitem a confirmação após cada ação concluída. Os dois pontos de acesso usam os mesmos operadores.
+- O build e a regressão gráfica passaram no Blender 5.3.0. O ensaio com cliques registrou as três mensagens na barra de status. [Registro de testes](TEST_LOG.md)
+- Entrega `dist/texture_studio-0.8.1.zip`. SHA-256 `c5bd02c33cddc7a58bc7451b4270bb1de0b3cc30836e51b0a70c4924ce92dd0f`. Commit `fbc5443e83a05fb86d95871d229e937f7007e7a9`. Estado **AGUARDANDO APROVAÇÃO**.
