@@ -2,6 +2,8 @@
 
 Cada etapa após a primeira começa mediante aprovação explícita da anterior e nova instrução do usuário.
 
+O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de interface entram na mesma entrega no Workspace e mantêm um ponto de acesso pela barra N. A validação confere a sincronização em tempo real dos controles compartilhados, a troca de Workspace e a persistência do material no `.blend`.
+
 - [x] 01 — Preparação do projeto — aprovada em 2026-12-09
 
 - [x] 02 — Fundação e interface — aprovada em 2026-12-09 (0.1.0)
@@ -18,11 +20,11 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 
 - [ ] 06 — Texturas procedurais — 06A aguardando aprovação
   - [ ] 06A — Padrões individuais, controles e coordenadas UV, Object e Generated — aguardando aprovação (0.7.0)
-  - [ ] 06B — Combinação de padrões, projeção triplanar e bake de prova — planejada
+  - [ ] 06B — Combinação de padrões e projeção triplanar no Procedural, com bake de prova — planejada
 
 - [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
 
-- [ ] 07 — Pintura e borracha — planejada
+- [ ] 07 — Pintura e borracha na viewport e nas ferramentas do Workspace — planejada
 
 - [ ] 08 — Balde seletivo — planejada
 
@@ -32,11 +34,11 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 
 - [ ] 11 — Filtros e efeitos — planejada
 
-- [ ] 12 — Biblioteca e presets — planejada
+- [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — planejada
 
 - [ ] 13 — Importação PBR — planejada
 
-- [ ] 14 — Bake unificado PBR — planejada
+- [ ] 14 — Bake unificado PBR com controles no Workspace e na barra N — planejada
 
 - [ ] 15 — Consolidação e atlas — planejada
 

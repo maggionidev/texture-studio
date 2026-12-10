@@ -36,3 +36,4 @@
 | 2026-12-10 | 06A | Amostrar White Noise por célula | A quantização evita que cada amostra contínua do render receba um valor aleatório independente | Cells controla a densidade antes da avaliação |
 | 2026-12-10 | Workspace | Acrescentar um layout Blender a partir de um `.blend` local, sob demanda | Evita dividir áreas da tela do usuário e mantém o funcionamento offline | A aba canônica é identificada por marcador salvo no arquivo e volta a ser ativada pelo mesmo botão |
 | 2026-12-10 | Workspace | Compartilhar controles e operadores com a barra N | As duas interfaces apontam para os mesmos sockets, seleção e máscaras do material | O Blender redesenha os controles nativos sem criar um estado paralelo |
+| 2026-12-10 | Próximas etapas | Integrar o Workspace a cada entrega que altere a interface | A evolução do Workspace acompanha o addon | A barra N mantém acesso aos mesmos operadores e dados. A regressão gráfica cobre sincronização e persistência |

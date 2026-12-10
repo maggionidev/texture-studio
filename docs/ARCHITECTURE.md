@@ -61,7 +61,8 @@ Referência [Shader Value no código do Blender](https://projects.blender.org/bl
 | Caminho em `addon/texture_studio/` | Responsabilidade prevista |
 | --- | --- |
 | `core/`, `properties/`, `utils/` | Modelo de dados, ciclo de vida, versionamento e utilitários de bpy |
-| `ui/`, `operators/` | Painéis Layers, Procedural, Library e Bake na barra N. Operadores validam contexto e delegam a edição |
+| `ui.py`, `operators.py` | Controles compartilhados entre Workspace e barra N. Operadores validam o contexto e delegam a edição |
+| `workspace.py`, `assets/workspace.blend` | Abertura e reutilização do layout nativo do Texture Studio |
 | `materials/`, `layers/`, `masks/`, `procedural/` | Integração com material, composição de canais, máscaras e fontes procedurais |
 | `painting/`, `tools/`, `decals/`, `text/` | Imagens editáveis, ferramentas de pintura e fontes projetadas |
 | `library/`, `assets/`, `baking/` | Presets e recursos locais, consolidação e saída de mapas |
@@ -88,3 +89,7 @@ Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/lates
 ## Workspace
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
+
+O Workspace evolui junto com o addon. O inspetor recebe os controles de material, camada e máscara. As ferramentas de pintura entram na viewport nativa e a biblioteca visual usa a área inferior. A barra N oferece os pontos de acesso correspondentes nos Workspaces convencionais.
+
+Seleção, parâmetros e resultados ficam nos dados do material ou da cena, conforme o recurso. O layout do Workspace guarda somente a organização da interface. Atualizações disponibilizam os novos controles também nos Workspaces já salvos, preservando a disposição dos editores. Cada entrega com mudança de interface verifica os dois pontos de acesso usando o mesmo material, incluindo a atualização dos controles enquanto as duas interfaces estiverem abertas.

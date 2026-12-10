@@ -7,5 +7,6 @@ Noise, Voronoi, Wave, Brick, Gradient, White Noise, Checker, Magic conforme vers
 
 CRITÉRIOS E TESTE MANUAL
 Alterar sliders sem abrir nodes; combinação e projeções visíveis; verificar atualização incremental e bake simples de prova.
+Na 06B, disponibilize os novos controles do Procedural no inspetor do Workspace Texture Studio e na barra N. Teste a edição nos dois sentidos com o mesmo material e confira a atualização da viewport e dos controles sem trocar de aba.
 
 Ao concluir, pare e aguarde minha aprovação explícita.

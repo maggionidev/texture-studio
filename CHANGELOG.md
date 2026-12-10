@@ -2,6 +2,8 @@
 
 ## Planejado
 
+- Integrar cada novo fluxo de interface ao Workspace e validar a sincronização com a barra N na mesma entrega.
+
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
 ## 0.7.1 · Workspace Texture Studio · 2026-12-10
