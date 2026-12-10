@@ -1,5 +1,9 @@
 # Changelog
 
+## Planejado
+
+- Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
+
 ## 0.6.2 · Roteamento dos canais da pilha · 2026-12-09
 
 - Canais desativados em uma camada passam direto para a camada seguinte. A alteração reduz as dependências do shader ao editar a pilha.

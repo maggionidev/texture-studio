@@ -68,3 +68,8 @@
 - **Implementação.** `layers.py` passa canais desativados direto entre camadas e preserva a conversão inicial de Normal. `operators.py` e `ui.py` ligam as caixas de seleção ao operador que atualiza as rotas. `masks.py` guarda a habilitação nos sockets da instância e migra controles anteriores no **Optimize Preview**.
 - **Validação.** A suíte confirmou composição, cópia, persistência, máscaras, normal e relevo, além da migração com amostras idênticas. O teste isolado confirmou que Vulkan ainda apresenta espera semelhante entre as versões e que OpenGL apresentou a menor latência local. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.6.2.zip`. SHA-256 `f5761cf23667ee8dfb270e2c0e8d1eff7732e8cd6b3216dadd640e3fbd912914`. Commit de implementação `9d5f5fd55823ce8f1bb352aaa399d9ee76e5ee91`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-09 · Planejamento da etapa 19
+
+- O usuário solicitou uma etapa incremental de presets após a última etapa do roadmap. A etapa 19 ficou planejada após o empacotamento final, com três entregas sujeitas a aprovação. O prompt detalha materiais PBR, acabamentos e máscaras, e padrões repetíveis. [Etapa 19](../prompts/19_colecoes_de_presets.txt)
+- Revisão documental de ordem, links e critérios de aceitação. Testes no Blender e geração de ZIP se aplicam às futuras entregas dos presets.

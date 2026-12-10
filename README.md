@@ -11,3 +11,5 @@ A versão 0.6.2 reduz o grafo que o Eevee percorre ao editar camadas e máscaras
 - [Roteiro de validação da etapa 05B](docs/TESTING.md#etapa-05b-de-mesclagem-normal-e-bump)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Roadmap](ROADMAP.md) e [aprovações](logs/APPROVALS.md)
+
+Após a distribuição, a etapa 19 prevê ampliar a biblioteca com coleções de materiais PBR, efeitos de desgaste e padrões repetíveis. [Plano das coleções](prompts/19_colecoes_de_presets.txt)

@@ -41,3 +41,8 @@ Cada etapa após a primeira começa mediante aprovação explícita da anterior 
 - [ ] 17 — Otimização e estabilidade — planejada
 
 - [ ] 18 — Empacotamento final — planejada
+
+- [ ] 19 — Expansão incremental da biblioteca de presets após a distribuição — planejada ([prompt](prompts/19_colecoes_de_presets.txt))
+  - [ ] 19A — Materiais PBR, com variações de concreto, ferrugem e madeira
+  - [ ] 19B — Acabamentos e máscaras, com desgaste em bordas, lascas, riscos e sujeira
+  - [ ] 19C — Padrões repetíveis, com grades, grelhas, faixas e formas geométricas
