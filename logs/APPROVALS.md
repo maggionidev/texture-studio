@@ -30,3 +30,4 @@
 | 2026-12-10 | 06B2 · Projeção triplanar e bake de prova | 0.7.3 · `aff6b6e5bb1fb66c5d9d11f096136711b3656bce` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 06. A próxima etapa é 07 |
 | 2026-12-10 | 06B2 · Fidelidade do bake | 0.7.3 | “eu gostaria que o bake fosse exatamente oque eu estou vendo” | **CORREÇÃO SOLICITADA** | Relato de faixas no Brick triplanar a 256 px. A revisão trata a fidelidade de Base Color |
 | 2026-12-10 | 06B2 · Fidelidade do bake | 0.7.4 · `8575db2673d3e3d4c47bc25acc6a8ade68ad770a` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Revisão do bake de prova com padrão em 2048 px |
+| 2026-12-10 | Planejamento · Importação e exportação PBR | `0b7c65f` | “beleza, alteracoes aprovadas. oque vem a seguir?” | **PLANEJAMENTO APROVADO** | Abrange as mudanças documentais das etapas 13, 14 e 16 |
