@@ -17,3 +17,5 @@
 | 2026-12-09 | 05B · Mesclagem, normal e bump | 0.6.0 · `5814392e059ce79de6c8446fd60d3a3b25ecd3cd` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 05 |
 | 2026-12-09 | 05B · Correção de desempenho | 0.6.0 | Relatou material branco e demora ao ocultar máscaras, criar camadas e criar máscaras | **CORREÇÃO SOLICITADA** | Ajuste dentro da 05B |
 | 2026-12-09 | 05B · Correção de desempenho | 0.6.1 · `13bdaf697eb597d3b5c0e2564440774092f102cf` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Revisão da entrega da etapa 05 |
+| 2026-12-09 | 05B · Otimização da viewport | 0.6.1 | “criar mascaras e layers continua extremamente lento pra carregar a visualizacao” e “trabalhe na optimizacao” | **CORREÇÃO SOLICITADA** | Trabalho autorizado dentro da etapa 05B |
+| 2026-12-09 | 05B · Otimização da viewport | 0.6.2 · `9d5f5fd55823ce8f1bb352aaa399d9ee76e5ee91` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Roteamento revisado e medição do Material Preview em Vulkan e OpenGL |
