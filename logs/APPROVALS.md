@@ -27,3 +27,4 @@
 | 2026-12-10 | 06A · Padrões e mapeamento | 0.7.0 · `db56e1d4eaad9af04d8bba67e8c1328b46024965` | “beleza, pode ir pra proxima etapa, so resuma antes oque sera feito e por que” | **APROVADA** | Mensagem em resposta ao estado pendente da 06A, com autorização para avançar à 06B |
 | 2026-12-10 | 06B1 · Combinação de padrões | 0.7.2 · `9f1beb609fea7750c4b5c60ed2d51037dcfaea29` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Projeção triplanar e bake de prova ficam para a 06B2 |
 | 2026-12-10 | 06B1 · Combinação de padrões | 0.7.2 · `9f1beb609fea7750c4b5c60ed2d51037dcfaea29` | “beleza, vi funcionando. aprovo a 06B1 (0.7.2), pode seguir pra 06B2 com a projeção triplanar e o bake de prova.” | **APROVADA** | Execução da 06B2 autorizada |
+| 2026-12-10 | 06B2 · Projeção triplanar e bake de prova | 0.7.3 · `aff6b6e5bb1fb66c5d9d11f096136711b3656bce` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 06. A próxima etapa é 07 |

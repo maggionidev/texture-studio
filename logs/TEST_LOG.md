@@ -155,3 +155,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Sincronização | O roteiro gráfico incluiu a adição do segundo padrão no inspetor, a troca da operação pela barra N e a observação do redesenho dos dois painéis. A diferença das amostras da viewport confirmou a atualização do material. [Padrão inicial](screenshots/06b1_pattern_combination/03-live-sync.png) · [Combinação](screenshots/06b1_pattern_combination/04-pattern-combination.png) |
 | Sessão ativa | O MCP consultou em leitura o Blender 5.3.0, Eevee e a cena ativa sem arquivo salvo. A instalação gráfica foi feita em perfil descartável. |
 | Fora da execução | Vulkan, Cycles em GPU e aplicação do controle por clique para todos os tipos. Triplanar e bake de prova ficam para a 06B2. |
+
+## 2026-12-10 · Etapa 06B2 · Blender 5.3.0 no Windows
+
+| Teste | Procedimento e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py` validou fonte e ZIP. `scripts/test.py --gpu-backend opengl --screenshots <pasta>` passou nos três testes unitários, nas integrações e nos fluxos gráficos. O código Python empacotado coincide com os arquivos revisados. |
+| Triplanar | Abrir um arquivo salvo na 0.7.2 e comparar as faces X, Y e Z de um cubo em Eevee. O padrão projetado apareceu nas três direções. Os tipos nativos passaram pela troca de padrão. A edição de escala preservou as ligações, a cópia foi independente e um nó externo na amostragem bloqueou a alteração. |
+| Bake e preservação | O Cycles CPU gerou Base Color em 128 px. Em uma malha de prova, a cor amostrada da imagem, lida pelo shader, ficou a menos de 0,04 da composição original em espaço linear. O mapa empacotado permaneceu na reabertura. A cena, a seleção e as ligações originais foram preservadas. Sem UV, o bake foi recusado e o resultado anterior foi mantido. |
+| Interface | Workspace e barra N redesenharam o Procedural nas trocas de projeção nos dois sentidos. O bake foi executado no contexto do inspetor e a imagem reaberta no Image Editor de teste. [Projeção](screenshots/06b2_triplanar_bake/05-triplanar.png) · [Bake](screenshots/06b2_triplanar_bake/06-bake-proof.png) |
+| Sessão ativa e limitações | O Blender MCP confirmou Eevee e a disponibilidade de Cycles na sessão ativa. A execução ocorreu em perfis descartáveis. Vulkan, Cycles GPU e o diálogo de bake por clique ficaram fora do ensaio. |

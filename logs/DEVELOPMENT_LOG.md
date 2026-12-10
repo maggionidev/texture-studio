@@ -98,3 +98,11 @@
 - **Critérios.** Adicionar e trocar dois padrões na mesma Fill Layer, verificar os cinco modos por amostras de render, confirmar que o Amount preserva as ligações e testar a sincronização do Workspace com a barra N.
 - **Implementação.** `procedural.py` acrescenta a combinação escalar opcional antes do tratamento de contraste, intensidade, rampa e relevo. `operators.py` e `ui.py` expõem os modos e o segundo padrão nas duas interfaces. Cópias conservam parâmetros independentes.
 - **Entrega.** `dist/texture_studio-0.7.2.zip`. SHA-256 `c9afa991c3c64fb86f1013fb6705f82b3f1de84bd7a60ec30fbb6f222debf96c`. Commit de implementação `9f1beb609fea7750c4b5c60ed2d51037dcfaea29`. Estado **AGUARDANDO APROVAÇÃO**. [Roteiro de teste](../docs/TESTING.md#etapa-06b1--combinação-de-padrões)
+
+## 2026-12-10 · Etapa 06B2 · Projeção triplanar e bake de prova
+
+- **Início.** Aprovação da 06B1 (0.7.2) e autorização para a 06B2 registradas em `a9113d9`.
+- **Critérios.** Conferir resposta nas direções X, Y e Z, preservação dos ajustes ao trocar a projeção, independência de cópias, sincronização Workspace e barra N e correspondência entre a cor procedural e a cor do mapa empacotado.
+- **Implementação.** `triplanar.py` monta a amostragem nativa e `procedural.py` converte os padrões preservando os ajustes. `bake_proof.py` prepara o material de emissão temporário, chama o bake Cycles e guarda o resultado no material. `ui.py` compartilha a interface nos dois contextos.
+- **Validação.** A regressão de integração comparou amostras por eixo e a cor do mapa com a do procedural, além de verificar a cena, cópias, compatibilidade com a 0.7.2 e reabertura. O ensaio gráfico conferiu a seleção sincronizada e inspecionou a imagem produzida. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.7.3.zip`. SHA-256 `876d52607db08f6b0797d03d38267bed2b05a65184c98f53454c6449e137c7aa`. Commit de implementação `aff6b6e5bb1fb66c5d9d11f096136711b3656bce`. Estado **AGUARDANDO APROVAÇÃO**. [Roteiro de teste](../docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
