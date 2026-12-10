@@ -98,3 +98,23 @@
 | Migração do cubo | Cópia temporária da cena de teste via MCP. Aplicar Optimize Preview em perfil isolado, comparar UUIDs, modos e cinco pixels em Eevee | Quatro definições de camada e quatro máscaras atualizadas. Diferença máxima das amostras igual a zero. A sessão ativa continuou sem salvar | Passou |
 | Verificação gráfica | Anexar a cópia do cubo a uma instância separada, usar Optimize Preview, alternar a fonte B quatro vezes, entrar e sair da prévia | Material preservado. As ligações permaneceram entre alternâncias. [Antes](screenshots/05b_preview_performance/01-before-optimization.png), [cubo otimizado](screenshots/05b_preview_performance/02-optimized-cube.png) e [máscara](screenshots/05b_preview_performance/03-mask-preview.png) | Passou |
 | Testes complementares | Temporização da tela durante a compilação em Material Preview e comparação em outros drivers | O teste de tempo mede Eevee em segundo plano. A cena ativa permaneceu fora das operações de teste | Não executado |
+
+## 2026-12-09 · Comparação gráfica da 05B no Blender 5.3.0
+
+Radeon RX 6600, driver AMD 26.11.2, Windows. Cubo arredondado com seis camadas, quatro máscaras e Height ativo. `verify_viewport_latency.py` cronometrou a partir do operador e aceitou o primeiro quadro amostrado com mudança de cor. A aquisição iniciou em intervalos de cerca de 200 ms. Os números são de uma comparação local em sequência, sujeita ao cache do driver.
+
+| Backend e versão | Criar camada | Criar máscara | Ocultar fonte existente |
+| --- | ---: | ---: | ---: |
+| Vulkan · 0.6.1 | 6,92 s | 7,52 s | 6,69 s |
+| Vulkan · 0.6.2 | 6,70 s | 7,49 s | 6,71 s |
+| OpenGL · 0.6.1 | 0,20 s | 0,20 s | 0,20 s |
+| OpenGL · 0.6.2 | 0,20 s | 0,20 s | 0,20 s |
+
+O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amostrado. As rodadas preliminares registraram cerca de 15–17 s em Vulkan e 3,7–4,2 s em OpenGL. Nos quatro testes finais, o Python dos operadores de criação e alternância levou de 1 a 5 ms. A alteração direta da cor apareceu na primeira amostra nos dois backends.
+
+| Verificação adicional | Resultado |
+| --- | --- |
+| Build e regressão | ZIP aceito pelo validador do Blender. Três unitários, integração de materiais em Eevee e Cycles CPU, camadas, grupos, cópia, máscaras, mesclagem, relevo e persistência passaram. O fluxo gráfico da suíte em OpenGL também passou. |
+| Migração e topologia | Canais desativados deixam de encadear a camada. Alternar a mesma fonte mantém os links da máscara. A amostragem de render antes e após migrar as rotas da pilha e os controles antigos de máscara coincidiu no reteste do ZIP final. |
+| Evidência gráfica | [0.6.1 compilando em Vulkan](screenshots/05b_viewport_optimization/01-baseline-vulkan-compiling.png), [0.6.2 compilando em Vulkan](screenshots/05b_viewport_optimization/02-vulkan-compiling.png), [Vulkan após a atualização](screenshots/05b_viewport_optimization/03-vulkan-mask-ready.png), [OpenGL após a atualização](screenshots/05b_viewport_optimization/04-opengl-mask-ready.png) e [interface com caixas de canais e mesclagem](screenshots/05b_viewport_optimization/ui/10-channel-blends.png). |
+| Instalação na sessão ativa | O MCP consultou o Roundcube sem arquivo salvo. A instalação e a edição no arquivo do usuário ficaram para a validação manual. |

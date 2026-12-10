@@ -78,11 +78,11 @@ def run(package, temp):
     layer = api.edit(material, 'ADD')
     layer.label = "Masked finish"
     layer.inputs["Base Color"].default_value = (*upper_color, 1)
-    layer.inputs["Use Roughness"].default_value = True
+    api.set_channel_enabled(material, "Roughness", True)
     layer.inputs["Roughness"].default_value = 0.7
-    layer.inputs["Use Height"].default_value = True
+    api.set_channel_enabled(material, "Height", True)
     layer.inputs["Height"].default_value = 0.3
-    layer.inputs["Use Normal"].default_value = True
+    api.set_channel_enabled(material, "Normal", True)
     layer.inputs["Normal"].default_value = (*encode(detail), 1)
     layer.inputs["Opacity"].default_value = 0.5
     assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
@@ -150,9 +150,9 @@ def run(package, temp):
     encoded.inputs[2].default_value = (0.5,) * 3
     pbr.links.new(bump.outputs["Normal"], encoded.inputs[0])
     columns = tuple(range(8, 24))
-    layer.inputs["Use Height"].default_value = False
+    api.set_channel_enabled(material, "Height", False)
     flat = diagnostic(scene, pbr, pbr_surface, encoded.outputs["Vector"], temp, columns)
-    layer.inputs["Use Height"].default_value = True
+    api.set_channel_enabled(material, "Height", True)
     embossed = diagnostic(scene, pbr, pbr_surface, encoded.outputs["Vector"], temp, columns)
 
     def deviation(values):

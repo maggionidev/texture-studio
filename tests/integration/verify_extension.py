@@ -160,8 +160,8 @@ def run_graphical(package, screenshots, baseline):
                 assert not conflict
                 node = module.layers.active(material, stack.node_tree)
                 node.label = label
-                node.inputs["Use Base Color"].default_value = channel == "Base Color"
-                node.inputs[f"Use {channel}"].default_value = True
+                module.layers.set_channel_enabled(material, "Base Color", channel == "Base Color")
+                module.layers.set_channel_enabled(material, channel, True)
                 node.inputs[channel].default_value = value
                 node.inputs["Opacity"].default_value = opacity
 
@@ -242,7 +242,7 @@ def run_graphical(package, screenshots, baseline):
         for channel, value in (
             ("Base Color", (0.52, 0.12, 0.025, 1.0)), ("Metallic", 0.08), ("Roughness", 0.83),
         ):
-            rust.inputs[f"Use {channel}"].default_value = True
+            assert bpy.ops.texture_studio.set_layer_channel(channel=channel, enabled=True) == {'FINISHED'}
             rust.inputs[channel].default_value = value
         with bpy.context.temp_override(window=window, area=area, region=region):
             bpy.ops.view3d.view_selected(use_all_regions=False)
@@ -282,9 +282,9 @@ def run_graphical(package, screenshots, baseline):
         assert not module.masks.preview_owner(material)
         print("MASK_VIEWPORT_OK", flush=True)
 
-        rust.inputs["Use Normal"].default_value = True
+        assert bpy.ops.texture_studio.set_layer_channel(channel="Normal", enabled=True) == {'FINISHED'}
         rust.inputs["Normal"].default_value = (0.67, 0.52, 0.97, 1.0)
-        rust.inputs["Use Height"].default_value = True
+        assert bpy.ops.texture_studio.set_layer_channel(channel="Height", enabled=True) == {'FINISHED'}
         rust.inputs["Height"].default_value = 0.37
         for channel, mode in (
             ("Base Color", 'MULTIPLY'), ("Roughness", 'ADD'), ("Normal", 'DETAIL'), ("Height", 'ADD'),

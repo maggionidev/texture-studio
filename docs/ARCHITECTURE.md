@@ -44,7 +44,11 @@ A definição Fill padrão é compartilhada. A primeira escolha de um modo espec
 
 Referências [Mix Node do Blender 5.3](https://docs.blender.org/manual/en/5.3/modeling/geometry_nodes/utilities/math/mix.html) e [Blending in Detail](https://blog.selfshadow.com/publications/blending-in-detail/).
 
-## Prévia da versão 0.6.1
+## Desempenho da prévia
+
+Cada canal segue a própria sequência de camadas. Quando o canal está desativado, a ligação segue do último valor aplicável para a próxima entrada. A primeira mesclagem moderna de Normal continua convertendo a normal de entrada para uma direção válida. Um controle de canal com entrada ligada mantém a camada no percurso. Os grupos compõem seus filhos sobre o valor de entrada e aplicam o resultado com a máscara e opacidade do grupo. A interface atualiza as ligações gerenciadas quando o usuário alterna a caixa do canal. Em pilhas anteriores à 0.6.2, **Optimize Preview** ativa o novo roteamento para o material selecionado.
+
+Os controles **Off** das máscaras ficam nos sockets de cada instância. O tipo conectado vem da origem do sinal. A troca Off/On da mesma fonte altera o valor do socket sem editar a topologia interna da máscara.
 
 Valores nativos de shader controlam a participação de cada fonte. Uma fonte desligada mantém a ligação anterior e pode ser reativada com a mesma topologia. A rota da máscara isolada permanece instalada após o primeiro uso, e um valor alterna a saída entre a prévia e o material composto. Trocar o tipo de fonte ou criar uma camada altera o grafo usado pelo Eevee.
 

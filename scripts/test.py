@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import tomllib
 
 
-def run_blender(blender, script, arguments, scratch, *, background):
+def run_blender(blender, script, arguments, scratch, *, background, gpu_backend=None):
     with TemporaryDirectory(prefix="texture-studio-test-", dir=scratch) as profile:
         resources = Path(profile)
         temporary = resources / "tmp"
@@ -23,6 +23,8 @@ def run_blender(blender, script, arguments, scratch, *, background):
             "TMPDIR": str(temporary),
         }
         command = [blender, "--offline-mode"]
+        if gpu_backend:
+            command.extend(["--gpu-backend", gpu_backend])
         if background:
             command.extend(["--background", "--factory-startup"])
         else:
@@ -48,6 +50,7 @@ def main():
     parser.add_argument("--blender", default="blender", help="Blender executable")
     parser.add_argument("--zip", type=Path, help="Built extension ZIP")
     parser.add_argument("--screenshots", type=Path, help="Also run the graphical test and save screenshots")
+    parser.add_argument("--gpu-backend", choices=("opengl", "vulkan"), help="Backend for the graphical test")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
@@ -94,7 +97,7 @@ def main():
         screenshots.mkdir(parents=True, exist_ok=True)
         run_blender(
             args.blender, integration, [str(package.resolve()), str(screenshots)],
-            scratch, background=False,
+            scratch, background=False, gpu_backend=args.gpu_backend,
         )
 
 

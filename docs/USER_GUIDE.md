@@ -55,4 +55,4 @@ Normais usam RGB codificado em espaço tangente OpenGL. Height é um valor escal
 
 ### Atualizar a prévia de um material existente
 
-Na 0.6.1, **Optimize Preview** aparece em **Layers** quando o material ainda usa árvores da versão anterior. Clique uma vez por material. Em seguida, alterne **Off** e o tipo da mesma fonte de máscara, ou **Preview Mask** e **Return to Material**, para experimentar as rotas reutilizáveis. A primeira visualização e a adição de camadas, máscaras ou tipos diferentes de fonte ainda podem levar o Eevee a compilar o shader. [Material Preview no Blender](https://docs.blender.org/manual/en/5.2/editors/3dview/display/shading.html#material-preview)
+**Optimize Preview** aparece em **Layers** quando o material ainda usa o roteamento de uma versão anterior. Clique uma vez por material. As caixas de seleção dos canais determinam quais camadas participam do cálculo de cada canal. A primeira visualização e a adição de camadas, máscaras ou tipos diferentes de fonte ainda podem levar o Eevee a compilar o shader. [Material Preview no Blender](https://docs.blender.org/manual/en/5.2/editors/3dview/display/shading.html#material-preview)

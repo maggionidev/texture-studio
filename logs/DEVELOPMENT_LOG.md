@@ -61,3 +61,10 @@
 - **Implementação.** As fontes podem ser desligadas sem refazer suas ligações. A saída isolada passa a usar uma chave numérica reutilizável. As novas camadas constroem RNM sob demanda e o sincronizador escreve somente propriedades alteradas. **Optimize Preview** adapta as árvores anteriores na pilha selecionada.
 - **Validação.** `scripts/build.py`, `scripts/test.py` e `verify_preview_performance.py` compararam saídas e topologia. A cópia do cubo foi renderizada antes e após migrar quatro definições Fill e quatro máscaras. As amostras coincidiram. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.6.1.zip`. SHA-256 `50a776e66c05c46d3f5b31ed8f47eaef1678555bdfc66655ca992a752e205793`. Commit de implementação `13bdaf697eb597d3b5c0e2564440774092f102cf`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-09 · Otimização da viewport da 05B
+
+- **Reprodução.** O usuário relatou que a demora persistia e autorizou otimizar. O Blender MCP identificou o Roundcube sem arquivo salvo, Eevee em Material Preview e o backend Vulkan na Radeon RX 6600. A cena ativa foi consultada. A edição e as capturas ocorreram em perfis descartáveis.
+- **Implementação.** `layers.py` passa canais desativados direto entre camadas e preserva a conversão inicial de Normal. `operators.py` e `ui.py` ligam as caixas de seleção ao operador que atualiza as rotas. `masks.py` guarda a habilitação nos sockets da instância e migra controles anteriores no **Optimize Preview**.
+- **Validação.** A suíte confirmou composição, cópia, persistência, máscaras, normal e relevo, além da migração com amostras idênticas. O teste isolado confirmou que Vulkan ainda apresenta espera semelhante entre as versões e que OpenGL apresentou a menor latência local. [Registro de testes](TEST_LOG.md)
+- **Pacote.** `dist/texture_studio-0.6.2.zip`. SHA-256 `f5761cf23667ee8dfb270e2c0e8d1eff7732e8cd6b3216dadd640e3fbd912914`. Estado **AGUARDANDO APROVAÇÃO**.

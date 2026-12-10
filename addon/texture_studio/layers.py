@@ -8,6 +8,7 @@ from . import blends, masks, materials
 
 
 STACK_KEY = "texture_studio_stack_id"
+CHANNEL_ROUTING = "texture_studio_channel_routing"
 LAYER_ID = "texture_studio_layer_id"
 LAYER_ORDER = "texture_studio_order"
 LAYER_GROUP = "texture_studio_is_group"
@@ -146,28 +147,39 @@ def siblings(tree, node):
     return [entry for entry in ordered(tree) if parent_id(entry) == parent_id(node)]
 
 
+def _contributes(node, channel, incoming):
+    enabled = node.inputs[f"Use {channel}"]
+    if enabled.default_value or enabled.is_linked:
+        return True
+    # Modern Normal mixers sanitize even a zero-opacity input. Keep that
+    # conversion once when the incoming value did not pass through one yet.
+    return (channel == "Normal" and node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
+            and (incoming.node.type != 'GROUP'
+                 or incoming.node.node_tree.get(TEMPLATE_KEY) != FILL_SCHEMA))
+
+
 def _connections(tree, order):
     source = next((node for node in tree.nodes if node.type == 'GROUP_INPUT' and node.get(STACK_KEY)), None)
     output = _stack_output(tree)
     if source is None or output is None or not output.get(STACK_KEY):
         raise ValueError("Layer stack inputs or output changed.")
     children = _hierarchy(order)
-    for node in children[""]:
-        for name in CHANNEL_NAMES:
-            yield source.outputs[name], node.inputs[f"Under {name}"]
-        if is_group(node):
-            # Children compose over the incoming channels. The group blends that
-            # complete result against the same incoming channels exactly once.
-            result = source
-            for child in children.get(node[LAYER_ID], ()):
-                for name in CHANNEL_NAMES:
-                    yield result.outputs[name], child.inputs[f"Under {name}"]
-                result = child
-            for name in CHANNEL_NAMES:
-                yield result.outputs[name], node.inputs[name]
-        source = node
+    selective = tree.get(CHANNEL_ROUTING)
     for name in CHANNEL_NAMES:
-        yield source.outputs[name], output.inputs[name]
+        current = source.outputs[name]
+        for node in children[""]:
+            yield current, node.inputs[f"Under {name}"]
+            if is_group(node):
+                # Blend the children's result against the incoming value once.
+                result = current
+                for child in children.get(node[LAYER_ID], ()):
+                    yield result, child.inputs[f"Under {name}"]
+                    if not selective or _contributes(child, name, result):
+                        result = child.outputs[name]
+                yield result, node.inputs[name]
+            if not selective or _contributes(node, name, current):
+                current = node.outputs[name]
+        yield current, output.inputs[name]
 
 
 def _tree_links(tree):
@@ -238,6 +250,7 @@ def _create_stack(material, shader):
     stack = None
     try:
         tree[STACK_KEY] = uuid4().hex
+        tree[CHANNEL_ROUTING] = True
         for channel in materials.CHANNELS:
             _socket(tree.interface, channel, channel[0], 'INPUT')
             _socket(tree.interface, channel, channel[0], 'OUTPUT')
@@ -348,13 +361,38 @@ def set_blend(material, channel, selected):
 
 
 def needs_preview_optimization(tree):
+    if not tree.get(CHANNEL_ROUTING):
+        return True
     for node in ordered(tree):
         if node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA and not node.node_tree.get(blends.LAZY_NORMAL):
             return True
         mask = masks.attached(node, node[LAYER_ID])
-        if mask is not None and not mask.node_tree.get(masks.STABLE_ROUTES):
+        if mask is not None and mask.node_tree.get(masks.STABLE_ROUTES) != masks.INSTANCE_GATES:
             return True
     return False
+
+
+def set_channel_enabled(material, channel, enabled):
+    _, stack, conflict = inspect(material)
+    node = active(material, stack.node_tree) if stack is not None else None
+    if conflict or node is None or channel not in CHANNEL_NAMES:
+        raise ValueError(conflict or "Select a layer and a valid channel.")
+    socket = node.inputs[f"Use {channel}"]
+    if socket.is_linked:
+        raise ValueError("This channel switch has a link.")
+    previous = socket.default_value
+    if previous == enabled:
+        return
+    tree = stack.node_tree
+    order = ordered(tree)
+    socket.default_value = enabled
+    try:
+        if tree.get(CHANNEL_ROUTING):
+            _sync(tree, order)
+    except Exception:
+        socket.default_value = previous
+        _sync(tree, order)
+        raise
 
 
 def optimize_preview(material):
@@ -380,6 +418,17 @@ def optimize_preview(material):
         mask = masks.attached(node, node[LAYER_ID])
         if mask is not None and masks.owns_opacity(mask, node.inputs["Opacity"]):
             count += int(masks.optimize_routes(mask))
+    tree = stack.node_tree
+    if not tree.get(CHANNEL_ROUTING):
+        order = ordered(tree)
+        tree[CHANNEL_ROUTING] = True
+        try:
+            _sync(tree, order)
+        except Exception:
+            del tree[CHANNEL_ROUTING]
+            _sync(tree, order)
+            raise
+        count += 1
     return count
 
 

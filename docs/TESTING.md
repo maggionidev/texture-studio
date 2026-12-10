@@ -2,10 +2,11 @@
 
 ## Etapa 05B de mesclagem, normal e bump
 
-1. [Instale ou atualize para a 0.6.1](INSTALLATION.md). Sobre uma base metálica, crie uma camada de ferrugem com Base Color e Roughness ativos. Adicione máscara.
+1. [Instale ou atualize para a 0.6.2](INSTALLATION.md). Sobre uma base metálica, crie uma camada de ferrugem com Base Color e Roughness ativos. Adicione máscara.
 2. Em **Blend Modes**, alterne **Base Color** entre **Normal**, **Multiply** e **Overlay**. Em **Roughness**, teste **Add**. Reduza a opacidade da camada e confira que as áreas escuras da máscara continuam protegidas.
 3. Ative **Normal** e escolha um RGB tangente não neutro. Compare os modos **Normal** e **Detail (RNM)** sobre uma base inclinada. Ative **Height** com valor positivo e use uma máscara com variação espacial. Espere mudanças no relevo em Material Preview.
 4. Duplique a camada e altere um modo na cópia. Confira a independência da original. Salve e reabra para verificar os valores, modos e máscara.
+5. Em um material criado antes da 0.6.2, abra **Layers > Optimize Preview**. Confira a aparência, a ordem e os canais. Em **Material Preview**, crie uma Fill Layer com cor distinta, adicione uma máscara Noise a ela e alterne a fonte entre **Off** e **Noise**. Anote quanto demora para o objeto mostrar a mudança de cor ou da cobertura.
 
 ## Etapa 05A de máscaras
 
@@ -59,3 +60,25 @@
 | Blender em segundo plano | Cubo, esfera, plano, cilindro, múltiplas peças; malhas com UVs distintas, ausentes ou sobrepostas; materiais únicos e compartilhados | Vínculo de materiais, topologia dos grupos, valores por canal e persistência ao reabrir |
 | Blender interativo em cena de teste | Ativação e recarga, painel N, undo/redo, visualização Eevee e Cycles | Estado da interface, resultado visível e preservação de nós e dados externos |
 | Distribuição | Instalação, atualização e desativação do ZIP. Exportação quando a etapa correspondente chegar | Extensão detectada, dados persistentes e mapas coerentes com o material de origem |
+
+## Reproduzir a medição do Material Preview
+
+O roteiro abre o Blender com um perfil descartável, monta seis camadas com cor e Height mascarado em um cubo arredondado e mede até a viewport mostrar o primeiro quadro com a mudança. A compilação intermediária pode aparecer em uma captura com sufixo `-pending`. Use o mesmo backend e o mesmo quadro de teste para comparar versões. O cache do driver pode persistir entre execuções.
+
+No Python distribuído com o Blender, execute na raiz do projeto e ajuste o caminho do executável conforme a instalação.
+
+```python
+from pathlib import Path
+from scripts.test import run_blender
+
+root = Path.cwd()
+dist = root / "dist"
+blender = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+script = root / "tests/integration/verify_viewport_latency.py"
+for backend in ("vulkan", "opengl"):
+    for version in ("0.6.1", "0.6.2"):
+        package = dist / f"texture_studio-{version}.zip"
+        evidence = dist / "viewport-compare" / f"{version}-{backend}"
+        run_blender(blender, script, [str(package), str(evidence)], dist,
+                    background=False, gpu_backend=backend)
+```

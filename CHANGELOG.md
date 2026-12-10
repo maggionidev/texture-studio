@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2 · Roteamento dos canais da pilha · 2026-12-09
+
+- Canais desativados em uma camada passam direto para a camada seguinte. A alteração reduz as dependências do shader ao editar a pilha.
+- As caixas de seleção dos canais atualizam a fiação e funcionam com o histórico de desfazer do Blender.
+- Ligar ou desligar uma fonte de máscara já conectada altera o controle da instância, mantendo as ligações e o último tipo de fonte.
+- **Optimize Preview** aplica o roteamento a materiais existentes, preservando os valores, a ordem, as máscaras e os modos de mesclagem.
+
 ## 0.6.1 · Correção de desempenho da 05B · 2026-12-09
 
 - Máscaras reutilizam ligações para ocultar e mostrar uma fonte já definida. A prévia da máscara também reutiliza sua rota após a primeira configuração.

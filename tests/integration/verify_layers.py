@@ -69,8 +69,8 @@ def run(package, temp):
         assert not conflict
         node = layers.active(material, stack.node_tree)
         node.label = label
-        node.inputs["Use Base Color"].default_value = False
-        node.inputs[f"Use {channel}"].default_value = True
+        layers.set_channel_enabled(material, "Base Color", False)
+        layers.set_channel_enabled(material, channel, True)
         node.inputs[channel].default_value = value
         node.inputs["Opacity"].default_value = opacity
 

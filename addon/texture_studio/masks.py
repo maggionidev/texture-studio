@@ -9,6 +9,7 @@ OWNER = "texture_studio_mask_owner"
 ROLE = "texture_studio_mask_role"
 SOURCE = "texture_studio_mask_source"
 STABLE_ROUTES = "texture_studio_stable_mask_routes"
+INSTANCE_GATES = 2
 PREVIEW_GATE = "Mask Preview Active"
 PREVIEW_SOCKET = "Texture Studio Mask Preview"
 SLOTS = ("A", "B")
@@ -43,6 +44,13 @@ def _nodes(mask):
 
 
 def source_type(mask, slot):
+    if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES:
+        if not mask.inputs[f"Use {slot}"].default_value:
+            return 'NONE'
+        source = _nodes(mask)[f"Switch {slot}"].inputs["A"]
+        if not source.is_linked:
+            return 'NONE'
+        return 'IMAGE' if source.links[0].from_node.get(ROLE) == f"Luminance {slot}" else 'NOISE'
     return mask.node_tree.get(f"{SOURCE}_{slot}", "NONE")
 
 
@@ -70,9 +78,25 @@ def _mix(tree, label, x, y, factor, a, b):
 
 def optimize_routes(mask):
     tree = mask.node_tree
-    if tree.get(STABLE_ROUTES):
+    if tree.get(STABLE_ROUTES) == INSTANCE_GATES or not tree.is_editable or tree.users > 1:
         return False
     nodes = _nodes(mask)
+    if tree.get(STABLE_ROUTES):
+        for slot in SLOTS:
+            gate = nodes[f"Use {slot}"].outputs[0]
+            if (gate.default_value not in (0.0, 1.0)
+                    or any(link.to_node.get(ROLE) not in {"A or White", "B or Combined", "Mask Coverage"}
+                           or link.to_socket.name != "Factor" for link in gate.links)):
+                return False
+        for slot in SLOTS:
+            gate = nodes[f"Use {slot}"].outputs[0]
+            targets = [link.to_socket for link in gate.links]
+            origin = _instance_gate(mask, nodes["Controls"], slot, bool(gate.default_value))
+            for target in targets:
+                tree.links.new(origin, target)
+            tree.nodes.remove(gate.node)
+        tree[STABLE_ROUTES] = INSTANCE_GATES
+        return True
     switches = {slot: nodes[f"Switch {slot}"].outputs["Result"] for slot in SLOTS}
     operation = nodes["Combine"]
     output = nodes["Outputs"].inputs["Mask"]
@@ -83,9 +107,7 @@ def optimize_routes(mask):
         return False
     gates = {}
     for slot in SLOTS:
-        gate = _new(tree, 'ShaderNodeValue', f"Use {slot}", -180, -920 if slot == "A" else -1070)
-        gate.outputs[0].default_value = float(source_type(mask, slot) != 'NONE')
-        gates[slot] = gate.outputs[0]
+        gates[slot] = _instance_gate(mask, nodes["Controls"], slot, source_type(mask, slot) != 'NONE')
         _connect(tree, switches[slot], operation.inputs[SLOTS.index(slot)])
     without_b = _mix(tree, "A or White", 230, -290, gates["A"], white, switches["A"])
     with_b = _mix(tree, "B or Combined", 230, -90, gates["A"], switches["B"], operation.outputs[0])
@@ -94,8 +116,16 @@ def optimize_routes(mask):
     tree.links.new(result, weight)
     nodes["Outputs"].location.x = 850
     nodes["Weight"].location.x = 650
-    tree[STABLE_ROUTES] = True
+    tree[STABLE_ROUTES] = INSTANCE_GATES
     return True
+
+
+def _instance_gate(mask, controls, slot, enabled):
+    name = f"Use {slot}"
+    socket = mask.node_tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketBool')
+    socket.hide_value = True
+    mask.inputs[name].default_value = enabled
+    return controls.outputs[name]
 
 
 def _make_mask():
@@ -169,14 +199,19 @@ def set_source(mask, slot, mode):
         return
     if not mask.node_tree.get(STABLE_ROUTES) and not optimize_routes(mask):
         raise ValueError("The mask output has an external connection.")
+    if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES and mask.inputs[f"Use {slot}"].is_linked:
+        raise ValueError("This mask source switch has a link.")
     nodes = _nodes(mask)
     if mode != 'NONE':
         origin = (nodes[f"Noise {slot}"].outputs["Fac"] if mode == 'NOISE'
                   else nodes[f"Luminance {slot}"].outputs[0])
         _connect(mask.node_tree, origin, nodes[f"Switch {slot}"].inputs["A"])
         _connect(mask.node_tree, origin, nodes[f"Invert {slot}"].inputs[1])
-    nodes[f"Use {slot}"].outputs[0].default_value = float(mode != 'NONE')
-    mask.node_tree[f"{SOURCE}_{slot}"] = mode
+    if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES:
+        mask.inputs[f"Use {slot}"].default_value = mode != 'NONE'
+    else:
+        nodes[f"Use {slot}"].outputs[0].default_value = float(mode != 'NONE')
+        mask.node_tree[f"{SOURCE}_{slot}"] = mode
 
 
 def load_image(mask, slot, filepath):

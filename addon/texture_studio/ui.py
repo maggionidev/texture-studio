@@ -175,9 +175,18 @@ def _draw_stack(layout, material, stack):
             for name in layers.CHANNEL_NAMES:
                 channel = layout.row(align=True)
                 enabled = node.inputs[f"Use {name}"]
-                channel.prop(enabled, "default_value", text="Strength" if name == "Emission Strength" else name)
+                toggle = channel.row()
+                toggle.enabled = not enabled.is_linked
+                operator = toggle.operator(
+                    "texture_studio.set_layer_channel",
+                    text="Strength" if name == "Emission Strength" else name,
+                    icon='CHECKBOX_HLT' if enabled.default_value else 'CHECKBOX_DEHLT',
+                    emboss=False,
+                )
+                operator.channel = name
+                operator.enabled = not enabled.default_value
                 value = channel.row()
-                value.enabled = enabled.default_value
+                value.enabled = enabled.default_value or enabled.is_linked
                 socket = node.inputs[name]
                 if socket.is_linked:
                     value.label(text="Linked", icon='LINKED')

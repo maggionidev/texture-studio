@@ -54,10 +54,10 @@ def run(package, temp):
     shader.inputs["Roughness"].default_value = 0.2
     layer = api.edit(material, 'ADD')
     layer.label = "Rust highlights"
-    layer.inputs["Use Base Color"].default_value = False
-    layer.inputs["Use Emission"].default_value = True
+    api.set_channel_enabled(material, "Base Color", False)
+    api.set_channel_enabled(material, "Emission", True)
     layer.inputs["Emission"].default_value = (0.85, 0.08, 0.0, 1.0)
-    layer.inputs["Use Roughness"].default_value = True
+    api.set_channel_enabled(material, "Roughness", True)
     layer.inputs["Roughness"].default_value = 0.8
     assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
     mask = masks.attached(layer, layer[api.LAYER_ID])

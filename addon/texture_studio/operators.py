@@ -235,6 +235,28 @@ class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_set_layer_channel(bpy.types.Operator):
+    bl_idname = "texture_studio.set_layer_channel"
+    bl_label = "Layer Channel"
+    bl_description = "Enable or disable a channel on the active layer"
+    bl_options = {'UNDO'}
+
+    channel: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    enabled: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        try:
+            layers.set_channel_enabled(context.object.active_material, self.channel, self.enabled)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class TEXTURE_STUDIO_OT_optimize_preview(bpy.types.Operator):
     bl_idname = "texture_studio.optimize_preview"
     bl_label = "Optimize Preview"
@@ -251,7 +273,7 @@ class TEXTURE_STUDIO_OT_optimize_preview(bpy.types.Operator):
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
-        self.report({'INFO'}, f"Updated {count} layer and mask graphs.")
+        self.report({'INFO'}, f"Updated {count} shader graphs.")
         return {'FINISHED'}
 
 
@@ -263,5 +285,6 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_edit_mask,
     TEXTURE_STUDIO_OT_load_mask_image,
     TEXTURE_STUDIO_OT_set_layer_blend,
+    TEXTURE_STUDIO_OT_set_layer_channel,
     TEXTURE_STUDIO_OT_optimize_preview,
 )

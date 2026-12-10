@@ -40,8 +40,8 @@ def create_group_scene():
 def add_fill(api, material, label, emission):
     fill = api.edit(material, 'ADD')
     fill.label = label
-    fill.inputs["Use Base Color"].default_value = False
-    fill.inputs["Use Emission"].default_value = True
+    api.set_channel_enabled(material, "Base Color", False)
+    api.set_channel_enabled(material, "Emission", True)
     fill.inputs["Emission"].default_value = emission
     return fill
 

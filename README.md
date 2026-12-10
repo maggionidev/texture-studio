@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Etapa 05B · Modos de mesclagem, normal e bump
 
-A versão 0.6.1 inclui os modos de mesclagem da etapa 05B e reduz o trabalho de shader durante edições de camada e máscara. Em materiais criados com a 0.6.0, use **Optimize Preview** para aproveitar a correção na pilha existente. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.6.2 reduz o grafo que o Eevee percorre ao editar camadas e máscaras. Em materiais existentes, use **Optimize Preview** em **Texture Studio > Layers** para atualizar a pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 - [Instalação do ZIP](docs/INSTALLATION.md) e [uso da interface](docs/USER_GUIDE.md)
 - [Arquitetura](docs/ARCHITECTURE.md) e [ambiente de desenvolvimento](docs/DEVELOPMENT.md)
