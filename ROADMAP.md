@@ -18,9 +18,11 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 05A — Máscaras de imagem e ruído — aprovada em 2026-12-09 (0.5.0)
   - [x] 05B — Modos de mesclagem, normal e bump — aprovada em 2026-12-10 (0.6.2)
 
-- [ ] 06 — Texturas procedurais — 06A aguardando aprovação
-  - [ ] 06A — Padrões individuais, controles e coordenadas UV, Object e Generated — aguardando aprovação (0.7.0)
-  - [ ] 06B — Combinação de padrões e projeção triplanar no Procedural, com bake de prova — planejada
+- [ ] 06 — Texturas procedurais — em andamento
+  - [x] 06A — Padrões individuais, controles e coordenadas UV, Object e Generated — aprovada em 2026-12-10 (0.7.0)
+  - [ ] 06B — Combinação de padrões e projeção triplanar no Procedural, com bake de prova — em andamento
+    - [ ] 06B1 — Combinação de padrões na mesma Fill Layer — em andamento
+    - [ ] 06B2 — Projeção triplanar e bake de prova — planejada
 
 - [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
 
