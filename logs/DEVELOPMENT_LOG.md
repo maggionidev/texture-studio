@@ -91,3 +91,10 @@
 - **Entrega.** `dist/texture_studio-0.7.1.zip`. SHA-256 `c524d8f3900e2d3daedfc7659eea4f76639ccb823ca1bec2d9b8ce1745d90ed5`. Commit de implementação `206c8b0ce083c1ec6a1e2a1bd5ced9e2435f72ec`. Estado **AGUARDANDO APROVAÇÃO**. [Teste manual](../docs/TESTING.md#workspace-texture-studio)
 - **Aprovação.** O usuário aprovou a entrega do Workspace 0.7.1 em 2026-12-10 e perguntou qual é a próxima etapa. [Registro de aprovações](APPROVALS.md)
 - **Diretriz para as próximas etapas.** A pedido do usuário, `AGENTS.md`, o roadmap e a arquitetura passaram a exigir a integração do Workspace nas entregas com interface. Os prompts da 06B e da etapa 07 incluem essa integração nos critérios de teste. Atualização documental, com revisão por `git diff --check`.
+
+## 2026-12-10 · Etapa 06B1 · Combinação de padrões
+
+- **Início.** Aprovação da 06A e autorização para avançar registradas em `45dec19`. A 06B foi dividida em combinação de padrões e em projeção triplanar com bake de prova.
+- **Critérios.** Adicionar e trocar dois padrões na mesma Fill Layer, verificar os cinco modos por amostras de render, confirmar que o Amount preserva as ligações e testar a sincronização do Workspace com a barra N.
+- **Implementação.** `procedural.py` acrescenta a combinação escalar opcional antes do tratamento de contraste, intensidade, rampa e relevo. `operators.py` e `ui.py` expõem os modos e o segundo padrão nas duas interfaces. Cópias conservam parâmetros independentes.
+- **Entrega.** `dist/texture_studio-0.7.2.zip`. SHA-256 `c9afa991c3c64fb86f1013fb6705f82b3f1de84bd7a60ec30fbb6f222debf96c`. Commit de implementação `9f1beb609fea7750c4b5c60ed2d51037dcfaea29`. Estado **AGUARDANDO APROVAÇÃO**. [Roteiro de teste](../docs/TESTING.md#etapa-06b1--combinação-de-padrões)

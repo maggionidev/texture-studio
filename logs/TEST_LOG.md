@@ -144,3 +144,14 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Troca e reabertura | Voltar para Layout, confirmar a barra N e reabrir pelo botão. A mesma aba foi reutilizada e o filtro do Asset Browser continuou durante a troca. Salvar e reabrir com Load UI preservou o Workspace, o layout, a seleção e os valores esperados. |
 | Sessão do usuário | Consulta somente em leitura via Blender MCP. Blender 5.3.0, Eevee e Cycles disponível. A sessão ativa estava em Layout, com um objeto e sem arquivo salvo. Instalações e interações ocorreram em instâncias separadas. |
 | Fora da execução | Vulkan, Cycles GPU, outras plataformas e exibição simultânea em duas janelas. Pintura, presets e miniaturas próprias de máscaras seguem o roadmap. |
+
+## 2026-12-10 · Etapa 06B1 · Blender 5.3.0 no Windows
+
+| Teste | Procedimento e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py` validou fonte e ZIP. `scripts/test.py --gpu-backend opengl --screenshots <pasta>` passou nos três testes unitários, nas integrações e nos fluxos gráficos. |
+| Operações | Amostras de cor linear em Eevee validaram Mix, Multiply, Add, Subtract e Maximum. Amount 0 recuperou o primeiro padrão e Mix com Amount 1 mostrou o segundo. Alterar Amount conservou as referências das ligações. |
+| Compatibilidade e persistência | A integração dos procedurais anteriores passou. A troca independente dos dois tipos, a remoção do segundo padrão, a cópia e a reabertura em Cycles CPU preservaram o comportamento esperado. White Noise manteve a densidade do segundo padrão. O teste confirmou que a composição também muda Height. |
+| Sincronização | O roteiro gráfico incluiu a adição do segundo padrão no inspetor, a troca da operação pela barra N e a observação do redesenho dos dois painéis. A diferença das amostras da viewport confirmou a atualização do material. [Padrão inicial](screenshots/06b1_pattern_combination/03-live-sync.png) · [Combinação](screenshots/06b1_pattern_combination/04-pattern-combination.png) |
+| Sessão ativa | O MCP consultou em leitura o Blender 5.3.0, Eevee e a cena ativa sem arquivo salvo. A instalação gráfica foi feita em perfil descartável. |
+| Fora da execução | Vulkan, Cycles em GPU e aplicação do controle por clique para todos os tipos. Triplanar e bake de prova ficam para a 06B2. |
