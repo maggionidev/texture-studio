@@ -28,3 +28,5 @@
 | 2026-12-10 | 06B1 · Combinação de padrões | 0.7.2 · `9f1beb609fea7750c4b5c60ed2d51037dcfaea29` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Projeção triplanar e bake de prova ficam para a 06B2 |
 | 2026-12-10 | 06B1 · Combinação de padrões | 0.7.2 · `9f1beb609fea7750c4b5c60ed2d51037dcfaea29` | “beleza, vi funcionando. aprovo a 06B1 (0.7.2), pode seguir pra 06B2 com a projeção triplanar e o bake de prova.” | **APROVADA** | Execução da 06B2 autorizada |
 | 2026-12-10 | 06B2 · Projeção triplanar e bake de prova | 0.7.3 · `aff6b6e5bb1fb66c5d9d11f096136711b3656bce` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 06. A próxima etapa é 07 |
+| 2026-12-10 | 06B2 · Fidelidade do bake | 0.7.3 | “eu gostaria que o bake fosse exatamente oque eu estou vendo” | **CORREÇÃO SOLICITADA** | Relato de faixas no Brick triplanar a 256 px. A revisão trata a fidelidade de Base Color |
+| 2026-12-10 | 06B2 · Fidelidade do bake | 0.7.4 · `8575db2673d3e3d4c47bc25acc6a8ade68ad770a` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Revisão do bake de prova com padrão em 2048 px |

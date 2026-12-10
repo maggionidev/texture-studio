@@ -106,3 +106,11 @@
 - **Implementação.** `triplanar.py` monta a amostragem nativa e `procedural.py` converte os padrões preservando os ajustes. `bake_proof.py` prepara o material de emissão temporário, chama o bake Cycles e guarda o resultado no material. `ui.py` compartilha a interface nos dois contextos.
 - **Validação.** A regressão de integração comparou amostras por eixo e a cor do mapa com a do procedural, além de verificar a cena, cópias, compatibilidade com a 0.7.2 e reabertura. O ensaio gráfico conferiu a seleção sincronizada e inspecionou a imagem produzida. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.7.3.zip`. SHA-256 `876d52607db08f6b0797d03d38267bed2b05a65184c98f53454c6449e137c7aa`. Commit de implementação `aff6b6e5bb1fb66c5d9d11f096136711b3656bce`. Estado **AGUARDANDO APROVAÇÃO**. [Roteiro de teste](../docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
+
+## 2026-12-10 · Revisão da 06B2 · Fidelidade do bake
+
+- **Reprodução.** O usuário mostrou o Brick triplanar com faixas no Image Editor. A consulta somente em leitura via Blender MCP confirmou o bake de 256 px, faces de 64 × 64 px no mapa UV e Scale 5.
+- **Implementação.** `bake_proof.py` oferece 512, 1024 e 2048 px e usa 2048 px por padrão. `ui.py` exibe as dimensões da última imagem nos dois pontos de acesso.
+- **Critério.** O bake de 2048 px reaplicado com as mesmas UVs deve reproduzir o Brick denso com erro RGB linear médio abaixo de 0,04, sem alterar a escala, a câmera ou a iluminação. As duas interfaces devem exibir a nova resolução.
+- **Validação.** O erro médio caiu de 0,11096 para 0,01026 no ensaio com Brick triplanar em Scale 5. Os dois painéis exibiram 2048 × 2048 px após o bake padrão. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.7.4.zip`. SHA-256 `019fc9e88b91ed195372869613cf9ee8c80de4238211007effb2961f2244a9ae`. Commit de implementação `8575db2673d3e3d4c47bc25acc6a8ade68ad770a`. Estado **AGUARDANDO APROVAÇÃO**.

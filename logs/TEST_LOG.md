@@ -165,3 +165,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Bake e preservação | O Cycles CPU gerou Base Color em 128 px. Em uma malha de prova, a cor amostrada da imagem, lida pelo shader, ficou a menos de 0,04 da composição original em espaço linear. O mapa empacotado permaneceu na reabertura. A cena, a seleção e as ligações originais foram preservadas. Sem UV, o bake foi recusado e o resultado anterior foi mantido. |
 | Interface | Workspace e barra N redesenharam o Procedural nas trocas de projeção nos dois sentidos. O bake foi executado no contexto do inspetor e a imagem reaberta no Image Editor de teste. [Projeção](screenshots/06b2_triplanar_bake/05-triplanar.png) · [Bake](screenshots/06b2_triplanar_bake/06-bake-proof.png) |
 | Sessão ativa e limitações | O Blender MCP confirmou Eevee e a disponibilidade de Cycles na sessão ativa. A execução ocorreu em perfis descartáveis. Vulkan, Cycles GPU e o diálogo de bake por clique ficaram fora do ensaio. |
+
+## 2026-12-10 · Revisão de fidelidade da 06B2 · Blender 5.3.0 no Windows
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py` validou a extensão 0.7.4. A execução de `scripts/test.py --gpu-backend opengl --screenshots <pasta>` passou nos três unitários, integrações Eevee e Cycles CPU e ensaios gráficos. |
+| Reprodução | Consultar em leitura o Brick triplanar na sessão ativa. Scale 5, cubo de lado 2, cada face ocupando 25% por lado na UV e bake de 256 px. O material do usuário ficou fora dos ensaios. |
+| Cor reaplicada | Usar na mesma geometria o procedural, o bake de 256 e o de 2048. Manter câmera, luz, UVs e shader. O erro absoluto médio RGB linear no centro da face foi de 0,11096 em 256 e de 0,01026 em 2048, redução de aproximadamente 91%. [Procedural](screenshots/06b2_bake_fidelity/01-procedural.png) · [Bake 256](screenshots/06b2_bake_fidelity/02-bake-256.png) · [Bake 2048](screenshots/06b2_bake_fidelity/03-bake-2048.png) |
+| Interface e persistência | Executar o bake padrão no Workspace. O inspetor e a barra N exibiram 2048 × 2048 px após a mesma operação. O arquivo reabriu com a imagem empacotada. [Dois painéis](screenshots/06b2_bake_fidelity/04-bake-sync.png) |
+| Fora da execução | Vulkan e Cycles GPU. A comparação manteve os demais canais do material e usou a mesma iluminação para isolar a fidelidade de Base Color. |
