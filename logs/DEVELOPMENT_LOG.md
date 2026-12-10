@@ -73,3 +73,11 @@
 
 - O usuário solicitou uma etapa incremental de presets após a última etapa do roadmap. A etapa 19 ficou planejada após o empacotamento final, com três entregas sujeitas a aprovação. O prompt detalha materiais PBR, acabamentos e máscaras, e padrões repetíveis. [Etapa 19](../prompts/19_colecoes_de_presets.txt)
 - Revisão documental de ordem, links e critérios de aceitação. Testes no Blender e geração de ZIP se aplicam às futuras entregas dos presets.
+
+## 2026-12-10 · Etapa 06A · Texturas procedurais
+
+- **Início.** A aprovação da 05B (0.6.2) e a autorização para executar `prompts/06_procedurais.txt` foram registradas no commit `2aafedd`.
+- **Critérios.** Os oito padrões devem produzir variação visível em uma Fill Layer. As coordenadas e os controles devem ficar na barra N. Ajustar valores deve preservar as ligações, e os grupos copiados e salvos devem manter seu resultado.
+- **Implementação.** `procedural.py` cria a fonte nativa e mantém o estado no grupo, associado ao UUID da camada. `layers.py` integra cópia e remoção. `operators.py` e `ui.py` permitem selecionar o tipo, ajustar parâmetros e controlar o relevo pela aba Procedural.
+- **Validação.** `verify_procedurals.py` mede a composição em Eevee e a persistência em Cycles CPU. Na interface OpenGL, o roteiro recolhe Layers, ativa Relief por clique e abre Mapping e Color Ramp. A sessão ativa foi consultada pelo MCP em leitura. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.7.0.zip`. SHA-256 `1050b62cb6eea366516a6b08bc4a174f7bd97524ef23d3e395c961066709128a`. Commit de implementação `db56e1d4eaad9af04d8bba67e8c1328b46024965`. Estado **AGUARDANDO APROVAÇÃO**. [Teste manual](../docs/TESTING.md#etapa-06a--texturas-procedurais)

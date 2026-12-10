@@ -118,3 +118,17 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Migração e topologia | Canais desativados deixam de encadear a camada. Alternar a mesma fonte mantém os links da máscara. A amostragem de render antes e após migrar as rotas da pilha e os controles antigos de máscara coincidiu no reteste do ZIP final. |
 | Evidência gráfica | [0.6.1 compilando em Vulkan](screenshots/05b_viewport_optimization/01-baseline-vulkan-compiling.png), [0.6.2 compilando em Vulkan](screenshots/05b_viewport_optimization/02-vulkan-compiling.png), [Vulkan após a atualização](screenshots/05b_viewport_optimization/03-vulkan-mask-ready.png), [OpenGL após a atualização](screenshots/05b_viewport_optimization/04-opengl-mask-ready.png) e [interface com caixas de canais e mesclagem](screenshots/05b_viewport_optimization/ui/10-channel-blends.png). |
 | Instalação na sessão ativa | O MCP consultou o Roundcube sem arquivo salvo. A instalação e a edição no arquivo do usuário ficaram para a validação manual. |
+
+## 2026-12-10 · Etapa 06A · Blender 5.3.0 no Windows
+
+| Verificação | Procedimento e resultado |
+| --- | --- |
+| Build e regressão | `scripts/build.py --blender <executável>` aceitou o manifesto e o ZIP 0.7.0. `scripts/test.py --blender <executável> --gpu-backend opengl --screenshots <diretório>` executou os três unitários, as integrações em segundo plano e as verificações gráficas em perfis descartáveis. |
+| Atualização 0.6.2 → 0.7.0 | Salvar uma camada da 0.6.2, instalar a 0.7.0 e reabrir. O ID, a opacidade e o acesso à nova ferramenta foram confirmados. |
+| Padrões e cor | Emissão diagnóstica da saída Base Color no Eevee. Noise, Voronoi, Wave, Brick, Gradient, White Noise, Checker e Magic produziram variação mensurável. A Color Ramp distinguiu os extremos vermelho e azul no gradiente. |
+| Coordenadas e atualização incremental | Comparar amostras em Generated, UV e Object. Escala, rotação, offset, contraste e intensidade alteraram o resultado e preservaram as referências das ligações do grupo procedural e da pilha. |
+| Altura, cópia e persistência | Amostrar o canal Height, ativar e desligar o relevo e conferir cópias independentes com máscara. Salvar, reabrir e comparar a amostra no Cycles CPU com a extensão desativada. |
+| Malhas e proteção | Plano e cubo foram usados na composição e na cópia entre materiais. Esfera e cilindro compartilharam um material. UV foi recusado no cilindro após remover seu mapa. Base Color e Height manuais foram preservados, assim como um nó adicionado dentro do grupo gerenciado. |
+| Interface | Material Preview em OpenGL, instância separada. A inspeção mostrou o preenchimento azul antes da edição e as faixas do Wave depois. Layers, Relief, Mapping e Color Ramp foram acionados por cliques simulados. As mudanças de tipo e de valores no roteiro usaram a API. [Antes](screenshots/06a_procedurais/01-before-pattern.png) · [Wave](screenshots/06a_procedurais/02-wave-and-relief.png) · [Mapping e Color Ramp](screenshots/06a_procedurais/03-mapping-and-ramp.png) |
+| Sessão ativa via MCP | Blender 5.3.0 com Cycles disponível. A cena ativa estava vazia, sem arquivo salvo, e usava Eevee. As três capturas de 1574 × 888 tiveram seus cabeçalhos verificados. |
+| Fora da execução | Arrastar todos os controles e testar todos os padrões individualmente por clique, Cycles GPU, Vulkan nesta entrega, combinação no mesmo grupo, triplanar e bake de prova. A instalação teve como destino os perfis de teste. |

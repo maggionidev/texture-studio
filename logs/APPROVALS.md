@@ -20,3 +20,4 @@
 | 2026-12-09 | 05B · Otimização da viewport | 0.6.1 | “criar mascaras e layers continua extremamente lento pra carregar a visualizacao” e “trabalhe na optimizacao” | **CORREÇÃO SOLICITADA** | Trabalho autorizado dentro da etapa 05B |
 | 2026-12-09 | 05B · Otimização da viewport | 0.6.2 · `9d5f5fd55823ce8f1bb352aaa399d9ee76e5ee91` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Roteamento revisado e medição do Material Preview em Vulkan e OpenGL |
 | 2026-12-10 | 05B · Otimização da viewport | 0.6.2 · `9d5f5fd55823ce8f1bb352aaa399d9ee76e5ee91` | “Aprovo a etapa 05B (v0.6.2). Pode seguir com prompts/06_procedurais.txt.” | **APROVADA** | Execução da etapa 06 autorizada |
+| 2026-12-10 | 06A · Padrões e mapeamento | 0.7.0 · `db56e1d4eaad9af04d8bba67e8c1328b46024965` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Combinação de padrões, triplanar e bake de prova ficam para a 06B |
