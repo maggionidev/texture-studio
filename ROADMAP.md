@@ -26,12 +26,14 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
 
-- [ ] 07 — Pintura e borracha na viewport e nas ferramentas do Workspace — em andamento
+- [x] 07 — Pintura e borracha na viewport e nas ferramentas do Workspace — aprovada em 2026-12-10 (0.10.0)
   - [x] 07A — Paint Layers de Base Color, pincel e borracha em 3D e 2D — aprovada em 2026-12-10 (0.8.1)
   - [x] 07B — Paint Masks e controles preto/branco — aprovada em 2026-12-10 (0.9.0)
-  - [ ] 07C — Pintura nos demais canais PBR — aguardando aprovação (0.10.0)
+  - [x] 07C — Pintura nos demais canais PBR — aprovada em 2026-12-10 (0.10.0)
 
-- [ ] 08 — Balde seletivo — planejada
+- [ ] 08 — Balde seletivo — em andamento
+  - [ ] 08A — Preenchimentos por geometria e seleção — em andamento
+  - [ ] 08B — Flood Fill 2D por tolerância — planejada
 
 - [ ] 09 — Decalques — planejada
 
