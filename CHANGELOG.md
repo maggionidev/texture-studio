@@ -9,6 +9,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.13.3 · Revisão da etapa 09A
+
+- Substitui Projection Tilt por **Aim**, que seleciona a superfície por direção e realinha a projeção à face atingida.
+- Corrige o recorte ao trocar de face por ângulo no cubo.
+
 ## 0.13.2 · Revisão da etapa 09A · 2026-12-11
 
 - Restringe novas projeções a faces com normais a menos de 45° do eixo do decalque, evitando vazamentos entre faces perpendiculares.

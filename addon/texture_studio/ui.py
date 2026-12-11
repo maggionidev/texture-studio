@@ -192,6 +192,7 @@ def _draw_stack(layout, context, material, stack, compact):
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.place_decal")
             actions.operator("texture_studio.spin_decal")
+            actions.operator("texture_studio.aim_decal", text="Aim")
             if decals.legacy_facing_gate(node) is not None:
                 layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
             controls = layout.column(align=True)
@@ -200,8 +201,8 @@ def _draw_stack(layout, context, material, stack, compact):
             position = node.inputs["Decal Position"]
             for index, axis in enumerate("XYZ"):
                 controls.prop(position, "default_value", index=index, text=f"Position {axis}")
-            for name in decals.SETTINGS[1:]:
-                controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
+            for name in ("Decal Size", "Decal Depth"):
+                controls.prop(node.inputs[name], "default_value", text=name.removeprefix("Decal "))
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)

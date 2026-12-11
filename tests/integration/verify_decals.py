@@ -102,6 +102,14 @@ def background(package):
         measure(obj, stack, back, base, base)
         if shape == "cube":
             check_face_leak(addon, layer, lambda direction, left, right: measure(obj, stack, direction, left, right))
+            for angle in (11.9, 44.4, 83.3):
+                assert bpy.ops.texture_studio.aim_decal(direction=(math.radians(angle), 0, 0)) == {'FINISHED'}
+                on_top = angle < 45
+                expected = (0, 0, 1) if on_top else (0, -1, 0)
+                assert (Vector(layer.inputs["Decal Position"].default_value) - Vector(expected)).length < .001
+                measure(obj, stack, (0, -.01, 1) if on_top else front, base, red)
+                measure(obj, stack, front if on_top else (0, -.01, 1), base, base)
+            layer.inputs["Decal Position"].default_value = (0, 0, 0)
             measure(obj, stack, front, base, red)
         assert bpy.ops.texture_studio.spin_decal(angle=math.pi) == {'FINISHED'}
         measure(obj, stack, front, red, base)
@@ -254,6 +262,12 @@ def gui(package, screenshots):
     for _ in range(12):
         yield
     capture(window, screenshots / "09-adjacent-face-after.png")
+    layer.inputs["Decal Size"].default_value = 1.5
+    with bpy.context.temp_override(area=view, region=sidebar):
+        assert bpy.ops.texture_studio.aim_decal(direction=(math.radians(44.4), 0, 0)) == {'FINISHED'}
+    for _ in range(12):
+        yield
+    capture(window, screenshots / "10-aim-aligned.png")
     bpy.ops.mesh.primitive_cylinder_add(location=(4, 0, 0))
     cylinder = bpy.context.object
     _, layer = apply(addon, path)
