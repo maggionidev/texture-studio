@@ -2,6 +2,8 @@
 
 ## Planejado
 
+- Salvar materiais próprios com prévia em esfera na biblioteca e arrastá-los sobre o modelo para criar uma Fill Layer. [Etapa 12](prompts/12_biblioteca.txt)
+
 - Integrar cada novo fluxo de interface ao Workspace e validar a sincronização com a barra N na mesma entrega.
 - Importar materiais PBR de pasta ou ZIP para criar materiais, Fill Layers ou máscaras. Exportar os mapas de uma camada ou da pilha composta em ZIP PBR reimportável. [Roadmap](ROADMAP.md)
 

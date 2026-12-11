@@ -54,3 +54,4 @@
 | 2026-12-10 | 08A | Separar os preenchimentos geométricos do Flood Fill 2D | A primeira entrega valida raycast, conectividade, rasterização e desfazer | O preenchimento por tolerância fica na 08B |
 | 2026-12-10 | 08A | Preencher imagens de pintura em Object Mode | Reaproveita canais, máscaras, empacotamento e o histórico do Blender | Atributos de malha exigiriam outra rota de composição e ficam fora deste fluxo |
 | 2026-12-10 | 08A | Restringir os modos geométricos a UVs em 0–1 e proteger pixels compartilhados | Uma UV repetida poderia transferir o preenchimento a outras faces | A sobreposição é medida na resolução da imagem |
+| 2026-12-10 | 12 · Planejamento | Salvar materiais próprios com prévia em esfera e aplicar por arraste como Fill Layer | Permite reutilizar a aparência no modelo sem substituir a pilha de camadas | O Workspace oferece arraste e a barra N oferece a mesma aplicação |

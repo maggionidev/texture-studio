@@ -42,6 +42,8 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 - [ ] 11 — Filtros e efeitos — planejada
 
 - [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — planejada
+  - Criar e salvar materiais próprios como presets locais com prévia em esfera.
+  - Arrastar o preset da biblioteca sobre o modelo para criar automaticamente uma Fill Layer no material de destino, preservando a pilha existente.
 
 - [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 

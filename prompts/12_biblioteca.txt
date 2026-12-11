@@ -5,7 +5,9 @@ Leia AGENTS.md, ROADMAP.md, os logs e git status antes de iniciar. Trabalhe some
 ESCOPO
 Salvar/importar/exportar presets de material, camada e máscara; pesquisa, categorias, duplicação, exclusão, miniaturas se viável. Presets procedurais de madeira, concreto, plástico, borracha, metal escovado/pintado/polido, ferrugem, pedra, tecido, poeira, sujeira, arranhões. Sem recursos de licença restritiva.
 
+Permitir criar e salvar materiais próprios como presets locais com prévia em esfera na biblioteca inferior do Workspace. Ao arrastar um preset de material sobre um modelo na viewport, usar o objeto sob o cursor e criar automaticamente uma Fill Layer no material de destino, preservando as camadas da pilha. Na barra N, oferecer a aplicação do mesmo preset como Fill Layer pela mesma operação.
+
 CRITÉRIOS E TESTE MANUAL
-Salvar preset personalizado e reutilizar em outro material/arquivo; alterar sliders sem modificar original.
+Salvar um preset de material personalizado e conferir a prévia em esfera. Em outro arquivo, arrastá-lo sobre um objeto com camadas existentes e confirmar que foi criada uma Fill Layer editável com a aparência do preset. Confirmar a mesma aplicação pela barra N. Alterar os ajustes da camada e verificar que a pilha anterior e o preset original foram preservados.
 
 Ao concluir, pare e aguarde minha aprovação explícita.

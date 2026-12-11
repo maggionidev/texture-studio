@@ -155,3 +155,7 @@
 - **Implementação.** `bucket.py` resolve conectividade e posse de texels usando os triângulos da malha. `bucket_tool.py` liga o raio da viewport à operação compartilhada pelas interfaces. A imagem empacotada suporta desfazer, refazer e persistência.
 - **Validação.** Ensaio numérico dos cinco modos, margem, cor, máscara e sobreposição. Ensaio gráfico no Workspace confirmou o clique, desfazer e refazer. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.11.0.zip`. SHA-256 `2084933b44ee68b86252d075c9ad5c0b942a722d64c0176f11cee0920e06dbed`. Commit `9a985fe496771050b5d6c2b689f14a7e483e6c36`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-10 · Planejamento da biblioteca de materiais
+
+- A pedido do usuário, o roadmap e o prompt da etapa 12 passaram a prever criação de presets próprios, prévia em esfera e arraste sobre o modelo para criar uma Fill Layer. O critério inclui preservar a pilha, editar a camada de forma independente e aplicar o preset pela barra N.
