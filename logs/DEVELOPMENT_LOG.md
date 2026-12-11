@@ -204,3 +204,10 @@
 
 - O usuário aprovou a entrega 09B na versão 0.14.0 e manteve adiada a revisão do recorte do decalque.
 - A etapa 09 foi marcada como aprovada no roadmap. A etapa 10 aguarda nova instrução.
+
+## 2026-12-11 · Etapa 10 · 0.15.0
+
+- O usuário autorizou a execução de prompts/10_textos.txt após a aprovação da etapa 09.
+- text.py rasteriza glifos em uma imagem empacotada. Layers, decals e os operadores compartilham projeção, controles PBR e composição entre o Workspace e a barra N. A edição preserva o ID da camada e os ajustes de projeção.
+- Implementação e evidências no commit 8b57610a3ff39fd8a60845a9e2638c29f34c31b1. ZIP dist/texture_studio-0.15.0.zip. SHA-256 07394c3e35a0a7cf1f2f191fb9bdde3ec9681bf04f62d8eae2c6feebb32b2362.
+- Estado **AGUARDANDO APROVAÇÃO** da etapa 10.

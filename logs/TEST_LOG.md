@@ -282,3 +282,17 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Clique nativo simulado abriu Channels nos dois pontos de acesso, ativou Metallic no Workspace e Height na barra N. A regressão conferiu sincronização nos dois sentidos com ambos os painéis desenhando, troca para Layout e reabertura do .blend. Capturas em screenshots/09b_decals. |
 | Fora da execução | MCP identificou Blender 5.3.0 e sessão ativa não salva. Os ensaios e a inspeção visual usaram instâncias de teste isoladas em vez de recarregar a extensão naquela sessão. Vulkan, seletor nativo de arquivo e formatos além de PNG ficaram fora da 09B. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-09b-final terminou com código 0. Abrange unidade, integração, interface OpenGL, persistência do Workspace e regressões de pintura. |
+
+## 2026-12-11 · Etapa 10 · 0.15.0
+
+| Verificação | Resultado e evidência |
+| --- | --- |
+| Build | scripts/build.py --blender com o Blender 5.3.0 validou o manifesto e o ZIP. |
+| Imagem e edição | verify_text.py verificou alfa, antialias, deslocamento de glifos pelo alinhamento, espaçamento, proporção e isolamento ao editar uma duplicata. |
+| Material e bake | Cycles mediu cor, roughness, metallic, emissão, opacidade e height. A cor de base foi preservada atrás da projeção. O número apareceu na imagem empacotada do Bake Base Color Proof e os objetos da cena permaneceram os mesmos. |
+| Fontes | Teste com TTF Arial e reteste com OTF Miriam Libre em perfis descartáveis. Em ambos, a cópia temporária da fonte foi excluída e o texto continuou editável após reabrir o .blend. |
+| Interface | Clique simulado em Add Text abriu o diálogo. Enter confirmou o texto, com contraste no material padrão. Edições a partir dos dois painéis atualizaram ambos, e o teste trocou para Layout, salvou e reabriu o arquivo. Capturas em screenshots/10_text. |
+| Histórico | O primeiro ensaio disparou as edições via Python no timer e Ctrl+Z voltou à criação da camada. O reteste adicionou os pontos de histórico das chamadas do ensaio e verificou Ctrl+Z e Ctrl+Shift+Z entre SN-204 e SN-205. |
+| Fora da execução | MCP informou Blender 5.3.0 e uma cena ativa não salva. A instalação e todos os testes gráficos ocorreram em perfis separados. Vulkan e a escolha de fonte pelo diálogo de arquivos ficaram fora dos ensaios. O operador de importação foi exercitado com caminhos locais. |
+| Projeção no cilindro | Clique nativo no cilindro pela ferramenta Place on Surface posicionou o projetor em Y local de aproximadamente -0,998. Reduzi Size a 0,9 e apliquei Spin Decal de 18°. A captura 06-cylinder.png mostra o texto na superfície. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-10 terminou com código 0. Inclui unidade, integração, interface OpenGL, Workspace, materiais, camadas, bake e ferramentas de pintura. |
