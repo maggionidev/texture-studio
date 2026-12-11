@@ -264,3 +264,9 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Atualização | Um .blend criado na 0.13.1 foi reaberto com a 0.13.2. Em um par de camadas com o mesmo grupo, o comando corrigiu apenas a selecionada, preservando o ID anterior, a imagem empacotada e o roteamento da pilha. |
 | Fora da execução | O MCP respondeu em uma sessão sem a cena das capturas do usuário. A reprodução usou PNG transparente em cena de teste separada. O WebP do relato e Vulkan ficaram fora do ensaio. |
 | Regressão | scripts/test.py --gpu-backend opengl --screenshots dist/regression-09a-face passou no Blender 5.3.0, incluindo unidade, integração e interface. scripts/build.py validou o ZIP 0.13.2. |
+
+## 2026-12-11 · Diagnóstico do recorte no topo
+
+- O MCP leu posição, inclinação, profundidade, tamanho e proporção do WebP. A camada já usava o limite de 45°.
+- O teste isolado no Blender 5.3 repetiu o cubo com imagem sintética de 86 × 72, Size 1,5 e Depth 1,1. A contagem em render de 128 × 128 foi de 1.840 pixels cobertos a 44,4°, 4.320 a 11,9° e 5.280 com o centro na face superior e projeção alinhada.
+- A revisão automática bloqueou a exportação da imagem empacotada da cena do usuário. A reprodução usou apenas a imagem sintética e a cena original não foi alterada.
