@@ -199,3 +199,8 @@
 - O painel Channels reaproveita controles e operadores de camadas nos dois Workspaces. Decals usa a luminância da imagem no canal Height e o mesmo alfa de projeção nos canais. A chave persistida de fontes escalares conserva a compatibilidade com as camadas de pintura.
 - Implementação e capturas no commit 2553b4e0d0bc889ff476bf4c4c2d6df4a947168b. ZIP dist/texture_studio-0.14.0.zip. SHA-256 1026bd156bc831a3afee5c7b3355373a60fdc822ed256cfcc13b61318276d5b2.
 - Estado **AGUARDANDO APROVAÇÃO**. Revisão de recorte e protótipo de gizmo adiados.
+
+## 2026-12-11 · Aprovação da 09B
+
+- O usuário aprovou a entrega 09B na versão 0.14.0 e manteve adiada a revisão do recorte do decalque.
+- A etapa 09 foi marcada como aprovada no roadmap. A etapa 10 aguarda nova instrução.
