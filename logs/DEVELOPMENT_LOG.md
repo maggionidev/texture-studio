@@ -148,3 +148,10 @@
 - **Implementação.** Uma Paint Layer guarda o canal escolhido, sua imagem e o UV associado. Os misturadores nativos usam o alfa da pintura como cobertura e recebem valores escalares, de cor ou normais tangentes conforme o canal. O Workspace e a barra N compartilham operadores e layout.
 - **Validação.** Render linear, ensaio gráfico com pintura AO e Normal, isolamento, reabertura e compatibilidade com a 0.9.0. A sessão ativa do usuário ficou fora dos ensaios. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.10.0.zip`. SHA-256 `8cfe85a5aff2a59ae12b084f5c7949535d8496f362b710a6a44bed9d2a3fb11b`. Commit `f1f7cd8bf1cec14ba1d75eb2ad77007cad214f1b`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-10 · 08A · Balde Seletivo na viewport
+
+- **Autorização.** O usuário aprovou a 07C e autorizou a etapa 08 em `49f224f`. A primeira entrega inclui preenchimentos geométricos. O Flood Fill 2D por tolerância fica na 08B.
+- **Implementação.** `bucket.py` resolve conectividade e posse de texels usando os triângulos da malha. `bucket_tool.py` liga o raio da viewport à operação compartilhada pelas interfaces. A imagem empacotada suporta desfazer, refazer e persistência.
+- **Validação.** Ensaio numérico dos cinco modos, margem, cor, máscara e sobreposição. Ensaio gráfico no Workspace confirmou o clique, desfazer e refazer. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.11.0.zip`. SHA-256 `2084933b44ee68b86252d075c9ad5c0b942a722d64c0176f11cee0920e06dbed`. Commit `9a985fe496771050b5d6c2b689f14a7e483e6c36`. Estado **AGUARDANDO APROVAÇÃO**.
