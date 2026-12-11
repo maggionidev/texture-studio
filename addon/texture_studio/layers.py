@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, masks, materials, painting, procedural
+from . import blends, decals, masks, materials, painting, procedural
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -312,7 +312,8 @@ def _setting_names(node):
     flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
     if is_group(node):
         return ("Visible", "Opacity", *flags)
-    return ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
+    settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
+    return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
 
 
 def _settings(node):
@@ -529,25 +530,28 @@ def copy_to_material(source_material, target_material):
     return copy
 
 
-def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color"):
-    if action not in {'ADD', 'ADD_PAINT', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None):
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_PAINT', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_GROUP'}
     if action == 'ADD_PAINT':
         if channel not in CHANNEL_NAMES:
             raise ValueError("Choose a supported paint channel.")
         if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
             raise ValueError("Choose a UV map and a supported image resolution.")
+    if action == 'ADD_DECAL':
+        if image is None or not all(image.size):
+            raise ValueError("Choose a readable decal image.")
+        template = decals.make_template(_fill_template(), image)
+    elif adding:
+        template = _fill_template()
     if stack is None:
         if not adding:
             raise ValueError("Create a layer first.")
-        template = _fill_template()
         stack = _create_stack(material, shader)
-    elif adding:
-        template = _fill_template()
 
     tree = stack.node_tree
     children = _hierarchy(ordered(tree))
@@ -573,6 +577,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             while label in labels:
                 label = f"{title} {number}"
                 number += 1
+        elif action == 'ADD_DECAL':
+            label = f"Decal · {image.name}"
         node = _add_node(tree, template, label)
         if group:
             node[LAYER_GROUP] = True

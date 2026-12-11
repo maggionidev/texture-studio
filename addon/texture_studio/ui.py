@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, layers, masks, materials, painting, procedural, workspace
+from . import bake_proof, blends, decals, layers, masks, materials, painting, procedural, workspace
 
 
 class TextureStudioSection:
@@ -34,7 +34,7 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         row.prop(socket, "default_value", text="", emboss=False,
                  icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
         row.prop(item, "label", text="", emboss=False,
-                 icon='FILE_FOLDER' if layers.is_group(item) else 'IMAGE_DATA' if painting.image_node(item) else 'NONE')
+                 icon='FILE_FOLDER' if layers.is_group(item) else 'IMAGE_DATA' if painting.image_node(item) or decals.is_decal(item) else 'NONE')
 
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
@@ -187,6 +187,15 @@ def _draw_stack(layout, context, material, stack, compact):
             mode = blends.mode(node.node_tree, channel)
             label = next(name for value, name, _ in blends.choices(channel) if value == mode)
             layout.operator("texture_studio.set_layer_blend", text=f"Blend · {label}").channel = channel
+        elif decals.is_decal(node):
+            controls = layout.column(align=True)
+            controls.use_property_split = True
+            controls.use_property_decorate = False
+            position = node.inputs["Decal Position"]
+            for index, axis in enumerate("XYZ"):
+                controls.prop(position, "default_value", index=index, text=f"Position {axis}")
+            for name in decals.SETTINGS[1:]:
+                controls.prop(node.inputs[name], "default_value", text=name.removeprefix("Decal "))
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
@@ -196,6 +205,7 @@ def _draw_stack(layout, context, material, stack, compact):
             if content is not None:
                 _draw_channels(content, node)
     layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
+    layout.operator("texture_studio.add_decal", icon='IMAGE_DATA')
 
 
 def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
@@ -305,6 +315,7 @@ class LayersPanel:
             row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
             row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
             layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
+            layout.operator("texture_studio.add_decal", icon='IMAGE_DATA')
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
@@ -346,7 +357,7 @@ class ProceduralPanel:
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])

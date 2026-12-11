@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import bake_proof, blends, bucket_tool, layers, masks, materials, painting, procedural, workspace
+from . import bake_proof, blends, bucket_tool, decals, layers, masks, materials, painting, procedural, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -315,7 +315,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -544,7 +544,39 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
 
 
 
+class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_decal"
+    bl_label = "Add Decal"
+    bl_description = "Import and pack an image as a projected Base Color layer"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    filter_glob: bpy.props.StringProperty(
+        default="*.png;*.tga;*.tif;*.tiff;*.jpg;*.jpeg;*.webp;*.exr", options={'HIDDEN'},
+    )
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.object
+        return materials.can_edit(obj) and materials.is_managed(obj.active_material)
+
+    def execute(self, context):
+        image = None
+        try:
+            image = bpy.data.images.load(self.filepath, check_existing=False)
+            if image.source != 'FILE' or not all(image.size):
+                raise ValueError("Choose a readable still image.")
+            image.pack()
+            layers.edit(context.object.active_material, 'ADD_DECAL', image=image)
+        except (RuntimeError, ValueError) as error:
+            if image is not None and image.users == 0:
+                bpy.data.images.remove(image)
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 OPERATORS = (
+    TEXTURE_STUDIO_OT_add_decal,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,
     TEXTURE_STUDIO_OT_add_paint_mask,

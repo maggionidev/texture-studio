@@ -163,3 +163,7 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 3. Desfaça e repita com 10% usando duas faixas cujos valores diferem em menos de 10%. As faixas vizinhas devem mudar, e a região isolada deve ficar intacta.
 4. Use **Remove** pela barra N. Confira o quadriculado na região apagada, desfaça e refaça sobre o Editor de Imagens. O editor deve continuar na imagem da camada.
 5. Repita com uma Paint Mask. Salve e reabra o `.blend` para conferir o resultado empacotado.
+
+## Decalques de Base Color
+
+A suíte inclui verify_decals.py. A prova em Cycles mede a frente, o lado oposto, os pixels transparentes, a opacidade e o efeito dos quatro controles de projeção em cubo e cilindro. A prova gráfica com --screenshots também verifica a atualização dos dois painéis, a troca para Layout e a reabertura.

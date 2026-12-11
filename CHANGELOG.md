@@ -9,6 +9,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.13.0 · Etapa 09A · 2026-12-11
+
+- Adiciona Decal Layers de Base Color com imagem empacotada e proporção preservada.
+- Aplica a imagem numa projeção planar localizada que considera a orientação da superfície e a profundidade.
+- Oferece a importação e os controles no Workspace e na barra N.
+
 ## 0.12.0 · Etapa 08B · 2026-12-10
 
 - Adiciona Flood Fill 2D com tolerância de 0% a 100% em Paint Layers e Paint Masks.

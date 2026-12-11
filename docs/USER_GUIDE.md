@@ -142,3 +142,12 @@ A margem estende o preenchimento em texels livres. Quando a ferramenta encontra 
 Em **Object Mode**, selecione uma Paint Layer ou uma Paint Mask e abra **Bucket Fill → Flood Fill 2D** no Workspace ou na barra N. Escolha **Add** ou **Remove**, ajuste **Tolerance (%)**, confirme e clique no Editor de Imagens. No Workspace, a ferramenta pode abrir a imagem na área inferior. Em um layout convencional, abra um Editor de Imagens vazio ou com o alvo.
 
 A ferramenta compara cada pixel à cor e à transparência do ponto clicado. Com 0%, a região exige igualdade. Aumente a tolerância para incluir pixels próximos ao tom inicial. A seleção segue pelos lados dos pixels. Regiões separadas por uma barreira fora da tolerância permanecem intactas. Use **Ctrl+Z** e **Ctrl+Shift+Z** para desfazer e refazer. O preenchimento acompanha a imagem empacotada quando você salva.
+
+## Decalques de Base Color
+
+1. Em **Object Mode**, selecione a malha e use **Create PBR Material** se ela ainda não tiver um material do Texture Studio.
+2. Abra **Layers** no Workspace Texture Studio ou na barra N e use **Add Decal**. Escolha um PNG transparente e ligue **Material Preview**. A projeção inicial aponta para a frente local do objeto (−Y), com tamanho para as primitivas padrão.
+3. Ajuste **Position** e **Rotation** no espaço local do objeto. **Size** define a dimensão do lado mais longo da imagem. **Depth** limita a distância da superfície em relação ao plano da projeção, para os dois lados. A superfície também precisa estar voltada para a projeção. Em geometrias dobradas ou com várias peças no mesmo material, reduza **Depth** para isolar a região.
+4. Ajuste **Opacity** para misturar com as camadas inferiores. O alfa do PNG preserva o material nas áreas transparentes. Salve e reabra o .blend para testar a imagem empacotada.
+
+Em um cubo e um cilindro padrão, o logotipo deve aparecer pela frente e o material de base deve permanecer visível no lado oposto. Teste as mesmas alterações no inspetor do Workspace e em **Layout > barra N > Texture Studio > Layers**. Esta entrega cobre Base Color. Os demais canais PBR, o relevo e a avaliação de gizmos ficam na etapa 09B.
