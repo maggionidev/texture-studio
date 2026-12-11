@@ -296,3 +296,15 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Fora da execução | MCP informou Blender 5.3.0 e uma cena ativa não salva. A instalação e todos os testes gráficos ocorreram em perfis separados. Vulkan e a escolha de fonte pelo diálogo de arquivos ficaram fora dos ensaios. O operador de importação foi exercitado com caminhos locais. |
 | Projeção no cilindro | Clique nativo no cilindro pela ferramenta Place on Surface posicionou o projetor em Y local de aproximadamente -0,998. Reduzi Size a 0,9 e apliquei Spin Decal de 18°. A captura 06-cylinder.png mostra o texto na superfície. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-10 terminou com código 0. Inclui unidade, integração, interface OpenGL, Workspace, materiais, camadas, bake e ferramentas de pintura. |
+
+## 2026-12-11 · Etapa 11A · 0.16.0
+
+| Verificação | Resultado e evidência |
+| --- | --- |
+| Build | scripts/build.py com Blender 5.3.0 validou o manifesto e o ZIP. |
+| Integração | verify_filters.py mediu brilho, contraste, saturação HSV, inversão, reordenação, visibilidade, opacidade, remapeamento RGB, Color Ramp independente na duplicação e limiar rígido e suave. O ensaio adicional mediu o filtro limitado por máscara Noise. |
+| Eevee e Cycles | Amostras EXR da Color Ramp e do limiar em Roughness concordaram nos dois motores dentro da tolerância de 0,025 em RGB linear. |
+| Bake | A prova Cycles da rampa reproduziu a cor composta. No ensaio gráfico, as provas do metal pintado antes e depois da dessaturação tiveram diferença mensurável. O bake após reabertura passou com a janela e a área de teste atualizadas. |
+| Interface | Clique simulado abriu Add Filter. Com os dois painéis abertos, o valor de Saturation acompanhou edições nos dois sentidos. Troca para Layout e reabertura preservaram o valor e o material. A rampa foi inspecionada na barra N. Capturas em screenshots/11a_filters. |
+| Fora da execução | MCP confirmou Blender 5.3.0 e sessão ativa não salva. As alterações e capturas foram feitas em instâncias isoladas do Blender. Vulkan ficou fora do ensaio. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-11a terminou com código 0. Inclui unidade, integração, interface, reabertura, Workspace e ferramentas de pintura. |

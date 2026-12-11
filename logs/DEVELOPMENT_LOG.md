@@ -216,3 +216,10 @@
 
 - O usuário aprovou Textos personalizados na versão 0.15.0. O roadmap e o log de aprovações registram a entrega aprovada.
 - A próxima etapa do roadmap é 11 — Filtros e efeitos.
+
+## 2026-12-11 · Etapa 11A · 0.16.0
+
+- O usuário autorizou prompts/11_filtros.txt após a aprovação da etapa 10. A etapa 11 foi dividida entre filtros por camada e máscaras de efeitos.
+- filters.py processa canais compostos com nós nativos. Layers mantém parâmetros, máscaras, visibilidade e ordem. O mesmo operador Add Filter e os mesmos controles atendem o Workspace e a barra N.
+- Implementação e evidências no commit 31c3d15d41824ad9bd78ad3522de1c395b3db61d. ZIP dist/texture_studio-0.16.0.zip. SHA-256 5e8fcae84b98f1f3f5034d2dd7a09169b9cd5bcb2ef2d84a4e42eafbc6c3037e.
+- Estado **AGUARDANDO APROVAÇÃO** da 11A. As máscaras de efeitos ficam na 11B.
