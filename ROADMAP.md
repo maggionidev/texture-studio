@@ -31,9 +31,9 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 07B — Paint Masks e controles preto/branco — aprovada em 2026-12-10 (0.9.0)
   - [x] 07C — Pintura nos demais canais PBR — aprovada em 2026-12-10 (0.10.0)
 
-- [ ] 08 — Balde seletivo — em andamento
+- [ ] 08 — Balde seletivo — aguardando aprovação
   - [x] 08A — Preenchimentos por geometria e seleção — aprovada em 2026-12-10 (0.11.0)
-  - [ ] 08B — Flood Fill 2D por tolerância — em andamento
+  - [ ] 08B — Flood Fill 2D por tolerância — aguardando aprovação (0.12.0)
 
 - [ ] 09 — Decalques — planejada
 

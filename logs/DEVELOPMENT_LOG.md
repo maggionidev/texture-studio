@@ -159,3 +159,10 @@
 ## 2026-12-10 · Planejamento da biblioteca de materiais
 
 - A pedido do usuário, o roadmap e o prompt da etapa 12 passaram a prever criação de presets próprios, prévia em esfera e arraste sobre o modelo para criar uma Fill Layer. O critério inclui preservar a pilha, editar a camada de forma independente e aplicar o preset pela barra N.
+
+## 2026-12-10 · 08B · Flood Fill 2D
+
+- **Autorização.** A aprovação da 08A e a autorização da 08B foram registradas em `3437783`.
+- **Implementação.** O Balde Seletivo ganhou Flood Fill 2D por tolerância, com seleção conectada em quatro direções na imagem. Compartilha a escrita e o empacotamento das Paint Layers e Paint Masks. O Editor de Imagens reassocia o alvo ao desfazer e refazer.
+- **Validação.** Ensaio numérico de tolerância, isolamento, transparência, remoção e persistência. Cliques e histórico nativos foram verificados em instância descartável do Blender. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.12.0.zip`. SHA-256 `9bc66f25cbf4216c92ba2489af8f38fc8cc11d1e243d85cfc2c73be4d3b394a2`. Commit `0c6dc376316890cdbd61df8e763e9b49ccaa1f18`. Estado **AGUARDANDO APROVAÇÃO**.
