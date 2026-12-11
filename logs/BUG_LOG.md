@@ -51,3 +51,7 @@
 
 | FILTER-01 | 2026-12-11 | 11A | Duas expectativas de teste divergiram do render e do bake | O teste usava luminância para Saturation em HSV e um limite linear na prova sRGB | Medir o valor HSV preservado e as diferenças entre canais no bake | Renders e bake passaram no reteste | Corrigido no ensaio |
 | FILTER-02 | 2026-12-11 | 11A | Ensaio gráfico adicional falhou no bake e na captura após reabrir o .blend | O timer mantinha o contexto da janela carregada anteriormente | Buscar a janela e Viewport atuais e executá-las em temp_override | Bake após reabertura e captura da rampa passaram | Corrigido no ensaio |
+
+| EFFECT-01 | 2026-12-11 | 11B | Sujeira e ferrugem apareciam com baixo contraste nos renders iniciais | Limiar inicial alto para o sinal gerado | Recalibrar as fontes procedurais com as amostras de render | Os retestes mediram variação em Eevee e Cycles. | Corrigido |
+| EFFECT-02 | 2026-12-11 | 11B | A comparação do filtro após reabrir o arquivo acessava um Scene removido | O ensaio guardava a referência RNA anterior a Open Mainfile | Resolver a cena atual antes de carregar a imagem do render | O reteste mediu a inversão apenas na zona da máscara Height. | Corrigido no ensaio |
+| EFFECT-03 | 2026-12-11 | 11B | A primeira captura do menu atingiu Load Image | Coordenada do clique usava o início da área em vez do início da região | Ajustar o clique para a linha do slot e validar a seleção de Edge Wear | O menu abriu e o clique alterou os dois painéis. | Corrigido no ensaio |

@@ -71,3 +71,6 @@
 | 2026-12-11 | 11 | Entregar 11A para filtros e 11B para máscaras de desgaste e efeitos | Cada entrega tem critérios e aprovação próprios. | A 11B aguarda aprovação da 11A e nova instrução. |
 | 2026-12-11 | 11A | Aplicar cada filtro ao canal composto abaixo da camada | Ordem, opacidade, visibilidade e máscaras reaproveitam o misturador da pilha. | Saturação e Color Ramp trabalham com cor. Remap aceita RGB e escalares. [Map Range no Blender 5.3](https://docs.blender.org/manual/nb/5.3/render/shader_nodes/utilities/math/map_range.html) |
 | 2026-12-11 | 11A | Aplicar suavização ao intervalo do limiar | Smooth Step suaviza transições sem depender de pixels vizinhos. | A entrega cobre suavização de valores. |
+
+| 2026-12-11 | 11B | Usar grupos de nós nativos criados ao selecionar cada efeito | A fonte entra no misturador de máscaras existente e os controles ficam na instância do slot, independentes nas duplicatas. | Desgaste usa oclusão interna e cavidades usam oclusão externa. Altura, poeira, sujeira, ferrugem e arranhões usam coordenadas locais e padrões procedurais. [Manual do Blender 5.3](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/ao.html) |
+| 2026-12-11 | 11B | Usar um menu de fonte por slot | Sete fontes adicionais cabem no inspetor e na barra N sem aumentar o número de linhas de seleção. | O menu chama o mesmo operador da pilha. |

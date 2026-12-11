@@ -108,6 +108,8 @@ def main():
     run_blender(args.blender, text_tests, [str(package.resolve())], scratch, background=True)
     filter_tests = integration.with_name("verify_filters.py")
     run_blender(args.blender, filter_tests, [str(package.resolve())], scratch, background=True)
+    effect_tests = integration.with_name("verify_effect_masks.py")
+    run_blender(args.blender, effect_tests, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -116,6 +118,10 @@ def main():
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)
+        run_blender(
+            args.blender, effect_tests, [str(package.resolve()), str(screenshots / "effect-masks")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
         run_blender(
             args.blender, filter_tests, [str(package.resolve()), str(screenshots / "filters")],
             scratch, background=False, gpu_backend=args.gpu_backend,

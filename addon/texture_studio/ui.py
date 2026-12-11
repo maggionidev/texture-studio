@@ -93,6 +93,31 @@ class TEXTURE_STUDIO_MT_mask_combination(bpy.types.Menu):
             action.operation = operation
 
 
+class _MaskSourceMenu:
+    bl_label = "Mask Source"
+
+    def draw(self, context):
+        mask = context.texture_studio_mask
+        slot = self.slot
+        for source, label, _ in masks.MASK_SOURCES:
+            if source == 'PAINT' and masks.paint_node(mask, slot) is None:
+                continue
+            if source == 'WEAR':
+                self.layout.separator()
+            row = self.layout.row()
+            row.enabled = source != 'IMAGE' or masks.source_nodes(mask, slot)[1].image is not None
+            action = row.operator("texture_studio.edit_mask", text=label)
+            action.action, action.slot, action.source = 'SOURCE', slot, source
+
+
+class TEXTURE_STUDIO_MT_mask_source_a(_MaskSourceMenu, bpy.types.Menu):
+    slot = 'A'
+
+
+class TEXTURE_STUDIO_MT_mask_source_b(_MaskSourceMenu, bpy.types.Menu):
+    slot = 'B'
+
+
 def _draw_masks(layout, context, material, node, mask, *, compact):
     header, body = layout.panel("texture_studio_masks", default_closed=compact)
     header.label(text="Masks")
@@ -116,16 +141,11 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         row = column.row(align=True)
         row.label(text=slot)
         painted = masks.paint_node(mask, slot)
-        sources = [('NONE', "Off"), ('NOISE', "Noise"), ('IMAGE', "Image")]
-        if painted:
-            sources.append(('PAINT', "Paint"))
         sources_row = row.row(align=True)
         sources_row.enabled = context.object.mode == 'OBJECT'
-        for source, title in sources:
-            option = sources_row.row(align=True)
-            option.enabled = source != 'IMAGE' or image.image is not None
-            operator = option.operator("texture_studio.edit_mask", text=title, depress=source == mode)
-            operator.action, operator.slot, operator.source = 'SOURCE', slot, source
+        sources_row.context_pointer_set("texture_studio_mask", mask)
+        label = next((name for source, name, _ in masks.MASK_SOURCES if source == mode), mode)
+        sources_row.menu(f"TEXTURE_STUDIO_MT_mask_source_{slot.lower()}", text=label)
         tools = column.row(align=True)
         tools.operator("texture_studio.load_mask_image", text="Load Image", icon='FILE_IMAGE').slot = slot
         if not painted:
@@ -136,6 +156,11 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
             column.label(text=image.image.name, icon='IMAGE_DATA')
         elif mode == 'PAINT' and painted:
             _draw_paint(column, context, painted.image, target=slot)
+        else:
+            effect = masks.effect_node(mask, slot, mode)
+            if effect is not None:
+                for socket in effect.inputs:
+                    column.prop(socket, "default_value", text=socket.name)
         if mode != 'NONE':
             column.prop(mask.inputs[f"Invert {slot}"], "default_value", text="Invert")
     if all(masks.source_type(mask, slot) != 'NONE' for slot in masks.SLOTS):
@@ -591,6 +616,8 @@ CLASSES = (
     TEXTURE_STUDIO_UL_fill_layers,
     TEXTURE_STUDIO_MT_move_to_group,
     TEXTURE_STUDIO_MT_mask_combination,
+    TEXTURE_STUDIO_MT_mask_source_a,
+    TEXTURE_STUDIO_MT_mask_source_b,
     TEXTURE_STUDIO_MT_procedural_patterns,
     TEXTURE_STUDIO_MT_second_pattern,
     TEXTURE_STUDIO_MT_pattern_combination,

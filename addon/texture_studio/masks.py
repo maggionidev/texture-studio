@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import painting
+from . import effect_masks, painting
 from .materials import MASK_PREVIEW
 
 
@@ -14,6 +14,15 @@ INSTANCE_GATES = 2
 PREVIEW_GATE = "Mask Preview Active"
 PREVIEW_SOCKET = "Texture Studio Mask Preview"
 SLOTS = ("A", "B")
+BASE_SOURCES = (
+    ('NONE', "Off", "Disable this source"),
+    ('NOISE', "Noise", "Use Blender's Noise Texture"),
+    ('IMAGE', "Image", "Use the loaded image with the mesh UVs"),
+    ('PAINT', "Paint", "Use this slot's painted mask"),
+)
+MASK_SOURCES = BASE_SOURCES + effect_masks.SOURCES
+SOURCE_IDS = frozenset(mode for mode, _, _ in MASK_SOURCES)
+EFFECT_KIND = "texture_studio_effect_kind"
 COMBINATIONS = (
     ('MULTIPLY', "Multiply", "Keep areas shared by both masks"),
     ('ADD', "Add", "Add the masks and clamp to white"),
@@ -51,7 +60,11 @@ def source_type(mask, slot):
         source = _nodes(mask)[f"Switch {slot}"].inputs["A"]
         if not source.is_linked:
             return 'NONE'
-        role = source.links[0].from_node.get(ROLE)
+        node = source.links[0].from_node
+        effect = node.get(EFFECT_KIND)
+        if effect in effect_masks.KINDS:
+            return effect
+        role = node.get(ROLE)
         if role == f"Paint Coverage {slot}":
             return 'PAINT'
         return 'IMAGE' if role == f"Luminance {slot}" else 'NOISE'
@@ -61,6 +74,21 @@ def source_type(mask, slot):
 def source_nodes(mask, slot):
     nodes = _nodes(mask)
     return nodes[f"Noise {slot}"], nodes[f"Image {slot}"]
+
+
+def effect_node(mask, slot, kind):
+    return _nodes(mask).get(f"{kind} {slot}")
+
+
+def _ensure_effect(mask, slot, kind):
+    node = effect_node(mask, slot, kind)
+    if node is None:
+        group = effect_masks.build(kind)
+        y = -2000 - 240 * [mode for mode, _, _ in effect_masks.SOURCES].index(kind)
+        node = _new(mask.node_tree, 'ShaderNodeGroup', f"{kind} {slot}", -650 + 220 * SLOTS.index(slot), y)
+        node.node_tree = group
+        node[EFFECT_KIND] = kind
+    return node
 
 
 def paint_node(mask, slot):
@@ -202,7 +230,7 @@ def add(layer, owner, source='NOISE'):
 
 
 def set_source(mask, slot, mode):
-    if slot not in SLOTS or mode not in {'NONE', 'NOISE', 'IMAGE', 'PAINT'}:
+    if slot not in SLOTS or mode not in SOURCE_IDS:
         raise ValueError("Unknown mask source.")
     nodes = _nodes(mask)
     if mode == 'IMAGE' and nodes[f"Image {slot}"].image is None:
@@ -211,6 +239,11 @@ def set_source(mask, slot, mode):
         raise ValueError("Create a paint image first.")
     if source_type(mask, slot) == mode:
         return
+    if not mask.node_tree.is_editable or mask.node_tree.users > 1:
+        raise ValueError("The mask is shared or read-only.")
+    if (mode in effect_masks.KINDS and mask.node_tree.get(STABLE_ROUTES) != INSTANCE_GATES
+            and not optimize_routes(mask)):
+        raise ValueError("The mask output has an external connection.")
     if not mask.node_tree.get(STABLE_ROUTES) and not optimize_routes(mask):
         raise ValueError("The mask output has an external connection.")
     if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES and mask.inputs[f"Use {slot}"].is_linked:
@@ -218,7 +251,10 @@ def set_source(mask, slot, mode):
     nodes = _nodes(mask)
     if mode != 'NONE':
         roles = {'NOISE': f"Noise {slot}", 'IMAGE': f"Luminance {slot}", 'PAINT': f"Paint Coverage {slot}"}
-        origin = nodes[roles[mode]].outputs["Fac" if mode == 'NOISE' else 0]
+        if mode in effect_masks.KINDS:
+            origin = _ensure_effect(mask, slot, mode).outputs["Mask"]
+        else:
+            origin = nodes[roles[mode]].outputs["Fac" if mode == 'NOISE' else 0]
         _connect(mask.node_tree, origin, nodes[f"Switch {slot}"].inputs["A"])
         _connect(mask.node_tree, origin, nodes[f"Invert {slot}"].inputs[1])
     if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES:

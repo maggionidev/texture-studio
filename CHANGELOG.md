@@ -9,6 +9,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.17.0 · Etapa 11B · 2026-12-11
+
+- Adiciona máscaras de desgaste em arestas, cavidades, altura, poeira, sujeira, ferrugem e arranhões nos slots A e B.
+- Reutiliza prévia em cinza, inversão, combinação e os controles compartilhados entre o Workspace e a barra N.
+
 ## 0.16.0 · Etapa 11A · 2026-12-11
 
 - Adiciona camadas de filtro por canal, com brilho e contraste, saturação, inversão, rampa de cor, remapeamento e limiar com transição suave.

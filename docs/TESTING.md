@@ -175,3 +175,7 @@ A suíte inclui verify_decals.py. A prova em Cycles mede a frente, o lado oposto
 ## Etapa 11A · Filtros por camada
 
 `verify_filters.py` mede brilho, contraste, ordem, opacidade, saturação, inversão, rampa, remapeamento e os limiares rígido e suave. Compara amostras de Eevee e Cycles para a rampa e o limiar; também verifica a cor do bake de prova. A parte gráfica compara um metal pintado com máscara Noise existente antes e depois do filtro, valida os dois painéis abertos e reabre o .blend em Layout.
+
+## Etapa 11B · Máscaras de efeitos
+
+O ensaio verify_effect_masks.py renderiza as sete fontes em Cycles e Eevee e verifica inversão, combinação, independência da duplicata, persistência e bake. Use o [roteiro manual](EFFECT_MASKS.md#teste-manual) para comparar o material na interface.

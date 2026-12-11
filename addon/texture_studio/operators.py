@@ -170,12 +170,7 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
         ('RETURN', "Return to Material", "Turn off the isolated mask preview"),
     ])
     slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
-    source: bpy.props.EnumProperty(items=[
-        ('NONE', "Off", "Disable this source"),
-        ('NOISE', "Noise", "Use Blender's Noise Texture"),
-        ('IMAGE', "Image", "Use the loaded image with the mesh UVs"),
-        ('PAINT', "Paint", "Use this slot’s painted mask"),
-    ])
+    source: bpy.props.EnumProperty(items=masks.MASK_SOURCES)
     operation: bpy.props.EnumProperty(items=masks.COMBINATIONS)
 
     @classmethod
