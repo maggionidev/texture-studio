@@ -62,3 +62,5 @@
 | 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | A instrução “seguir com prompts/11_filtros.txt para implementar a 11B — máscaras de efeitos.” autorizou o início | **AGUARDANDO APROVAÇÃO** | Aprovação da entrega pendente. |
 
 | 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | “Aprovo a 11B (v0.17.0). Pode registrar a aprovação.” | **APROVADA** | Etapa 11 aprovada. A etapa 12 aguarda nova instrução. |
+
+| 2026-12-11 | 12A · Biblioteca de presets de material | 0.18.0 · 8c7e94aaac7fbb131dc943e8a74f9274e57ddb78 | “Pode executaR”, após a indicação de que a etapa 12 aguardava nova instrução | **AGUARDANDO APROVAÇÃO** | A 12B aguarda aprovação da 12A e nova instrução. |

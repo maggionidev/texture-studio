@@ -240,3 +240,10 @@
 
 - O usuário aprovou a 11B na versão 0.17.0. O roadmap e o log de aprovações registram a conclusão da etapa 11.
 - A etapa 12 aguarda nova instrução.
+
+## 2026-12-11 · 12A · Biblioteca de presets de material
+
+- A instrução do usuário autorizou a etapa 12. A primeira entrega cobre a gravação de uma Fill Layer como preset local, a prévia em esfera no Asset Browser e a aplicação pelos painéis do Workspace e da barra N.
+- O addon persiste cada preset como um .blend de biblioteca no diretório de dados do usuário da extensão. Cada aplicação cria uma camada independente no topo da pilha. As próximas subetapas cobrem arraste, gerenciamento e a coleção inicial.
+- Implementação e capturas em 8c7e94aaac7fbb131dc943e8a74f9274e57ddb78. ZIP dist/texture_studio-0.18.0.zip. SHA-256 8aae7b6fcdfee474b82b785f8d1faa14dee735a552c9ce9d70a58773774b9e12.
+- Build e regressão passaram. Estado **AGUARDANDO APROVAÇÃO** da 12A.

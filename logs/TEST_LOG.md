@@ -320,3 +320,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Clique simulado abriu o menu do slot A e escolheu Edge Wear na barra N. O inspetor acompanhou a seleção. Dirt aplicado pelo inspetor apareceu também na barra N. A troca para Layout e a reabertura preservaram material e fonte ativa. Capturas em screenshots/11b_effect_masks. |
 | Fora da execução | O MCP não se conectou a localhost:9876 e reportou versão de protocolo incompatível. Os ensaios e as capturas usaram instalações de teste isoladas do Blender. Vulkan e a sessão ativa do usuário ficaram fora da validação. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-11b-final terminou com código 0. Incluiu unidade, integração, reabertura, Workspace, máscaras de pintura e demais ferramentas de pintura. |
+
+## 2026-12-11 · 12A · Preset local de material
+
+| Verificação | Resultado |
+| --- | --- |
+| Build | scripts/build.py validou o manifesto e o ZIP da extensão 0.18.0 no Blender 5.3.0. |
+| Integração | Salvou o preset com cor, metallic e máscara Height. Aplicou em outro arquivo sobre camada laranja, alterou uma cópia, reaplicou e verificou conteúdo original intacto, independência dos controles e persistência após reabertura. |
+| Interface | Abriu Save Material Preset por clique, confirmou o diálogo e inspecionou a prévia na biblioteca inferior. Aplicou pelo inspetor e confirmou o seletor pesquisável na barra N em Layout. Conferiu visualmente a área mascarada sobre a camada anterior e verificou os pixels da imagem de prévia armazenada no .blend. |
+| Sessão | MCP confirmou Blender 5.3.0, Cycles disponível e uma cena ativa não salva em Eevee. Build, instalação, capturas e interações usaram instâncias com perfil temporário para preservar a sessão ativa. Vulkan ficou fora da validação. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12a encerrou com código 0. Inclui integração, testes de interface e preservação de layout ao atualizar e reabrir. O diagnóstico de memória do seletor nativo está em LIBRARY-03. |
