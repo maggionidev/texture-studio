@@ -28,7 +28,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [ ] 07 — Pintura e borracha na viewport e nas ferramentas do Workspace — em andamento
   - [x] 07A — Paint Layers de Base Color, pincel e borracha em 3D e 2D — aprovada em 2026-12-10 (0.8.1)
-  - [ ] 07B — Paint Masks e controles preto/branco — em andamento
+  - [ ] 07B — Paint Masks e controles preto/branco — aguardando aprovação (0.9.0)
   - [ ] Outros canais de pintura — planejados
 
 - [ ] 08 — Balde seletivo — planejada
