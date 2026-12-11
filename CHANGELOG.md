@@ -2,12 +2,17 @@
 
 ## Planejado
 
-- Salvar materiais próprios com prévia em esfera na biblioteca e arrastá-los sobre o modelo para criar uma Fill Layer. [Etapa 12](prompts/12_biblioteca.txt)
+- Arrastar presets da biblioteca sobre o modelo para criar uma Fill Layer. [Etapa 12](prompts/12_biblioteca.txt)
 
 - Integrar cada novo fluxo de interface ao Workspace e validar a sincronização com a barra N na mesma entrega.
 - Importar materiais PBR de pasta ou ZIP para criar materiais, Fill Layers ou máscaras. Exportar os mapas de uma camada ou da pilha composta em ZIP PBR reimportável. [Roadmap](ROADMAP.md)
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
+
+## 0.18.0 · Etapa 12A · 2026-12-11
+
+- Salva uma Fill Layer como preset local de material com miniatura em esfera no Asset Browser.
+- Aplica o preset como uma camada editável acima da pilha existente, pelo Workspace ou pela barra N.
 
 ## 0.17.0 · Etapa 11B · 2026-12-11
 

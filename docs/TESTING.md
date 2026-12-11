@@ -179,3 +179,7 @@ A suíte inclui verify_decals.py. A prova em Cycles mede a frente, o lado oposto
 ## Etapa 11B · Máscaras de efeitos
 
 O ensaio verify_effect_masks.py renderiza as sete fontes em Cycles e Eevee e verifica inversão, combinação, independência da duplicata, persistência e bake. Use o [roteiro manual](EFFECT_MASKS.md#teste-manual) para comparar o material na interface.
+
+## Etapa 12A · Preset local de material
+
+O ensaio verify_library.py salva uma Fill Layer, aplica duas cópias em outro arquivo, altera valores independentes e verifica a reabertura. O ensaio gráfico verifica o diálogo, a miniatura gravada, a aplicação pelos dois painéis e a mudança para Layout. [Roteiro manual](LIBRARY.md#salvar-e-aplicar)

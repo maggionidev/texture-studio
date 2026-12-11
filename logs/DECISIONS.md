@@ -74,3 +74,6 @@
 
 | 2026-12-11 | 11B | Usar grupos de nós nativos criados ao selecionar cada efeito | A fonte entra no misturador de máscaras existente e os controles ficam na instância do slot, independentes nas duplicatas. | Desgaste usa oclusão interna e cavidades usam oclusão externa. Altura, poeira, sujeira, ferrugem e arranhões usam coordenadas locais e padrões procedurais. [Manual do Blender 5.3](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/ao.html) |
 | 2026-12-11 | 11B | Usar um menu de fonte por slot | Sete fontes adicionais cabem no inspetor e na barra N sem aumentar o número de linhas de seleção. | O menu chama o mesmo operador da pilha. |
+
+| 2026-12-11 | 12 | Dividir a biblioteca em 12A para o preset local e a prévia, 12B para arraste, 12C para gerenciamento e 12D para a coleção inicial | O prompt envolve fluxos independentes. Cada entrega exige validação e aprovação próprias. | A 12A cobre uma Fill Layer com seus canais e fontes, e reaproveita a cópia da pilha. |
+| 2026-12-11 | 12A | Salvar um material marcado como asset por arquivo .blend, no diretório de dados da extensão | O Asset Browser oferece pesquisa por nome e prévia nativa em esfera. O pacote da extensão pode ser substituído sem apagar os presets. | A aplicação anexa o asset, copia a camada e descarta os dados temporários sem uso. |

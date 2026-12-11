@@ -1,0 +1,187 @@
+"""Exercise a material preset from save to an independently editable layer."""
+
+import os
+from pathlib import Path
+import sys
+import traceback
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_extension import install
+from verify_filters import active
+from verify_text import configure_view
+from verify_workspace import capture, click
+
+
+TITLE = "Blue enamel"
+
+
+def prepare(addon):
+    assert bpy.ops.texture_studio.create_material() == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+    _, layer = active(addon)
+    layer.inputs["Base Color"].default_value = (.025, .16, .5, 1)
+    assert bpy.ops.texture_studio.set_layer_channel(channel="Metallic", enabled=True) == {'FINISHED'}
+    layer.inputs["Metallic"].default_value = .7
+    assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='HEIGHT') == {'FINISHED'}
+    mask = addon.masks.attached(layer, layer[addon.layers.LAYER_ID])
+    addon.masks.effect_node(mask, "A", 'HEIGHT').inputs["Coverage"].default_value = .61
+    return layer
+
+
+def preset(addon):
+    key, name, path = next(iter(addon.library._entries()))
+    assert name == TITLE
+    assert path.is_file()
+    return key, path
+
+
+def target(addon):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
+    assert bpy.ops.texture_studio.create_material() == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+    _, layer = active(addon)
+    layer.inputs["Base Color"].default_value = (.48, .1, .024, 1)
+    return layer
+
+
+def apply(addon, key, original):
+    assert bpy.ops.texture_studio.apply_preset(preset=key) == {'FINISHED'}
+    stack, layer = active(addon)
+    assert addon.layers.ordered(stack.node_tree) == [original, layer]
+    assert layer.label == TITLE
+    assert abs(layer.inputs["Base Color"].default_value[2] - .5) < .001
+    assert abs(layer.inputs["Metallic"].default_value - .7) < .001
+    mask = addon.masks.attached(layer, layer[addon.layers.LAYER_ID])
+    assert addon.masks.source_type(mask, "A") == 'HEIGHT'
+    coverage = addon.masks.effect_node(mask, "A", 'HEIGHT').inputs["Coverage"]
+    assert abs(coverage.default_value - .61) < .001
+    coverage.default_value = .2
+    assert abs(original.inputs["Base Color"].default_value[0] - .48) < .001
+    return layer
+
+
+def background(package):
+    addon = install(package)
+    prepare(addon)
+    initial_ids = addon.library._datablocks()
+    assert bpy.ops.texture_studio.save_preset(title=TITLE) == {'FINISHED'}
+    assert addon.library._datablocks() == initial_ids
+    key, path = preset(addon)
+    contents = path.read_bytes()
+    startup = Path(os.environ["TMP"]) / "before-preset.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(startup)) == {'FINISHED'}
+    assert bpy.ops.wm.read_homefile(use_factory_startup=True) == {'FINISHED'}
+    assert not bpy.data.materials.get(TITLE)
+    existing = target(addon)
+    layer = apply(addon, key, existing)
+    layer.inputs["Base Color"].default_value = (.1, .7, .1, 1)
+    assert bpy.ops.texture_studio.apply_preset(preset=key) == {'FINISHED'}
+    stack, second = active(addon)
+    assert addon.layers.ordered(stack.node_tree) == [existing, layer, second]
+    assert abs(second.inputs["Base Color"].default_value[2] - .5) < .001
+    assert path.read_bytes() == contents
+    saved = Path(os.environ["TMP"]) / "applied-preset.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved)) == {'FINISHED'}
+    stack, layer = active(addon)
+    assert len(addon.layers.ordered(stack.node_tree)) == 3
+    assert abs(layer.inputs["Metallic"].default_value - .7) < .001
+    print("LIBRARY_SAVE_CROSS_FILE_COPY_EDIT_REAPPLY_OK", flush=True)
+
+
+def gui(package, screenshots):
+    addon = install(package)
+    prepare(addon).label = TITLE
+    assert bpy.ops.texture_studio.open_workspace() == {'FINISHED'}
+    for _ in range(10):
+        yield
+    window = bpy.context.window
+    view = configure_view(window)
+    inspector = next(area for area in window.screen.areas if area.type == 'PROPERTIES')
+    region = next(region for region in inspector.regions if region.type == 'WINDOW')
+    capture(window, screenshots / "01-before.png")
+    yield from click(window, region, 24, 752)
+    yield from click(window, region, 110, 779)
+    for _ in range(5):
+        yield
+    capture(window, screenshots / "02-save-dialog.png")
+    window.event_simulate(type='RET', value='PRESS')
+    window.event_simulate(type='RET', value='RELEASE')
+    for _ in range(160):
+        yield
+        if list(addon.library._entries()):
+            break
+    key, path = preset(addon)
+    browser, = addon.library._browser_areas(bpy.context)
+    asset_ref = browser.spaces.active.params.asset_library_reference
+    print("ASSET_LIBRARY_REFERENCE", asset_ref, flush=True)
+    assert asset_ref not in {'LOCAL', 'ALL'}
+    existing = target(addon)
+    bpy.context.object.location.x = -1.15
+    bpy.data.objects["Cube"].hide_set(True)
+    for _ in range(16):
+        yield
+    with bpy.context.temp_override(area=inspector, region=region):
+        apply(addon, key, existing)
+    for _ in range(12):
+        yield
+    capture(window, screenshots / "03-workspace.png")
+    # Inspect the preview stored on disk, not a preview from the active file.
+    with bpy.data.libraries.load(str(path), assets_only=True) as (available, loaded):
+        loaded.materials = available.materials
+    saved, = loaded.materials
+    assert saved.preview is not None
+    assert min(saved.preview.image_size) >= 64, saved.preview.image_size[:]
+    pixels = saved.preview.image_pixels_float[:]
+    assert max(pixels[2::4]) - min(pixels[2::4]) > .12
+
+    window.workspace = bpy.data.workspaces["Layout"]
+    for _ in range(10):
+        yield
+    view = configure_view(window)
+    view.spaces.active.show_region_ui = True
+    yield
+    sidebar = next(item for item in view.regions if item.type == 'UI')
+    sidebar.active_panel_category = 'Texture Studio'
+    with bpy.context.temp_override(area=view, region=sidebar):
+        assert bpy.ops.texture_studio.apply_preset('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+    for _ in range(5):
+        yield
+    capture(window, screenshots / "04-apply-popup.png")
+    window.event_simulate(type='RET', value='PRESS')
+    window.event_simulate(type='RET', value='RELEASE')
+    for _ in range(8):
+        yield
+    stack, _ = active(addon)
+    assert len(addon.layers.ordered(stack.node_tree)) == 3
+    for _ in range(18):
+        yield
+    capture(window, screenshots / "05-layout.png")
+    print("LIBRARY_ASSET_BROWSER_SPHERE_WORKSPACE_SIDEBAR_OK", flush=True)
+    bpy.ops.wm.quit_blender()
+
+
+if __name__ == "__main__":
+    package, *args = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    if bpy.app.background:
+        background(package)
+    else:
+        screenshots, = args
+        screenshots.mkdir(parents=True, exist_ok=True)
+        steps = gui(package, screenshots)
+
+        def advance():
+            try:
+                next(steps)
+            except StopIteration:
+                return None
+            except Exception:
+                traceback.print_exc()
+                sys.stderr.flush()
+                os._exit(1)
+            return .2
+
+        bpy.app.timers.register(advance, first_interval=1, persistent=True)

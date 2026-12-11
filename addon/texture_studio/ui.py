@@ -575,10 +575,25 @@ class TEXTURE_STUDIO_PT_workspace_procedural(ProceduralPanel, WorkspaceInspector
     bl_order = -49
 
 
-class TEXTURE_STUDIO_PT_library(TextureStudioSection, bpy.types.Panel):
+class LibraryPanel:
+    def draw(self, context):
+        layout = self.layout
+        layout.operator_context = 'INVOKE_DEFAULT'
+        layout.operator("texture_studio.save_preset", icon='ASSET_MANAGER')
+        layout.operator("texture_studio.apply_preset", icon='ADD')
+        if workspace.is_texture_studio(context.workspace):
+            layout.operator("texture_studio.show_presets", icon='FILEBROWSER')
+
+
+class TEXTURE_STUDIO_PT_library(LibraryPanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Library"
     bl_order = 2
-    status = "The local library is planned."
+
+
+class TEXTURE_STUDIO_PT_workspace_library(LibraryPanel, WorkspaceInspector, bpy.types.Panel):
+    bl_label = "Library"
+    bl_order = -47
+    bl_options = {'DEFAULT_CLOSED'}
 
 
 class BakePanel:
@@ -626,4 +641,5 @@ CLASSES = (
     TEXTURE_STUDIO_PT_workspace_layers,
     TEXTURE_STUDIO_PT_workspace_procedural,
     TEXTURE_STUDIO_PT_workspace_bake,
+    TEXTURE_STUDIO_PT_workspace_library,
 )

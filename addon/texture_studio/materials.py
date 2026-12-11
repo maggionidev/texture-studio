@@ -116,18 +116,9 @@ def restore_record(obj):
     return None
 
 
-def create_material(obj):
-    if not can_edit(obj) or is_managed(obj.active_material):
-        raise ValueError("Select a local mesh with an unmanaged material slot in Object Mode.")
-
-    original_mesh = obj.data
-    copied_mesh = None
-    material = bpy.data.materials.new(name=f"{obj.name} · Texture Studio")
+def new_managed_material(name):
+    material = bpy.data.materials.new(name=name)
     group = None
-    added_slot = False
-    slot = None
-    state = None
-    key = None
     try:
         material[ID_KEY] = uuid4().hex
         material[SCHEMA_KEY] = SCHEMA
@@ -147,7 +138,27 @@ def create_material(obj):
         output.location = (310, 220)
         tree.links.new(node.outputs["Surface"], output.inputs["Surface"])
         material.surface_render_method = 'DITHERED'
+    except Exception:
+        bpy.data.materials.remove(material)
+        if group is not None:
+            bpy.data.node_groups.remove(group)
+        raise
+    return material
 
+
+def create_material(obj):
+    if not can_edit(obj) or is_managed(obj.active_material):
+        raise ValueError("Select a local mesh with an unmanaged material slot in Object Mode.")
+
+    original_mesh = obj.data
+    copied_mesh = None
+    material = new_managed_material(f"{obj.name} · Texture Studio")
+    group = editable_group(material).node_tree
+    added_slot = False
+    slot = None
+    state = None
+    key = None
+    try:
         if not obj.material_slots:
             if original_mesh.users > 1 or not original_mesh.is_editable:
                 copied_mesh = original_mesh.copy()
