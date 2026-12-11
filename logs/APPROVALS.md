@@ -60,3 +60,5 @@
 | 2026-12-11 | 11A · Filtros por camada e canal | 0.16.0 · 31c3d15d41824ad9bd78ad3522de1c395b3db61d | “Aprovo a 11A (v0.16.0). Pode registrar a aprovação” | **APROVADA** | A 11B aguarda nova instrução. |
 
 | 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | A instrução “seguir com prompts/11_filtros.txt para implementar a 11B — máscaras de efeitos.” autorizou o início | **AGUARDANDO APROVAÇÃO** | Aprovação da entrega pendente. |
+
+| 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | “Aprovo a 11B (v0.17.0). Pode registrar a aprovação.” | **APROVADA** | Etapa 11 aprovada. A etapa 12 aguarda nova instrução. |

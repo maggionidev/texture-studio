@@ -235,3 +235,8 @@
 - Integrados Edge Wear, Cavities, Height, Dust, Dirt, Rust e Scratches aos slots A e B. Os mesmos operadores e controles atendem o Workspace e a barra N. O roteiro manual e as limitações dos motores constam em docs/EFFECT_MASKS.md.
 - Implementação e capturas em 1e18a7faa795668218604a873f589deeb539382d. ZIP dist/texture_studio-0.17.0.zip. SHA-256 7826cf750ccd196ffaeb197c50e02e55d858562eb1d3688bca00edb5c8b34da1.
 - Build validado, regressão completa concluída e evidências inspecionadas. Estado **AGUARDANDO APROVAÇÃO** da 11B.
+
+## 2026-12-11 · Aprovação da 11B
+
+- O usuário aprovou a 11B na versão 0.17.0. O roadmap e o log de aprovações registram a conclusão da etapa 11.
+- A etapa 12 aguarda nova instrução.
