@@ -140,3 +140,4 @@
 - **Implementação.** Os slots A/B aceitam uma imagem pintável Non-Color. A máscara reutiliza o Texture Paint 3D e 2D, os controles comuns do Workspace e da barra N e o empacotamento no `.blend`. O alvo é compartilhado pela viewport e pelo Editor de Imagens.
 - **Validação.** Confirmados branco para revelar, preto e borracha para ocultar, mudança de alvo, empacotamento, duplicação, combinação, compatibilidade com 0.8.1 e reabertura. A cena ativa do usuário ficou fora dos ensaios. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.9.0.zip`. SHA-256 `c46fcd1a697a94ad35d9daee20646808c61c7a1b7ba7aa957dc6fb37a3d7d056`. Commit `4087181a97085bea4e330beb7bbd91409bb60008`. Estado **AGUARDANDO APROVAÇÃO**.
+- **Aprovação.** O usuário aprovou a 07B (0.9.0) em 2026-12-10. A próxima entrega depende da definição entre pintura em outros canais, prevista na etapa 07, e o Balde Seletivo da etapa 08.

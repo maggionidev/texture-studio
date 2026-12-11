@@ -37,3 +37,4 @@
 | 2026-12-10 | 07A · Confirmações de pintura | 0.8.1 · `fbc5443e83a05fb86d95871d229e937f7007e7a9` | O usuário solicitou confirmações nos três botões. Aguardando validação da correção. | **AGUARDANDO APROVAÇÃO** | Revisão da etapa 07A |
 | 2026-12-10 | 07A · Paint Layers de Base Color | 0.8.1 · `fbc5443e83a05fb86d95871d229e937f7007e7a9` | “Beleza, aprovo a 07A (v0.8.1). Pode seguir pra 07B com as máscaras pintáveis. pode ja executar apos resumir” | **APROVADA** | A mensagem também autoriza a 07B em prompts/07_pintura.txt |
 | 2026-12-10 | 07B · Máscaras pintáveis | 0.9.0 · `4087181a97085bea4e330beb7bbd91409bb60008` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Próximos trabalhos aguardam nova instrução |
+| 2026-12-10 | 07B · Máscaras pintáveis | 0.9.0 · `4087181a97085bea4e330beb7bbd91409bb60008` | “Beleza, aprovo a 07B (v0.9.0). Pode seguir” | **APROVADA** | O pedido de continuidade não indica se o próximo escopo é pintura em outros canais ou a etapa 08 |
