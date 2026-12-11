@@ -84,7 +84,7 @@ class TEXTURE_STUDIO_MT_mask_combination(bpy.types.Menu):
             action.operation = operation
 
 
-def _draw_masks(layout, material, node, mask, *, compact):
+def _draw_masks(layout, context, material, node, mask, *, compact):
     header, body = layout.panel("texture_studio_masks", default_closed=compact)
     header.label(text="Masks")
     if body is None:
@@ -93,7 +93,9 @@ def _draw_masks(layout, material, node, mask, *, compact):
         if node.inputs["Opacity"].is_linked:
             body.label(text="Opacity is linked.", icon='LINKED')
         else:
-            body.operator("texture_studio.edit_mask", text="Add Mask", icon='MOD_MASK').action = 'ADD'
+            row = body.row(align=True)
+            row.operator("texture_studio.edit_mask", text="Add Mask", icon='MOD_MASK').action = 'ADD'
+            row.operator("texture_studio.add_paint_mask", text="Add Paint Mask", icon='BRUSH_DATA').slot = 'A'
         return
     if not masks.owns_opacity(mask, node.inputs["Opacity"]):
         body.label(text="Mask wiring changed.", icon='ERROR')
@@ -104,28 +106,42 @@ def _draw_masks(layout, material, node, mask, *, compact):
         mode = masks.source_type(mask, slot)
         row = column.row(align=True)
         row.label(text=slot)
-        for source, title in (('NONE', "Off"), ('NOISE', "Noise"), ('IMAGE', "Image")):
-            option = row.row(align=True)
+        painted = masks.paint_node(mask, slot)
+        sources = [('NONE', "Off"), ('NOISE', "Noise"), ('IMAGE', "Image")]
+        if painted:
+            sources.append(('PAINT', "Paint"))
+        sources_row = row.row(align=True)
+        sources_row.enabled = context.object.mode == 'OBJECT'
+        for source, title in sources:
+            option = sources_row.row(align=True)
             option.enabled = source != 'IMAGE' or image.image is not None
             operator = option.operator("texture_studio.edit_mask", text=title, depress=source == mode)
             operator.action, operator.slot, operator.source = 'SOURCE', slot, source
-        column.operator("texture_studio.load_mask_image", text="Load Image", icon='FILE_IMAGE').slot = slot
+        tools = column.row(align=True)
+        tools.operator("texture_studio.load_mask_image", text="Load Image", icon='FILE_IMAGE').slot = slot
+        if not painted:
+            tools.operator("texture_studio.add_paint_mask", text="", icon='BRUSH_DATA').slot = slot
         if mode == 'NOISE':
             column.prop(noise.inputs["Scale"], "default_value", text="Scale")
         elif mode == 'IMAGE':
             column.label(text=image.image.name, icon='IMAGE_DATA')
+        elif mode == 'PAINT' and painted:
+            _draw_paint(column, context, painted.image, target=slot)
         if mode != 'NONE':
             column.prop(mask.inputs[f"Invert {slot}"], "default_value", text="Invert")
     if all(masks.source_type(mask, slot) != 'NONE' for slot in masks.SLOTS):
         current = masks.combination_node(mask).operation
         row = body.row(align=True)
+        row.enabled = context.object.mode == 'OBJECT'
         row.label(text="Combine")
         label = next((name for mode, name, _ in masks.COMBINATIONS if mode == current), current)
         row.menu("TEXTURE_STUDIO_MT_mask_combination", text=label)
     row = body.row(align=True)
     if masks.preview_owner(material) != node[layers.LAYER_ID]:
         row.operator("texture_studio.edit_mask", text="Preview Mask", icon='HIDE_OFF').action = 'PREVIEW'
-    row.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
+    remove = row.row(align=True)
+    remove.enabled = context.object.mode == 'OBJECT'
+    remove.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
 
 
 def _draw_stack(layout, context, material, stack, compact):
@@ -160,7 +176,7 @@ def _draw_stack(layout, context, material, stack, compact):
         opacity = mask.inputs["Opacity"] if masks.owns_opacity(mask, node.inputs["Opacity"]) else node.inputs["Opacity"]
         if not opacity.is_linked:
             layout.prop(opacity, "default_value", text="Opacity", slider=True)
-        _draw_masks(layout, material, node, mask, compact=compact)
+        _draw_masks(layout, context, material, node, mask, compact=compact)
         if texture := painting.image_node(node):
             _draw_paint(layout, context, texture.image)
         elif not layers.is_group(node):
@@ -174,17 +190,33 @@ def _draw_stack(layout, context, material, stack, compact):
     layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
 
 
-def _draw_paint(layout, context, image):
+def _draw_paint(layout, context, image, *, target='COLOR'):
     layout.label(text=f"{image.size[0]} × {image.size[1]} px", icon='IMAGE_DATA')
     row = layout.row(align=True)
-    row.operator("texture_studio.paint_layer", text="Paint in 3D", icon='BRUSH_DATA').action = 'PAINT'
-    row.operator("texture_studio.paint_layer", text="Paint in 2D").action = 'IMAGE'
-    layout.operator("texture_studio.paint_layer", text="Pack Image", icon='PACKAGE').action = 'PACK'
-    if context.object.mode == 'TEXTURE_PAINT':
+    button = row.operator("texture_studio.paint_layer", text="Paint in 3D", icon='BRUSH_DATA')
+    button.action, button.target = 'PAINT', target
+    button = row.operator("texture_studio.paint_layer", text="Paint in 2D")
+    button.action, button.target = 'IMAGE', target
+    button = layout.operator("texture_studio.paint_layer", text="Pack Image", icon='PACKAGE')
+    button.action, button.target = 'PACK', target
+    if target == 'COLOR':
+        active = context.object.mode == 'TEXTURE_PAINT'
+    else:
+        material = context.object.active_material
+        native = material.texture_paint_images
+        index = material.paint_active_slot
+        active = ((context.object.mode == 'TEXTURE_PAINT' and index < len(native) and native[index] == image)
+                  or any(editor.image == image for editor in painting.paint_editors(context.screen)))
+    if active:
         paint = context.tool_settings.image_paint
         brush = paint.brush
         if brush is None:
             return
+        if target != 'COLOR':
+            colors = layout.row(align=True)
+            for action, label in (('BLACK', "Black · Hide"), ('WHITE', "White · Reveal")):
+                button = colors.operator("texture_studio.paint_layer", text=label)
+                button.action, button.target = action, target
         row = layout.row(align=True)
         row.prop_enum(brush, "blend", 'MIX', text="Brush")
         row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")

@@ -7,6 +7,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.9.0 · Etapa 07B · 2026-12-10
+
+- Adiciona máscaras pintáveis de 256 a 2048 px às camadas e aos grupos, com pintura 3D e 2D.
+- Oferece controles de preto e branco e borracha. As máscaras pintadas usam a opacidade e a combinação A/B existentes.
+- Sincroniza o alvo de pintura do material e do Editor de Imagens. Salvar o `.blend` empacota as máscaras, e duplicar uma camada cria uma imagem de máscara independente.
+
 ## 0.8.1 · Etapa 07A · 2026-12-10
 
 - Mostra uma confirmação ao empacotar a imagem e ao preparar a pintura 3D ou 2D.

@@ -15,7 +15,7 @@ def _active_layer_changed(material, context):
     if obj.mode == 'TEXTURE_PAINT' or editors:
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None and not conflict else None
-        painting.selection_changed(material, context, layer, editors)
+        painting.selection_changed(material, context, stack, layers.paint_targets(layer), editors)
 
 
 def register():

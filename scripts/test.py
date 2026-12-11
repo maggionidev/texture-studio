@@ -125,6 +125,11 @@ def main():
             [str(package.resolve()), str(screenshots / "painting")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
+        run_blender(
+            args.blender, integration.with_name("verify_paint_masks.py"),
+            [str(package.resolve()), str(screenshots / "paint-masks")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
 
 
 if __name__ == "__main__":

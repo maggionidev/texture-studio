@@ -1,10 +1,10 @@
 # Limitações conhecidas
 
-## Versão 0.8.0
+## Versão 0.9.0
 
 - A Paint Layer edita Base Color e usa o mapa UV ativo na criação. Se esse mapa for removido ou renomeado, restaure o UV original para voltar a pintar em 3D.
 - Use **Paint in 2D** em malhas com faces atribuídas a vários slots de material. O Texture Paint 3D nativo pode atingir vários slots com uma só pincelada.
-- Paint Masks seguem na etapa 07B. Outros canais seguem em entregas posteriores.
+- As máscaras pintáveis usam o UV ativo na criação. Use **Exit Texture Paint** para trocar as fontes A/B ou a operação de combinação. A pintura direta permanece em Base Color.
 
 ### Limitações das entregas anteriores
 
@@ -22,7 +22,7 @@
 
 ## Versão 0.7.1
 
-- O Asset Browser usa a coleção do arquivo atual ou uma biblioteca Blender local configurada pelo usuário. As coleções de presets do Texture Studio, miniaturas próprias de máscaras e máscaras pintáveis seguem as etapas do roadmap.
+- O Asset Browser usa a coleção do arquivo atual ou uma biblioteca Blender local configurada pelo usuário. As coleções de presets do Texture Studio e miniaturas próprias de máscaras seguem as etapas do roadmap.
 - A organização do Workspace é salva por arquivo. Ao abrir com **Load UI** desabilitado, o Blender usa o layout atual.
 - Em janelas baixas, recolha **Masks** e **Channels** ou role o inspetor. As alterações estruturais ainda podem exigir compilação no Material Preview.
 

@@ -192,3 +192,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - O build validou o ZIP no Blender 5.3.0. A regressão unitária, de integração e gráfica executou via `scripts/test.py --gpu-backend opengl --screenshots dist/regression-07a-feedback`.
 - O ensaio gráfico clicou nos três botões pela barra N e mostrou cada confirmação com o nome da camada. A mensagem de empacotamento pediu para salvar o `.blend`. [Pack Image](screenshots/07a_paint_feedback/05-pack-confirmation.png) · [Paint in 3D](screenshots/07a_paint_feedback/06-paint-3d-confirmation.png) · [Paint in 2D](screenshots/07a_paint_feedback/07-paint-2d-confirmation.png)
 - As pinceladas, a borracha, a seleção compartilhada e a reabertura continuaram no roteiro de regressão. Os cliques ocorreram em uma instância de teste. Vulkan, outros sistemas e a sessão ativa ficaram fora deste teste.
+
+## 2026-12-10 · Etapa 07B · Máscaras pintáveis
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | O Blender 5.3.0 validou fonte e ZIP 0.9.0. `scripts/test.py --gpu-backend opengl --screenshots dist/regression-07b-final` passou em testes unitários, integrações em Eevee e Cycles CPU e regressão gráfica. |
+| Branco, preto e borracha | O roteiro gráfico aplicou pinceladas nativas em uma camada vermelha sobre uma azul. Comparou pixels da viewport antes e depois e mediu a queda de cobertura com preto e com a borracha. [Máscara inicial](screenshots/07b_paint_masks/01-black-mask.png) · [Branco](screenshots/07b_paint_masks/02-white-reveals.png) · [Preto](screenshots/07b_paint_masks/03-black-hides.png) |
+| 2D, alvos e persistência | Pintou no Editor de Imagens, comparou o alvo na viewport, no editor e nos painéis, alternou para Layout e reabriu o `.blend`. Conferiu cobertura, imagem empacotada, duplicação independente e alternância entre imagem de Base Color e máscara. [Pintura 2D](screenshots/07b_paint_masks/04-paint-mask-2d.png) |
+| Compatibilidade e combinação | O roteiro manteve Noise no slot B de uma máscara pintada no A e verificou a prévia e a reativação da pintura. Uma sonda separada reabriu uma Paint Layer gravada na 0.8.1, selecionou um alvo de grupo para pintura no slot B e confirmou que a fonte de imagem importada continuou recuperável. |
+| Fora da execução | Vulkan, Cycles GPU e mesa digitalizadora. O MCP confirmou a versão da sessão ativa e as capacidades de Python e captura. Pinceladas e capturas foram feitas em perfis descartáveis do Blender. |

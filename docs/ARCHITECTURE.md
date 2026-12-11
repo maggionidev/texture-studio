@@ -105,3 +105,7 @@ Seleção, parâmetros e resultados ficam nos dados do material ou da cena, conf
 `painting.py` cria uma variante do grupo de Fill Layer com uma imagem sRGB e UV explícito. O alfa da imagem multiplica o peso existente da composição de Base Color. Opacidade e máscaras existentes continuam no mesmo fluxo. A cópia da camada usa uma imagem própria.
 
 A seleção compartilhada aponta o Texture Paint nativo para a imagem da camada. O alvo também é definido nos grupos de nós ativos para persistir depois de atualizações do material. O manipulador `save_pre` empacota as imagens da extensão ao salvar o `.blend`.
+
+## Máscaras pintáveis
+
+`masks.py` mantém uma imagem de pintura independente das fontes de ruído e de imagem importada em cada slot. A luminância da imagem **Non-Color** vezes seu alfa passa pela inversão, combinação A/B e opacidade existentes. `painting.py` usa os mesmos alvos nativos e o mesmo empacotamento das Paint Layers. O caminho de nós ativos aponta para a imagem do slot selecionado.

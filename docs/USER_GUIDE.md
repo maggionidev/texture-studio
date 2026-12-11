@@ -102,3 +102,12 @@ Em **Layers**, selecione um material gerenciado numa malha com UV. Clique em **A
 Use **Brush** ou **Eraser** e ajuste cor, tamanho, força e falloff. A borracha reduz o alfa da imagem e revela a pilha abaixo. Para pintar no Editor de Imagens, clique em **Paint in 2D**. Se o Workspace estiver usando o Asset Browser inferior e ainda não houver um Editor de Imagens, esse botão usa a área inferior. Para retornar ao Asset Browser, escolha-o no seletor de tipo de editor.
 
 **Pack Image** empacota a imagem selecionada e mostra uma confirmação temporária no Blender. **Paint in 3D** e **Paint in 2D** também confirmam qual camada está pronta para pintar. Ao salvar o `.blend`, o Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.
+
+## Máscaras pintáveis
+
+1. Em **Object Mode**, abra **Layers** e selecione uma camada ou grupo numa malha com UVs. Abra **Masks** e clique em **Add Paint Mask**. Se já houver uma máscara, use o ícone de pincel da fonte A ou B. Escolha uma resolução de 256 a 2048 px. A imagem começa preta, e o Blender entra em Texture Paint se todas as faces usarem o slot de material ativo.
+2. Use **White · Reveal** para revelar a camada. Use **Black · Hide** ou **Eraser** para ocultar trechos. O efeito acompanha a pilha de materiais. **Paint in 2D** abre a mesma imagem no Editor de Imagens.
+3. Use **Preview Mask** para ver a cobertura em tons de cinza e **Return to Material** para voltar ao material composto. Os controles de inversão e combinação A/B continuam disponíveis. Use **Exit Texture Paint** para trocar o tipo de fonte ou a combinação.
+4. Salve o `.blend` para empacotar a imagem pintada. Para preservar uma pintura ao experimentar Noise ou Image no mesmo slot, volte à opção **Paint** quando quiser restaurá-la.
+
+O inspetor do Workspace e a barra N oferecem os mesmos controles. Em uma malha com faces distribuídas em vários slots de material, use **Paint in 2D**.

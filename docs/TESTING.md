@@ -132,3 +132,11 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 5. Clique em **Paint in 2D** e pinte no Editor de Imagens. O traço deve aparecer no material da viewport. Alterne para **Layout**, volte a **Texture Studio**, salve o `.blend` e reabra. Confira se os traços, a seleção e o Editor de Imagens foram preservados.
 6. Clique em **Pack Image**, **Paint in 3D** e **Paint in 2D**. Confira a mensagem de confirmação e o nome da camada em cada ação.
 7. Em uma malha sem UV, a criação deve ser recusada. Em uma malha com faces em diferentes slots de material, use **Paint in 2D** para editar apenas a imagem escolhida.
+
+## Etapa 07B · Máscaras pintáveis
+
+1. Instale `dist/texture_studio-0.9.0.zip`. Em um cubo com UV, crie duas Fill Layers, azul embaixo e vermelha em cima. Selecione a vermelha e use **Masks > Add Paint Mask** na resolução de 256 px. O azul deve ficar visível.
+2. Na viewport, use **White · Reveal** para revelar a camada vermelha. Passe **Black · Hide** ou **Eraser** em parte do traço. O azul deve reaparecer nessa região. Confira a máscara em tons de cinza com **Preview Mask** e volte com **Return to Material**.
+3. Abra **Paint in 2D** pela barra N e pinte no Editor de Imagens. O alvo deve ser a imagem da máscara nas duas interfaces. Alterne entre **Layout** e o Workspace, salve e reabra. Confira a pintura, a seleção da camada e a imagem empacotada.
+4. Volte a **Object Mode**, ative **Noise** no slot B e confirme a combinação A/B. Duplique a camada e altere a máscara da cópia. A máscara original deve ficar intacta.
+5. Numa Paint Layer com Paint Mask, teste **Paint in 3D** no bloco da camada e **Paint in 2D** no bloco da máscara. O alvo deve mudar de Base Color para a máscara, sem editar a imagem de cor.

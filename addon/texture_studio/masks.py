@@ -2,6 +2,7 @@
 
 import bpy
 
+from . import painting
 from .materials import MASK_PREVIEW
 
 
@@ -50,13 +51,24 @@ def source_type(mask, slot):
         source = _nodes(mask)[f"Switch {slot}"].inputs["A"]
         if not source.is_linked:
             return 'NONE'
-        return 'IMAGE' if source.links[0].from_node.get(ROLE) == f"Luminance {slot}" else 'NOISE'
+        role = source.links[0].from_node.get(ROLE)
+        if role == f"Paint Coverage {slot}":
+            return 'PAINT'
+        return 'IMAGE' if role == f"Luminance {slot}" else 'NOISE'
     return mask.node_tree.get(f"{SOURCE}_{slot}", "NONE")
 
 
 def source_nodes(mask, slot):
     nodes = _nodes(mask)
     return nodes[f"Noise {slot}"], nodes[f"Image {slot}"]
+
+
+def paint_node(mask, slot):
+    if mask is not None:
+        node = mask.node_tree.nodes.get(f"Paint Image {slot}")
+        if node and node.type == 'TEX_IMAGE' and node.image and node.image.get(painting.PAINT_IMAGE):
+            return node
+    return None
 
 
 def combination_node(mask):
@@ -172,7 +184,7 @@ def _make_mask():
     return tree
 
 
-def add(layer, owner):
+def add(layer, owner, source='NOISE'):
     opacity = layer.inputs["Opacity"]
     if attached(layer, owner) or opacity.is_linked:
         raise ValueError("This layer already has a mask or a linked opacity.")
@@ -184,17 +196,19 @@ def add(layer, owner):
     mask.label = "Texture Studio Mask"
     mask.location = (layer.location.x, layer.location.y - 420)
     mask.inputs["Opacity"].default_value = opacity.default_value
-    set_source(mask, "A", 'NOISE')
+    set_source(mask, "A", source)
     tree.links.new(mask.outputs["Weight"], opacity)
     return mask
 
 
 def set_source(mask, slot, mode):
-    if slot not in SLOTS or mode not in {'NONE', 'NOISE', 'IMAGE'}:
+    if slot not in SLOTS or mode not in {'NONE', 'NOISE', 'IMAGE', 'PAINT'}:
         raise ValueError("Unknown mask source.")
     nodes = _nodes(mask)
     if mode == 'IMAGE' and nodes[f"Image {slot}"].image is None:
         raise ValueError("Load a mask image first.")
+    if mode == 'PAINT' and paint_node(mask, slot) is None:
+        raise ValueError("Create a paint image first.")
     if source_type(mask, slot) == mode:
         return
     if not mask.node_tree.get(STABLE_ROUTES) and not optimize_routes(mask):
@@ -203,8 +217,8 @@ def set_source(mask, slot, mode):
         raise ValueError("This mask source switch has a link.")
     nodes = _nodes(mask)
     if mode != 'NONE':
-        origin = (nodes[f"Noise {slot}"].outputs["Fac"] if mode == 'NOISE'
-                  else nodes[f"Luminance {slot}"].outputs[0])
+        roles = {'NOISE': f"Noise {slot}", 'IMAGE': f"Luminance {slot}", 'PAINT': f"Paint Coverage {slot}"}
+        origin = nodes[roles[mode]].outputs["Fac" if mode == 'NOISE' else 0]
         _connect(mask.node_tree, origin, nodes[f"Switch {slot}"].inputs["A"])
         _connect(mask.node_tree, origin, nodes[f"Invert {slot}"].inputs[1])
     if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES:
@@ -212,6 +226,43 @@ def set_source(mask, slot, mode):
     else:
         nodes[f"Use {slot}"].outputs[0].default_value = float(mode != 'NONE')
         mask.node_tree[f"{SOURCE}_{slot}"] = mode
+
+
+def add_paint_source(mask, slot, resolution, uv_name):
+    tree = mask.node_tree
+    if not tree.is_editable or tree.users > 1:
+        raise ValueError("The mask is shared or read-only.")
+    if paint_node(mask, slot):
+        raise ValueError("This slot already has a paint image.")
+    created = []
+    image = None
+    try:
+        image = painting.new_image(f"Paint Mask {slot}", resolution, mask=True)
+        y = -1050 - 420 * SLOTS.index(slot)
+        texture = _new(tree, 'ShaderNodeTexImage', f"Paint Image {slot}", -650, y)
+        created.append(texture)
+        texture.name = f"Paint Image {slot}"
+        texture.image = image
+        uv = _new(tree, 'ShaderNodeUVMap', f"Paint UV {slot}", -860, y)
+        created.append(uv)
+        uv.uv_map = uv_name
+        luminance = _new(tree, 'ShaderNodeRGBToBW', f"Paint Luminance {slot}", -410, y)
+        created.append(luminance)
+        coverage = _new(tree, 'ShaderNodeMath', f"Paint Coverage {slot}", -190, y)
+        created.append(coverage)
+        coverage.operation = 'MULTIPLY'
+        tree.links.new(uv.outputs["UV"], texture.inputs["Vector"])
+        tree.links.new(texture.outputs["Color"], luminance.inputs[0])
+        tree.links.new(luminance.outputs[0], coverage.inputs[0])
+        tree.links.new(texture.outputs["Alpha"], coverage.inputs[1])
+        set_source(mask, slot, 'PAINT')
+    except Exception:
+        for node in reversed(created):
+            tree.nodes.remove(node)
+        if image is not None:
+            bpy.data.images.remove(image)
+        raise
+    return texture
 
 
 def load_image(mask, slot, filepath):
@@ -235,6 +286,10 @@ def clone(mask, layer, owner):
     tree = layer.id_data
     copy = tree.nodes.new('ShaderNodeGroup')
     copy.node_tree = mask.node_tree.copy()
+    for slot in SLOTS:
+        texture = paint_node(copy, slot)
+        if texture is not None:
+            texture.image = painting.duplicate_image(texture.image)
     copy[OWNER] = owner
     copy.label = mask.label
     for socket in mask.inputs:

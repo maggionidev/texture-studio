@@ -20,17 +20,28 @@ def image_node(layer):
     return None
 
 
+def new_image(name, resolution, *, mask=False):
+    image = bpy.data.images.new(name, resolution, resolution, alpha=True)
+    image[PAINT_IMAGE] = "MASK" if mask else True
+    image.generated_color = (0, 0, 0, 1 if mask else 0)
+    image.alpha_mode = 'STRAIGHT'
+    image.colorspace_settings.name = 'Non-Color' if mask else 'sRGB'
+    return image
+
+
+def uv_name(texture):
+    vector = texture.inputs["Vector"]
+    origin = vector.links[0].from_node if vector.is_linked else None
+    return origin.uv_map if origin and origin.type == 'UVMAP' else ""
+
+
 def make_template(fill, resolution, uv_name):
     tree = fill.copy()
     tree.name = "Texture Studio Paint"
     del tree[blends.DEFAULT_TEMPLATE]
     image = None
     try:
-        image = bpy.data.images.new("Paint Layer · Base Color", resolution, resolution, alpha=True)
-        image[PAINT_IMAGE] = True
-        image.generated_color = (0, 0, 0, 0)
-        image.alpha_mode = 'STRAIGHT'
-        image.colorspace_settings.name = 'sRGB'
+        image = new_image("Paint Layer · Base Color", resolution)
         texture = tree.nodes.new('ShaderNodeTexImage')
         texture.name = IMAGE_NODE
         texture.image = image
@@ -61,7 +72,11 @@ def make_template(fill, resolution, uv_name):
 def duplicate(tree):
     copied = tree.copy()
     texture = copied.nodes[IMAGE_NODE]
-    source = texture.image
+    texture.image = duplicate_image(texture.image)
+    return copied
+
+
+def duplicate_image(source):
     copied_image = source.copy()
     # Image.copy() may read the packed source instead of the edited pixel buffer.
     if source.is_dirty or not source.packed_file:
@@ -69,17 +84,20 @@ def duplicate(tree):
 
         pixels = array('f', [0.0]) * len(source.pixels)
         source.pixels.foreach_get(pixels)
-        texture.image = copied_image
         copied_image.pixels.foreach_set(pixels)
         copied_image.update()
         copied_image.pack()
-    texture.image = copied_image
-    return copied
+    return copied_image
 
 
 def pack(image):
+    if image.source == 'GENERATED' and not image.is_dirty and not image.packed_file:
+        # Blender skips clean generated buffers during packing.
+        image.pixels[0] = image.pixels[0]
     if image.is_dirty or not image.packed_file:
         image.pack()
+        if not image.packed_file:
+            raise RuntimeError(f"Could not pack {image.name}.")
 
 
 @persistent
@@ -97,13 +115,11 @@ def can_paint_mesh(obj):
     return all(face.material_index == obj.active_material_index for face in obj.data.polygons)
 
 
-def select_target(context, material, layer):
-    texture = image_node(layer)
-    if texture is None:
+def select_target(context, material, stack, texture):
+    if texture is None or stack is None:
         return False
     obj = context.object
-    uv = texture.id_data.nodes[UV_NODE].uv_map
-    if (obj is None or obj.active_material != material or uv not in obj.data.uv_layers
+    if (obj is None or obj.active_material != material or uv_name(texture) not in obj.data.uv_layers
             or not can_paint_mesh(obj)):
         return False
     index = next((i for i, image in enumerate(material.texture_paint_images)
@@ -111,13 +127,13 @@ def select_target(context, material, layer):
     if index is None:
         return False
     # Blender rebuilds paint slots from the active nodes after shader updates.
-    stack = next((node for node in material.node_tree.nodes
-                  if node.type == 'GROUP' and node.node_tree == layer.id_data), None)
-    if stack is None:
+    group = next((node for node in stack.node_tree.nodes
+                  if node.type == 'GROUP' and node.node_tree == texture.id_data), None)
+    if group is None:
         return False
     material.node_tree.nodes.active = stack
-    stack.node_tree.nodes.active = layer
-    layer.node_tree.nodes.active = texture
+    stack.node_tree.nodes.active = group
+    group.node_tree.nodes.active = texture
     context.tool_settings.image_paint.mode = 'MATERIAL'
     material.paint_active_slot = index
     return True
@@ -132,11 +148,18 @@ def paint_editors(screen):
                     yield editor
 
 
-def selection_changed(material, context, layer, editors):
+def selection_changed(material, context, stack, targets, editors):
     obj = context.object
-    if obj.mode == 'TEXTURE_PAINT' and not select_target(context, material, layer):
+    native = material.texture_paint_images
+    current = native[material.paint_active_slot] if material.paint_active_slot < len(native) else None
+    if obj.mode != 'TEXTURE_PAINT' and editors:
+        current = editors[0].image
+    preferred = current.get(PAINT_IMAGE) if current else None
+    texture = next((target for target in targets if target.image == current), None)
+    if texture is None and targets:
+        texture = next((target for target in targets if target.image.get(PAINT_IMAGE) == preferred), targets[0])
+    if obj.mode == 'TEXTURE_PAINT' and not select_target(context, material, stack, texture):
         bpy.ops.object.mode_set(mode='OBJECT')
-    texture = image_node(layer)
     for editor in editors:
         if texture:
             editor.image = texture.image
