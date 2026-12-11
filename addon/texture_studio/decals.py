@@ -117,4 +117,12 @@ def make_template(template, image):
     # Keep the standard layer mixer, including masks, visibility and blend modes.
     for target in tuple(edge.to_socket for edge in source.outputs["Base Color"].links):
         link(texture.outputs["Color"], target)
+    luminance = nodes.new('ShaderNodeRGBToBW')
+    link(texture.outputs["Color"], luminance.inputs["Color"])
+    height_input = source.outputs["Height"]
+    height_targets = tuple(edge.to_socket for edge in height_input.links)
+    height = scalar('MULTIPLY', luminance.outputs["Val"], height_input)
+    height.node[blends.SCALAR_SOURCE] = "Height"
+    for target in height_targets:
+        link(height, target)
     return tree

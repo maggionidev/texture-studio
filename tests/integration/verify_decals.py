@@ -80,12 +80,12 @@ def background(package):
     camera.data.type = 'ORTHO'
     camera.data.ortho_scale = 2.4
 
-    def measure(obj, stack, direction, expected_left, expected_right):
+    def measure(obj, stack, direction, expected_left, expected_right, channel="Base Color"):
         camera.location = Vector(direction) * 6
         camera.rotation_euler = (-camera.location).to_track_quat('-Z', 'Y').to_euler()
         graph = obj.active_material.node_tree
         surface = graph.get_output_node('ALL').inputs["Surface"]
-        colors = diagnostic(scene, graph, surface, stack.outputs["Base Color"], path.parent)
+        colors = diagnostic(scene, graph, surface, stack.outputs[channel], path.parent)
         for actual, expected in zip(colors, (expected_left, expected_right), strict=True):
             near(actual, expected)
 
@@ -102,19 +102,59 @@ def background(package):
         measure(obj, stack, back, base, base)
         if shape == "cube":
             check_face_leak(addon, layer, lambda direction, left, right: measure(obj, stack, direction, left, right))
-            for angle in (11.9, 44.4, 83.3):
-                assert bpy.ops.texture_studio.aim_decal(direction=(math.radians(angle), 0, 0)) == {'FINISHED'}
-                on_top = angle < 45
-                expected = (0, 0, 1) if on_top else (0, -1, 0)
-                assert (Vector(layer.inputs["Decal Position"].default_value) - Vector(expected)).length < .001
-                measure(obj, stack, (0, -.01, 1) if on_top else front, base, red)
-                measure(obj, stack, front if on_top else (0, -.01, 1), base, base)
-            layer.inputs["Decal Position"].default_value = (0, 0, 0)
             measure(obj, stack, front, base, red)
         assert bpy.ops.texture_studio.spin_decal(angle=math.pi) == {'FINISHED'}
         measure(obj, stack, front, red, base)
         assert bpy.ops.texture_studio.spin_decal(angle=-math.pi) == {'FINISHED'}
         measure(obj, stack, front, base, red)
+        values = {
+            "Roughness": (.5, .2), "Metallic": (0, .7),
+            "Normal": ((.5, .5, 1), (.8, .5, .9)),
+            "Height": (0, .2126), "AO": (1, .6),
+            "Emission": ((0, 0, 0), (.1, .3, .6)),
+            "Emission Strength": (1, 2), "Alpha": (1, .4),
+        }
+        for channel, (under, upper) in values.items():
+            layer.inputs[channel].default_value = (
+                1 if channel == "Height" else (*upper, 1) if isinstance(upper, tuple) else upper
+            )
+            assert bpy.ops.texture_studio.set_layer_channel(channel=channel, enabled=True) == {'FINISHED'}
+            left = under if isinstance(under, tuple) else (under,) * 3
+            right = upper if isinstance(upper, tuple) else (upper,) * 3
+            measure(obj, stack, front, left, right, channel)
+            measure(obj, stack, back, left, left, channel)
+        addon.layers.set_blend(obj.active_material, "Height", 'ADD')
+        measure(obj, stack, front, (0,) * 3, (.2126,) * 3, "Height")
+        if shape == "cube":
+            # Compare the actual shader's perturbed normal with Height off and on.
+            assert bpy.ops.texture_studio.set_layer_channel(channel="Normal", enabled=False) == {'FINISHED'}
+            texture = layer.node_tree.nodes["Decal Image"]
+            original = texture.image
+            gradient = bpy.data.images.new("Relief gradient", width=32, height=16, float_buffer=True)
+            row = array('f', (component for x in range(32) for component in (x / 31, x / 31, x / 31, 1)))
+            gradient.pixels.foreach_set(row * 16)
+            gradient.update()
+            texture.image = gradient
+            shader, _, _ = addon.layers.inspect(obj.active_material)
+            pbr = shader.node_tree
+            bump = next(node for node in pbr.nodes if node.type == 'BUMP')
+            surface = next(node for node in pbr.nodes if node.type == 'GROUP_OUTPUT').inputs["Surface"]
+            encoded = pbr.nodes.new('ShaderNodeVectorMath')
+            encoded.operation = 'MULTIPLY_ADD'
+            encoded.inputs[1].default_value = encoded.inputs[2].default_value = (.5,) * 3
+            pbr.links.new(bump.outputs["Normal"], encoded.inputs[0])
+            columns = tuple(range(8, 24))
+            raised = diagnostic(scene, pbr, surface, encoded.outputs["Vector"], path.parent, columns)
+            assert bpy.ops.texture_studio.set_layer_channel(channel="Height", enabled=False) == {'FINISHED'}
+            flat = diagnostic(scene, pbr, surface, encoded.outputs["Vector"], path.parent, columns)
+            pbr.nodes.remove(encoded)
+            texture.image = original
+            bpy.data.images.remove(gradient)
+            delta = max(abs(a - b) for one, two in zip(raised, flat) for a, b in zip(one, two))
+            assert delta > .004, delta
+            print("DECAL_NATIVE_BUMP_RENDER_OK", flush=True)
+        for channel in values:
+            assert bpy.ops.texture_studio.set_layer_channel(channel=channel, enabled=False) == {'FINISHED'}
         objects = tuple(bpy.data.objects.keys())
         assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
         assert tuple(bpy.data.objects.keys()) == objects
@@ -194,7 +234,10 @@ def gui(package, screenshots):
     def observe(panel):
         def draw(self, context):
             _, layer = selection(addon, context.object.active_material)
-            drawn[panel] = layer.inputs["Decal Size"].default_value
+            drawn[panel] = (
+                layer.inputs["Decal Size"].default_value,
+                layer.inputs["Use Metallic"].default_value,
+            )
         return draw
 
     observers = {panel: observe(panel) for panel in layer_panels}
@@ -210,13 +253,16 @@ def gui(package, screenshots):
         with bpy.context.temp_override(area=area, region=region):
             _, layer = selection(addon, bpy.context.object.active_material)
             layer.inputs["Decal Size"].default_value = size
+            enabled = size == 1.25
+            assert bpy.ops.texture_studio.set_layer_channel(channel="Metallic", enabled=enabled) == {'FINISHED'}
+            layer.inputs["Metallic"].default_value = .75
         for editor in (inspector, view):
             editor.tag_redraw()
         for _ in range(10):
             yield
-            if all(drawn.get(panel) == size for panel in layer_panels):
+            if all(drawn.get(panel) == (size, enabled) for panel in layer_panels):
                 break
-        assert all(drawn.get(panel) == size for panel in layer_panels), drawn
+        assert all(drawn.get(panel) == (size, enabled) for panel in layer_panels), drawn
     for panel, draw in observers.items():
         panel.remove(draw)
     print("DECAL_BIDIRECTIONAL_DRAW_OK", flush=True)
@@ -242,6 +288,8 @@ def gui(package, screenshots):
     yield
     _, layer = selection(addon, bpy.context.object.active_material)
     assert layer.inputs["Decal Size"].default_value == 1.75
+    assert not layer.inputs["Use Metallic"].default_value
+    assert layer.inputs["Metallic"].default_value == .75
     assert layer.node_tree.nodes["Decal Image"].image.packed_file
     print("DECAL_WORKSPACE_AND_LAYOUT_CAPTURED_AND_REOPENED", flush=True)
 
@@ -262,12 +310,6 @@ def gui(package, screenshots):
     for _ in range(12):
         yield
     capture(window, screenshots / "09-adjacent-face-after.png")
-    layer.inputs["Decal Size"].default_value = 1.5
-    with bpy.context.temp_override(area=view, region=sidebar):
-        assert bpy.ops.texture_studio.aim_decal(direction=(math.radians(44.4), 0, 0)) == {'FINISHED'}
-    for _ in range(12):
-        yield
-    capture(window, screenshots / "10-aim-aligned.png")
     bpy.ops.mesh.primitive_cylinder_add(location=(4, 0, 0))
     cylinder = bpy.context.object
     _, layer = apply(addon, path)

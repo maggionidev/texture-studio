@@ -613,53 +613,6 @@ class TEXTURE_STUDIO_OT_spin_decal(bpy.types.Operator):
         return {'FINISHED'}
 
 
-def _align_decal(layer, point, normal, angles):
-    current = angles.to_quaternion()
-    forward = current @ Vector((0, 0, 1))
-    aligned = forward.rotation_difference(normal) @ current
-    layer.inputs["Decal Rotation"].default_value = aligned.to_euler('XYZ', angles)
-    layer.inputs["Decal Position"].default_value = point
-
-
-class TEXTURE_STUDIO_OT_aim_decal(bpy.types.Operator):
-    bl_idname = "texture_studio.aim_decal"
-    bl_label = "Aim at Surface"
-    bl_description = "Choose a direction, then center and align the decal on the surface in that direction"
-    bl_options = {'UNDO'}
-
-    direction: bpy.props.FloatVectorProperty(name="Direction", subtype='EULER')
-
-    @classmethod
-    def poll(cls, context):
-        return _active_decal(context) is not None
-
-    def invoke(self, context, event):
-        self.direction = _active_decal(context).inputs["Decal Rotation"].default_value
-        return context.window_manager.invoke_props_dialog(self)
-
-    def execute(self, context):
-        layer = _active_decal(context)
-        obj = context.object.evaluated_get(context.evaluated_depsgraph_get())
-        bounds = [Vector(corner) for corner in obj.bound_box]
-        center = sum(bounds, Vector((0, 0, 0))) / len(bounds)
-        radius = max((corner - center).length for corner in bounds)
-        angles = Euler(self.direction, 'XYZ')
-        axis = angles.to_quaternion() @ Vector((0, 0, 1))
-        hit, point, normal, _ = obj.ray_cast(center + axis * (2 * radius + .001), -axis)
-        if not hit:
-            self.report({'WARNING'}, "No surface in this direction. Use Place on Surface to choose a point.")
-            return {'CANCELLED'}
-
-        # Center within the hit plane where it meets the mesh. On curved or
-        # concave meshes the projected center may miss, so keep the ray hit.
-        projected = center + normal * (point - center).dot(normal)
-        found, closest, _, _ = obj.closest_point_on_mesh(projected)
-        if found and (closest - projected).length <= max(radius * 1e-5, 1e-6):
-            point = projected
-        _align_decal(layer, point, normal, angles)
-        return {'FINISHED'}
-
-
 class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
     bl_idname = "texture_studio.place_decal"
     bl_label = "Place on Surface"
@@ -722,8 +675,13 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         if not local_normal.length_squared:
             self.report({'WARNING'}, "The projection direction is undefined on this face.")
             return {'RUNNING_MODAL'}
-        angles = Euler(self._layer.inputs["Decal Rotation"].default_value, 'XYZ')
-        _align_decal(self._layer, local_point, local_normal, angles)
+        rotation = self._layer.inputs["Decal Rotation"]
+        angles = Euler(rotation.default_value, 'XYZ')
+        current = angles.to_quaternion()
+        forward = current @ Vector((0, 0, 1))
+        aligned = forward.rotation_difference(local_normal) @ current
+        rotation.default_value = aligned.to_euler('XYZ', angles)
+        self._layer.inputs["Decal Position"].default_value = local_point
         self.cancel(context)
         return {'FINISHED'}
 
@@ -753,7 +711,6 @@ class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
 OPERATORS = (
     TEXTURE_STUDIO_OT_fix_decal_projection,
     TEXTURE_STUDIO_OT_place_decal,
-    TEXTURE_STUDIO_OT_aim_decal,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,

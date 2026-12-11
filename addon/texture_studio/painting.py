@@ -58,7 +58,7 @@ def _paint_value(tree, texture, channel, maximum, y):
         tree.links.new(output, scale.inputs[0])
         tree.links.new(controls.outputs[channel], scale.inputs[1])
         output = scale.outputs[0]
-    output.node[blends.PAINT_VALUE] = channel
+    output.node[blends.SCALAR_SOURCE] = channel
     return output
 
 

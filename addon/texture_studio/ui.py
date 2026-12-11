@@ -192,7 +192,6 @@ def _draw_stack(layout, context, material, stack, compact):
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.place_decal")
             actions.operator("texture_studio.spin_decal")
-            actions.operator("texture_studio.aim_decal", text="Aim")
             if decals.legacy_facing_gate(node) is not None:
                 layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
             controls = layout.column(align=True)
@@ -201,8 +200,12 @@ def _draw_stack(layout, context, material, stack, compact):
             position = node.inputs["Decal Position"]
             for index, axis in enumerate("XYZ"):
                 controls.prop(position, "default_value", index=index, text=f"Position {axis}")
-            for name in ("Decal Size", "Decal Depth"):
-                controls.prop(node.inputs[name], "default_value", text=name.removeprefix("Decal "))
+            for name in decals.SETTINGS[1:]:
+                controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
+            header, content = layout.panel("texture_studio_decal_channels", default_closed=True)
+            header.label(text="Channels")
+            if content is not None:
+                _draw_channels(content, node, decal=True)
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
@@ -254,8 +257,8 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
         layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA').target = target
 
 
-def _draw_channels(layout, node):
-    header, body = layout.panel("texture_studio_blend_modes", default_closed=False)
+def _draw_channels(layout, node, *, decal=False):
+    header, body = layout.panel("texture_studio_blend_modes", default_closed=decal)
     header.label(text="Blend Modes")
     if body is not None:
         for name in layers.CHANNEL_NAMES:
@@ -286,7 +289,13 @@ def _draw_channels(layout, node):
             label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
             value.label(text=label, icon='LINKED')
         else:
-            value.prop(socket, "default_value", text="")
+            if decal and name == "Base Color":
+                value.label(text="Decal Image")
+            else:
+                has_image_height = decal and name == "Height" and any(
+                    entry.get(blends.SCALAR_SOURCE) == "Height" for entry in node.node_tree.nodes
+                )
+                value.prop(socket, "default_value", text="Amount" if has_image_height else "")
 
 
 class LayersPanel:
