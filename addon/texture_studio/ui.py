@@ -192,6 +192,8 @@ def _draw_stack(layout, context, material, stack, compact):
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.place_decal")
             actions.operator("texture_studio.spin_decal")
+            if decals.legacy_facing_gate(node) is not None:
+                layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
             controls = layout.column(align=True)
             controls.use_property_split = True
             controls.use_property_decorate = False

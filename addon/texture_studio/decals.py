@@ -6,11 +6,26 @@ from . import blends
 
 
 KEY = "texture_studio_decal"
+MIN_FACING = 2 ** -0.5
 SETTINGS = ("Decal Position", "Decal Rotation", "Decal Size", "Decal Depth")
 
 
 def is_decal(layer):
     return bool(layer and layer.node_tree and layer.node_tree.get(KEY))
+
+
+def legacy_facing_gate(layer):
+    if not is_decal(layer):
+        return None
+    matches = [
+        node for node in layer.node_tree.nodes
+        if node.type == 'MATH' and node.operation == 'GREATER_THAN'
+        and node.inputs[0].is_linked and not node.inputs[1].is_linked
+        and abs(node.inputs[1].default_value - .001) < 1e-7
+        and node.inputs[0].links[0].from_node.type == 'VECT_MATH'
+        and node.inputs[0].links[0].from_node.operation == 'DOT_PRODUCT'
+    ]
+    return matches[0] if len(matches) == 1 else None
 
 
 def make_template(template, image):
@@ -81,7 +96,8 @@ def make_template(template, image):
     normal.convert_to = 'OBJECT'
     link(geometry.outputs["True Normal"], normal.inputs["Vector"])
     facing = vector('DOT_PRODUCT', rotate(normal.outputs[0]), (0, 0, 1))
-    facing_front = scalar('GREATER_THAN', facing, 0.001)
+    # A projection inside a 45-degree cone cannot cover two perpendicular faces at once.
+    facing_front = scalar('GREATER_THAN', facing, MIN_FACING)
     front_face = scalar('LESS_THAN', geometry.outputs["Backfacing"], 0.5)
     coverage = scalar('MULTIPLY', in_depth, scalar('MULTIPLY', facing_front, front_face))
 

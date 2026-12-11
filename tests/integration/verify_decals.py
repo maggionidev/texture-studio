@@ -39,6 +39,32 @@ def apply(addon, path):
     return stack, layer
 
 
+def use_legacy_gate(addon, layer):
+    gate = next(node for node in layer.node_tree.nodes if node.type == 'MATH'
+                and node.operation == 'GREATER_THAN'
+                and abs(node.inputs[1].default_value - addon.decals.MIN_FACING) < 1e-6)
+    gate.inputs[1].default_value = .001
+    assert addon.decals.legacy_facing_gate(layer) == gate
+
+
+def check_face_leak(addon, layer, measure):
+    rotation = layer.inputs["Decal Rotation"]
+    size = layer.inputs["Decal Size"]
+    original_rotation = rotation.default_value[:]
+    original_size = size.default_value
+    rotation.default_value = (math.radians(28.1), 0, 0)
+    size.default_value = 4
+    base, red = (.8, .8, .8), (1, 0, 0)
+    use_legacy_gate(addon, layer)
+    measure((0, -1, 0), base, red)
+    assert bpy.ops.texture_studio.fix_decal_projection() == {'FINISHED'}
+    measure((0, -1, 0), base, base)
+    measure((0, -.01, 1), base, red)
+    rotation.default_value = original_rotation
+    size.default_value = original_size
+    print("DECAL_ADJACENT_FACE_LEAK_REPRODUCED_AND_FIXED", flush=True)
+
+
 def background(package):
     addon = install(package)
     path = image_file()
@@ -65,7 +91,8 @@ def background(package):
 
     base, red = (.8, .8, .8), (1, 0, 0)
     front, back = (0, -1, 0), (0, 1, 0)
-    for primitive in (bpy.ops.mesh.primitive_cube_add, bpy.ops.mesh.primitive_cylinder_add):
+    for shape, primitive in (("cube", bpy.ops.mesh.primitive_cube_add),
+                             ("cylinder", bpy.ops.mesh.primitive_cylinder_add)):
         if cube := bpy.data.objects.get("Cube"):
             bpy.data.objects.remove(cube, do_unlink=True)
         primitive()
@@ -73,6 +100,9 @@ def background(package):
         stack, layer = apply(addon, path)
         measure(obj, stack, front, base, red)
         measure(obj, stack, back, base, base)
+        if shape == "cube":
+            check_face_leak(addon, layer, lambda direction, left, right: measure(obj, stack, direction, left, right))
+            measure(obj, stack, front, base, red)
         assert bpy.ops.texture_studio.spin_decal(angle=math.pi) == {'FINISHED'}
         measure(obj, stack, front, red, base)
         assert bpy.ops.texture_studio.spin_decal(angle=-math.pi) == {'FINISHED'}
@@ -211,6 +241,19 @@ def gui(package, screenshots):
     view = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
     sidebar = next(region for region in view.regions if region.type == 'UI')
     region = next(region for region in view.regions if region.type == 'WINDOW')
+    rv3d = view.spaces.active.region_3d
+    rv3d.view_rotation = Vector((0, 1, -.8)).to_track_quat('-Z', 'Y')
+    layer.inputs["Decal Rotation"].default_value = (math.radians(28.1), 0, 0)
+    layer.inputs["Decal Size"].default_value = 4
+    use_legacy_gate(addon, layer)
+    for _ in range(12):
+        yield
+    capture(window, screenshots / "08-adjacent-face-before.png")
+    with bpy.context.temp_override(area=view, region=sidebar):
+        assert bpy.ops.texture_studio.fix_decal_projection() == {'FINISHED'}
+    for _ in range(12):
+        yield
+    capture(window, screenshots / "09-adjacent-face-after.png")
     bpy.ops.mesh.primitive_cylinder_add(location=(4, 0, 0))
     cylinder = bpy.context.object
     _, layer = apply(addon, path)

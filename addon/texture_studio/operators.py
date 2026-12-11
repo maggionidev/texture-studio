@@ -686,7 +686,30 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
+    bl_idname = "texture_studio.fix_decal_projection"
+    bl_label = "Fix Projection"
+    bl_description = "Limit an existing decal to surfaces within 45 degrees of its projection axis"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return decals.legacy_facing_gate(_active_decal(context)) is not None
+
+    def execute(self, context):
+        layer = _active_decal(context)
+        gate = decals.legacy_facing_gate(layer)
+        if gate is None:
+            return {'CANCELLED'}
+        if layer.node_tree.users > 1:
+            layers._rebind_fill(layer, layer.node_tree.copy())
+            gate = decals.legacy_facing_gate(layer)
+        gate.inputs[1].default_value = decals.MIN_FACING
+        return {'FINISHED'}
+
+
 OPERATORS = (
+    TEXTURE_STUDIO_OT_fix_decal_projection,
     TEXTURE_STUDIO_OT_place_decal,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,

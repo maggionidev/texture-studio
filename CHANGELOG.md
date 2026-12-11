@@ -9,6 +9,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.13.2 · Revisão da etapa 09A · 2026-12-11
+
+- Restringe novas projeções a faces com normais a menos de 45° do eixo do decalque, evitando vazamentos entre faces perpendiculares.
+- Oferece **Fix Projection** para aplicar o ajuste a decalques existentes.
+
 ## 0.13.1 · Revisão da etapa 09A · 2026-12-11
 
 - Adiciona **Place on Surface** para alinhar a projeção à superfície clicada durante o reposicionamento.
