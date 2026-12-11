@@ -104,6 +104,8 @@ def main():
     run_blender(args.blender, flood_tests, [str(package.resolve())], scratch, background=True)
     decal_tests = integration.with_name("verify_decals.py")
     run_blender(args.blender, decal_tests, [str(package.resolve())], scratch, background=True)
+    text_tests = integration.with_name("verify_text.py")
+    run_blender(args.blender, text_tests, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -112,6 +114,10 @@ def main():
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)
+        run_blender(
+            args.blender, text_tests, [str(package.resolve()), str(screenshots / "text")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
         run_blender(
             args.blender, decal_tests, [str(package.resolve()), str(screenshots / "decals")],
             scratch, background=False, gpu_backend=args.gpu_backend,

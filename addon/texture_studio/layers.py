@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, decals, masks, materials, painting, procedural
+from . import blends, decals, masks, materials, painting, procedural, text
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -351,6 +351,37 @@ def _rebind_fill(node, template):
         raise
 
 
+def replace_text_image(layer, image):
+    tree = layer.node_tree
+    texture = decals.image_node(layer)
+    previous = texture.image if texture else None
+    aspect = tree.nodes.get(decals.ASPECT_NODE)
+    if (text.settings(previous) is None or aspect is None or aspect.type != 'VECT_MATH'
+            or aspect.operation != 'MULTIPLY' or aspect.inputs[1].is_linked):
+        raise ValueError("The text projection wiring changed.")
+    old_label = text.label(previous)
+    factors = decals.image_aspect(image)
+    if tree.users > 1:
+        variant = tree.copy()
+        try:
+            variant.nodes[decals.IMAGE_NODE].image = image
+            variant.nodes[decals.ASPECT_NODE].inputs[1].default_value = factors
+            _rebind_fill(layer, variant)
+        except Exception:
+            bpy.data.node_groups.remove(variant)
+            raise
+    else:
+        texture.image = image
+        aspect.inputs[1].default_value = factors
+    if layer.label == old_label:
+        layer.label = text.label(image)
+    if previous.users == 0:
+        old_font = text.settings(previous).get("font")
+        bpy.data.images.remove(previous)
+        if old_font is not None and old_font.users == 0:
+            bpy.data.texts.remove(old_font)
+
+
 def set_blend(material, channel, selected):
     _, stack, conflict = inspect(material)
     node = active(material, stack.node_tree) if stack is not None else None
@@ -531,21 +562,21 @@ def copy_to_material(source_material, target_material):
 
 
 def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None):
-    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_GROUP'}
     if action == 'ADD_PAINT':
         if channel not in CHANNEL_NAMES:
             raise ValueError("Choose a supported paint channel.")
         if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
             raise ValueError("Choose a UV map and a supported image resolution.")
-    if action == 'ADD_DECAL':
+    if action in {'ADD_DECAL', 'ADD_TEXT'}:
         if image is None or not all(image.size):
             raise ValueError("Choose a readable decal image.")
-        template = decals.make_template(_fill_template(), image)
+        template = decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT')
     elif adding:
         template = _fill_template()
     if stack is None:
@@ -579,7 +610,11 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
                 number += 1
         elif action == 'ADD_DECAL':
             label = f"Decal · {image.name}"
+        elif action == 'ADD_TEXT':
+            label = text.label(image)
         node = _add_node(tree, template, label)
+        if action == 'ADD_TEXT':
+            node.inputs["Base Color"].default_value = (.025, .025, .025, 1)
         if group:
             node[LAYER_GROUP] = True
             for name in CHANNEL_NAMES:

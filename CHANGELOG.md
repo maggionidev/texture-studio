@@ -9,6 +9,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.15.0 · Etapa 10 · 2026-12-11
+
+- Adiciona **Add Text**, **Edit Text** e **Load Font** em Layers, no Workspace e na barra N.
+- Permite editar conteúdo, fonte TTF ou OTF, alinhamento e espaçamento. Os textos usam a projeção de decalque com cor, opacidade, canais PBR e relevo.
+- Empacota a imagem do texto e incorpora a fonte local para edição após reabertura.
+
 ## 0.14.0 · Etapa 09B · 2026-12-11
 
 - Adiciona **Channels** às camadas de decalque no Workspace e na barra N, com controles PBR e modos de mesclagem por canal.

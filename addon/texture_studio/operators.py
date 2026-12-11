@@ -5,7 +5,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, layers, masks, materials, painting, procedural, workspace
+from . import bake_proof, blends, bucket_tool, decals, layers, masks, materials, painting, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -589,6 +589,123 @@ def _active_decal(context):
     return None
 
 
+def _text_settings(layer):
+    texture = decals.image_node(layer)
+    return text.settings(texture.image) if texture else None
+
+
+def _apply_text(material, layer, body, alignment, tracking, line_spacing, font=None):
+    image = text.make_image(body, alignment, tracking, line_spacing, font)
+    try:
+        if layer is None:
+            return layers.edit(material, 'ADD_TEXT', image=image)
+        layers.replace_text_image(layer, image)
+        return layer
+    except Exception:
+        if image.users == 0:
+            bpy.data.images.remove(image)
+        raise
+
+
+class TEXTURE_STUDIO_OT_edit_text(bpy.types.Operator):
+    bl_idname = "texture_studio.edit_text"
+    bl_label = "Edit Text"
+    bl_description = "Create or update a projected text layer"
+    bl_options = {'UNDO'}
+
+    create: bpy.props.BoolProperty(default=False, options={'HIDDEN', 'SKIP_SAVE'})
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    body: bpy.props.StringProperty(name="Text", default="SN-001", maxlen=text.MAX_BODY)
+    alignment: bpy.props.EnumProperty(name="Alignment", items=text.ALIGNMENTS, default='LEFT')
+    tracking: bpy.props.FloatProperty(name="Character Spacing", default=1, min=.1, max=4)
+    line_spacing: bpy.props.FloatProperty(name="Line Spacing", default=1, min=.1, max=4)
+    use_builtin: bpy.props.BoolProperty(name="Use Blender Font", default=False, options={'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.object
+        return materials.can_edit(obj) and materials.is_managed(obj.active_material)
+
+    def invoke(self, context, event):
+        if self.create:
+            self.body, self.alignment, self.tracking, self.line_spacing = "SN-001", 'LEFT', 1, 1
+        else:
+            layer = _active_decal(context)
+            data = _text_settings(layer)
+            if data is None:
+                return {'CANCELLED'}
+            self.layer_id = layer[layers.LAYER_ID]
+            self.body, self.alignment = data["body"], data["alignment"]
+            self.tracking, self.line_spacing = data["tracking"], data["line_spacing"]
+            self.use_builtin = False
+        title = "Add Text Layer" if self.create else "Edit Text"
+        return context.window_manager.invoke_props_dialog(self, width=390, title=title, confirm_text="Apply")
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.use_property_decorate = False
+        layout.prop(self, "body")
+        layout.label(text=r"Use \n to start a new line.")
+        layout.prop(self, "alignment", expand=True)
+        layout.prop(self, "tracking")
+        layout.prop(self, "line_spacing")
+        data = _text_settings(_active_decal(context)) if not self.create else None
+        if data and data.get("font") is not None:
+            layout.prop(self, "use_builtin")
+
+    def execute(self, context):
+        material = context.object.active_material
+        layer = None if self.create else _active_decal(context)
+        data = _text_settings(layer)
+        if not self.create and (data is None or (self.layer_id and self.layer_id != layer[layers.LAYER_ID])):
+            self.report({'WARNING'}, "Select the text layer to edit.")
+            return {'CANCELLED'}
+        font = data.get("font") if data and not self.use_builtin else None
+        try:
+            _apply_text(material, layer, self.body, self.alignment, self.tracking, self.line_spacing, font)
+        except (OSError, RuntimeError, ValueError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_load_text_font(bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.load_text_font"
+    bl_label = "Load Font"
+    bl_description = "Use a local TTF or OTF font and save it inside the blend file"
+    bl_options = {'UNDO'}
+
+    filter_glob: bpy.props.StringProperty(default="*.ttf;*.otf", options={'HIDDEN'})
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return _text_settings(_active_decal(context)) is not None
+
+    def invoke(self, context, event):
+        self.layer_id = _active_decal(context)[layers.LAYER_ID]
+        return ImportHelper.invoke(self, context, event)
+
+    def execute(self, context):
+        layer = _active_decal(context)
+        data = _text_settings(layer)
+        if data is None or (self.layer_id and self.layer_id != layer[layers.LAYER_ID]):
+            self.report({'WARNING'}, "Select the text layer to update.")
+            return {'CANCELLED'}
+        font = None
+        try:
+            font = text.embed_font(bpy.path.abspath(self.filepath))
+            _apply_text(context.object.active_material, layer, data["body"], data["alignment"],
+                        data["tracking"], data["line_spacing"], font)
+        except (OSError, RuntimeError, ValueError) as error:
+            if font is not None and font.users == 0:
+                bpy.data.texts.remove(font)
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class TEXTURE_STUDIO_OT_spin_decal(bpy.types.Operator):
     bl_idname = "texture_studio.spin_decal"
     bl_label = "Spin Decal"
@@ -709,6 +826,8 @@ class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
 
 
 OPERATORS = (
+    TEXTURE_STUDIO_OT_edit_text,
+    TEXTURE_STUDIO_OT_load_text_font,
     TEXTURE_STUDIO_OT_fix_decal_projection,
     TEXTURE_STUDIO_OT_place_decal,
     TEXTURE_STUDIO_OT_spin_decal,

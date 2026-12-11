@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, layers, masks, materials, painting, procedural, workspace
+from . import bake_proof, blends, decals, layers, masks, materials, painting, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -33,8 +33,15 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         socket = item.inputs["Visible"]
         row.prop(socket, "default_value", text="", emboss=False,
                  icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
-        row.prop(item, "label", text="", emboss=False,
-                 icon='FILE_FOLDER' if layers.is_group(item) else 'IMAGE_DATA' if painting.image_node(item) or decals.is_decal(item) else 'NONE')
+        icon = 'NONE'
+        texture = decals.image_node(item)
+        if layers.is_group(item):
+            icon = 'FILE_FOLDER'
+        elif texture and text.settings(texture.image):
+            icon = 'FONT_DATA'
+        elif texture or painting.image_node(item):
+            icon = 'IMAGE_DATA'
+        row.prop(item, "label", text="", emboss=False, icon=icon)
 
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
@@ -188,6 +195,15 @@ def _draw_stack(layout, context, material, stack, compact):
             label = next(name for value, name, _ in blends.choices(channel) if value == mode)
             layout.operator("texture_studio.set_layer_blend", text=f"Blend · {label}").channel = channel
         elif decals.is_decal(node):
+            texture = decals.image_node(node)
+            text_data = text.settings(texture.image) if texture else None
+            if text_data is not None:
+                font = text_data.get("font")
+                layout.label(text=font["filename"] if font else "Blender Font", icon='FONT_DATA')
+                edit = layout.row(align=True)
+                edit.operator_context = 'INVOKE_DEFAULT'
+                edit.operator("texture_studio.edit_text").create = False
+                edit.operator("texture_studio.load_text_font", icon='FILE_FOLDER')
             actions = layout.row(align=True)
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.place_decal")
@@ -205,7 +221,7 @@ def _draw_stack(layout, context, material, stack, compact):
             header, content = layout.panel("texture_studio_decal_channels", default_closed=True)
             header.label(text="Channels")
             if content is not None:
-                _draw_channels(content, node, decal=True)
+                _draw_channels(content, node, decal=True, text_layer=text_data is not None)
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
@@ -215,7 +231,14 @@ def _draw_stack(layout, context, material, stack, compact):
             if content is not None:
                 _draw_channels(content, node)
     layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
-    layout.operator("texture_studio.add_decal", icon='IMAGE_DATA')
+    _draw_projected_layer_actions(layout)
+
+
+def _draw_projected_layer_actions(layout):
+    row = layout.row(align=True)
+    row.operator_context = 'INVOKE_DEFAULT'
+    row.operator("texture_studio.add_decal", icon='IMAGE_DATA')
+    row.operator("texture_studio.edit_text", text="Add Text", icon='FONT_DATA').create = True
 
 
 def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
@@ -257,7 +280,7 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
         layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA').target = target
 
 
-def _draw_channels(layout, node, *, decal=False):
+def _draw_channels(layout, node, *, decal=False, text_layer=False):
     header, body = layout.panel("texture_studio_blend_modes", default_closed=decal)
     header.label(text="Blend Modes")
     if body is not None:
@@ -289,7 +312,7 @@ def _draw_channels(layout, node, *, decal=False):
             label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
             value.label(text=label, icon='LINKED')
         else:
-            if decal and name == "Base Color":
+            if decal and not text_layer and name == "Base Color":
                 value.label(text="Decal Image")
             else:
                 has_image_height = decal and name == "Height" and any(
@@ -331,7 +354,7 @@ class LayersPanel:
             row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
             row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
             layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
-            layout.operator("texture_studio.add_decal", icon='IMAGE_DATA')
+            _draw_projected_layer_actions(layout)
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')

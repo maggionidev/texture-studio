@@ -7,6 +7,8 @@ from . import blends
 
 KEY = "texture_studio_decal"
 MIN_FACING = 2 ** -0.5
+IMAGE_NODE = "Decal Image"
+ASPECT_NODE = "Decal Aspect"
 SETTINGS = ("Decal Position", "Decal Rotation", "Decal Size", "Decal Depth")
 
 
@@ -28,7 +30,18 @@ def legacy_facing_gate(layer):
     return matches[0] if len(matches) == 1 else None
 
 
-def make_template(template, image):
+def image_node(layer):
+    node = layer.node_tree.nodes.get(IMAGE_NODE) if is_decal(layer) else None
+    return node if node and node.type == 'TEX_IMAGE' else None
+
+
+def image_aspect(image):
+    width, height = image.size
+    longest = max(width, height)
+    return (longest / width, longest / height, 0)
+
+
+def make_template(template, image, *, tint=False):
     tree = template.copy()
     tree.name = "Texture Studio Decal"
     del tree[blends.DEFAULT_TEMPLATE]
@@ -101,13 +114,13 @@ def make_template(template, image):
     front_face = scalar('LESS_THAN', geometry.outputs["Backfacing"], 0.5)
     coverage = scalar('MULTIPLY', in_depth, scalar('MULTIPLY', facing_front, front_face))
 
-    width, height = image.size
     scale = scalar('DIVIDE', 1, source.outputs["Decal Size"])
     uv = vector('SCALE', local, scale)
-    uv = vector('MULTIPLY', uv, (max(width, height) / width, max(width, height) / height, 0))
+    uv = vector('MULTIPLY', uv, image_aspect(image))
+    uv.node.name = ASPECT_NODE
     uv = vector('ADD', uv, (0.5, 0.5, 0))
     texture = nodes.new('ShaderNodeTexImage')
-    texture.name = "Decal Image"
+    texture.name = IMAGE_NODE
     texture.extension = 'CLIP'
     texture.image = image
     link(uv, texture.inputs["Vector"])
@@ -115,8 +128,9 @@ def make_template(template, image):
     opacity = scalar('MULTIPLY', alpha, source.outputs["Opacity"])
     link(opacity, visibility.inputs[1])
     # Keep the standard layer mixer, including masks, visibility and blend modes.
-    for target in tuple(edge.to_socket for edge in source.outputs["Base Color"].links):
-        link(texture.outputs["Color"], target)
+    if not tint:
+        for target in tuple(edge.to_socket for edge in source.outputs["Base Color"].links):
+            link(texture.outputs["Color"], target)
     luminance = nodes.new('ShaderNodeRGBToBW')
     link(texture.outputs["Color"], luminance.inputs["Color"])
     height_input = source.outputs["Height"]

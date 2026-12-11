@@ -159,3 +159,13 @@ Em um cubo e um cilindro padrão, o logotipo deve aparecer pela frente e o mater
 Expanda **Layers > Channels** na camada de decalque. Cada caixa ativa o canal correspondente dentro da região projetada, respeitando a opacidade, o alfa da imagem e as máscaras. **Base Color** usa a imagem importada. **Roughness**, **Metallic**, **AO**, **Emission**, **Strength** e **Alpha** usam valores uniformes escolhidos por camada. **Normal** aceita uma cor que codifica uma normal tangente OpenGL e segue a UV ativa de renderização da malha. Para iluminar somente o decalque, ative **Emission** e escolha uma cor. Ative **Strength** para sobrescrever também a intensidade.
 
 Em um decalque novo, ative **Height** e ajuste **Amount**. A luminância da imagem é multiplicada por esse valor para alimentar o Bump do material. Teste com uma imagem que combine áreas claras e escuras e observe a iluminação em **Material Preview**. Arquivos com decalques antigos preservam seus nodes e oferecem altura uniforme. A importação de imagens separadas por canal fica fora da 09B.
+
+## Textos personalizados
+
+1. Em **Layers**, no Workspace Texture Studio ou na barra N, clique em **Add Text**. Informe um número de série, como SN-204. Para inserir outra linha, digite **\n**. **Alignment** alinha as linhas entre si. **Character Spacing** e **Line Spacing** ajustam a distância entre caracteres e linhas.
+2. Use **Load Font** para aplicar um arquivo TTF ou OTF de até 16 MiB. A fonte é incorporada ao .blend. **Edit Text** reabre o conteúdo e oferece **Use Blender Font** para voltar à fonte padrão.
+3. Use **Place on Surface**, **Position** e **Spin Decal** para posicionar e girar o texto. **Size** define o comprimento do lado maior da projeção. **Opacity** mistura o texto com as camadas inferiores.
+4. Abra **Channels**. Ajuste **Base Color** para mudar a cor e ative **Roughness**, **Metallic** ou **Emission** conforme o acabamento desejado. Para relevo, ative **Height** e aumente **Amount**. Os canais atuam sobre os glifos.
+5. Salve e reabra o .blend para conferir a aparência e a edição do texto e da fonte. Em uma malha com UV de renderização, execute **Bake → Bake Base Color Proof** e confira o número de série na imagem de prova.
+
+Cada camada aceita até 256 caracteres. A imagem tem até 1024 pixels no lado maior. Textos extensos ou projetados sobre curvas acentuadas podem perder nitidez. Para peças curvas, use **Place on Surface** e ajuste **Size**.

@@ -124,3 +124,9 @@ O balde converte a posição do cursor no Editor de Imagens para o texel da imag
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.
+
+## Camadas de texto projetado
+
+`text.py` converte uma curva Text temporária em triângulos sem vinculá-la à cena. Rasteriza a cobertura com NumPy do Blender e empacota os pixels em uma imagem RGBA. Conteúdo, alinhamento e espaçamento acompanham a imagem. Uma fonte importada fica em um datablock Text interno referenciado pela imagem. A regeneração usa um arquivo temporário da fonte e remove os datablocks temporários da geometria.
+
+A camada reutiliza a projeção de `decals.py`. O alfa dos glifos controla a mistura de canais, enquanto Base Color usa o valor da camada. Height usa a silhueta para alimentar o Bump do material. A edição troca a imagem e atualiza a proporção da projeção. Se o grupo é compartilhado, a edição cria uma cópia do grupo e conserva os sockets, canais, máscaras, posição e ID da camada original.

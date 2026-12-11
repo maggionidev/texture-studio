@@ -167,3 +167,7 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 ## Decalques de Base Color
 
 A suíte inclui verify_decals.py. A prova em Cycles mede a frente, o lado oposto, os pixels transparentes, a opacidade e o efeito dos quatro controles de projeção em cubo e cilindro. A prova gráfica com --screenshots também verifica a atualização dos dois painéis, a troca para Layout e a reabertura.
+
+## Etapa 10 · Textos personalizados
+
+`verify_text.py` verifica a cobertura antialias, o alinhamento em duas linhas, a edição de uma duplicata, os canais PBR em render, a imagem do bake e a reabertura. Nas máquinas com uma fonte TTF de referência instalada, também verifica a edição depois de excluir a cópia temporária do arquivo da fonte. Com `--screenshots`, confirma o diálogo, as alterações a partir dos dois painéis, a troca para Layout e a reabertura.
