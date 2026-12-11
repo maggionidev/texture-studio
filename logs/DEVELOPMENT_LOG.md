@@ -141,3 +141,10 @@
 - **Validação.** Confirmados branco para revelar, preto e borracha para ocultar, mudança de alvo, empacotamento, duplicação, combinação, compatibilidade com 0.8.1 e reabertura. A cena ativa do usuário ficou fora dos ensaios. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.9.0.zip`. SHA-256 `c46fcd1a697a94ad35d9daee20646808c61c7a1b7ba7aa957dc6fb37a3d7d056`. Commit `4087181a97085bea4e330beb7bbd91409bb60008`. Estado **AGUARDANDO APROVAÇÃO**.
 - **Aprovação.** O usuário aprovou a 07B (0.9.0) em 2026-12-10. A próxima entrega depende da definição entre pintura em outros canais, prevista na etapa 07, e o Balde Seletivo da etapa 08.
+
+## 2026-12-10 · 07C · Pintura nos canais PBR
+
+- **Autorização.** O usuário autorizou a pintura nos demais canais da etapa 07. A aprovação da 07B foi registrada em `fe5f426`.
+- **Implementação.** Uma Paint Layer guarda o canal escolhido, sua imagem e o UV associado. Os misturadores nativos usam o alfa da pintura como cobertura e recebem valores escalares, de cor ou normais tangentes conforme o canal. O Workspace e a barra N compartilham operadores e layout.
+- **Validação.** Render linear, ensaio gráfico com pintura AO e Normal, isolamento, reabertura e compatibilidade com a 0.9.0. A sessão ativa do usuário ficou fora dos ensaios. [Registro de testes](TEST_LOG.md)
+- **Entrega.** `dist/texture_studio-0.10.0.zip`. SHA-256 `8cfe85a5aff2a59ae12b084f5c7949535d8496f362b710a6a44bed9d2a3fb11b`. Commit `f1f7cd8bf1cec14ba1d75eb2ad77007cad214f1b`. Estado **AGUARDANDO APROVAÇÃO**.
