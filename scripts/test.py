@@ -98,6 +98,8 @@ def main():
     )
     channel_tests = integration.with_name("verify_paint_channels.py")
     run_blender(args.blender, channel_tests, [str(package.resolve())], scratch, background=True)
+    bucket_tests = integration.with_name("verify_bucket.py")
+    run_blender(args.blender, bucket_tests, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -135,6 +137,11 @@ def main():
         run_blender(
             args.blender, channel_tests,
             [str(package.resolve()), str(screenshots / "paint-channels")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
+            args.blender, bucket_tests,
+            [str(package.resolve()), str(screenshots / "bucket")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
 

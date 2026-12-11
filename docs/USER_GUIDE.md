@@ -122,3 +122,17 @@ Ao criar uma **Paint Layer**, escolha **Channel** e **Resolution**. A camada afe
 - **Normal** usa vetores tangentes codificados em RGB no padrão OpenGL. **Flat Normal** seleciona o azul neutro (0,5, 0,5, 1). A camada usa o UV de renderização. Preserve esse UV como ativo para render ao editar ou reutilizar o material.
 
 Use **Exit Texture Paint** para alterar o modo de mesclagem da camada. O Workspace e a barra N mostram o canal da imagem e oferecem os mesmos controles.
+
+## Balde Seletivo na viewport
+
+Em **Object Mode**, selecione uma Paint Layer ou abra a fonte pintável de uma máscara em **Layers**. Clique em **Bucket Fill** no Workspace ou na barra N. Escolha **Add** e a cor ou o valor da máscara. Use **Remove** para limpar a contribuição da região.
+
+| Região | Como usar |
+| --- | --- |
+| **Polygon** | Confirme e clique numa face na viewport. |
+| **Connected Mesh** | Clique numa peça para alcançar as faces conectadas do material ativo. |
+| **UV Island** | Clique numa face para alcançar a ilha que contém suas UVs. |
+| **Selected Faces** | Selecione as faces em Edit Mode, volte a Object Mode e confirme. |
+| **Full Image** | Confirme para preencher também os pixels fora das ilhas. |
+
+A margem estende o preenchimento em texels livres. Quando a ferramenta encontra UVs compartilhadas com faces fora do alvo, preserva os pixels comuns e mostra um aviso. Use **Ctrl+Z** para desfazer ou **Ctrl+Shift+Z** para refazer. O preenchimento fica na imagem empacotada ao salvar o `.blend`.

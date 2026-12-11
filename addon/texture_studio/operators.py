@@ -3,7 +3,7 @@
 import bpy
 from bpy_extras.io_utils import ImportHelper
 
-from . import bake_proof, blends, layers, masks, materials, painting, procedural, workspace
+from . import bake_proof, blends, bucket_tool, layers, masks, materials, painting, procedural, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -479,13 +479,8 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack and not conflict else None
         label = layer.label if layer else ""
-        if self.target == 'COLOR':
-            texture = painting.image_node(layer)
-        else:
-            mask = masks.attached(layer, layer[layers.LAYER_ID]) if layer is not None else None
-            texture = (masks.paint_node(mask, self.target)
-                       if layer is not None and masks.owns_opacity(mask, layer.inputs["Opacity"])
-                       and masks.source_type(mask, self.target) == 'PAINT' else None)
+        texture = layers.paint_target(layer, self.target)
+        if self.target != 'COLOR':
             label = f"{label} · Mask {self.target}"
         if texture is None:
             self.report({'WARNING'}, conflict or "Select a Paint Layer or an active Paint Mask.")
@@ -550,6 +545,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
 
 
 OPERATORS = (
+    bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,
     TEXTURE_STUDIO_OT_add_paint_mask,
     TEXTURE_STUDIO_OT_paint_layer,

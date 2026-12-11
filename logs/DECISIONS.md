@@ -51,3 +51,6 @@
 | 2026-12-10 | 07B | Começar com máscara preta e usar luminância vezes alfa | Branco revela, preto oculta, e a borracha reduz a cobertura sem editar a cor da camada | A imagem Non-Color usa o UV selecionado durante a criação |
 | 2026-12-10 | 07C | Usar um canal por Paint Layer | Mantém um alvo nativo por camada e permite editar, apagar e copiar cada mapa de forma independente | Imagens legadas continuam com Base Color |
 | 2026-12-10 | 07C | Pintar dados escalares por luminância e Normal em RGB tangente | Conserva os espaços de cor dos mapas e o grafo PBR | Normal usa UV de renderização. Branco de Emission Strength tem escala própria |
+| 2026-12-10 | 08A | Separar os preenchimentos geométricos do Flood Fill 2D | A primeira entrega valida raycast, conectividade, rasterização e desfazer | O preenchimento por tolerância fica na 08B |
+| 2026-12-10 | 08A | Preencher imagens de pintura em Object Mode | Reaproveita canais, máscaras, empacotamento e o histórico do Blender | Atributos de malha exigiriam outra rota de composição e ficam fora deste fluxo |
+| 2026-12-10 | 08A | Restringir os modos geométricos a UVs em 0–1 e proteger pixels compartilhados | Uma UV repetida poderia transferir o preenchimento a outras faces | A sobreposição é medida na resolução da imagem |

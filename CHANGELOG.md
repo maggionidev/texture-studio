@@ -7,6 +7,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.11.0 · Etapa 08A · 2026-12-10
+
+- Adiciona o Balde Seletivo para preencher ou apagar faces, peças conectadas, ilhas UV, faces selecionadas ou a imagem inteira.
+- Aceita Paint Layers e Paint Masks no Workspace e na barra N, com margem em pixels e proteção para UVs compartilhadas com faces fora da seleção.
+- Integra desfazer e refazer do Object Mode e preserva o preenchimento no `.blend`.
+
 ## 0.10.0 · Etapa 07C · 2026-12-10
 
 - Adiciona Paint Layers de Roughness, Metallic, Normal, Height, AO, Emission, Emission Strength e Alpha.

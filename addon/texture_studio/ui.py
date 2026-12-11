@@ -233,6 +233,8 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
             settings = unified if getattr(brush, f"use_unified_{name}") else brush
             layout.prop(settings, name)
         layout.prop(brush, "curve_distance_falloff_preset", text="Falloff")
+    if context.object.mode == 'OBJECT':
+        layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA').target = target
 
 
 def _draw_channels(layout, node):

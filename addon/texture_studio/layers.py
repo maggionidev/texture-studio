@@ -113,15 +113,22 @@ def active(material, tree):
     return None
 
 
+def paint_target(layer, target):
+    if layer is None:
+        return None
+    if target == 'COLOR':
+        return painting.image_node(layer)
+    mask = masks.attached(layer, layer[LAYER_ID])
+    if masks.owns_opacity(mask, layer.inputs["Opacity"]) and masks.source_type(mask, target) == 'PAINT':
+        return masks.paint_node(mask, target)
+    return None
+
+
 def paint_targets(layer):
     if layer is None:
         return ()
-    mask = masks.attached(layer, layer[LAYER_ID])
-    targets = [painting.image_node(layer)]
-    if masks.owns_opacity(mask, layer.inputs["Opacity"]):
-        targets.extend(masks.paint_node(mask, slot) for slot in masks.SLOTS
-                       if masks.source_type(mask, slot) == 'PAINT')
-    return tuple(target for target in targets if target is not None)
+    return tuple(node for target in ('COLOR', *masks.SLOTS)
+                 if (node := paint_target(layer, target)) is not None)
 
 
 def _select(material, tree, node):

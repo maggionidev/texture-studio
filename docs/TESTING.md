@@ -147,3 +147,11 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 2. Adicione outra Paint Layer, agora em **Roughness**. Sob uma prévia com reflexos, pinte com preto e branco. A superfície deve ficar mais polida ou mais fosca conforme o valor pintado, preservando os traços da camada AO.
 3. Crie uma Paint Layer de **Normal**. Teste **Flat Normal**, depois pinte outro valor RGB e observe a iluminação. O mapa associado deve continuar como UV de renderização.
 4. Alterne o alvo entre o inspetor e a barra N e use **Paint in 2D**. Alterne para **Layout** e volte ao Workspace. Salve e reabra o `.blend` e confirme que cada imagem conserva seu canal e seus traços.
+
+## Etapa 08A · Balde Seletivo na viewport
+
+1. Instale `dist/texture_studio-0.11.0.zip`. Prepare uma malha com duas peças desconectadas, faces com UV em 0–1 e uma costura UV dentro de uma peça. Em uma Paint Layer, use **Exit Texture Paint** para voltar a Object Mode.
+2. Abra **Bucket Fill** no Workspace, escolha **Polygon**, confirme e clique numa face. Só essa face deve receber a cor. Desfaça com **Ctrl+Z** e refaça com **Ctrl+Shift+Z**.
+3. Compare **Connected Mesh** e **UV Island** pela barra N. O primeiro atravessa a costura da peça. O segundo para na borda da ilha. Selecione algumas faces em Edit Mode e volte a Object Mode para testar **Selected Faces**.
+4. Sobreponha a UV de uma face fora da seleção à face do alvo. Confira o aviso e verifique se a área compartilhada ficou intacta. Teste a margem entre ilhas próximas.
+5. Use **Bucket Fill** numa Paint Mask e escolha um valor de cinza. **Remove** deve limpar apenas a cobertura escolhida. Salve e reabra o `.blend` para verificar a persistência.

@@ -213,3 +213,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Persistência e compatibilidade | A reabertura preservou as imagens empacotadas e o canal. A duplicação produziu imagem independente. A sonda da 0.9.0 conservou Base Color e Paint Mask e confirmou a seleção das duas imagens. |
 | Geometria e UVs | A integração usou plano de medição e material em cubo. Criou alvos adicionais em esfera e cilindro e verificou UV ativo alternativo e UV de renderização para Normal. |
 | Fora da execução | Vulkan, Cycles GPU, mesa digitalizadora e pinceladas gráficas em todos os canais. O MCP confirmou Blender 5.3.0 e capacidades de Python e captura, e a validação gráfica usou uma instância descartável. |
+
+## 2026-12-10 · Etapa 08A · Balde Seletivo
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | O Blender 5.3.0 validou fonte e ZIP 0.11.0. `scripts/test.py --gpu-backend opengl --screenshots dist/regression-08a` passou nos testes unitários, de integração e gráficos. |
+| Geometria, UV e materiais | Triângulo, quads e n-gon em múltiplos componentes. Confirmados os pixels esperados nos cinco modos e o isolamento do slot de material ativo. A margem cresceu em texels livres. UV fora de 0–1 foi recusada. A sonda adicional confirmou preenchimento em cubo de 2048 px, esfera, plano e cilindro. O plano ocupa o UV inteiro, comportamento confirmado após corrigir a expectativa do ensaio. |
+| Sobreposição e persistência | A sobreposição parcial protegeu 410 pixels compartilhados. A total cancelou o preenchimento da face. Confirmados cor sRGB, valor Non-Color de máscara, remoção localizada, empacotamento e reabertura. |
+| Interface e desfazer | Abriu o diálogo no inspetor do Workspace, simulou o clique na viewport, confirmou os pixels preenchidos e usou desfazer e refazer nativos. Alternou para Layout e executou a remoção pelo contexto da barra N. [Diálogo](screenshots/08a_bucket/02-bucket-settings.png) · [Preenchimento](screenshots/08a_bucket/03-polygon-filled.png) · [Desfazer](screenshots/08a_bucket/04-undo.png) |
+| Fora da execução | Vulkan e mesa digitalizadora. O MCP confirmou a versão, Python e captura. O teste gráfico ocorreu em perfil descartável. Flood Fill 2D fica na 08B. |

@@ -113,3 +113,7 @@ A seleção compartilhada aponta o Texture Paint nativo para a imagem da camada.
 ## Paint Layers por canal
 
 A imagem da camada registra seu canal. Arquivos com Paint Layers de Base Color de versões anteriores usam Base Color como padrão. A composição reaproveita os misturadores de Fill Layer e multiplica o peso do canal pelo alfa da imagem. Cor e emissão usam sRGB. Canais escalares e Normal usam Non-Color. Os escalares usam luminância e a intensidade de emissão multiplica a luminância pelo valor de branco informado. As normais entram no decodificador tangente antes da mesclagem.
+
+## Balde Seletivo na viewport
+
+`bucket.py` percorre componentes da malha por vértices e ilhas por arestas com UVs coincidentes. O raster usa triângulos do Blender, amostragem no centro dos pixels e regra semiaberta nas arestas. A margem cresce apenas em texels desocupados. `bucket_tool.py` resolve o raio da viewport e chama a mesma operação do inspetor e da barra N. A edição troca o datablock empacotado da imagem para integrar o histórico nativo de Object Mode.
