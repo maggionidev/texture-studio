@@ -45,3 +45,4 @@
 | 2026-12-10 | 12 · Planejamento da biblioteca de materiais | Prévia em esfera e arraste como Fill Layer | “APROVE E ADICIONE AO ROADMAP PRA FAZER ISSO DEPOIS” | **PLANEJAMENTO APROVADO** | Inclusão no escopo futuro da etapa 12 |
 | 2026-12-10 | 08A · Balde Seletivo na viewport | 0.11.0 · `9a985fe496771050b5d6c2b689f14a7e483e6c36` | “Beleza, aprovo a 08A (v0.11.0). Pode seguir pra 08B com o Flood Fill 2D por tolerância. Resume o que vai fazer e já pode executar.” | **APROVADA** | Execução da 08B autorizada |
 | 2026-12-10 | 08B · Flood Fill 2D | 0.12.0 · `0c6dc376316890cdbd61df8e763e9b49ccaa1f18` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 08 |
+| 2026-12-11 | 08B · Flood Fill 2D | 0.12.0 · `0c6dc376316890cdbd61df8e763e9b49ccaa1f18` | “Beleza, aprovo a 08B (v0.12.0). Pode seguir com prompts/09_decalques.txt.” | **APROVADA** | Execução da primeira entrega da etapa 09 autorizada |
