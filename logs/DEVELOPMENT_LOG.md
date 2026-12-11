@@ -180,3 +180,9 @@
 - O usuário relatou distorção ao mover o decalque pela superfície e dificuldade para girar a imagem.
 - Place on Surface posiciona o centro na face clicada e alinha o projetor à normal local. Spin Decal gira a imagem no plano. Os novos comandos funcionam no Workspace e na barra N e reusam os parâmetros da 0.13.0.
 - Commit 1e11baa21353f8627e77c3f1a09511586aa069f9. ZIP dist/texture_studio-0.13.1.zip. SHA-256 7bf5693cab104e32d1aa1521d4f2c472361d4f676fe6de215b441e4aa6f29399. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-11 · 09A · Revisão da cobertura entre faces
+
+- As capturas do usuário mostraram o decalque dividido entre o topo e a lateral do cubo. O teste refez a projeção com a inclinação em 28,1°.
+- decals.py limita a incidência a menos de 45°. Fix Projection atualiza uma camada antiga pelo painel Layers sem refazer a importação.
+- Commit 73bb047c21731a0e1001b4800713ab1e69fbf879. ZIP dist/texture_studio-0.13.2.zip. SHA-256 baace3faa54b04c8148f0cba3173e1a6a8fe714be4635d5f4ab997dac78dfb3c. Estado **AGUARDANDO APROVAÇÃO**.

@@ -254,3 +254,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Atualização | Um arquivo criado com o ZIP 0.13.0 foi aberto na 0.13.1 em perfil descartável. A camada preservou o ID e a imagem empacotada. O teste mediu o giro de 90° mantendo o mesmo eixo de projeção. |
 | Fora da execução | Vulkan e a digitação no diálogo do giro não foram ensaiados. O teste chamou Spin Decal com o ângulo e usou o evento nativo de clique para Place on Surface. O MCP leu a captura final sem trocar a cena ativa. |
 | Regressão | scripts/test.py --gpu-backend opengl --screenshots dist/regression-09a-fix concluiu com código 0 no Blender 5.3.0, com testes unitários, integração, Workspace e pintura. O ZIP 0.13.1 passou na validação de scripts/build.py. |
+
+## 2026-12-11 · Revisão 09A · Vazamento entre faces
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Render | Em Cycles, a regra anterior deixou pixels vermelhos na lateral do cubo inclinado em 28,1°. Após Fix Projection, as amostras laterais voltaram à cor de base e o topo manteve a projeção. O ensaio confirmou também o bake e o giro em cubo e cilindro. |
+| Interface | O teste gráfico executou o operador na barra N. As capturas em Material Preview mostram a lateral antes e depois no mesmo ângulo. [Antes](screenshots/09a_face_bleed/08-adjacent-face-before.png) · [Depois](screenshots/09a_face_bleed/09-adjacent-face-after.png) |
+| Atualização | Um .blend criado na 0.13.1 foi reaberto com a 0.13.2. Em um par de camadas com o mesmo grupo, o comando corrigiu apenas a selecionada, preservando o ID anterior, a imagem empacotada e o roteamento da pilha. |
+| Fora da execução | O MCP respondeu em uma sessão sem a cena das capturas do usuário. A reprodução usou PNG transparente em cena de teste separada. O WebP do relato e Vulkan ficaram fora do ensaio. |
+| Regressão | scripts/test.py --gpu-backend opengl --screenshots dist/regression-09a-face passou no Blender 5.3.0, incluindo unidade, integração e interface. scripts/build.py validou o ZIP 0.13.2. |
