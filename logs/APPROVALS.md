@@ -51,3 +51,4 @@
 | 2026-12-11 | 09A · Posicionamento e giro | 0.13.1 · 1e11baa21353f8627e77c3f1a09511586aa069f9 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Revisão da 09A. A 09B segue planejada. |
 | 2026-12-11 | 09A · Posicionamento e giro | 0.13.1 | “olha esse bug” com capturas de vazamento do decalque para a face lateral | **CORREÇÃO SOLICITADA** | Revisão da 09A |
 | 2026-12-11 | 09A · Cobertura entre faces | 0.13.2 · 73bb047c21731a0e1001b4800713ab1e69fbf879 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | A 09B segue planejada. |
+| 2026-12-11 | 09A · Decalques de Base Color | 0.13.2 · 73bb047c21731a0e1001b4800713ab1e69fbf879 | “esquece, vamos aprovar assim e revisemos depois” | **APROVADA** | Aprovação registrada para a versão testada pelo usuário. Revisão do recorte adiada. A 09B aguarda nova instrução. |

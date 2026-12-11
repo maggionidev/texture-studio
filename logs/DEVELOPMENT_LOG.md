@@ -186,3 +186,9 @@
 - As capturas do usuário mostraram o decalque dividido entre o topo e a lateral do cubo. O teste refez a projeção com a inclinação em 28,1°.
 - decals.py limita a incidência a menos de 45°. Fix Projection atualiza uma camada antiga pelo painel Layers sem refazer a importação.
 - Commit 73bb047c21731a0e1001b4800713ab1e69fbf879. ZIP dist/texture_studio-0.13.2.zip. SHA-256 baace3faa54b04c8148f0cba3173e1a6a8fe714be4635d5f4ab997dac78dfb3c. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-11 · Aprovação da 09A
+
+- O usuário aprovou a versão 0.13.2 e adiou a revisão do recorte do decalque.
+- A tentativa local da versão 0.13.3 (commit 94f0924) permanece registrada para eventual revisão, fora da aprovação da 09A.
+- A 09B aguarda nova instrução.
