@@ -96,6 +96,8 @@ def main():
         args.blender, integration.with_name("verify_procedurals.py"),
         [str(package.resolve())], scratch, background=True,
     )
+    channel_tests = integration.with_name("verify_paint_channels.py")
+    run_blender(args.blender, channel_tests, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -128,6 +130,11 @@ def main():
         run_blender(
             args.blender, integration.with_name("verify_paint_masks.py"),
             [str(package.resolve()), str(screenshots / "paint-masks")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
+            args.blender, channel_tests,
+            [str(package.resolve()), str(screenshots / "paint-channels")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
 

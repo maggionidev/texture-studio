@@ -9,6 +9,7 @@ from . import blends
 IMAGE_NODE = "Texture Studio Paint Image"
 UV_NODE = "Texture Studio Paint UV"
 PAINT_IMAGE = "texture_studio_paint_image"
+PAINT_CHANNEL = "texture_studio_paint_channel"
 RESOLUTIONS = tuple((str(size), str(size), "") for size in (256, 512, 1024, 2048))
 
 
@@ -20,12 +21,17 @@ def image_node(layer):
     return None
 
 
-def new_image(name, resolution, *, mask=False):
+def channel(layer):
+    texture = image_node(layer)
+    return texture.get(PAINT_CHANNEL, "Base Color") if texture else None
+
+
+def new_image(name, resolution, *, mask=False, data=False):
     image = bpy.data.images.new(name, resolution, resolution, alpha=True)
     image[PAINT_IMAGE] = "MASK" if mask else True
     image.generated_color = (0, 0, 0, 1 if mask else 0)
     image.alpha_mode = 'STRAIGHT'
-    image.colorspace_settings.name = 'Non-Color' if mask else 'sRGB'
+    image.colorspace_settings.name = 'Non-Color' if mask or data else 'sRGB'
     return image
 
 
@@ -35,15 +41,38 @@ def uv_name(texture):
     return origin.uv_map if origin and origin.type == 'UVMAP' else ""
 
 
-def make_template(fill, resolution, uv_name):
+def _paint_value(tree, texture, channel, maximum, y):
+    color = texture.outputs["Color"]
+    if maximum is None:
+        return color
+    luminance = tree.nodes.new('ShaderNodeRGBToBW')
+    luminance.location = (-430, y)
+    tree.links.new(color, luminance.inputs[0])
+    output = luminance.outputs[0]
+    if maximum > 1.0:
+        # Reuse the layer's strength input as the scale of the painted map.
+        controls = next(node for node in tree.nodes if node.type == 'GROUP_INPUT')
+        scale = tree.nodes.new('ShaderNodeMath')
+        scale.operation = 'MULTIPLY'
+        scale.location = (-230, y - 130)
+        tree.links.new(output, scale.inputs[0])
+        tree.links.new(controls.outputs[channel], scale.inputs[1])
+        output = scale.outputs[0]
+    output.node[blends.PAINT_VALUE] = channel
+    return output
+
+
+def make_template(fill, resolution, uv_name, channel, maximum):
     tree = fill.copy()
     tree.name = "Texture Studio Paint"
     del tree[blends.DEFAULT_TEMPLATE]
     image = None
     try:
-        image = new_image("Paint Layer · Base Color", resolution)
+        image = new_image(f"Paint Layer · {channel}", resolution,
+                          data=channel not in {"Base Color", "Emission"})
         texture = tree.nodes.new('ShaderNodeTexImage')
         texture.name = IMAGE_NODE
+        texture[PAINT_CHANNEL] = channel
         texture.image = image
         texture.location = (-690, 530)
         uv = tree.nodes.new('ShaderNodeUVMap')
@@ -52,7 +81,7 @@ def make_template(fill, resolution, uv_name):
         uv.location = (-910, 530)
         tree.links.new(uv.outputs["UV"], texture.inputs["Vector"])
 
-        mix = next(node for node in tree.nodes if node.get(blends.CHANNEL) == "Base Color")
+        mix = next(node for node in tree.nodes if node.get(blends.CHANNEL) == channel)
         inputs = {socket.name: socket for socket in mix.inputs if socket.enabled}
         weight = tree.nodes.new('ShaderNodeMath')
         weight.operation = 'MULTIPLY'
@@ -60,7 +89,13 @@ def make_template(fill, resolution, uv_name):
         tree.links.new(inputs["Factor"].links[0].from_socket, weight.inputs[0])
         tree.links.new(texture.outputs["Alpha"], weight.inputs[1])
         tree.links.new(weight.outputs[0], inputs["Factor"])
-        tree.links.new(texture.outputs["Color"], inputs["B"])
+
+        target = inputs["B"]
+        if channel == "Normal":
+            controls = next(node for node in tree.nodes if node.type == 'GROUP_INPUT')
+            target = next(link.to_socket for link in controls.outputs[channel].links
+                          if link.to_node.parent == mix.parent)
+        tree.links.new(_paint_value(tree, texture, channel, maximum, 520), target)
         return tree
     except Exception:
         bpy.data.node_groups.remove(tree)
@@ -119,8 +154,10 @@ def select_target(context, material, stack, texture):
     if texture is None or stack is None:
         return False
     obj = context.object
-    if (obj is None or obj.active_material != material or uv_name(texture) not in obj.data.uv_layers
-            or not can_paint_mesh(obj)):
+    if obj is None or obj.active_material != material or not can_paint_mesh(obj):
+        return False
+    uv = obj.data.uv_layers.get(uv_name(texture))
+    if uv is None or (texture.get(PAINT_CHANNEL) == "Normal" and not uv.active_render):
         return False
     index = next((i for i, image in enumerate(material.texture_paint_images)
                   if image == texture.image), None)

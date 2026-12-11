@@ -202,3 +202,14 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | 2D, alvos e persistência | Pintou no Editor de Imagens, comparou o alvo na viewport, no editor e nos painéis, alternou para Layout e reabriu o `.blend`. Conferiu cobertura, imagem empacotada, duplicação independente e alternância entre imagem de Base Color e máscara. [Pintura 2D](screenshots/07b_paint_masks/04-paint-mask-2d.png) |
 | Compatibilidade e combinação | O roteiro manteve Noise no slot B de uma máscara pintada no A e verificou a prévia e a reativação da pintura. Uma sonda separada reabriu uma Paint Layer gravada na 0.8.1, selecionou um alvo de grupo para pintura no slot B e confirmou que a fonte de imagem importada continuou recuperável. |
 | Fora da execução | Vulkan, Cycles GPU e mesa digitalizadora. O MCP confirmou a versão da sessão ativa e as capacidades de Python e captura. Pinceladas e capturas foram feitas em perfis descartáveis do Blender. |
+
+## 2026-12-10 · Etapa 07C · Pintura nos canais PBR
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | O Blender 5.3.0 validou fonte e ZIP 0.10.0. `scripts/test.py --gpu-backend opengl --screenshots dist/regression-07c` passou nos unitários, nas integrações Eevee e Cycles CPU e nos roteiros gráficos das camadas, máscaras e Workspace. |
+| Valores PBR | Amostras de render linear validaram os oito canais novos, a recuperação de valores sob alfa zero e a independência de Base Color. Também conferiram escala de Emission Strength, modos escalares em Roughness, normal tangente e Detail (RNM). A prova de Alpha em Eevee mediu opacidade média de 1,000 fora da pintura e 0,284 para alvo de 0,25. |
+| Pintura nativa | O roteiro pintou AO em 3D e o apagou, verificou RGB neutro de Normal, pintou a normal também em 2D e conferiu o alvo ao alternar entre inspetor, barra N e Layout. [Antes](screenshots/07c_paint_channels/01-before-channel.png) · [AO pintado](screenshots/07c_paint_channels/02-ao-painted.png) · [Borracha](screenshots/07c_paint_channels/03-ao-erased.png) · [Normal 2D](screenshots/07c_paint_channels/05-normal-2d.png) |
+| Persistência e compatibilidade | A reabertura preservou as imagens empacotadas e o canal. A duplicação produziu imagem independente. A sonda da 0.9.0 conservou Base Color e Paint Mask e confirmou a seleção das duas imagens. |
+| Geometria e UVs | A integração usou plano de medição e material em cubo. Criou alvos adicionais em esfera e cilindro e verificou UV ativo alternativo e UV de renderização para Normal. |
+| Fora da execução | Vulkan, Cycles GPU, mesa digitalizadora e pinceladas gráficas em todos os canais. O MCP confirmou Blender 5.3.0 e capacidades de Python e captura, e a validação gráfica usou uma instância descartável. |

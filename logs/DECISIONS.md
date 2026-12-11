@@ -49,3 +49,5 @@
 | 2026-12-10 | 07A · Confirmações | Usar mensagens nativas do Blender após ações concluídas | A barra de status confirma o alvo sem interromper a pintura | A confirmação de empacotamento lembra de salvar o arquivo |
 | 2026-12-10 | 07B | Reutilizar os slots A/B para máscaras pintadas | Preserva os controles de combinação, inversão e opacidade | Cada slot preserva separadamente a imagem importada e a pintura |
 | 2026-12-10 | 07B | Começar com máscara preta e usar luminância vezes alfa | Branco revela, preto oculta, e a borracha reduz a cobertura sem editar a cor da camada | A imagem Non-Color usa o UV selecionado durante a criação |
+| 2026-12-10 | 07C | Usar um canal por Paint Layer | Mantém um alvo nativo por camada e permite editar, apagar e copiar cada mapa de forma independente | Imagens legadas continuam com Base Color |
+| 2026-12-10 | 07C | Pintar dados escalares por luminância e Normal em RGB tangente | Conserva os espaços de cor dos mapas e o grafo PBR | Normal usa UV de renderização. Branco de Emission Strength tem escala própria |

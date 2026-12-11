@@ -299,8 +299,9 @@ def _add_node(tree, template, label):
 
 
 def _setting_names(node):
-    if painting.image_node(node):
-        return ("Visible", "Opacity", "Use Base Color")
+    if channel := painting.channel(node):
+        settings = ("Visible", "Opacity", f"Use {channel}")
+        return (*settings, channel) if channel == "Emission Strength" else settings
     flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
     if is_group(node):
         return ("Visible", "Opacity", *flags)
@@ -349,6 +350,9 @@ def set_blend(material, channel, selected):
         raise ValueError(conflict or "Select a Fill Layer.")
     if channel not in CHANNEL_NAMES or selected not in {mode[0] for mode in blends.choices(channel)}:
         raise ValueError("This blend mode is unavailable for the selected channel.")
+    painted = painting.channel(node)
+    if painted is not None and channel != painted:
+        raise ValueError(f"This Paint Layer only owns {painted}.")
     current = node.node_tree
     schema = current.get(TEMPLATE_KEY)
     if schema == FILL_SCHEMA and blends.mode(current, channel) == selected:
@@ -390,8 +394,9 @@ def set_channel_enabled(material, channel, enabled):
     node = active(material, stack.node_tree) if stack is not None else None
     if conflict or node is None or channel not in CHANNEL_NAMES:
         raise ValueError(conflict or "Select a layer and a valid channel.")
-    if painting.image_node(node) and channel != "Base Color":
-        raise ValueError("Paint Layers support Base Color.")
+    painted = painting.channel(node)
+    if painted is not None and channel != painted:
+        raise ValueError(f"This Paint Layer only owns {painted}.")
     socket = node.inputs[f"Use {channel}"]
     if socket.is_linked:
         raise ValueError("This channel switch has a link.")
@@ -517,15 +522,18 @@ def copy_to_material(source_material, target_material):
     return copy
 
 
-def edit(material, action, destination="", *, resolution=1024, uv_name=""):
+def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color"):
     if action not in {'ADD', 'ADD_PAINT', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
     adding = action in {'ADD', 'ADD_PAINT', 'ADD_GROUP'}
-    if action == 'ADD_PAINT' and (not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}):
-        raise ValueError("Choose a UV map and a supported image resolution.")
+    if action == 'ADD_PAINT':
+        if channel not in CHANNEL_NAMES:
+            raise ValueError("Choose a supported paint channel.")
+        if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
+            raise ValueError("Choose a UV map and a supported image resolution.")
     if stack is None:
         if not adding:
             raise ValueError("Create a layer first.")
@@ -549,12 +557,14 @@ def edit(material, action, destination="", *, resolution=1024, uv_name=""):
         index = entries.index(node) + 1 if node in entries else len(entries)
         label = "Layer Group" if group else "Fill Layer"
         if action == 'ADD_PAINT':
-            template = painting.make_template(template, resolution, uv_name)
+            maximum = next(maximum for name, _, maximum, _ in materials.CHANNELS if name == channel)
+            template = painting.make_template(template, resolution, uv_name, channel, maximum)
             labels = {entry.label for entry in ordered(tree)}
-            label = "Paint Layer"
+            title = "Paint Layer" if channel == "Base Color" else f"Paint · {channel}"
+            label = title
             number = 2
             while label in labels:
-                label = f"Paint Layer {number}"
+                label = f"{title} {number}"
                 number += 1
         node = _add_node(tree, template, label)
         if group:
@@ -563,6 +573,9 @@ def edit(material, action, destination="", *, resolution=1024, uv_name=""):
                 node.inputs[f"Use {name}"].default_value = True
         elif parent:
             node[LAYER_PARENT] = parent
+        if action == 'ADD_PAINT':
+            node.inputs["Use Base Color"].default_value = channel == "Base Color"
+            node.inputs[f"Use {channel}"].default_value = True
         entries.insert(index, node)
     elif node is None:
         raise ValueError("Select a layer or group first.")

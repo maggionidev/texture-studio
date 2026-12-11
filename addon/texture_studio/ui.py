@@ -178,7 +178,15 @@ def _draw_stack(layout, context, material, stack, compact):
             layout.prop(opacity, "default_value", text="Opacity", slider=True)
         _draw_masks(layout, context, material, node, mask, compact=compact)
         if texture := painting.image_node(node):
-            _draw_paint(layout, context, texture.image)
+            channel = painting.channel(node)
+            _draw_paint(layout, context, texture.image, channel=channel)
+            if channel == "Emission Strength":
+                scale = node.inputs[channel]
+                if not scale.is_linked:
+                    layout.prop(scale, "default_value", text="White Strength")
+            mode = blends.mode(node.node_tree, channel)
+            label = next(name for value, name, _ in blends.choices(channel) if value == mode)
+            layout.operator("texture_studio.set_layer_blend", text=f"Blend · {label}").channel = channel
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
@@ -190,8 +198,9 @@ def _draw_stack(layout, context, material, stack, compact):
     layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
 
 
-def _draw_paint(layout, context, image, *, target='COLOR'):
-    layout.label(text=f"{image.size[0]} × {image.size[1]} px", icon='IMAGE_DATA')
+def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
+    size = f"{image.size[0]} × {image.size[1]} px"
+    layout.label(text=f"{channel} · {size}" if channel else size, icon='IMAGE_DATA')
     row = layout.row(align=True)
     button = row.operator("texture_studio.paint_layer", text="Paint in 3D", icon='BRUSH_DATA')
     button.action, button.target = 'PAINT', target
@@ -199,14 +208,11 @@ def _draw_paint(layout, context, image, *, target='COLOR'):
     button.action, button.target = 'IMAGE', target
     button = layout.operator("texture_studio.paint_layer", text="Pack Image", icon='PACKAGE')
     button.action, button.target = 'PACK', target
-    if target == 'COLOR':
-        active = context.object.mode == 'TEXTURE_PAINT'
-    else:
-        material = context.object.active_material
-        native = material.texture_paint_images
-        index = material.paint_active_slot
-        active = ((context.object.mode == 'TEXTURE_PAINT' and index < len(native) and native[index] == image)
-                  or any(editor.image == image for editor in painting.paint_editors(context.screen)))
+    material = context.object.active_material
+    native = material.texture_paint_images
+    index = material.paint_active_slot
+    active = ((context.object.mode == 'TEXTURE_PAINT' and index < len(native) and native[index] == image)
+              or any(editor.image == image for editor in painting.paint_editors(context.screen)))
     if active:
         paint = context.tool_settings.image_paint
         brush = paint.brush
@@ -217,6 +223,8 @@ def _draw_paint(layout, context, image, *, target='COLOR'):
             for action, label in (('BLACK', "Black · Hide"), ('WHITE', "White · Reveal")):
                 button = colors.operator("texture_studio.paint_layer", text=label)
                 button.action, button.target = action, target
+        elif channel == "Normal":
+            layout.operator("texture_studio.paint_layer", text="Flat Normal").action = 'FLAT_NORMAL'
         row = layout.row(align=True)
         row.prop_enum(brush, "blend", 'MIX', text="Brush")
         row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")

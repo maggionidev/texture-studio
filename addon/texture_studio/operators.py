@@ -368,6 +368,10 @@ class TEXTURE_STUDIO_OT_add_paint_layer(bpy.types.Operator):
     bl_options = {'REGISTER', 'UNDO'}
 
     resolution: bpy.props.EnumProperty(name="Resolution", items=painting.RESOLUTIONS, default='1024')
+    channel: bpy.props.EnumProperty(
+        name="Channel", items=[(name, name, description) for name, _, _, description in materials.CHANNELS],
+        default="Base Color",
+    )
 
     @classmethod
     def poll(cls, context):
@@ -380,14 +384,18 @@ class TEXTURE_STUDIO_OT_add_paint_layer(bpy.types.Operator):
 
     def execute(self, context):
         obj = context.object
-        uv = obj.data.uv_layers.active
+        uv_maps = obj.data.uv_layers
+        uv = (next((item for item in uv_maps if item.active_render), None)
+              if self.channel == "Normal" else uv_maps.active)
         if uv is None:
-            self.report({'WARNING'}, "The mesh needs a UV map.")
+            self.report({'WARNING'}, "The mesh needs a render UV map." if self.channel == "Normal"
+                        else "The mesh needs a UV map.")
             return {'CANCELLED'}
         if obj.mode == 'TEXTURE_PAINT':
             bpy.ops.object.mode_set(mode='OBJECT')
         try:
-            layers.edit(obj.active_material, 'ADD_PAINT', resolution=int(self.resolution), uv_name=uv.name)
+            layers.edit(obj.active_material, 'ADD_PAINT', resolution=int(self.resolution),
+                        uv_name=uv.name, channel=self.channel)
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -455,6 +463,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
         ('EXIT', "Exit Texture Paint", ""),
         ('BLACK', "Paint Black", ""),
         ('WHITE', "Paint White", ""),
+        ('FLAT_NORMAL', "Flat Normal", "Use neutral tangent-space normal RGB"),
     ], options={'SKIP_SAVE'})
     target: bpy.props.EnumProperty(items=[
         ('COLOR', "Base Color", ""), *[(slot, f"Mask {slot}", "") for slot in masks.SLOTS],
@@ -482,15 +491,23 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
             self.report({'WARNING'}, conflict or "Select a Paint Layer or an active Paint Mask.")
             return {'CANCELLED'}
         try:
-            if self.action in {'BLACK', 'WHITE'}:
+            if self.action in {'BLACK', 'WHITE', 'FLAT_NORMAL'}:
                 paint = context.tool_settings.image_paint
                 brush = paint.brush
-                if brush is None or self.target == 'COLOR':
-                    raise ValueError("Open the mask for painting and select a brush.")
-                value = float(self.action == 'WHITE')
+                if brush is None:
+                    raise ValueError("Open the paint target and select a brush.")
+                if self.action == 'FLAT_NORMAL':
+                    if self.target != 'COLOR' or painting.channel(layer) != "Normal":
+                        raise ValueError("Select a Normal Paint Layer.")
+                    color = (0.5, 0.5, 1.0)
+                else:
+                    if self.target == 'COLOR':
+                        raise ValueError("Select a Paint Mask.")
+                    value = float(self.action == 'WHITE')
+                    color = (value, value, value)
                 brush.blend = 'MIX'
                 settings = paint.unified_paint_settings if brush.use_unified_color else brush
-                settings.color = (value, value, value)
+                settings.color = color
             elif self.action == 'PACK':
                 painting.pack(texture.image)
                 self.report({'INFO'}, f"Image packed for {label}. Save the .blend to keep it.")
@@ -510,8 +527,11 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
             else:
                 if not painting.can_paint_mesh(obj):
                     raise ValueError("For meshes with faces in multiple material slots, use Paint in 2D.")
-                if painting.uv_name(texture) not in obj.data.uv_layers:
-                    raise ValueError("The Paint Layer's UV map is missing from this mesh.")
+                uv = obj.data.uv_layers.get(painting.uv_name(texture))
+                if uv is None:
+                    raise ValueError("The paint target's UV map is missing from this mesh.")
+                if self.target == 'COLOR' and painting.channel(layer) == "Normal" and not uv.active_render:
+                    raise ValueError("Set the Normal Paint Layer's UV map as the render UV.")
                 entered = obj.mode == 'OBJECT'
                 if entered and bpy.ops.object.mode_set(mode='TEXTURE_PAINT') != {'FINISHED'}:
                     raise ValueError("Could not enter Texture Paint.")

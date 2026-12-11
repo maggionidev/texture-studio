@@ -4,6 +4,7 @@ CHANNEL = "texture_studio_blend_channel"
 MODE = "texture_studio_blend_mode"
 SCALAR = "texture_studio_scalar_blend"
 CLAMP = "texture_studio_scalar_clamp"
+PAINT_VALUE = "texture_studio_scalar_paint_value"
 DEFAULT_TEMPLATE = "texture_studio_default_fill"
 LAZY_NORMAL = "texture_studio_lazy_normal"
 DETAIL_VECTOR = "texture_studio_detail_vector"
@@ -216,7 +217,8 @@ def apply_mode(tree, channel, selected, maximum):
                             and node.outputs.get(channel)), None)
         if group_input is None or not inputs["A"].is_linked or not inputs["B"].is_linked:
             raise ValueError("The scalar blend inputs changed.")
-        upper = group_input.outputs[channel]
+        painted = next((node for node in tree.nodes if node.get(PAINT_VALUE) == channel), None)
+        upper = painted.outputs[0] if painted is not None else group_input.outputs[channel]
         calculation = next((node for node in tree.nodes if node.get(SCALAR) == channel), None)
         clamp = next((node for node in tree.nodes if node.get(CLAMP) == channel), None)
         previous = inputs["B"].links[0].from_socket

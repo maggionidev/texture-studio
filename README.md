@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.9.0 adiciona Paint Masks às camadas e aos grupos. Pinte na viewport ou no Editor de Imagens para revelar ou ocultar a contribuição da camada. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.10.0 oferece Paint Layers nos nove canais do material PBR e Paint Masks. Pinte na viewport ou no Editor de Imagens. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 
@@ -15,6 +15,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação da etapa 06B2](docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
 - [Roteiro de validação da etapa 07A](docs/TESTING.md#etapa-07a--pintura-e-borracha-de-base-color)
 - [Roteiro de validação da etapa 07B](docs/TESTING.md#etapa-07b--máscaras-pintáveis)
+- [Roteiro de validação da etapa 07C](docs/TESTING.md#etapa-07c--pintura-nos-canais-pbr)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)

@@ -7,6 +7,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.10.0 · Etapa 07C · 2026-12-10
+
+- Adiciona Paint Layers de Roughness, Metallic, Normal, Height, AO, Emission, Emission Strength e Alpha.
+- Permite escolher o canal e a resolução na criação. Cada camada guarda uma imagem própria e usa o alfa pintado para controlar sua contribuição.
+- Adiciona **Flat Normal**, controle **White Strength** e os modos de mesclagem do canal pintado.
+
 ## 0.9.0 · Etapa 07B · 2026-12-10
 
 - Adiciona máscaras pintáveis de 256 a 2048 px às camadas e aos grupos, com pintura 3D e 2D.

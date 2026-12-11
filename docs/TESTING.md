@@ -140,3 +140,10 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 3. Abra **Paint in 2D** pela barra N e pinte no Editor de Imagens. O alvo deve ser a imagem da máscara nas duas interfaces. Alterne entre **Layout** e o Workspace, salve e reabra. Confira a pintura, a seleção da camada e a imagem empacotada.
 4. Volte a **Object Mode**, ative **Noise** no slot B e confirme a combinação A/B. Duplique a camada e altere a máscara da cópia. A máscara original deve ficar intacta.
 5. Numa Paint Layer com Paint Mask, teste **Paint in 3D** no bloco da camada e **Paint in 2D** no bloco da máscara. O alvo deve mudar de Base Color para a máscara, sem editar a imagem de cor.
+
+## Etapa 07C · Pintura nos canais PBR
+
+1. Instale `dist/texture_studio-0.10.0.zip`. Em um cubo com UV e material Texture Studio, use **Add Paint Layer** e escolha **AO**. Pinte de preto. A região deve escurecer, e a borracha deve recuperar a aparência anterior.
+2. Adicione outra Paint Layer, agora em **Roughness**. Sob uma prévia com reflexos, pinte com preto e branco. A superfície deve ficar mais polida ou mais fosca conforme o valor pintado, preservando os traços da camada AO.
+3. Crie uma Paint Layer de **Normal**. Teste **Flat Normal**, depois pinte outro valor RGB e observe a iluminação. O mapa associado deve continuar como UV de renderização.
+4. Alterne o alvo entre o inspetor e a barra N e use **Paint in 2D**. Alterne para **Layout** e volte ao Workspace. Salve e reabra o `.blend` e confirme que cada imagem conserva seu canal e seus traços.

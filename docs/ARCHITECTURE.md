@@ -109,3 +109,7 @@ A seleção compartilhada aponta o Texture Paint nativo para a imagem da camada.
 ## Máscaras pintáveis
 
 `masks.py` mantém uma imagem de pintura independente das fontes de ruído e de imagem importada em cada slot. A luminância da imagem **Non-Color** vezes seu alfa passa pela inversão, combinação A/B e opacidade existentes. `painting.py` usa os mesmos alvos nativos e o mesmo empacotamento das Paint Layers. O caminho de nós ativos aponta para a imagem do slot selecionado.
+
+## Paint Layers por canal
+
+A imagem da camada registra seu canal. Arquivos com Paint Layers de Base Color de versões anteriores usam Base Color como padrão. A composição reaproveita os misturadores de Fill Layer e multiplica o peso do canal pelo alfa da imagem. Cor e emissão usam sRGB. Canais escalares e Normal usam Non-Color. Os escalares usam luminância e a intensidade de emissão multiplica a luminância pelo valor de branco informado. As normais entram no decodificador tangente antes da mesclagem.

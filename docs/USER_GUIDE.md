@@ -111,3 +111,14 @@ Use **Brush** ou **Eraser** e ajuste cor, tamanho, força e falloff. A borracha 
 4. Salve o `.blend` para empacotar a imagem pintada. Para preservar uma pintura ao experimentar Noise ou Image no mesmo slot, volte à opção **Paint** quando quiser restaurá-la.
 
 O inspetor do Workspace e a barra N oferecem os mesmos controles. Em uma malha com faces distribuídas em vários slots de material, use **Paint in 2D**.
+
+## Pintura nos canais PBR
+
+Ao criar uma **Paint Layer**, escolha **Channel** e **Resolution**. A camada afeta somente o canal escolhido. Use **Brush** para pintar e **Eraser** para recuperar o valor das camadas de baixo. **Paint in 3D**, **Paint in 2D** e **Pack Image** funcionam com a imagem do canal selecionado.
+
+- **Base Color** e **Emission** usam cor. Para enxergar Emission, deixe a intensidade de emissão acima de zero.
+- **Roughness**, **Metallic**, **Height**, **AO** e **Alpha** usam a luminosidade da pincelada como valor. Preto vale 0 e branco vale 1. **Height** altera o relevo aparente via Bump, e **Alpha** controla a opacidade do material.
+- **Emission Strength** usa o mesmo princípio. **White Strength** define a intensidade representada por branco, de 0 a 100.
+- **Normal** usa vetores tangentes codificados em RGB no padrão OpenGL. **Flat Normal** seleciona o azul neutro (0,5, 0,5, 1). A camada usa o UV de renderização. Preserve esse UV como ativo para render ao editar ou reutilizar o material.
+
+Use **Exit Texture Paint** para alterar o modo de mesclagem da camada. O Workspace e a barra N mostram o canal da imagem e oferecem os mesmos controles.

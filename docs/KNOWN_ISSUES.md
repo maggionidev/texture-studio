@@ -1,10 +1,10 @@
 # Limitações conhecidas
 
-## Versão 0.9.0
+## Versão 0.10.0
 
-- A Paint Layer edita Base Color e usa o mapa UV ativo na criação. Se esse mapa for removido ou renomeado, restaure o UV original para voltar a pintar em 3D.
+- Cada Paint Layer edita um canal e usa o mapa UV associado na criação. Em **Normal**, preserve esse mapa como UV de renderização em todas as malhas que usam o material, pois ele define a base tangente.
 - Use **Paint in 2D** em malhas com faces atribuídas a vários slots de material. O Texture Paint 3D nativo pode atingir vários slots com uma só pincelada.
-- As máscaras pintáveis usam o UV ativo na criação. Use **Exit Texture Paint** para trocar as fontes A/B ou a operação de combinação. A pintura direta permanece em Base Color.
+- As máscaras pintáveis usam o UV ativo na criação. Use **Exit Texture Paint** para trocar as fontes A/B ou a operação de combinação.
 
 ### Limitações das entregas anteriores
 
