@@ -9,6 +9,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.13.1 · Revisão da etapa 09A · 2026-12-11
+
+- Adiciona **Place on Surface** para alinhar a projeção à superfície clicada durante o reposicionamento.
+- Adiciona **Spin Decal** para girar a imagem no plano da projeção e identifica a rotação por eixo como **Projection Tilt**.
+- Os dois comandos operam também nas camadas de decalque criadas na 0.13.0.
+
 ## 0.13.0 · Etapa 09A · 2026-12-11
 
 - Adiciona Decal Layers de Base Color com imagem empacotada e proporção preservada.

@@ -8,7 +8,7 @@ import sys
 import traceback
 
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_blends import diagnostic, near
@@ -73,6 +73,10 @@ def background(package):
         stack, layer = apply(addon, path)
         measure(obj, stack, front, base, red)
         measure(obj, stack, back, base, base)
+        assert bpy.ops.texture_studio.spin_decal(angle=math.pi) == {'FINISHED'}
+        measure(obj, stack, front, red, base)
+        assert bpy.ops.texture_studio.spin_decal(angle=-math.pi) == {'FINISHED'}
+        measure(obj, stack, front, base, red)
         objects = tuple(bpy.data.objects.keys())
         assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
         assert tuple(bpy.data.objects.keys()) == objects
@@ -202,6 +206,40 @@ def gui(package, screenshots):
     assert layer.inputs["Decal Size"].default_value == 1.75
     assert layer.node_tree.nodes["Decal Image"].image.packed_file
     print("DECAL_WORKSPACE_AND_LAYOUT_CAPTURED_AND_REOPENED", flush=True)
+
+    window = bpy.context.window
+    view = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+    sidebar = next(region for region in view.regions if region.type == 'UI')
+    region = next(region for region in view.regions if region.type == 'WINDOW')
+    bpy.ops.mesh.primitive_cylinder_add(location=(4, 0, 0))
+    cylinder = bpy.context.object
+    _, layer = apply(addon, path)
+    rv3d = view.spaces.active.region_3d
+    rv3d.view_location = cylinder.location
+    rv3d.view_rotation = Vector((-1, 1, 0)).to_track_quat('-Z', 'Y')
+    rv3d.view_distance = 5
+    for _ in range(12):
+        yield
+    capture(window, screenshots / "05-cylinder-before.png")
+    with bpy.context.temp_override(area=view, region=sidebar):
+        assert bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+    x, y = region.x + region.width // 2, region.y + region.height // 2
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
+    for _ in range(12):
+        yield
+    position = Vector(layer.inputs["Decal Position"].default_value)
+    assert position.x > .6 and position.y < -.6, position
+    forward = Euler(layer.inputs["Decal Rotation"].default_value, 'XYZ').to_quaternion() @ Vector((0, 0, 1))
+    assert forward.dot(position.normalized()) > .98, forward
+    capture(window, screenshots / "06-cylinder-placed.png")
+    assert bpy.ops.texture_studio.spin_decal(angle=math.pi / 2) == {'FINISHED'}
+    for _ in range(8):
+        yield
+    capture(window, screenshots / "07-cylinder-spun.png")
+    print("DECAL_SURFACE_CLICK_AND_SPIN_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import bpy
+from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
+from mathutils import Euler, Quaternion, Vector
 
 from . import bake_proof, blends, bucket_tool, decals, layers, masks, materials, painting, procedural, workspace
 
@@ -575,7 +577,118 @@ class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
         return {'FINISHED'}
 
 
+def _active_decal(context):
+    obj = context.object
+    if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
+        return None
+    _, stack, conflict = layers.inspect(obj.active_material)
+    if stack is not None and not conflict:
+        layer = layers.active(obj.active_material, stack.node_tree)
+        if decals.is_decal(layer):
+            return layer
+    return None
+
+
+class TEXTURE_STUDIO_OT_spin_decal(bpy.types.Operator):
+    bl_idname = "texture_studio.spin_decal"
+    bl_label = "Spin Decal"
+    bl_description = "Rotate the image in its projection plane"
+    bl_options = {'UNDO'}
+
+    angle: bpy.props.FloatProperty(name="Angle", subtype='ANGLE')
+
+    @classmethod
+    def poll(cls, context):
+        return _active_decal(context) is not None
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        layer = _active_decal(context)
+        rotation = layer.inputs["Decal Rotation"]
+        current = Euler(rotation.default_value, 'XYZ')
+        spun = current.to_quaternion() @ Quaternion((0, 0, 1), self.angle)
+        rotation.default_value = spun.to_euler('XYZ', current)
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
+    bl_idname = "texture_studio.place_decal"
+    bl_label = "Place on Surface"
+    bl_description = "Click the mesh to position the decal and align its projection to the surface"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return _active_decal(context) is not None and context.screen is not None and any(
+            area.type == 'VIEW_3D' for area in context.screen.areas
+        )
+
+    def invoke(self, context, event):
+        self._view = (context.area if context.area and context.area.type == 'VIEW_3D' else
+                      max((area for area in context.screen.areas if area.type == 'VIEW_3D'),
+                          key=lambda area: area.width * area.height))
+        self._workspace = context.workspace
+        self._object = context.object
+        self._layer = _active_decal(context)
+        self._workspace.status_text_set("Place Decal · Click the mesh · Esc to cancel")
+        context.window.cursor_modal_set('CROSSHAIR')
+        context.window_manager.modal_handler_add(self)
+        return {'RUNNING_MODAL'}
+
+    def cancel(self, context):
+        context.window.cursor_modal_restore()
+        self._workspace.status_text_set(None)
+
+    def modal(self, context, event):
+        if (context.workspace != self._workspace or context.object != self._object
+                or _active_decal(context) != self._layer or self._view not in context.screen.areas[:]
+                or self._view.type != 'VIEW_3D'
+                or (event.type in {'ESC', 'RIGHTMOUSE'} and event.value == 'PRESS')):
+            self.cancel(context)
+            return {'CANCELLED'}
+        if event.type != 'LEFTMOUSE' or event.value != 'PRESS':
+            return {'PASS_THROUGH'}
+        region = next(item for item in self._view.regions if item.type == 'WINDOW')
+        x, y = event.mouse_x - region.x, event.mouse_y - region.y
+        if not (0 <= x < region.width and 0 <= y < region.height):
+            return {'PASS_THROUGH'}
+        if any(item.type in {'UI', 'TOOLS'} and item.width > 1 and item.height > 1
+               and item.x <= event.mouse_x < item.x + item.width
+               and item.y <= event.mouse_y < item.y + item.height
+               for item in self._view.regions):
+            return {'PASS_THROUGH'}
+
+        view = self._view.spaces.active.region_3d
+        origin = view3d_utils.region_2d_to_origin_3d(region, view, (x, y))
+        direction = view3d_utils.region_2d_to_vector_3d(region, view, (x, y))
+        hit, point, normal, _, obj, matrix = context.scene.ray_cast(
+            context.evaluated_depsgraph_get(), origin, direction,
+        )
+        if not hit or obj != self._object:
+            self.report({'WARNING'}, "Click a visible face of the active mesh.")
+            return {'RUNNING_MODAL'}
+
+        local_point = matrix.inverted_safe() @ point
+        local_normal = (matrix.to_3x3().transposed() @ normal).normalized()
+        if not local_normal.length_squared:
+            self.report({'WARNING'}, "The projection direction is undefined on this face.")
+            return {'RUNNING_MODAL'}
+        rotation = self._layer.inputs["Decal Rotation"]
+        angles = Euler(rotation.default_value, 'XYZ')
+        current = angles.to_quaternion()
+        forward = current @ Vector((0, 0, 1))
+        aligned = forward.rotation_difference(local_normal) @ current
+        rotation.default_value = aligned.to_euler('XYZ', angles)
+        self._layer.inputs["Decal Position"].default_value = local_point
+        self.cancel(context)
+        return {'FINISHED'}
+
+
 OPERATORS = (
+    TEXTURE_STUDIO_OT_place_decal,
+    TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,

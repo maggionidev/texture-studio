@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.13.0 adiciona decalques de Base Color com imagens transparentes e projeção localizada. Ajuste posição, rotação, tamanho, profundidade e opacidade em Layers. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.13.1 permite reposicionar decalques de Base Color com um clique na superfície e girar a imagem no plano da projeção. Ajuste posição, inclinação, tamanho, profundidade e opacidade em Layers. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 

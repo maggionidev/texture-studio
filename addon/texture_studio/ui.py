@@ -188,6 +188,10 @@ def _draw_stack(layout, context, material, stack, compact):
             label = next(name for value, name, _ in blends.choices(channel) if value == mode)
             layout.operator("texture_studio.set_layer_blend", text=f"Blend · {label}").channel = channel
         elif decals.is_decal(node):
+            actions = layout.row(align=True)
+            actions.operator_context = 'INVOKE_DEFAULT'
+            actions.operator("texture_studio.place_decal")
+            actions.operator("texture_studio.spin_decal")
             controls = layout.column(align=True)
             controls.use_property_split = True
             controls.use_property_decorate = False
@@ -195,7 +199,7 @@ def _draw_stack(layout, context, material, stack, compact):
             for index, axis in enumerate("XYZ"):
                 controls.prop(position, "default_value", index=index, text=f"Position {axis}")
             for name in decals.SETTINGS[1:]:
-                controls.prop(node.inputs[name], "default_value", text=name.removeprefix("Decal "))
+                controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
