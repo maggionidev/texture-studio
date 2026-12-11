@@ -73,6 +73,13 @@ def background(package):
         stack, layer = apply(addon, path)
         measure(obj, stack, front, base, red)
         measure(obj, stack, back, base, base)
+        objects = tuple(bpy.data.objects.keys())
+        assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
+        assert tuple(bpy.data.objects.keys()) == objects
+        proof = obj.active_material[addon.bake_proof.LAST_PROOF]
+        pixels = proof.pixels[:]
+        assert proof.packed_file
+        assert sum(r > .9 and g < .2 for r, g in zip(pixels[::4], pixels[1::4], strict=True)) > 20
         layer.inputs["Opacity"].default_value = .5
         measure(obj, stack, front, base, (.9, .4, .4))
         layer.inputs["Opacity"].default_value = 1
