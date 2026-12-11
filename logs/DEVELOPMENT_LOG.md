@@ -228,3 +228,10 @@
 
 - O usuário aprovou a 11A na versão 0.16.0.
 - O roadmap e o log de aprovações registram a entrega aprovada. A 11B aguarda nova instrução.
+
+## 2026-12-11 · 11B · Máscaras de efeitos
+
+- A instrução do usuário autorizou executar prompts/11_filtros.txt para a 11B, após a aprovação registrada da 11A.
+- Integrados Edge Wear, Cavities, Height, Dust, Dirt, Rust e Scratches aos slots A e B. Os mesmos operadores e controles atendem o Workspace e a barra N. O roteiro manual e as limitações dos motores constam em docs/EFFECT_MASKS.md.
+- Implementação e capturas em 1e18a7faa795668218604a873f589deeb539382d. ZIP dist/texture_studio-0.17.0.zip. SHA-256 7826cf750ccd196ffaeb197c50e02e55d858562eb1d3688bca00edb5c8b34da1.
+- Build validado, regressão completa concluída e evidências inspecionadas. Estado **AGUARDANDO APROVAÇÃO** da 11B.

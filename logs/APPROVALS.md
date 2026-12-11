@@ -58,3 +58,5 @@
 | 2026-12-11 | 10 · Textos personalizados | 0.15.0 · 8b57610a3ff39fd8a60845a9e2638c29f34c31b1 | “Aprovo a etapa 10 (v0.15.0). Pode registrar a aprovação e seguir” | **APROVADA** | Aprovação da entrega registrada. A etapa 11 aguarda solicitação do prompt correspondente. |
 | 2026-12-11 | 11A · Filtros por camada e canal | 0.16.0 · 31c3d15d41824ad9bd78ad3522de1c395b3db61d | “Pode executar prompts/11_filtros.txt e implementar a etapa 11 — Filtros e efeitos. RESUMA OQUE SERA FEITO” | **AGUARDANDO APROVAÇÃO** | A manifestação autorizou a implementação. A 11B aguarda aprovação da primeira entrega e nova instrução. |
 | 2026-12-11 | 11A · Filtros por camada e canal | 0.16.0 · 31c3d15d41824ad9bd78ad3522de1c395b3db61d | “Aprovo a 11A (v0.16.0). Pode registrar a aprovação” | **APROVADA** | A 11B aguarda nova instrução. |
+
+| 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | A instrução “seguir com prompts/11_filtros.txt para implementar a 11B — máscaras de efeitos.” autorizou o início | **AGUARDANDO APROVAÇÃO** | Aprovação da entrega pendente. |

@@ -308,3 +308,15 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Clique simulado abriu Add Filter. Com os dois painéis abertos, o valor de Saturation acompanhou edições nos dois sentidos. Troca para Layout e reabertura preservaram o valor e o material. A rampa foi inspecionada na barra N. Capturas em screenshots/11a_filters. |
 | Fora da execução | MCP confirmou Blender 5.3.0 e sessão ativa não salva. As alterações e capturas foram feitas em instâncias isoladas do Blender. Vulkan ficou fora do ensaio. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-11a terminou com código 0. Inclui unidade, integração, interface, reabertura, Workspace e ferramentas de pintura. |
+
+## 2026-12-11 · 11B · Máscaras de efeitos
+
+| Verificação | Resultado |
+| --- | --- |
+| Build | scripts/build.py validou o manifesto e o ZIP 0.17.0 no Blender 5.3.0. O ensaio de integração foi repetido com o ZIP final. |
+| Render | As sete fontes foram renderizadas em Cycles e Eevee. A prova de altura selecionou a região superior nos dois motores. Poeira, sujeira, ferrugem e arranhões produziram variação mensurável em ambos. Em Cycles, o desgaste diferenciou a aresta da face e cavidades responderam ao contato. Os efeitos de oclusão foram mais discretos no Eevee da cena de referência. |
+| Integração | Mediu a inversão de uma máscara, diferenças entre Multiply e Maximum, um filtro Invert limitado por Height, e verificou independência da duplicata e persistência das fontes e controles após reabertura. |
+| Bake | Bake Proof em Cycles produziu uma imagem empacotada com amostras da tinta azul e do metal exposto no cubo com UV. |
+| Interface | Clique simulado abriu o menu do slot A e escolheu Edge Wear na barra N. O inspetor acompanhou a seleção. Dirt aplicado pelo inspetor apareceu também na barra N. A troca para Layout e a reabertura preservaram material e fonte ativa. Capturas em screenshots/11b_effect_masks. |
+| Fora da execução | O MCP não se conectou a localhost:9876 e reportou versão de protocolo incompatível. Os ensaios e as capturas usaram instalações de teste isoladas do Blender. Vulkan e a sessão ativa do usuário ficaram fora da validação. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-11b-final terminou com código 0. Incluiu unidade, integração, reabertura, Workspace, máscaras de pintura e demais ferramentas de pintura. |
