@@ -41,8 +41,8 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [x] 10 — Textos personalizados — aprovada em 2026-12-11 (0.15.0)
 
-- [ ] 11 — Filtros e efeitos — aguardando aprovação da primeira entrega
-  - [ ] 11A — Filtros por camada e canal — aguardando aprovação (0.16.0)
+- [ ] 11 — Filtros e efeitos — primeira entrega aprovada
+  - [x] 11A — Filtros por camada e canal — aprovada em 2026-12-11 (0.16.0)
   - [ ] 11B — Máscaras de desgaste, cavidades, altura, poeira, sujeira, ferrugem e arranhões — planejada
 
 - [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — planejada
