@@ -9,6 +9,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.16.0 · Etapa 11A · 2026-12-11
+
+- Adiciona camadas de filtro por canal, com brilho e contraste, saturação, inversão, rampa de cor, remapeamento e limiar com transição suave.
+- Reutiliza a ordem, a visibilidade, as máscaras e a opacidade da pilha de camadas no Workspace e na barra N.
+
 ## 0.15.0 · Etapa 10 · 2026-12-11
 
 - Adiciona **Add Text**, **Edit Text** e **Load Font** em Layers, no Workspace e na barra N.

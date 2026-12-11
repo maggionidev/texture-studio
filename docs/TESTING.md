@@ -171,3 +171,7 @@ A suíte inclui verify_decals.py. A prova em Cycles mede a frente, o lado oposto
 ## Etapa 10 · Textos personalizados
 
 `verify_text.py` verifica a cobertura antialias, o alinhamento em duas linhas, a edição de uma duplicata, os canais PBR em render, a imagem do bake e a reabertura. Nas máquinas com uma fonte TTF de referência instalada, também verifica a edição depois de excluir a cópia temporária do arquivo da fonte. Com `--screenshots`, confirma o diálogo, as alterações a partir dos dois painéis, a troca para Layout e a reabertura.
+
+## Etapa 11A · Filtros por camada
+
+`verify_filters.py` mede brilho, contraste, ordem, opacidade, saturação, inversão, rampa, remapeamento e os limiares rígido e suave. Compara amostras de Eevee e Cycles para a rampa e o limiar; também verifica a cor do bake de prova. A parte gráfica compara um metal pintado com máscara Noise existente antes e depois do filtro, valida os dois painéis abertos e reabre o .blend em Layout.

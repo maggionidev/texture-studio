@@ -67,3 +67,7 @@
 
 | 2026-12-11 | 10 | Rasterizar os contornos do Text nativo e reaproveitar o grupo de decalque | Mantém projeção, opacidade, canais e bake no mesmo material, com edição do texto local e sem objetos auxiliares na cena. | Até 256 caracteres. O lado maior da imagem tem até 1024 px, com cobertura calculada em resolução dupla. [API Blender 5.3](https://docs.blender.org/api/5.3/bpy.types.Depsgraph.html#dependency-graph-object-to-mesh) |
 | 2026-12-11 | 10 | Incorporar a fonte em um datablock Text interno referenciado pela imagem | A versão 5.3 instalada não oferece VectorFont.pack via Python. A fonte continua editável sem o arquivo original. A leitura em um temporário evita empacotar outros dados do arquivo. | Fontes TTF e OTF de até 16 MiB. O render usa a imagem RGBA empacotada. |
+
+| 2026-12-11 | 11 | Entregar 11A para filtros e 11B para máscaras de desgaste e efeitos | Cada entrega tem critérios e aprovação próprios. | A 11B aguarda aprovação da 11A e nova instrução. |
+| 2026-12-11 | 11A | Aplicar cada filtro ao canal composto abaixo da camada | Ordem, opacidade, visibilidade e máscaras reaproveitam o misturador da pilha. | Saturação e Color Ramp trabalham com cor. Remap aceita RGB e escalares. [Map Range no Blender 5.3](https://docs.blender.org/manual/nb/5.3/render/shader_nodes/utilities/math/map_range.html) |
+| 2026-12-11 | 11A | Aplicar suavização ao intervalo do limiar | Smooth Step suaviza transições sem depender de pixels vizinhos. | A entrega cobre suavização de valores. |

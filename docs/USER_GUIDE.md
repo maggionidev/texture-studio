@@ -169,3 +169,12 @@ Em um decalque novo, ative **Height** e ajuste **Amount**. A luminância da imag
 5. Salve e reabra o .blend para conferir a aparência e a edição do texto e da fonte. Em uma malha com UV de renderização, execute **Bake → Bake Base Color Proof** e confira o número de série na imagem de prova.
 
 Cada camada aceita até 256 caracteres. A imagem tem até 1024 pixels no lado maior. Textos extensos ou projetados sobre curvas acentuadas podem perder nitidez. Para peças curvas, use **Place on Surface** e ajuste **Size**.
+
+## Filtros por camada
+
+1. No Workspace Texture Studio ou na barra N, selecione a camada acima da qual deseja inserir o filtro. Clique em **Layers → Add Filter** e escolha o tipo e o canal. A camada processa o valor composto imediatamente abaixo dela.
+2. Use **Brightness / Contrast** para clarear ou alterar o contraste, **Saturation** para ajustar a saturação HSV e **Invert** para inverter o canal. **Color Ramp** usa a luminância como posição da rampa; ajuste as cores e os pontos diretamente em Layers.
+3. **Remap** converte o intervalo **From Min/Max** no intervalo **To Min/Max** e limita o resultado aos extremos de saída. Em canais de cor, faz o cálculo em cada componente RGB. **Threshold** compara o valor escalar ou a luminância com o limiar. Aumente **Softness** para obter uma transição suave.
+4. Combine os filtros em camadas separadas. Use a ordem, o olho, **Opacity** e as máscaras de Layers para controlar a contribuição de cada filtro. Saturação e rampa estão disponíveis em **Base Color** e **Emission**. Os demais filtros também aceitam **Roughness**, **Metallic**, **Height**, **AO** e **Alpha**.
+
+Eevee e Cycles usam os mesmos nós de filtro. A aparência final também depende da iluminação e da renderização do material. **Bake → Bake Base Color Proof** usa Cycles para verificar a cor composta em UV. A suavização desta entrega atua no intervalo de valores do limiar. O filtro não desfoca a textura.

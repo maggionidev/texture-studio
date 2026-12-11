@@ -5,7 +5,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, layers, masks, materials, painting, procedural, text, workspace
+from . import bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, painting, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -78,6 +78,39 @@ class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
     def execute(self, context):
         try:
             layers.edit(context.object.active_material, self.action, self.destination)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_add_filter(bpy.types.Operator):
+    bl_idname = "texture_studio.add_filter"
+    bl_label = "Add Filter"
+    bl_description = "Adjust a channel of the material below this layer"
+    bl_options = {'UNDO'}
+
+    kind: bpy.props.EnumProperty(name="Filter", items=filters.ITEMS)
+    channel: bpy.props.EnumProperty(name="Channel", items=[(name, name, "") for name in filters.CHANNELS])
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=340)
+
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        layout.prop(self, "kind")
+        layout.prop(self, "channel")
+        if not filters.supports(self.kind, self.channel):
+            layout.label(text="Choose a color channel for this filter.", icon='INFO')
+
+    def execute(self, context):
+        try:
+            layers.edit(context.object.active_material, 'ADD_FILTER', channel=self.channel, filter_kind=self.kind)
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -317,7 +350,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -841,6 +874,7 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
     TEXTURE_STUDIO_OT_edit_layers,
+    TEXTURE_STUDIO_OT_add_filter,
     TEXTURE_STUDIO_OT_copy_layer_to_material,
     TEXTURE_STUDIO_OT_edit_mask,
     TEXTURE_STUDIO_OT_load_mask_image,

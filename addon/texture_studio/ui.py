@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, layers, masks, materials, painting, procedural, text, workspace
+from . import bake_proof, blends, decals, filters, layers, masks, materials, painting, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -39,6 +39,8 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
             icon = 'FILE_FOLDER'
         elif texture and text.settings(texture.image):
             icon = 'FONT_DATA'
+        elif filters.kind(item):
+            icon = 'FILTER'
         elif texture or painting.image_node(item):
             icon = 'IMAGE_DATA'
         row.prop(item, "label", text="", emboss=False, icon=icon)
@@ -222,6 +224,8 @@ def _draw_stack(layout, context, material, stack, compact):
             header.label(text="Channels")
             if content is not None:
                 _draw_channels(content, node, decal=True, text_layer=text_data is not None)
+        elif selected_filter := filters.kind(node):
+            _draw_filter(layout, node, selected_filter)
         elif not layers.is_group(node):
             if compact:
                 header, content = layout.panel("texture_studio_channels", default_closed=True)
@@ -234,11 +238,31 @@ def _draw_stack(layout, context, material, stack, compact):
     _draw_projected_layer_actions(layout)
 
 
+def _draw_filter(layout, node, selected):
+    layout.label(text=f"{filters.label(selected)} · {node.node_tree[filters.TARGET]}", icon='FILTER')
+    controls = layout.column()
+    controls.use_property_split = True
+    controls.use_property_decorate = False
+    for name, *_ in filters.CONTROLS.get(selected, ()):
+        socket = node.inputs[name]
+        if socket.is_linked:
+            controls.label(text=f"{name} is linked.", icon='LINKED')
+        else:
+            controls.prop(socket, "default_value", text=name)
+    if selected == 'RAMP':
+        ramp = node.node_tree.nodes.get(filters.RAMP)
+        if ramp and ramp.type == 'VALTORGB':
+            layout.template_color_ramp(ramp, "color_ramp", expand=True)
+        else:
+            layout.label(text="Color Ramp wiring changed.", icon='ERROR')
+
+
 def _draw_projected_layer_actions(layout):
     row = layout.row(align=True)
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.add_decal", icon='IMAGE_DATA')
     row.operator("texture_studio.edit_text", text="Add Text", icon='FONT_DATA').create = True
+    layout.operator("texture_studio.add_filter", icon='FILTER')
 
 
 def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
@@ -396,7 +420,7 @@ class ProceduralPanel:
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])

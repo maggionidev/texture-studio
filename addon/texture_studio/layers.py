@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, decals, masks, materials, painting, procedural, text
+from . import blends, decals, filters, masks, materials, painting, procedural, text
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -309,6 +309,8 @@ def _setting_names(node):
     if channel := painting.channel(node):
         settings = ("Visible", "Opacity", f"Use {channel}")
         return (*settings, channel) if channel == "Emission Strength" else settings
+    if selected := filters.kind(node):
+        return ("Visible", "Opacity", *(name for name, *_ in filters.CONTROLS.get(selected, ())))
     flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
     if is_group(node):
         return ("Visible", "Opacity", *flags)
@@ -385,8 +387,8 @@ def replace_text_image(layer, image):
 def set_blend(material, channel, selected):
     _, stack, conflict = inspect(material)
     node = active(material, stack.node_tree) if stack is not None else None
-    if conflict or node is None or is_group(node):
-        raise ValueError(conflict or "Select a Fill Layer.")
+    if conflict or node is None or is_group(node) or filters.kind(node):
+        raise ValueError(conflict or "Select a layer with editable blend modes.")
     if channel not in CHANNEL_NAMES or selected not in {mode[0] for mode in blends.choices(channel)}:
         raise ValueError("This blend mode is unavailable for the selected channel.")
     painted = painting.channel(node)
@@ -433,6 +435,8 @@ def set_channel_enabled(material, channel, enabled):
     node = active(material, stack.node_tree) if stack is not None else None
     if conflict or node is None or channel not in CHANNEL_NAMES:
         raise ValueError(conflict or "Select a layer and a valid channel.")
+    if filters.kind(node):
+        raise ValueError("Choose the filter channel when creating the layer.")
     painted = painting.channel(node)
     if painted is not None and channel != painted:
         raise ValueError(f"This Paint Layer only owns {painted}.")
@@ -492,7 +496,11 @@ def optimize_preview(material):
 
 
 def _clone_node(tree, original, label, parent=""):
-    template = painting.duplicate(original.node_tree) if painting.image_node(original) else original.node_tree
+    template = original.node_tree
+    if painting.image_node(original):
+        template = painting.duplicate(template)
+    elif filters.kind(original) == 'RAMP':
+        template = template.copy()
     node = _add_node(tree, template, label)
     mask = masks.attached(original, original[LAYER_ID])
     source = procedural.attached(original, original[LAYER_ID])
@@ -561,13 +569,13 @@ def copy_to_material(source_material, target_material):
     return copy
 
 
-def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None):
-    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None, filter_kind=""):
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP'}
     if action == 'ADD_PAINT':
         if channel not in CHANNEL_NAMES:
             raise ValueError("Choose a supported paint channel.")
@@ -577,6 +585,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
         if image is None or not all(image.size):
             raise ValueError("Choose a readable decal image.")
         template = decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT')
+    elif action == 'ADD_FILTER':
+        template = filters.make_template(_fill_template(), filter_kind, channel)
     elif adding:
         template = _fill_template()
     if stack is None:
@@ -612,6 +622,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             label = f"Decal · {image.name}"
         elif action == 'ADD_TEXT':
             label = text.label(image)
+        elif action == 'ADD_FILTER':
+            label = f"{filters.label(filter_kind)} · {channel}"
         node = _add_node(tree, template, label)
         if action == 'ADD_TEXT':
             node.inputs["Base Color"].default_value = (.025, .025, .025, 1)
