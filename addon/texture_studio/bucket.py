@@ -12,6 +12,7 @@ MODES = (
     ('ISLAND', "UV Island", "Click a face belonging to a UV island"),
     ('SELECTION', "Selected Faces", "Fill faces selected in Edit Mode"),
     ('FULL', "Full Image", "Fill the entire target image"),
+    ('FLOOD', "Flood Fill 2D", "Fill connected pixels within the selected tolerance"),
 )
 CLICK_MODES = {'POLYGON', 'MESH', 'ISLAND'}
 
@@ -118,16 +119,59 @@ def coverage(mesh, uv, eligible, selected, size, margin):
     return _expand(covered, protected, margin), int((overlap | shared).sum()), int(shared.sum())
 
 
-def color_pixels(image, covered, color, erase):
+def image_pixels(image):
     width, height = image.size
     pixels = np.empty(width * height * 4, dtype=np.float32)
     image.pixels.foreach_get(pixels)
+    return pixels.reshape(height, width, 4)
+
+
+def flood_region(pixels, seed, tolerance):
+    height, width, _ = pixels.shape
+    x, y = seed
+    if not (0 <= x < width and 0 <= y < height):
+        raise ValueError("Click inside the target image.")
+
+    reference = pixels[y, x]
+    alpha = pixels[:, :, 3]
+    limit = tolerance / 100 + 1e-7
+    allowed = np.abs(alpha - reference[3]) <= limit
+    for channel in range(3):
+        # Hidden RGB in transparent pixels must not create invisible barriers.
+        allowed &= np.abs(pixels[:, :, channel] * alpha - reference[channel] * reference[3]) <= limit
+
+    covered = np.zeros_like(allowed)
+    pending = [(x, y)]
+    while pending:
+        x, y = pending.pop()
+        row = allowed[y]
+        if not row[x]:
+            continue
+        left, right = x, x + 1
+        while left > 0 and row[left - 1]:
+            left -= 1
+        while right < width and row[right]:
+            right += 1
+        row[left:right] = False
+        covered[y, left:right] = True
+        # A neighboring run needs only one seed, and diagonal-only pixels never connect.
+        for adjacent in (y - 1, y + 1):
+            if 0 <= adjacent < height:
+                run = allowed[adjacent, left:right]
+                start = run.copy()
+                start[1:] &= ~run[:-1]
+                pending.extend((left + int(pos), adjacent) for pos in np.flatnonzero(start))
+    return covered
+
+
+def color_pixels(image, covered, color, erase, *, pixels=None):
+    if pixels is None:
+        pixels = image_pixels(image)
     rgb = np.asarray(color)
     if image.colorspace_settings.name == 'sRGB':
         rgb = np.where(rgb <= .0031308, rgb * 12.92, 1.055 * rgb ** (1 / 2.4) - .055)
-    rgba = (0, 0, 0, 0) if erase else (*rgb, 1)
-    view = pixels.reshape(height, width, 4)
-    if not np.any(np.abs(view[covered] - rgba) > 1 / 510):
+    rgba = np.asarray((0, 0, 0, 0) if erase else (*rgb, 1), dtype=np.float32)
+    if not np.any(np.abs(pixels[covered] - rgba) > 1 / 510):
         return None
-    view[covered] = rgba
-    return pixels
+    pixels[covered] = rgba
+    return pixels.reshape(-1)

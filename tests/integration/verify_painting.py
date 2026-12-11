@@ -148,6 +148,10 @@ def workflow(package, screenshots):
     final = coverage(image)
     assert final > preserved and coverage(other) == other_painted, (final, preserved)
     capture(window, screenshots / "04-paint-2d.png")
+    # Keep the action row visible even when the graphical profile starts in a smaller window.
+    view.spaces.active.show_region_asset_shelf = False
+    for _ in range(3):
+        yield
     sidebar = region(view, 'UI')
     for x, y, filename in (
         (100, 378, "05-pack-confirmation.png"),

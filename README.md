@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.11.0 adiciona o Balde Seletivo à pintura. Preencha ou apague uma face, peça, ilha UV, seleção ou imagem de uma Paint Layer ou Paint Mask. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
+A versão 0.12.0 inclui Flood Fill 2D por tolerância no Balde Seletivo. Preencha ou apague uma região conectada da imagem, além dos modos por geometria e seleção. O Workspace oferece Viewport 3D, inspetor de camadas e procedurais e Asset Browser local. Na barra N de **Layout**, use **Texture Studio > Layers > Open Workspace**. As duas interfaces editam a mesma pilha. O ambiente de referência é Blender 5.3.0 no Windows.
 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 
@@ -17,6 +17,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação da etapa 07B](docs/TESTING.md#etapa-07b--máscaras-pintáveis)
 - [Roteiro de validação da etapa 07C](docs/TESTING.md#etapa-07c--pintura-nos-canais-pbr)
 - [Roteiro de validação da etapa 08A](docs/TESTING.md#etapa-08a--balde-seletivo-na-viewport)
+- [Roteiro de validação da etapa 08B](docs/TESTING.md#etapa-08b--flood-fill-2d-por-tolerância)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)

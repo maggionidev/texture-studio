@@ -36,7 +36,7 @@ def run_blender(blender, script, arguments, scratch, *, background, gpu_backend=
                 check=True,
                 timeout=30,
             )
-            command.append("--enable-event-simulate")
+            command.extend(["--window-maximized", "--enable-event-simulate"])
         subprocess.run(
             [*command, "--python-exit-code", "1", "--python", str(script), "--", *arguments],
             env=env,
@@ -100,6 +100,8 @@ def main():
     run_blender(args.blender, channel_tests, [str(package.resolve())], scratch, background=True)
     bucket_tests = integration.with_name("verify_bucket.py")
     run_blender(args.blender, bucket_tests, [str(package.resolve())], scratch, background=True)
+    flood_tests = integration.with_name("verify_flood_fill.py")
+    run_blender(args.blender, flood_tests, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -142,6 +144,11 @@ def main():
         run_blender(
             args.blender, bucket_tests,
             [str(package.resolve()), str(screenshots / "bucket")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
+            args.blender, flood_tests,
+            [str(package.resolve()), str(screenshots / "flood")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
 

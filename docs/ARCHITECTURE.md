@@ -117,3 +117,7 @@ A imagem da camada registra seu canal. Arquivos com Paint Layers de Base Color d
 ## Balde Seletivo na viewport
 
 `bucket.py` percorre componentes da malha por vértices e ilhas por arestas com UVs coincidentes. O raster usa triângulos do Blender, amostragem no centro dos pixels e regra semiaberta nas arestas. A margem cresce apenas em texels desocupados. `bucket_tool.py` resolve o raio da viewport e chama a mesma operação do inspetor e da barra N. A edição troca o datablock empacotado da imagem para integrar o histórico nativo de Object Mode.
+
+## Flood Fill 2D por tolerância
+
+O balde converte a posição do cursor no Editor de Imagens para o texel da imagem. O Flood Fill visita sequências horizontais de pixels com quatro vizinhos e compara o alfa e os componentes RGB ponderados pelo alfa em relação ao ponto clicado. Essa ponderação evita barreiras de cor invisíveis em texels totalmente transparentes. O operador compartilha a escrita e o empacotamento dos modos geométricos. Os callbacks de desfazer e refazer reencontram o alvo apresentado no editor pelo material, camada e slot.

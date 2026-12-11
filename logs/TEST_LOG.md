@@ -223,3 +223,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Sobreposição e persistência | A sobreposição parcial protegeu 410 pixels compartilhados. A total cancelou o preenchimento da face. Confirmados cor sRGB, valor Non-Color de máscara, remoção localizada, empacotamento e reabertura. |
 | Interface e desfazer | Abriu o diálogo no inspetor do Workspace, simulou o clique na viewport, confirmou os pixels preenchidos e usou desfazer e refazer nativos. Alternou para Layout e executou a remoção pelo contexto da barra N. [Diálogo](screenshots/08a_bucket/02-bucket-settings.png) · [Preenchimento](screenshots/08a_bucket/03-polygon-filled.png) · [Desfazer](screenshots/08a_bucket/04-undo.png) |
 | Fora da execução | Vulkan e mesa digitalizadora. O MCP confirmou a versão, Python e captura. O teste gráfico ocorreu em perfil descartável. Flood Fill 2D fica na 08B. |
+
+## 2026-12-10 · Etapa 08B · Flood Fill 2D
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Build e regressão | O Blender 5.3.0 validou fonte e ZIP 0.12.0. `scripts/test.py --gpu-backend opengl --screenshots dist/regression-08b-complete` passou nas suítes unitária, de integração e gráfica. |
+| Algoritmo | Confirmados 0%, 10% e 100%, regiões isoladas, bloqueio na diagonal, comparação com o pixel inicial, transparência e imagem de 2048 × 2048. |
+| Imagem e máscara | O teste numérico preencheu 14.336 pixels com 0% e 28.160 com 10%. Conferiu remoção, clique fora da imagem, valor escalar na Paint Mask, independência de UV e persistência após reabrir. |
+| Interface e histórico | O teste gráfico confirmou o diálogo, o clique no Editor de Imagens e a pintura atualizada na viewport. Desfazer e refazer preservaram a imagem no editor. A barra N foi usada no Workspace e em Layout. [Configuração](screenshots/08b_flood/01-flood-settings.png) · [Antes](screenshots/08b_flood/02-before-flood.png) · [Depois](screenshots/08b_flood/03-after-flood.png) · [Apagado](screenshots/08b_flood/04-flood-removed.png) |
+| Fora da execução | Vulkan e mesa digitalizadora. O MCP confirmou Blender 5.3.0 e as capacidades de Python e captura. Os testes de interface ocorreram em perfil descartável. A primeira regressão guiada abriu a janela de pintura pequena demais para o clique em Pack Image. O roteiro recolhe a prateleira de pincéis antes de verificar os botões. O reteste confirmou o clique em janela de 1360 × 697 px. A suíte gráfica abre o Blender maximizado para manter visíveis os controles usados pelos roteiros. |

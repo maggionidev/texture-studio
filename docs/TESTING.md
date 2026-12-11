@@ -155,3 +155,11 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 3. Compare **Connected Mesh** e **UV Island** pela barra N. O primeiro atravessa a costura da peça. O segundo para na borda da ilha. Selecione algumas faces em Edit Mode e volte a Object Mode para testar **Selected Faces**.
 4. Sobreponha a UV de uma face fora da seleção à face do alvo. Confira o aviso e verifique se a área compartilhada ficou intacta. Teste a margem entre ilhas próximas.
 5. Use **Bucket Fill** numa Paint Mask e escolha um valor de cinza. **Remove** deve limpar apenas a cobertura escolhida. Salve e reabra o `.blend` para verificar a persistência.
+
+## Etapa 08B · Flood Fill 2D por tolerância
+
+1. Instale `dist/texture_studio-0.12.0.zip`. Prepare uma Paint Layer com duas faixas cinza parecidas lado a lado, uma barreira mais clara e outra faixa da mesma cor do outro lado.
+2. Em Object Mode, clique em **Bucket Fill**, selecione **Flood Fill 2D** e escolha uma cor contrastante. Use tolerância 0% e clique na primeira faixa. Ela deve ser preenchida sozinha.
+3. Desfaça e repita com 10% usando duas faixas cujos valores diferem em menos de 10%. As faixas vizinhas devem mudar, e a região isolada deve ficar intacta.
+4. Use **Remove** pela barra N. Confira o quadriculado na região apagada, desfaça e refaça sobre o Editor de Imagens. O editor deve continuar na imagem da camada.
+5. Repita com uma Paint Mask. Salve e reabra o `.blend` para conferir o resultado empacotado.

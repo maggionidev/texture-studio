@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import layers, operators, painting, ui
+from . import bucket_tool, layers, operators, painting, ui
 
 
 def _active_layer_changed(material, context):
@@ -30,6 +30,7 @@ def register():
                     bpy.props.IntProperty(min=0, update=_active_layer_changed))
         if painting.pack_on_save not in bpy.app.handlers.save_pre:
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
+        bucket_tool.register_history()
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -37,6 +38,7 @@ def register():
 
 
 def unregister():
+    bucket_tool.unregister_history()
     if painting.pack_on_save in bpy.app.handlers.save_pre:
         bpy.app.handlers.save_pre.remove(painting.pack_on_save)
     for cls in reversed(operators.OPERATORS + ui.CLASSES):

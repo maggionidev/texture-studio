@@ -9,6 +9,12 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.12.0 · Etapa 08B · 2026-12-10
+
+- Adiciona Flood Fill 2D com tolerância de 0% a 100% em Paint Layers e Paint Masks.
+- Preenche ou apaga pixels conectados ao ponto clicado, com comparação de cor e transparência.
+- Preserva o alvo do Editor de Imagens ao desfazer e refazer e empacota o resultado no arquivo.
+
 ## 0.11.0 · Etapa 08A · 2026-12-10
 
 - Adiciona o Balde Seletivo para preencher ou apagar faces, peças conectadas, ilhas UV, faces selecionadas ou a imagem inteira.

@@ -136,3 +136,9 @@ Em **Object Mode**, selecione uma Paint Layer ou abra a fonte pintável de uma m
 | **Full Image** | Confirme para preencher também os pixels fora das ilhas. |
 
 A margem estende o preenchimento em texels livres. Quando a ferramenta encontra UVs compartilhadas com faces fora do alvo, preserva os pixels comuns e mostra um aviso. Use **Ctrl+Z** para desfazer ou **Ctrl+Shift+Z** para refazer. O preenchimento fica na imagem empacotada ao salvar o `.blend`.
+
+## Flood Fill 2D por tolerância
+
+Em **Object Mode**, selecione uma Paint Layer ou uma Paint Mask e abra **Bucket Fill → Flood Fill 2D** no Workspace ou na barra N. Escolha **Add** ou **Remove**, ajuste **Tolerance (%)**, confirme e clique no Editor de Imagens. No Workspace, a ferramenta pode abrir a imagem na área inferior. Em um layout convencional, abra um Editor de Imagens vazio ou com o alvo.
+
+A ferramenta compara cada pixel à cor e à transparência do ponto clicado. Com 0%, a região exige igualdade. Aumente a tolerância para incluir pixels próximos ao tom inicial. A seleção segue pelos lados dos pixels. Regiões separadas por uma barreira fora da tolerância permanecem intactas. Use **Ctrl+Z** e **Ctrl+Shift+Z** para desfazer e refazer. O preenchimento acompanha a imagem empacotada quando você salva.

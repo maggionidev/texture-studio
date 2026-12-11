@@ -1,16 +1,85 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from math import floor
+
 import bpy
+from bpy.app.handlers import persistent
 from bpy_extras import view3d_utils
 import numpy as np
 
-from . import bucket, layers, painting
+from . import bucket, layers, masks, materials, painting, workspace
+
+
+_history_editors = []
+
+
+@persistent
+def _before_history(_scene):
+    _history_editors.clear()
+    screen = bpy.context.screen
+    obj = bpy.context.object
+    material = obj.active_material if obj is not None else None
+    if screen is None or not materials.is_managed(material):
+        return
+    editors = [(index, area.spaces.active.image) for index, area in enumerate(screen.areas)
+               if area.type == 'IMAGE_EDITOR' and area.spaces.active.mode == 'VIEW']
+    if not any(image and image.get(painting.PAINT_IMAGE) for _, image in editors):
+        return
+    _, stack, conflict = layers.inspect(material)
+    if stack is None or conflict:
+        return
+    targets = {}
+    for layer in layers.ordered(stack.node_tree):
+        for slot in ('COLOR', *masks.SLOTS):
+            if texture := layers.paint_target(layer, slot):
+                targets[texture.image] = (layer[layers.LAYER_ID], slot)
+    _history_editors.extend((screen.name, index, material.get(materials.ID_KEY), *targets[image])
+                            for index, image in editors if image in targets)
+
+
+@persistent
+def _after_history(_scene):
+    try:
+        for screen_name, index, material_id, layer_id, slot in _history_editors:
+            screen = bpy.data.screens.get(screen_name)
+            if screen is None or index >= len(screen.areas) or screen.areas[index].type != 'IMAGE_EDITOR':
+                continue
+            material = next((item for item in bpy.data.materials if item.get(materials.ID_KEY) == material_id), None)
+            if material is None:
+                continue
+            _, stack, conflict = layers.inspect(material)
+            if stack is None or conflict:
+                continue
+            layer = next((node for node in layers.ordered(stack.node_tree) if node[layers.LAYER_ID] == layer_id), None)
+            if texture := layers.paint_target(layer, slot):
+                screen.areas[index].spaces.active.image = texture.image
+    finally:
+        _history_editors.clear()
+
+
+_HISTORY_HANDLERS = (
+    (bpy.app.handlers.undo_pre, _before_history), (bpy.app.handlers.undo_post, _after_history),
+    (bpy.app.handlers.redo_pre, _before_history), (bpy.app.handlers.redo_post, _after_history),
+)
+
+
+def register_history():
+    for handlers, callback in _HISTORY_HANDLERS:
+        if callback not in handlers:
+            handlers.append(callback)
+
+
+def unregister_history():
+    for handlers, callback in _HISTORY_HANDLERS:
+        if callback in handlers:
+            handlers.remove(callback)
+    _history_editors.clear()
 
 
 class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
     bl_idname = "texture_studio.bucket_fill"
     bl_label = "Bucket Fill"
-    bl_description = "Fill the active paint image by viewport geometry or face selection"
+    bl_description = "Fill the active paint image by geometry, face selection, or a connected 2D region"
     bl_options = {'UNDO'}
 
     target: bpy.props.EnumProperty(
@@ -27,7 +96,9 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
     )
     value: bpy.props.FloatProperty(name="Mask Value", min=0, max=1, default=1)
     margin: bpy.props.IntProperty(name="Margin (px)", min=0, max=16, default=2)
+    tolerance: bpy.props.IntProperty(name="Tolerance (%)", min=0, max=100, default=10)
     face_index: bpy.props.IntProperty(default=-1, options={'HIDDEN', 'SKIP_SAVE'})
+    pixel: bpy.props.IntVectorProperty(size=2, default=(-1, -1), options={'HIDDEN', 'SKIP_SAVE'})
 
     @classmethod
     def poll(cls, context):
@@ -43,7 +114,10 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         layout.prop(self, "action", expand=True)
         if self.action == 'ADD':
             layout.prop(self, "color" if self.target == 'COLOR' else "value")
-        if self.mode != 'FULL':
+        if self.mode == 'FLOOD':
+            layout.prop(self, "tolerance")
+            layout.label(text="Click a pixel in the Image Editor.")
+        elif self.mode != 'FULL':
             layout.prop(self, "margin")
         if self.mode in bucket.CLICK_MODES:
             layout.label(text="Click a face in the 3D Viewport.")
@@ -57,6 +131,8 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         texture = layers.paint_target(layer, self.target)
         if texture is None:
             raise ValueError(conflict or "Select a Paint Layer or Paint Mask.")
+        if self.mode == 'FLOOD':
+            return texture, None
         uv = obj.data.uv_layers.get(painting.uv_name(texture))
         if uv is None:
             raise ValueError("The paint target's UV map is missing.")
@@ -69,9 +145,13 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         texture, uv = self._target(obj)
         image = texture.image
         size = tuple(image.size)
-        if self.mode == 'FULL':
+        pixels = None
+        overlap = shared = 0
+        if self.mode == 'FLOOD':
+            pixels = bucket.image_pixels(image)
+            covered = bucket.flood_region(pixels, seed, self.tolerance)
+        elif self.mode == 'FULL':
             covered = np.ones((size[1], size[0]), dtype=np.bool_)
-            overlap = shared = 0
         else:
             eligible = {face.index for face in obj.data.polygons
                         if face.material_index == obj.active_material_index}
@@ -87,7 +167,7 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
                 raise ValueError("Overlapping UVs. No exclusive target pixels could be filled.")
             raise ValueError("The selected faces cover no pixels in UV tile 0–1.")
         rgb = self.color if self.target == 'COLOR' else (self.value,) * 3
-        pixels = bucket.color_pixels(image, covered, rgb, self.action == 'REMOVE')
+        pixels = bucket.color_pixels(image, covered, rgb, self.action == 'REMOVE', pixels=pixels)
         if pixels is None:
             self.report({'WARNING'} if overlap else {'INFO'},
                         "Overlapping UVs. No pixels changed." if overlap else "No pixels changed.")
@@ -120,22 +200,54 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         self.report({'WARNING'} if overlap else {'INFO'}, message)
         return {'FINISHED'}
 
+    def _image_editor(self, context, image):
+        areas = context.screen.areas
+        area = next((area for area in areas
+                     if area.type == 'IMAGE_EDITOR' and area.spaces.active.image == image), None)
+        if area is not None:
+            area.spaces.active.mode = 'VIEW'
+            return area
+        area = next((area for area in areas
+                     if area.ui_type == 'IMAGE_EDITOR' and area.spaces.active.image is None), None)
+        if area is None and workspace.is_texture_studio(context.workspace):
+            area = next((area for area in areas if area.ui_type == 'ASSETS'), None)
+        if area is None:
+            raise ValueError("Open an Image Editor with the target image or use Paint in 2D first.")
+        area.type = 'IMAGE_EDITOR'
+        area.spaces.active.mode = 'VIEW'
+        area.spaces.active.image = image
+        region = next(region for region in area.regions if region.type == 'WINDOW')
+        with context.temp_override(area=area, region=region):
+            if bpy.ops.image.view_all.poll():
+                bpy.ops.image.view_all(fit_view=True)
+        return area
+
     def execute(self, context):
         try:
-            if self.mode not in bucket.CLICK_MODES or self.face_index >= 0:
+            if self.mode == 'FLOOD':
+                if self.pixel[0] >= 0 or self.pixel[1] >= 0:
+                    return self._apply(context, tuple(self.pixel))
+            elif self.mode not in bucket.CLICK_MODES or self.face_index >= 0:
                 return self._apply(context, self.face_index)
             texture, _ = self._target(context.object)
             if context.screen is None:
-                raise ValueError("Open a 3D Viewport to pick faces.")
-            self._area = (context.area if context.area and context.area.type == 'VIEW_3D'
-                          else next((area for area in context.screen.areas if area.type == 'VIEW_3D'), None))
-            if self._area is None:
-                raise ValueError("Open a 3D Viewport to pick faces.")
+                raise ValueError("Open a Blender editor to pick the fill region.")
+            if self.mode == 'FLOOD':
+                self._area = self._image_editor(context, texture.image)
+                self._area_type = 'IMAGE_EDITOR'
+                instruction = "Left click a pixel"
+            else:
+                self._area = (context.area if context.area and context.area.type == 'VIEW_3D'
+                              else next((area for area in context.screen.areas if area.type == 'VIEW_3D'), None))
+                if self._area is None:
+                    raise ValueError("Open a 3D Viewport to pick faces.")
+                self._area_type = 'VIEW_3D'
+                instruction = "Left click a face"
             self._region = next(region for region in self._area.regions if region.type == 'WINDOW')
             self._object = context.object
             self._image = texture.image
             self._workspace = context.workspace
-            self._workspace.status_text_set("Bucket Fill · Left click a face · Esc to cancel")
+            self._workspace.status_text_set(f"Bucket Fill · {instruction} · Esc to cancel")
             context.window.cursor_modal_set('CROSSHAIR')
             context.window_manager.modal_handler_add(self)
             return {'RUNNING_MODAL'}
@@ -153,7 +265,7 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
             return {'CANCELLED'}
         if (context.workspace != self._workspace or context.object != self._object
                 or context.object.mode != 'OBJECT' or self._area not in context.screen.areas[:]
-                or self._area.type != 'VIEW_3D'):
+                or self._area.type != self._area_type):
             self.cancel(context)
             return {'CANCELLED'}
         if event.type != 'LEFTMOUSE' or event.value != 'PRESS':
@@ -169,6 +281,12 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         try:
             if self._target(context.object)[0].image != self._image:
                 raise ValueError("The paint target changed. Start Bucket Fill again.")
+            if self.mode == 'FLOOD':
+                if self._area.spaces.active.image != self._image:
+                    raise ValueError("The editor image changed. Start Bucket Fill again.")
+                u, v = self._region.view2d.region_to_view(x, y)
+                width, height = self._image.size
+                return self._apply(context, (floor(u * width), floor(v * height)))
             view = self._area.spaces.active.region_3d
             origin = view3d_utils.region_2d_to_origin_3d(self._region, view, (x, y))
             direction = view3d_utils.region_2d_to_vector_3d(self._region, view, (x, y))

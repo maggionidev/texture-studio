@@ -1,10 +1,10 @@
 # Limitações conhecidas
 
-## Versão 0.11.0
+## Versão 0.12.0
 
 - O Balde Seletivo atua sobre imagens de pintura em Object Mode. Os modos geométricos exigem UVs no intervalo 0–1 e detectam sobreposição na resolução da imagem.
 - Objetos que compartilham o mesmo material também compartilham a imagem. A proteção contra sobreposições considera as faces do material ativo na malha selecionada. Os modos por clique exigem uma face original identificável no raycast.
-- Flood Fill 2D por tolerância segue na 08B.
+- O Flood Fill atua na imagem, com conexão pelas quatro direções. Em layouts convencionais, abra um Editor de Imagens com o alvo ou deixe um editor vazio para a operação.
 
 ## Versão 0.10.0
 
