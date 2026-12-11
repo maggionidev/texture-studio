@@ -64,3 +64,5 @@
 | 2026-12-11 | 11B · Máscaras de efeitos | 0.17.0 · 1e18a7faa795668218604a873f589deeb539382d | “Aprovo a 11B (v0.17.0). Pode registrar a aprovação.” | **APROVADA** | Etapa 11 aprovada. A etapa 12 aguarda nova instrução. |
 
 | 2026-12-11 | 12A · Biblioteca de presets de material | 0.18.0 · 8c7e94aaac7fbb131dc943e8a74f9274e57ddb78 | “Pode executaR”, após a indicação de que a etapa 12 aguardava nova instrução | **AGUARDANDO APROVAÇÃO** | A 12B aguarda aprovação da 12A e nova instrução. |
+
+| 2026-12-11 | 12A · Correção da atualização da biblioteca | 0.18.1 · d03f6d357d2e719035b7fc8753cb05f1566025e4 | Usuário informou que o segundo preset foi salvo, mas ficou ausente na área inferior. | **AGUARDANDO APROVAÇÃO** | A correção substitui a entrega 0.18.0 para validação da 12A. |

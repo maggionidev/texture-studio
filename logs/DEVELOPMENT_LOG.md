@@ -247,3 +247,9 @@
 - O addon persiste cada preset como um .blend de biblioteca no diretório de dados do usuário da extensão. Cada aplicação cria uma camada independente no topo da pilha. As próximas subetapas cobrem arraste, gerenciamento e a coleção inicial.
 - Implementação e capturas em 8c7e94aaac7fbb131dc943e8a74f9274e57ddb78. ZIP dist/texture_studio-0.18.0.zip. SHA-256 8aae7b6fcdfee474b82b785f8d1faa14dee735a552c9ce9d70a58773774b9e12.
 - Build e regressão passaram. Estado **AGUARDANDO APROVAÇÃO** da 12A.
+
+## 2026-12-11 · Correção da 12A · Atualização da biblioteca
+
+- O segundo preset era gravado, mas o Asset Browser podia continuar mostrando só a primeira miniatura. A atualização passou para um timer após a gravação. O formato local dos presets foi mantido.
+- Correção e evidência em d03f6d357d2e719035b7fc8753cb05f1566025e4. ZIP dist/texture_studio-0.18.1.zip. SHA-256 9b8ddf5bf13293dce73a28c83d3b295b586a4f35a9ba25355bd64a2336f07c91.
+- Build e regressão passaram. Versão 0.18.1 **AGUARDANDO APROVAÇÃO** na 12A.

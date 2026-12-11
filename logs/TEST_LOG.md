@@ -330,3 +330,12 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Abriu Save Material Preset por clique, confirmou o diálogo e inspecionou a prévia na biblioteca inferior. Aplicou pelo inspetor e confirmou o seletor pesquisável na barra N em Layout. Conferiu visualmente a área mascarada sobre a camada anterior e verificou os pixels da imagem de prévia armazenada no .blend. |
 | Sessão | MCP confirmou Blender 5.3.0, Cycles disponível e uma cena ativa não salva em Eevee. Build, instalação, capturas e interações usaram instâncias com perfil temporário para preservar a sessão ativa. Vulkan ficou fora da validação. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12a encerrou com código 0. Inclui integração, testes de interface e preservação de layout ao atualizar e reabrir. O diagnóstico de memória do seletor nativo está em LIBRARY-03. |
+
+## 2026-12-11 · 12A · Correção da atualização após segundo preset
+
+| Verificação | Resultado |
+| --- | --- |
+| Reprodução | Instalou 0.18.0 em perfil isolado, gravou Blue enamel e Green enamel no mesmo Workspace. O segundo salvamento terminou com sucesso e só Blue enamel foi enumerado na área inferior. Repetir a atualização imediata com a região WINDOW não corrigiu a falha. |
+| Sessão ativa | MCP encontrou cinco arquivos .blend no diretório de presets. A atualização do Asset Browser exibiu cinco miniaturas, incluindo a verde. Nenhuma gravação de cena foi feita. |
+| Reteste 0.18.1 | O teste gráfico salvou Blue enamel e Green enamel em sequência. A área inferior enumerou ambos sem atualização manual. Inspecionada a captura em screenshots/12a_library/06-second-preset.png. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12a-refresh encerrou com código 0. Vulkan ficou fora do ensaio. |
