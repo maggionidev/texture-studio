@@ -120,11 +120,28 @@ def _open_library(context):
     if entry is None:
         entry = libraries.new(name=LIBRARY_NAME, directory=str(folder))
     area = min(_browser_areas(context), key=lambda browser: browser.y)
-    area.spaces.active.params.asset_library_reference = entry.name
-    with context.temp_override(area=area):
-        if bpy.ops.asset.library_refresh.poll():
-            bpy.ops.asset.library_refresh()
-    area.tag_redraw()
+    if area.spaces.active.params.asset_library_reference != entry.name:
+        area.spaces.active.params.asset_library_reference = entry.name
+    window_id, area_id = context.window.as_pointer(), area.as_pointer()
+    library_name = entry.name
+
+    def refresh():
+        window = next((item for item in bpy.context.window_manager.windows
+                       if item.as_pointer() == window_id), None)
+        if window is None:
+            return
+        with bpy.context.temp_override(window=window):
+            browser = next((item for item in _browser_areas(bpy.context)
+                            if item.as_pointer() == area_id), None)
+            if browser is None or browser.spaces.active.params.asset_library_reference != library_name:
+                return
+            region = next(item for item in browser.regions if item.type == 'WINDOW')
+            with bpy.context.temp_override(area=browser, region=region):
+                bpy.ops.asset.library_refresh()
+            browser.tag_redraw()
+
+    # Refresh after Blender has finished the save operator and its UI notifications.
+    bpy.app.timers.register(refresh, first_interval=.1)
 
 
 class TEXTURE_STUDIO_OT_show_presets(bpy.types.Operator):

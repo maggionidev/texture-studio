@@ -77,3 +77,5 @@
 
 | 2026-12-11 | 12 | Dividir a biblioteca em 12A para o preset local e a prévia, 12B para arraste, 12C para gerenciamento e 12D para a coleção inicial | O prompt envolve fluxos independentes. Cada entrega exige validação e aprovação próprias. | A 12A cobre uma Fill Layer com seus canais e fontes, e reaproveita a cópia da pilha. |
 | 2026-12-11 | 12A | Salvar um material marcado como asset por arquivo .blend, no diretório de dados da extensão | O Asset Browser oferece pesquisa por nome e prévia nativa em esfera. O pacote da extensão pode ser substituído sem apagar os presets. | A aplicação anexa o asset, copia a camada e descarta os dados temporários sem uso. |
+
+| 2026-12-11 | 12A | Atualizar o Asset Browser após finalizar a gravação | A operação é assíncrona no Blender e a lista podia continuar desatualizada quando o refresh era emitido pelo modal. | O timer verifica se a área ainda está aberta com a mesma biblioteca. O formato dos arquivos foi mantido. |

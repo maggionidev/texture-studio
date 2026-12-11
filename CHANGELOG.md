@@ -9,6 +9,10 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.18.1 · Correção da 12A · 2026-12-11
+
+- Atualiza a área inferior do Workspace após salvar presets em sequência. Os presets gravados nas versões anteriores continuam disponíveis na mesma biblioteca local.
+
 ## 0.18.0 · Etapa 12A · 2026-12-11
 
 - Salva uma Fill Layer como preset local de material com miniatura em esfera no Asset Browser.

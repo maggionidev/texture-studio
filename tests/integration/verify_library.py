@@ -119,6 +119,29 @@ def gui(package, screenshots):
     asset_ref = browser.spaces.active.params.asset_library_reference
     print("ASSET_LIBRARY_REFERENCE", asset_ref, flush=True)
     assert asset_ref not in {'LOCAL', 'ALL'}
+    browser_region = next(region for region in browser.regions if region.type == 'WINDOW')
+
+    def visible_assets():
+        with bpy.context.temp_override(area=browser, region=browser_region):
+            assert bpy.ops.file.select_all(action='SELECT') == {'FINISHED'}
+            names = sorted(asset.name for asset in bpy.context.selected_assets)
+            bpy.ops.file.select_all(action='DESELECT')
+            return names
+
+    for _ in range(15):
+        yield
+    assert visible_assets() == [TITLE], visible_assets()
+    _, source_layer = active(addon)
+    source_layer.inputs["Base Color"].default_value = (.2, .68, .05, 1)
+    with bpy.context.temp_override(area=inspector, region=region):
+        assert bpy.ops.texture_studio.save_preset(title="Green enamel") == {'RUNNING_MODAL'}
+    for _ in range(60):
+        yield
+        if "Green enamel" in visible_assets():
+            break
+    assert visible_assets() == [TITLE, "Green enamel"], visible_assets()
+    capture(window, screenshots / "06-second-preset.png")
+
     existing = target(addon)
     bpy.context.object.location.x = -1.15
     bpy.data.objects["Cube"].hide_set(True)

@@ -5,7 +5,7 @@ A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os 
 ## Salvar e aplicar
 
 1. Em **Object Mode**, selecione um objeto com material Texture Studio e uma **Fill Layer**. Ajuste, por exemplo, **Base Color** e **Metallic**.
-2. No inspetor do Workspace ou em **N > Texture Studio > Library**, clique em **Save Material Preset** e informe um nome. Aguarde a prévia aparecer no Asset Browser inferior. Para abrir a biblioteca de novo no Workspace, clique em **Show Local Presets**.
+2. No inspetor do Workspace ou em **N > Texture Studio > Library**, clique em **Save Material Preset** e informe um nome. Aguarde a prévia aparecer no Asset Browser inferior. Salve um segundo preset para conferir que as duas miniaturas aparecem sem atualizar manualmente. Para abrir a biblioteca de novo no Workspace, clique em **Show Local Presets**.
 3. Abra outro arquivo. Selecione uma malha com material Texture Studio e uma camada de cor diferente. Em **Library**, clique em **Apply Preset as Fill Layer**, pesquise o nome e confirme.
 4. Confira a nova camada acima da pilha. Se o preset tiver máscara, a camada anterior deve continuar visível fora da cobertura. Altere a cor ou a máscara da nova camada e reaplique o preset. A segunda cópia deve recuperar os valores salvos.
 5. Alterne entre **Layout** e o Workspace. Salve e reabra o arquivo para conferir a pilha e os valores.
