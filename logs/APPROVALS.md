@@ -52,3 +52,4 @@
 | 2026-12-11 | 09A · Posicionamento e giro | 0.13.1 | “olha esse bug” com capturas de vazamento do decalque para a face lateral | **CORREÇÃO SOLICITADA** | Revisão da 09A |
 | 2026-12-11 | 09A · Cobertura entre faces | 0.13.2 · 73bb047c21731a0e1001b4800713ab1e69fbf879 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | A 09B segue planejada. |
 | 2026-12-11 | 09A · Decalques de Base Color | 0.13.2 · 73bb047c21731a0e1001b4800713ab1e69fbf879 | “esquece, vamos aprovar assim e revisemos depois” | **APROVADA** | Aprovação registrada para a versão testada pelo usuário. Revisão do recorte adiada. A 09B aguarda nova instrução. |
+| 2026-12-11 | 09B · Canais PBR e relevo de decalques | 0.14.0 · 2553b4e0d0bc889ff476bf4c4c2d6df4a947168b | “Sim, pode executar prompts/09_decalques.txt e implementar a 09B. A revisão do recorte fica pra depois.” | **AGUARDANDO APROVAÇÃO** | A manifestação autoriza o início da etapa. Aprovação da entrega pendente. |

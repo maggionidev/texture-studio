@@ -270,3 +270,15 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - O MCP leu posição, inclinação, profundidade, tamanho e proporção do WebP. A camada já usava o limite de 45°.
 - O teste isolado no Blender 5.3 repetiu o cubo com imagem sintética de 86 × 72, Size 1,5 e Depth 1,1. A contagem em render de 128 × 128 foi de 1.840 pixels cobertos a 44,4°, 4.320 a 11,9° e 5.280 com o centro na face superior e projeção alinhada.
 - A revisão automática bloqueou a exportação da imagem empacotada da cena do usuário. A reprodução usou apenas a imagem sintética e a cena original não foi alterada.
+
+## 2026-12-11 · Etapa 09B · 0.14.0
+
+| Verificação | Resultado e evidência |
+| --- | --- |
+| Build | scripts/build.py --blender com o Blender 5.3.0 validou o manifesto e o ZIP 0.14.0. |
+| Integração | Renders em Cycles aferiram os oito canais adicionais em cubo e cilindro, preservando metade transparente e o lado oposto. Height foi medido também em modo Add. Bake de Base Color e imagem empacotada conferidos. |
+| Relevo | Renders amostraram a normal do Bump nativo com Height ligado e desligado, usando uma imagem gradiente. O primeiro ensaio com cor constante não amostrava variação no interior. O reteste com gradiente passou. |
+| Atualização | Um .blend criado com o ZIP 0.13.2 foi reaberto com o ZIP 0.14.0. Roughness pôde ser ativado, com posição, imagem empacotada e quantidade de nodes preservadas. O primeiro ensaio acessou a coordenada pelo atributo x de um bpy_prop_array. O reteste por índice passou. |
+| Interface | Clique nativo simulado abriu Channels nos dois pontos de acesso, ativou Metallic no Workspace e Height na barra N. A regressão conferiu sincronização nos dois sentidos com ambos os painéis desenhando, troca para Layout e reabertura do .blend. Capturas em screenshots/09b_decals. |
+| Fora da execução | MCP identificou Blender 5.3.0 e sessão ativa não salva. Os ensaios e a inspeção visual usaram instâncias de teste isoladas em vez de recarregar a extensão naquela sessão. Vulkan, seletor nativo de arquivo e formatos além de PNG ficaram fora da 09B. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-09b-final terminou com código 0. Abrange unidade, integração, interface OpenGL, persistência do Workspace e regressões de pintura. |

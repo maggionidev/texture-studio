@@ -192,3 +192,10 @@
 - O usuário aprovou a versão 0.13.2 e adiou a revisão do recorte do decalque.
 - A tentativa local da versão 0.13.3 (commit 94f0924) permanece registrada para eventual revisão, fora da aprovação da 09A.
 - A 09B aguarda nova instrução.
+
+## 2026-12-11 · Etapa 09B · 0.14.0
+
+- O usuário autorizou a execução de prompts/09_decalques.txt para a 09B e manteve adiada a revisão de recorte.
+- O painel Channels reaproveita controles e operadores de camadas nos dois Workspaces. Decals usa a luminância da imagem no canal Height e o mesmo alfa de projeção nos canais. A chave persistida de fontes escalares conserva a compatibilidade com as camadas de pintura.
+- Implementação e capturas no commit 2553b4e0d0bc889ff476bf4c4c2d6df4a947168b. ZIP dist/texture_studio-0.14.0.zip. SHA-256 1026bd156bc831a3afee5c7b3355373a60fdc822ed256cfcc13b61318276d5b2.
+- Estado **AGUARDANDO APROVAÇÃO**. Revisão de recorte e protótipo de gizmo adiados.
