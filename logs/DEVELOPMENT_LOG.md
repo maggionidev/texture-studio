@@ -166,3 +166,11 @@
 - **Implementação.** O Balde Seletivo ganhou Flood Fill 2D por tolerância, com seleção conectada em quatro direções na imagem. Compartilha a escrita e o empacotamento das Paint Layers e Paint Masks. O Editor de Imagens reassocia o alvo ao desfazer e refazer.
 - **Validação.** Ensaio numérico de tolerância, isolamento, transparência, remoção e persistência. Cliques e histórico nativos foram verificados em instância descartável do Blender. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.12.0.zip`. SHA-256 `9bc66f25cbf4216c92ba2489af8f38fc8cc11d1e243d85cfc2c73be4d3b394a2`. Commit `0c6dc376316890cdbd61df8e763e9b49ccaa1f18`. Estado **AGUARDANDO APROVAÇÃO**.
+
+## 2026-12-11 · 09A · Decalques de Base Color
+
+- **Autorização.** Aprovação da 08B e autorização para a primeira entrega de prompts/09_decalques.txt registradas em bd4b9bb.
+- **Implementação.** decals.py acrescenta projeção localizada em coordenadas de objeto, com posição, rotação, tamanho, profundidade e opacidade. A imagem é empacotada ao importar. Layers reaproveita a pilha e o painel compartilhado entre Workspace e barra N.
+- **Validação.** Cubo e cilindro passaram na medição da frente e do lado oposto, transparência, transformações, bake de prova e reabertura. A regressão visual do novo fluxo registrou os dois painéis e a mudança para Layout. [Registro de testes](TEST_LOG.md)
+- **Entrega.** dist/texture_studio-0.13.0.zip. SHA-256 de3dbea2252a894f31bb1b7a713b73695767e7f610bdfae63dc5e6276189c292. Commit 5f189c1985fed54647a4bc80a4dd0b70c99d06c8. Estado **AGUARDANDO APROVAÇÃO**.
+- **Sequência.** A 09B mantém planejados os demais canais PBR, o relevo e a avaliação de gizmos.
