@@ -174,3 +174,9 @@
 - **Validação.** Cubo e cilindro passaram na medição da frente e do lado oposto, transparência, transformações, bake de prova e reabertura. A regressão visual do novo fluxo registrou os dois painéis e a mudança para Layout. [Registro de testes](TEST_LOG.md)
 - **Entrega.** dist/texture_studio-0.13.0.zip. SHA-256 de3dbea2252a894f31bb1b7a713b73695767e7f610bdfae63dc5e6276189c292. Commit 5f189c1985fed54647a4bc80a4dd0b70c99d06c8. Estado **AGUARDANDO APROVAÇÃO**.
 - **Sequência.** A 09B mantém planejados os demais canais PBR, o relevo e a avaliação de gizmos.
+
+## 2026-12-11 · 09A · Revisão do posicionamento e do giro
+
+- O usuário relatou distorção ao mover o decalque pela superfície e dificuldade para girar a imagem.
+- Place on Surface posiciona o centro na face clicada e alinha o projetor à normal local. Spin Decal gira a imagem no plano. Os novos comandos funcionam no Workspace e na barra N e reusam os parâmetros da 0.13.0.
+- Commit 1e11baa21353f8627e77c3f1a09511586aa069f9. ZIP dist/texture_studio-0.13.1.zip. SHA-256 7bf5693cab104e32d1aa1521d4f2c472361d4f676fe6de215b441e4aa6f29399. Estado **AGUARDANDO APROVAÇÃO**.

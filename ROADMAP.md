@@ -36,7 +36,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 08B — Flood Fill 2D por tolerância — aprovada em 2026-12-11 (0.12.0)
 
 - [ ] 09 — Decalques — aguardando aprovação da primeira entrega
-  - [ ] 09A — Decal Layer de Base Color com projeção localizada — aguardando aprovação (0.13.0)
+  - [ ] 09A — Decal Layer de Base Color com projeção localizada — aguardando aprovação (0.13.1)
   - [ ] 09B — Demais canais PBR, relevo e avaliação de gizmos — planejada
 
 - [ ] 10 — Textos personalizados — planejada

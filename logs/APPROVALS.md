@@ -47,3 +47,5 @@
 | 2026-12-10 | 08B · Flood Fill 2D | 0.12.0 · `0c6dc376316890cdbd61df8e763e9b49ccaa1f18` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Entrega final da etapa 08 |
 | 2026-12-11 | 08B · Flood Fill 2D | 0.12.0 · `0c6dc376316890cdbd61df8e763e9b49ccaa1f18` | “Beleza, aprovo a 08B (v0.12.0). Pode seguir com prompts/09_decalques.txt.” | **APROVADA** | Execução da primeira entrega da etapa 09 autorizada |
 | 2026-12-11 | 09A · Decalques de Base Color | 0.13.0 · `5f189c1985fed54647a4bc80a4dd0b70c99d06c8` | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | A 09B aguarda aprovação da primeira entrega e nova instrução |
+| 2026-12-11 | 09A · Decalques de Base Color | 0.13.0 | “tem distorcoes ao mover pela superficie do objeto, a rotacao nao ta girando o decalquue” | **CORREÇÃO SOLICITADA** | Revisão da 09A |
+| 2026-12-11 | 09A · Posicionamento e giro | 0.13.1 · 1e11baa21353f8627e77c3f1a09511586aa069f9 | Aguardando manifestação | **AGUARDANDO APROVAÇÃO** | Revisão da 09A. A 09B segue planejada. |

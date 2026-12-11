@@ -244,3 +244,13 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Interface | Em instância descartável, o operador de importação foi executado no contexto do inspetor. Os dois painéis abertos redesenharam o valor de Size após edições em ambos os contextos. O roteiro mudou para Layout e reabriu o arquivo com os parâmetros e a imagem empacotada. [Antes](screenshots/09a_decals/01-before.png) · [Frente](screenshots/09a_decals/02-front.png) · [Lado oposto](screenshots/09a_decals/03-back.png) · [Barra N](screenshots/09a_decals/04-layout.png) |
 | Fora da execução | O ensaio de decalques chamou o operador com o caminho do PNG. A navegação pelo seletor de arquivos fica no roteiro manual. Outros formatos de imagem e Vulkan não foram ensaiados. O MCP confirmou Python e captura e identificou o socket usado na correção. O render e as capturas foram feitos em perfis descartáveis. |
 | Regressão completa | scripts/test.py --gpu-backend opengl --screenshots dist/regression-09a-final concluiu com código 0 no Blender 5.3.0, incluindo os testes unitários, de integração, Workspace e pintura. O teste complementar de bake rodou depois com o mesmo ZIP. |
+
+## 2026-12-11 · Revisão 09A · Posicionamento e giro
+
+| Teste | Evidência e resultado |
+| --- | --- |
+| Render | verify_decals.py confirmou que um giro de 180° inverte o lado opaco da imagem no cubo e no cilindro. O giro inverso restaurou as amostras originais e o lado oposto permaneceu sem decalque. |
+| Interface | Em instância descartável, o clique simulado na viewport reposicionou o decalque no quadrante do cilindro e alinhou o eixo com a superfície. O giro de 90° deslocou o motivo para cima no mesmo plano. [Antes](screenshots/09a_decal_fix/05-cylinder-before.png) · [Reposicionado](screenshots/09a_decal_fix/06-cylinder-placed.png) · [Girado](screenshots/09a_decal_fix/07-cylinder-spun.png) |
+| Atualização | Um arquivo criado com o ZIP 0.13.0 foi aberto na 0.13.1 em perfil descartável. A camada preservou o ID e a imagem empacotada. O teste mediu o giro de 90° mantendo o mesmo eixo de projeção. |
+| Fora da execução | Vulkan e a digitação no diálogo do giro não foram ensaiados. O teste chamou Spin Decal com o ângulo e usou o evento nativo de clique para Place on Surface. O MCP leu a captura final sem trocar a cena ativa. |
+| Regressão | scripts/test.py --gpu-backend opengl --screenshots dist/regression-09a-fix concluiu com código 0 no Blender 5.3.0, com testes unitários, integração, Workspace e pintura. O ZIP 0.13.1 passou na validação de scripts/build.py. |
