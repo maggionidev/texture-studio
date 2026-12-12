@@ -89,3 +89,5 @@
 | 2026-12-11 | 17A · 0.22.0 | Reutilizar hierarquia e índice de links durante cada inspeção da pilha. | O perfil do NEXO 07 concentrou custo na validação das conexões. | A proteção contra edição manual continua conferindo o grafo a cada chamada. O código evita um cache persistente e mantém o mesmo caminho de avaliação dos shaders. |
 
 | 2026-12-11 | 17A · Latência da viewport | Usar o primeiro quadro compatível com a imagem final como critério de medição. | O olho, a contagem de camadas e o shader de substituição já podem aparecer antes de a viewport exibir o material correto. | Manter a correção pendente até medir ganho no OpenGL com quatro subprocessos e inspecionar os mesmos estados visuais. |
+
+| 2026-12-11 | 17A · Latência da viewport | Descartar a poda de ligações inativas e o desvio do Bump como correções. | A primeira variante piorou o tempo. A segunda suprimiu relevo e ainda apresentou atraso na criação. | Manter a fidelidade do material e a referência 0.22.0 para comparações. |
