@@ -264,3 +264,4 @@
 - Implementação e capturas em 940bee7bd02e57c2803f1fa375af0e6325070f3f. ZIP dist/texture_studio-0.19.0.zip. SHA-256 bdff8ac8b8ca78ac39506442e7f0822855dfdfbb4d6b869fae88614e3bed5f49.
 - Build e regressão passaram. Estado **AGUARDANDO APROVAÇÃO** da 12B.
 - 2026-12-11 · Aprovação da 12B registrada. Mesclar camadas entrou no escopo documentado da etapa 14 e segue planejada. A etapa 13 ainda está planejada. Nenhum teste de addon foi executado para esta alteração documental.
+- 2026-12-11 · Apply Mask incluído no escopo planejado da etapa 14 a pedido do usuário. Alteração documental sem execução de testes do addon.

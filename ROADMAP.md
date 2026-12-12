@@ -53,7 +53,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 
-- [ ] 14 — Bake PBR de camada isolada ou pilha composta e mesclagem de camadas consecutivas em uma Fill Layer, com controles no Workspace e na barra N — planejada
+- [ ] 14 — Bake PBR de camada isolada ou pilha composta, mesclagem de camadas consecutivas em uma Fill Layer e aplicação de máscara à camada ativa, com controles no Workspace e na barra N — planejada
 
 - [ ] 15 — Consolidação e atlas — planejada
 

@@ -9,6 +9,8 @@ Oferecer a pilha composta e a camada selecionada como origens de bake no Workspa
 
 Mesclar camadas: selecionar um intervalo consecutivo na pilha e criar uma única Fill Layer com os canais PBR e a cobertura resultantes, incluindo máscaras e opacidade. Manter as originais editáveis e desativar sua contribuição ao aplicar a camada resultante, evitando aplicar a composição duas vezes. Usar os mesmos dados e o mesmo operador no Workspace Texture Studio e na barra N. Se a combinação não puder ser reproduzida com fidelidade em uma Fill Layer, informar o motivo e preservar a pilha.
 
+Apply Mask: incorporar a máscara selecionada à cobertura da camada ativa, mantendo sua aparência, opacidade e contribuição nos canais PBR. Desativar a máscara original após aplicar, preservando-a para edição. Usar o mesmo operador no Workspace Texture Studio e na barra N. Validar que o resultado conserva áreas transparentes, opacas e parcialmente cobertas, sem aplicar a máscara duas vezes, e que desfazer restaura o estado anterior.
+
 CRITÉRIOS E TESTE MANUAL
 Material complexo; comparar original e reconstruído, verificar pixels, resolução, espaços de cor e mapas não vazios; testar falha/restauração. Usar duas camadas com cores distintas e verificar se o bake isolado contém apenas a contribuição da camada selecionada, incluindo sua cobertura. Começar em baixa resolução.
 
