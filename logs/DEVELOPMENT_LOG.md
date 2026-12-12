@@ -283,3 +283,4 @@
 - Implementação em 131c26712db731f1bd021521a2e720e908df1796. Regressão completa concluída. Estado da 0.21.1 **AGUARDANDO APROVAÇÃO**.
 
 - 2026-12-11 · Revisão 0.21.2. Apply Merge finaliza a camada e remove as originais da pilha após confirmação. A exclusão pela lista recupera as originais de uma mesclagem pendente e remove a camada finalizada quando aplicada. ZIP dist/texture_studio-0.21.2.zip, SHA-256 5dfb7f69bba0d00e3a9a0c10db5a8a8baae9187d65a04870e137f604a0927390.
+- 2026-12-11 · 0.21.2 aprovada após o usuário testar Apply Merge e a exclusão. Encerradas as entregas antecipadas. A etapa 13 aguarda nova instrução.
