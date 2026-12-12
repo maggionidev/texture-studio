@@ -93,5 +93,6 @@
 | 2026-12-12 | 12C · Abertura e exclusão de presets de material | 0.22.4 · 1450446 | "aprove e nao avance" | **APROVADA** | Encerrar nesta entrega por instrução do usuário. |
 
 | 2026-12-12 | Migração documental V5 | Produto 0.22.4 | Solicitação de migração documental nesta conversa | **AGUARDANDO APROVAÇÃO** | O pedido autoriza a migração. Aprovação humana pendente. |
+| 2026-12-12 | Organização de dist | Produto 0.22.4 · `6d95cf2` | “mudanca aprovada. se der ruim eu volto pra antes” | **APROVADA** | Aprovação da separação dos instaladores e artefatos. Revisão anterior: `80108fa`. |
 
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
