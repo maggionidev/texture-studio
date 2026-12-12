@@ -277,3 +277,4 @@
 - 2026-12-11 · Aprovação da 0.20.0 registrada após o teste do usuário. Mesclar camadas entra em implementação antes da etapa 13.
 
 - 2026-12-11 · Mesclar camadas 0.21.0 implementado antes da etapa 13. A nova camada mantém controles de visibilidade e opacidade. As originais ficam fora da composição ativa e preservam ajustes e IDs. ZIP dist/texture_studio-0.21.0.zip, SHA-256 cf1f15adead58277ef921a15891e0fd6e64572f66bb44b6384c9480346cf0b44.
+- Implementação em ef1f8277296a9e7f5fa5a0dfd3ed31d76928314e. Regressão completa concluída. Estado da 0.21.0 **AGUARDANDO APROVAÇÃO**.

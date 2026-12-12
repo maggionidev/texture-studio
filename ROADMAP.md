@@ -53,7 +53,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [ ] Ferramentas antecipadas da etapa 14, autorizadas em 2026-12-11
   - [ ] Apply Mask — aprovada em 2026-12-11 (0.20.0)
-  - [ ] Mesclar camadas consecutivas — em andamento
+  - [ ] Mesclar camadas consecutivas — aguardando aprovação (0.21.0)
 
 - [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 
