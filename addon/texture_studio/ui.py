@@ -231,9 +231,11 @@ def _draw_stack(layout, context, material, stack, compact):
     tools = row.column(align=True)
     tools.operator("texture_studio.edit_layers", text="", icon='ADD').action = 'ADD'
     tools.operator("texture_studio.edit_layers", text="", icon='NEWFOLDER').action = 'ADD_GROUP'
+    remove = tools.row(align=True)
+    remove.enabled = node is not None and not node.get(layers.MERGED_INTO)
+    remove.operator("texture_studio.edit_layers", text="", icon='REMOVE').action = 'REMOVE'
     selection = tools.column(align=True)
     selection.enabled = node is not None and not layers.merge_locked(node)
-    selection.operator("texture_studio.edit_layers", text="", icon='REMOVE').action = 'REMOVE'
     selection.operator("texture_studio.edit_layers", text="", icon='DUPLICATE').action = 'DUPLICATE'
     selection.separator()
     order = layers.siblings(tree, node) if node is not None else []
@@ -246,7 +248,17 @@ def _draw_stack(layout, context, material, stack, compact):
 
     if layers.is_merged(node):
         layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
-        layout.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
+        if layers.has_merge_originals(node):
+            layout.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
+            actions = layout.row()
+            actions.operator_context = 'INVOKE_DEFAULT'
+            actions.operator("texture_studio.apply_merge", icon='CHECKMARK')
+        else:
+            actions = layout.row(align=True)
+            actions.operator_context = 'INVOKE_DEFAULT'
+            actions.operator("texture_studio.copy_layer_to_material")
+            if bpy.ops.texture_studio.merge_layers.poll():
+                actions.operator("texture_studio.merge_layers", icon='NODETREE')
         return
     if node is not None:
         actions = layout.row(align=True)
@@ -498,7 +510,10 @@ class ProceduralPanel:
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if not conflict and layers.is_merged(layer):
+            layout.label(text="Merged procedural settings", icon='INFO')
+            return
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])

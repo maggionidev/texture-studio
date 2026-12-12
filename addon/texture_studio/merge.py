@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import layers, masks, materials
+from . import layers, masks, materials, procedural
 
 
 SELECTION = "texture_studio_merge_selection"
@@ -171,14 +171,59 @@ def merge_range(material, end_id, anchor_id=""):
     return result
 
 
+def apply_merge(material):
+    _, stack, conflict = layers.inspect(material)
+    if conflict or stack is None:
+        raise ValueError(conflict or "Select a merged layer.")
+    tree = stack.node_tree
+    result = layers.active(material, tree)
+    if not layers.has_merge_originals(result):
+        raise ValueError("Select a merged layer with originals.")
+    originals = layers.merged_originals(tree, result)
+    if len(originals) < 2:
+        raise ValueError("The original layers are missing.")
+
+    retired = set(originals)
+    for original in originals:
+        owner = original[layers.LAYER_ID]
+        if mask := masks.attached(original, owner):
+            retired.add(mask)
+            if archive := masks.archived(mask):
+                retired.add(archive)
+        if pattern := procedural.attached(original, owner):
+            retired.add(pattern)
+    preview = layers._stack_output(tree).inputs.get(masks.PREVIEW_SOCKET)
+    if any(link.from_node in retired and link.to_node not in retired and link.to_socket != preview
+           for link in tree.links):
+        raise ValueError("An original layer still feeds an external node.")
+
+    if masks.preview_owner(material) in {original[layers.LAYER_ID] for original in originals}:
+        masks.clear_preview(material)
+    order = layers.ordered(tree)
+    remaining = [node for node in order if node not in retired]
+    try:
+        layers._sync(tree, remaining)
+    except Exception:
+        layers._sync(tree, order)
+        raise
+    for node in retired:
+        tree.nodes.remove(node)
+    result[layers.APPLIED_MERGE] = True
+    if result.label == "Merged Fill Layer":
+        result.label = "Fill Layer"
+    clear_selection(material)
+    layers._select(material, tree, result)
+    return result
+
+
 def restore_originals(material):
     _, stack, conflict = layers.inspect(material)
     if conflict or stack is None:
         raise ValueError(conflict or "Select a merged layer.")
     tree = stack.node_tree
     result = layers.active(material, tree)
-    if not layers.is_merged(result):
-        raise ValueError("Select a merged layer.")
+    if not layers.has_merge_originals(result):
+        raise ValueError("Select a merged layer with originals.")
     order = layers.ordered(tree)
     originals = layers.merged_originals(tree, result)
     if len(originals) < 2:

@@ -193,6 +193,7 @@ A cobertura aplicada usa o grafo nativo de máscara. Máscaras procedurais conti
 2. Clique com o botão direito sobre uma camada selecionada e escolha **Merge Layers**. O botão **Merge Layers** também oferece o seletor **Through** para escolher a outra extremidade.
 3. Confira a **Merged Fill Layer**. A aparência deve permanecer igual com opacidade 1. A camada resultante tem controles próprios de visibilidade e opacidade, e seus canais continuam interagindo com as camadas abaixo.
 4. Selecione uma original indentada para editar seus parâmetros. Com a mesclagem ativa, ela fica fora da composição e suas edições ficam guardadas.
-5. Selecione **Merged Fill Layer** e use **Restore Original Layers** para reativar as originais com seus ajustes atuais. Para atualizar a mesclagem com as edições, restaure e mescle novamente.
+5. Use **Apply Merge** para manter a aparência em uma única **Fill Layer** e remover da pilha as originais daquele intervalo. A camada mantém a composição em nodes, com visibilidade e opacidade editáveis. Confirme o diálogo para aplicar.
+6. Use **Restore Original Layers** ou **−** enquanto a mesclagem está pendente para descartar o resultado e reativar as originais com seus ajustes atuais. Após aplicar, **−** exclui a Fill Layer resultante. O histórico do Blender permite desfazer ambas as operações.
 
 As extremidades precisam estar no mesmo nível da pilha ou dentro do mesmo grupo. Grupos inteiros, outras mesclagens, intervalos entre grupos e camadas com controles externos incompatíveis ficam fora das opções válidas. A composição usa nodes nativos e mantém a dependência dos canais em relação às camadas inferiores.

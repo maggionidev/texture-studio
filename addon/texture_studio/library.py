@@ -99,7 +99,7 @@ def _apply(material, key):
             raise ValueError(conflict or "The preset has no layer stack.")
         order = layers.ordered(stack.node_tree)
         active = order[-1] if order else None
-        if layers.is_merged(active):
+        if layers.has_merge_originals(active):
             if len(order) < 3 or layers.merged_originals(stack.node_tree, active) != order[:-1]:
                 raise ValueError("The merged preset has an invalid original layer range.")
         elif len(order) != 1:

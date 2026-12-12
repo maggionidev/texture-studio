@@ -96,7 +96,7 @@ def run(package, temp):
     merged.inputs["Opacity"].default_value = 1.0
     first.inputs["Base Color"].default_value = (.02, .9, .25, 1)
     assert samples(scene, material, stack, temp) == before
-    assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'CANCELLED'}
+    assert bpy.ops.texture_studio.edit_layers(action='DOWN') == {'CANCELLED'}
 
     filename = temp / "merged-layer.blend"
     plane_name = plane.name

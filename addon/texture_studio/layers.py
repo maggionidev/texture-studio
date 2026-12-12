@@ -14,6 +14,7 @@ LAYER_ORDER = "texture_studio_order"
 LAYER_GROUP = "texture_studio_is_group"
 LAYER_PARENT = "texture_studio_parent_id"
 MERGED_INTO = "texture_studio_merged_into"
+APPLIED_MERGE = "texture_studio_applied_merge"
 MERGED_NORMAL = "texture_studio_merged_normal"
 MERGED_SCHEMA = 3
 ACTIVE_INDEX = "texture_studio_active_layer"
@@ -105,8 +106,12 @@ def is_merged(node):
     return bool(node and node.node_tree and node.node_tree.get(TEMPLATE_KEY) == MERGED_SCHEMA)
 
 
+def has_merge_originals(node):
+    return is_merged(node) and not node.get(APPLIED_MERGE)
+
+
 def merge_locked(node):
-    return bool(node and (is_merged(node) or node.get(MERGED_INTO)))
+    return bool(node and (has_merge_originals(node) or node.get(MERGED_INTO)))
 
 
 def parent_id(node):
@@ -278,7 +283,7 @@ def inspect(material):
                     if original != merge_id:
                         return shader, stack, "A merged layer range changed."
                 else:
-                    merge_id = node[LAYER_ID] if is_merged(node) else None
+                    merge_id = node[LAYER_ID] if has_merge_originals(node) else None
         for node in nodes:
             if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) not in {LEGACY_FILL_SCHEMA, FILL_SCHEMA, MERGED_SCHEMA}:
                 return shader, stack, "A layer node group changed."
@@ -534,6 +539,8 @@ def _clone_node(tree, original, label, parent=""):
     elif filters.kind(original) == 'RAMP':
         template = template.copy()
     node = _add_node(tree, template, label)
+    if original.get(APPLIED_MERGE):
+        node[APPLIED_MERGE] = True
     mask = masks.attached(original, original[LAYER_ID])
     source = procedural.attached(original, original[LAYER_ID])
     if parent:
@@ -591,8 +598,8 @@ def copy_to_material(source_material, target_material):
     if source is None:
         raise ValueError("Select a layer or group to copy.")
     source_children = _hierarchy(ordered(source_tree))
-    originals = merged_originals(source_tree, source) if is_merged(source) else []
-    if is_merged(source) and len(originals) < 2:
+    originals = merged_originals(source_tree, source) if has_merge_originals(source) else []
+    if has_merge_originals(source) and len(originals) < 2:
         raise ValueError("The original layers are missing.")
     branch = [source, *originals, *source_children.get(source[LAYER_ID], ())]
     for node in branch:
@@ -702,6 +709,10 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
         parent = parent_id(node)
         entries = children[parent]
         index = entries.index(node)
+        if action == 'REMOVE' and has_merge_originals(node):
+            from . import merge
+
+            return merge.restore_originals(material)[-1]
         if merge_locked(node):
             raise ValueError("Restore the original layers before changing their arrangement.")
         if action == 'DUPLICATE':

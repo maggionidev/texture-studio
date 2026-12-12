@@ -281,3 +281,5 @@
 
 - 2026-12-11 · Mesclar camadas 0.21.1. O usuário corrigiu o modificador para Shift. A lista oferece seleção de intervalo e menu de contexto no Workspace e na barra N. A biblioteca salva e aplica camadas mescladas com originais restauráveis. ZIP dist/texture_studio-0.21.1.zip, SHA-256 b30b3ef430393a427c21e944641aff0ab7104a35bf2b3afde7eb3ba85f8d40b8.
 - Implementação em 131c26712db731f1bd021521a2e720e908df1796. Regressão completa concluída. Estado da 0.21.1 **AGUARDANDO APROVAÇÃO**.
+
+- 2026-12-11 · Revisão 0.21.2. Apply Merge finaliza a camada e remove as originais da pilha após confirmação. A exclusão pela lista recupera as originais de uma mesclagem pendente e remove a camada finalizada quando aplicada. ZIP dist/texture_studio-0.21.2.zip, SHA-256 5dfb7f69bba0d00e3a9a0c10db5a8a8baae9187d65a04870e137f604a0927390.

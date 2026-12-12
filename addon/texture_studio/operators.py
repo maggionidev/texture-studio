@@ -59,7 +59,7 @@ class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
         items=[
             ('ADD', "Add Fill Layer", "Create a Fill Layer"),
             ('ADD_GROUP', "Add Group", "Create a top-level layer group"),
-            ('REMOVE', "Remove", "Remove the selected layer or dissolve the group, keeping its layers"),
+            ('REMOVE', "Remove", "Remove the selected layer. For a pending merge, restore its originals."),
             ('DUPLICATE', "Duplicate", "Duplicate the selected layer or group and its contents"),
             ('UP', "Move Up", "Raise the selected layer in the stack"),
             ('DOWN', "Move Down", "Lower the selected layer in the stack"),
@@ -208,6 +208,33 @@ class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TEXTURE_STUDIO_OT_apply_merge(bpy.types.Operator):
+    bl_idname = "texture_studio.apply_merge"
+    bl_label = "Apply Merge"
+    bl_description = "Keep this Fill Layer and remove the original layers from the stack"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        _, anchor = _merge_context(context)
+        return layers.has_merge_originals(anchor)
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=330)
+
+    def draw(self, context):
+        self.layout.label(text="The Fill Layer keeps the merged appearance.")
+        self.layout.label(text="The original layers will be removed.")
+
+    def execute(self, context):
+        try:
+            merge.apply_merge(context.object.active_material)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class TEXTURE_STUDIO_OT_restore_merged_layers(bpy.types.Operator):
     bl_idname = "texture_studio.restore_merged_layers"
     bl_label = "Restore Original Layers"
@@ -217,7 +244,7 @@ class TEXTURE_STUDIO_OT_restore_merged_layers(bpy.types.Operator):
     @classmethod
     def poll(cls, context):
         _, anchor = _merge_context(context)
-        return layers.is_merged(anchor)
+        return layers.has_merge_originals(anchor)
 
     def execute(self, context):
         try:
@@ -1027,6 +1054,7 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_select_layer_row,
     TEXTURE_STUDIO_OT_rename_layer,
     TEXTURE_STUDIO_OT_merge_layers,
+    TEXTURE_STUDIO_OT_apply_merge,
     TEXTURE_STUDIO_OT_restore_merged_layers,
     TEXTURE_STUDIO_OT_add_filter,
     TEXTURE_STUDIO_OT_copy_layer_to_material,
