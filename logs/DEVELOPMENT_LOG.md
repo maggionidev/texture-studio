@@ -295,3 +295,5 @@
 - 2026-12-11 · Etapa 17A urgente. Implementação 0.22.1 em 7dfdfb43e12fc5758e33934f33b0d7eb6c92633e, com pause e retomada em Layers no Workspace e na barra N. Os operadores de camada continuam trabalhando na mesma pilha PBR. Revisão do diff concluída. ZIP dist/texture_studio-0.22.1.zip, SHA-256 b1b04e60865bf642f2c0042c851e025c359141a9d07131d33bcbd6f53b8f239a. Estado **AGUARDANDO APROVAÇÃO** para a edição em lote. A remoção da latência com a prévia contínua segue pendente na etapa 17A.
 
 - 2026-12-12 · 17A, remoção solicitada após rejeição. A 0.22.2 retira a pausa e restaura a lógica de validação da versão aprovada 0.21.2. A correção de acesso ao contexto de seleção durante a inicialização permanece. Implementação em c73b7ac824dbe65dff9613b79658015ad5984e1b. ZIP dist/texture_studio-0.22.2.zip, SHA-256 f391c5b8f4709403cefd251841da740c55443e1e7c83417d24cef4d90c8202d3. A latência do Eevee permanece pendente.
+
+- 2026-12-12 · O usuário aprovou a 0.22.2, que removeu as otimizações rejeitadas da etapa 17A. A investigação da latência do Eevee permanece pendente. A etapa 13 aguarda nova instrução.

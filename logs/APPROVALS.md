@@ -86,3 +86,5 @@
 | 2026-12-12 | Etapa 17A · Otimizações de validação e edição em lote | 0.22.0 · db8823363b71b0ae37f7d2c90b080a8eacc1a00d e 0.22.1 · 7dfdfb43e12fc5758e33934f33b0d7eb6c92633e | “rejeitado, remova as funcionaliades de otimziacao adicioandas pois nao ajudaram em nada” | **REJEITADAS** | Remover as otimizações introduzidas na 17A. |
 
 | 2026-12-12 | Etapa 17A · Remoção das otimizações | 0.22.2 · c73b7ac824dbe65dff9613b79658015ad5984e1b | Remoção solicitada na rejeição das otimizações anteriores. | **AGUARDANDO APROVAÇÃO** | Atualização e regressão verificadas. A investigação da latência permanece pendente. |
+
+| 2026-12-12 | Etapa 17A · Remoção das otimizações | 0.22.2 · c73b7ac824dbe65dff9613b79658015ad5984e1b | "0.22.2 aprovo" | **APROVADA** | A latência do Eevee permanece pendente. |

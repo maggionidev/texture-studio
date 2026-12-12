@@ -64,7 +64,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 - [ ] 16 — Exportação de camada isolada ou pilha composta em ZIP PBR reimportável e perfis para outros destinos — planejada
 
 - [ ] 17 — Otimização e estabilidade — antecipada por solicitação do usuário ([prompt](prompts/17_estabilidade.txt))
-  - [ ] 17A — Otimizações rejeitadas. A 0.22.2 remove a pausa e restaura a validação anterior. Aguardando aprovação da remoção. A latência do Eevee segue pendente.
+  - [ ] 17A — Otimizações rejeitadas. A 0.22.2 remove a pausa e restaura a validação anterior. Remoção aprovada em 2026-12-12 (0.22.2). A latência do Eevee segue pendente.
 
 - [ ] 18 — Empacotamento final — planejada
 
