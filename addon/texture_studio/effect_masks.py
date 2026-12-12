@@ -13,12 +13,19 @@ SOURCES = (
     ('SCRATCHES', "Scratches", "Make short directional marks in local coordinates"),
 )
 KINDS = frozenset(kind for kind, _, _ in SOURCES)
+CONTROL_DESCRIPTIONS = {
+    "Coverage": "Control how much of the surface the effect reveals",
+    "Distance": "Set how far the ambient occlusion effect searches around the surface",
+    "Scale": "Change the size of the generated marks or texture detail",
+}
 DISTANCE = {'WEAR', 'CAVITY'}
 TEXTURE = {'DUST', 'DIRT', 'RUST', 'SCRATCHES'}
 
 
 def _socket(tree, name, default, minimum, maximum):
-    socket = tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketFloat')
+    socket = tree.interface.new_socket(
+        name, in_out='INPUT', socket_type='NodeSocketFloat', description=CONTROL_DESCRIPTIONS[name],
+    )
     socket.default_value = default
     socket.min_value = minimum
     socket.max_value = maximum

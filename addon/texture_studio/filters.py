@@ -26,6 +26,19 @@ CONTROLS = {
 }
 
 
+CONTROL_DESCRIPTIONS = {
+    "Brightness": "Lighten or darken the channel",
+    "Contrast": "Increase or reduce the difference between low and high values",
+    "Saturation": "Control the intensity of the colors",
+    "From Min": "Set the low end of the input range",
+    "From Max": "Set the high end of the input range",
+    "To Min": "Set the output for the lowest input value",
+    "To Max": "Set the output for the highest input value",
+    "Threshold": "Set the value that separates the lower and upper output",
+    "Softness": "Smooth the transition around the threshold",
+}
+
+
 def kind(layer):
     return layer.node_tree.get(KIND) if layer and layer.node_tree else None
 
@@ -96,7 +109,9 @@ def make_template(template, selected, channel):
     tree.interface.items_tree["Use Base Color"].default_value = channel == "Base Color"
     tree.interface.items_tree[f"Use {channel}"].default_value = True
     for name, default, minimum, maximum in CONTROLS.get(selected, ()):
-        socket = tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketFloat')
+        socket = tree.interface.new_socket(
+            name, in_out='INPUT', socket_type='NodeSocketFloat', description=CONTROL_DESCRIPTIONS[name],
+        )
         socket.default_value, socket.min_value, socket.max_value = default, minimum, maximum
     source = next(node for node in tree.nodes if node.type == 'GROUP_INPUT')
     nodes, link = tree.nodes, tree.links.new

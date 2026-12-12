@@ -188,12 +188,18 @@ def _instance_gate(mask, controls, slot, enabled):
 def _make_mask():
     tree = bpy.data.node_groups.new("Texture Studio Mask", 'ShaderNodeTree')
     interface = tree.interface
-    opacity = interface.new_socket("Opacity", in_out='INPUT', socket_type='NodeSocketFloat')
+    opacity = interface.new_socket(
+        "Opacity", in_out='INPUT', socket_type='NodeSocketFloat',
+        description="Scale this layer's opacity after combining its masks",
+    )
     opacity.default_value = 1.0
     opacity.min_value = 0.0
     opacity.max_value = 1.0
     for slot in SLOTS:
-        interface.new_socket(f"Invert {slot}", in_out='INPUT', socket_type='NodeSocketBool')
+        interface.new_socket(
+            f"Invert {slot}", in_out='INPUT', socket_type='NodeSocketBool',
+            description=f"Swap revealed and hidden areas in mask {slot}",
+        )
     for name in ("Mask", "Weight"):
         interface.new_socket(name, in_out='OUTPUT', socket_type='NodeSocketFloat')
 

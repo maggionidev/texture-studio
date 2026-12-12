@@ -386,7 +386,10 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
     bl_description = "Permanently remove a saved preset from the local Texture Studio library"
 
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(
+        name="Preset",
+        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+    )
 
     def draw(self, _context):
         self.layout.prop(self, "preset")
@@ -465,8 +468,11 @@ class TEXTURE_STUDIO_OT_save_preset(bpy.types.Operator):
     bl_description = "Save the selected Fill Layer with a sphere preview in the local library"
 
     kind: bpy.props.EnumProperty(name="Type", items=KINDS, options={'HIDDEN', 'SKIP_SAVE'})
-    title: bpy.props.StringProperty(name="Name", maxlen=120)
-    category: bpy.props.StringProperty(name="Category", maxlen=48, options={'SKIP_SAVE'})
+    title: bpy.props.StringProperty(name="Name", description="Enter the name displayed for this item.", maxlen=120)
+    category: bpy.props.StringProperty(
+        name="Category",
+        description="Enter the local library category used to organize this preset.", maxlen=48, options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def description(cls, _context, properties):
@@ -545,11 +551,15 @@ class TEXTURE_STUDIO_OT_save_preset(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_apply_preset(bpy.types.Operator):
     bl_idname = "texture_studio.apply_preset"
     bl_label = "Apply Preset"
+    bl_description = "Apply the selected material, layer, or mask preset."
     bl_options = {'REGISTER', 'UNDO'}
     bl_property = "preset"
 
     kind: bpy.props.EnumProperty(name="Type", items=KINDS, options={'HIDDEN', 'SKIP_SAVE'})
-    preset: bpy.props.EnumProperty(name="Preset", items=_choices)
+    preset: bpy.props.EnumProperty(
+        name="Preset",
+        description="Select a saved preset from the local Texture Studio library.", items=_choices,
+    )
 
     @classmethod
     def description(cls, _context, properties):
@@ -598,15 +608,31 @@ def _is_linked(path):
 class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
     bl_idname = "texture_studio.preset_manage"
     bl_label = "Manage Preset"
+    bl_description = "Duplicate a preset or change its local library category."
 
-    action: bpy.props.EnumProperty(items=(
-        ('DUPLICATE', "Duplicate", ""),
-        ('CATEGORY', "Set Category", ""),
-    ), options={'HIDDEN', 'SKIP_SAVE'})
+    ACTION_ITEMS = (
+        ('DUPLICATE', "Duplicate", "Save an independent copy of the selected preset."),
+        ('CATEGORY', "Set Category", "Change the category used to organize this local preset."),
+    )
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS, options={'HIDDEN', 'SKIP_SAVE'})
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
-    title: bpy.props.StringProperty(name="New Name", maxlen=120, options={'SKIP_SAVE'})
-    category: bpy.props.StringProperty(name="Category", maxlen=48, options={'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(
+        name="Preset",
+        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+    )
+    title: bpy.props.StringProperty(
+        name="New Name",
+        description="Enter the display name for the duplicated preset.", maxlen=120, options={'SKIP_SAVE'},
+    )
+    category: bpy.props.StringProperty(
+        name="Category",
+        description="Enter the local library category used to organize this preset.", maxlen=48, options={'SKIP_SAVE'},
+    )
+
+    @classmethod
+    def description(cls, context, properties):
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     def invoke(self, context, _event):
         if not _library_choices(self, context):
@@ -662,15 +688,25 @@ class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
     bl_idname = "texture_studio.preset_transfer"
     bl_label = "Transfer Preset"
+    bl_description = "Import or export a local Texture Studio preset."
 
-    action: bpy.props.EnumProperty(items=(
-        ('EXPORT', "Export", ""),
-        ('IMPORT', "Import", ""),
-    ), options={'HIDDEN', 'SKIP_SAVE'})
+    ACTION_ITEMS = (
+        ('EXPORT', "Export", "Save a standalone copy of the preset as a Blender file."),
+        ('IMPORT', "Import", "Add a standalone preset from a local Blender file."),
+    )
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS, options={'HIDDEN', 'SKIP_SAVE'})
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(
+        name="Preset",
+        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+    )
     filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
     filter_glob: bpy.props.StringProperty(default="*.blend", options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def description(cls, context, properties):
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     def invoke(self, context, _event):
         if self.action == 'EXPORT':

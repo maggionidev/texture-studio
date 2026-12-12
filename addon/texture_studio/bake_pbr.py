@@ -416,26 +416,44 @@ class TEXTURE_STUDIO_OT_bake_pbr(bpy.types.Operator):
     bl_description = "Bake editable PBR channels into images and build a separate material"
     bl_options = {'UNDO'}
 
-    source: bpy.props.EnumProperty(name="Source", items=[
+    source: bpy.props.EnumProperty(name="Source", description="Choose which part of the material supplies the baked pixels.", items=[
         ('STACK', "Composed Stack", "Bake the material's composed channels"),
         ('LAYER', "Selected Layer", "Bake the selected layer and its coverage"),
     ])
-    resolution: bpy.props.EnumProperty(name="Resolution", items=[
+    resolution: bpy.props.EnumProperty(name="Resolution", description="Set the width and height of the texture in pixels.", items=[
         (str(size), str(size), f"{size} × {size} pixels") for size in (512, 1024, 2048, 4096, 8192)
     ], default='1024')
-    channels: bpy.props.EnumProperty(name="Maps", items=[
+    channels: bpy.props.EnumProperty(name="Maps", description="Choose the material channels to bake.", items=[
         (name, name, "", 1 << index) for index, name in enumerate(CHANNELS)
     ], options={'ENUM_FLAG'}, default=set(CHANNELS))
-    format: bpy.props.EnumProperty(name="Format", items=[
+    format: bpy.props.EnumProperty(name="Format", description="Choose the file format for exported maps.", items=[
         ('PNG', "PNG", "Save unsigned normalized maps"),
         ('OPEN_EXR', "OpenEXR", "Preserve linear values and HDR emission"),
     ])
-    png_depth: bpy.props.EnumProperty(name="Bit Depth", items=[('8', "8-bit", ""), ('16', "16-bit", "")], default='16')
-    exr_depth: bpy.props.EnumProperty(name="Bit Depth", items=[('16', "Half Float", ""), ('32', "Full Float", "")])
-    margin: bpy.props.IntProperty(name="Margin", default=16, min=0, max=256)
-    samples: bpy.props.IntProperty(name="Samples", default=8, min=1, max=4096)
-    directory: bpy.props.StringProperty(name="Output Folder", subtype='DIR_PATH')
-    prefix: bpy.props.StringProperty(name="File Name Prefix", default="material")
+    png_depth: bpy.props.EnumProperty(
+        name="Bit Depth",
+        description="Set the precision used to store each channel of the exported image.", items=[('8', "8-bit", ""), ('16', "16-bit", "")], default='16',
+    )
+    exr_depth: bpy.props.EnumProperty(
+        name="Bit Depth",
+        description="Set the precision used to store each channel of the exported image.", items=[('16', "Half Float", ""), ('32', "Full Float", "")],
+    )
+    margin: bpy.props.IntProperty(
+        name="Margin",
+        description="Extend baked pixels past UV island edges by this many pixels.", default=16, min=0, max=256,
+    )
+    samples: bpy.props.IntProperty(
+        name="Samples",
+        description="Set the number of Cycles samples used for each baked pixel.", default=8, min=1, max=4096,
+    )
+    directory: bpy.props.StringProperty(
+        name="Output Folder",
+        description="Choose where to write the exported texture maps.", subtype='DIR_PATH',
+    )
+    prefix: bpy.props.StringProperty(
+        name="File Name Prefix",
+        description="Add this prefix to each exported map name.", default="material",
+    )
 
     @classmethod
     def poll(cls, context):

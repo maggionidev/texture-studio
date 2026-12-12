@@ -17,6 +17,22 @@ PATTERNS = {
     'MAGIC': ("Magic", 'ShaderNodeTexMagic', "Fac", ("Scale", "Distortion")),
 }
 PROJECTIONS = ("Generated", "UV", "Object", "Triplanar")
+PATTERN_DESCRIPTIONS = {
+    'NOISE': "Create continuous, irregular variation such as grain, clouds, or mottling.",
+    'VORONOI': "Create cell shapes or vary values by distance to the nearest seed.",
+    'WAVE': "Create repeating bands or rings with optional distortion.",
+    'BRICK': "Create staggered tiles separated by mortar lines.",
+    'GRADIENT': "Create a smooth transition across the chosen coordinates.",
+    'WHITE_NOISE': "Generate an independent random value for each coordinate or cell.",
+    'CHECKER': "Create an alternating checkerboard pattern.",
+    'MAGIC': "Create a repeating three-dimensional turbulence pattern.",
+}
+PROJECTION_DESCRIPTIONS = {
+    "Generated": "Map the pattern across the object's bounding box.",
+    "UV": "Follow the active UV map of the mesh.",
+    "Object": "Use the mesh object's local coordinates.",
+    "Triplanar": "Blend projections from three axes to reduce stretching on steep surfaces.",
+}
 TEXTURE_PROPERTIES = {
     'VORONOI': (("distance", "Metric"),),
     'WAVE': (("wave_type", "Shape"), ("wave_profile", "Profile")),
@@ -315,6 +331,7 @@ def _add_second_pattern(tree, pattern):
         mix["mode"] = 'MIX'
         inputs = mix_inputs(tree)
         inputs["Factor"].default_value = 0.5
+        inputs["Factor"].description = "Control how much of the secondary pattern or combination is visible"
         for origin, target in (
             (primary, math.inputs[0]), (_pattern_output(secondary), math.inputs[1]),
             (primary, inputs["A"]), (_pattern_output(secondary), inputs["B"]),
@@ -359,6 +376,7 @@ def _cell_nodes(tree, prefix, y):
     cell_scale = _node(tree, 'ShaderNodeVectorMath', f"{prefix}Cell Scale", -610, y)
     cell_scale.operation = 'SCALE'
     cell_scale.inputs["Scale"].default_value = 32
+    cell_scale.inputs["Scale"].description = "Set the number of random cells per texture coordinate unit"
     cells = _node(tree, 'ShaderNodeVectorMath', f"{prefix}Cells", -410, y)
     cells.operation = 'FLOOR'
     tree.links.new(tree.nodes["Mapping"].outputs["Vector"], cell_scale.inputs[0])
@@ -376,13 +394,16 @@ def _build(tree, pattern):
     center.inputs[1].default_value = 0.5
     contrast = _math(tree, "Contrast", 'MULTIPLY_ADD', 60)
     contrast.inputs[1].default_value = 1
+    contrast.inputs[1].description = "Increase or reduce differences between light and dark areas of the pattern"
     contrast.inputs[2].default_value = 0.5
     intensity = _math(tree, "Intensity", 'MULTIPLY', 245)
     intensity.inputs[1].default_value = 1
+    intensity.inputs[1].description = "Scale the overall brightness of the pattern before the color ramp"
     intensity.use_clamp = True
     ramp = _node(tree, 'ShaderNodeValToRGB', "Color Ramp", 450)
     relief = _math(tree, "Relief", 'MULTIPLY', 450, -240)
     relief.inputs[1].default_value = 0.1
+    relief.inputs[1].description = "Scale how strongly the procedural pattern affects bump height"
     relief.use_clamp = True
     output = _node(tree, 'NodeGroupOutput', "Procedural Output", 760)
     link = tree.links.new

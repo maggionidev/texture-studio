@@ -73,7 +73,11 @@ def strength_name(channel):
 
 
 def _input(tree, name, default, minimum, maximum):
-    socket = tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketFloat')
+    description = ("Scale the imported textures together on the surface" if name == SCALE
+                   else f"Control the contribution of the imported {name.removesuffix(' Strength')} map")
+    socket = tree.interface.new_socket(
+        name, in_out='INPUT', socket_type='NodeSocketFloat', description=description,
+    )
     socket.default_value = default
     socket.min_value = minimum
     socket.max_value = maximum

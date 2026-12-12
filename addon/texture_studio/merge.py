@@ -73,8 +73,14 @@ def _template(members, selective):
     try:
         tree[layers.TEMPLATE_KEY] = layers.MERGED_SCHEMA
         interface = tree.interface
-        interface.new_socket("Visible", in_out='INPUT', socket_type='NodeSocketBool').default_value = True
-        opacity = interface.new_socket("Opacity", in_out='INPUT', socket_type='NodeSocketFloat')
+        interface.new_socket(
+            "Visible", in_out='INPUT', socket_type='NodeSocketBool',
+            description="Show or hide the merged result in the composed material",
+        ).default_value = True
+        opacity = interface.new_socket(
+            "Opacity", in_out='INPUT', socket_type='NodeSocketFloat',
+            description="Control the overall contribution of the merged result",
+        )
         opacity.default_value, opacity.min_value, opacity.max_value = 1.0, 0.0, 1.0
         for channel in materials.CHANNELS:
             name = channel[0]

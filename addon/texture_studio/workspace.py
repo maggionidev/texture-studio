@@ -24,7 +24,10 @@ class TEXTURE_STUDIO_OT_open_workspace(bpy.types.Operator):
     bl_label = "Open Texture Studio Workspace"
     bl_description = "Open the Texture Studio layout in this window"
 
-    experimental: bpy.props.BoolProperty(name="Experimental Layout", options={'SKIP_SAVE'})
+    experimental: bpy.props.BoolProperty(
+        name="Experimental Layout",
+        description="Open Texture Studio Lab with an additional Image Editor.", options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def poll(cls, context):

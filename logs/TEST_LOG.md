@@ -476,3 +476,12 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - A atualização isolada da extensão de 0.28.1 para 0.28.2 preservou a imagem pintada ao reabrir o arquivo e permitiu novo preenchimento.
 - Limite da validação desta etapa: execução gráfica no Windows com OpenGL. Vulkan e outras plataformas ficaram fora desta rodada.
 - A suíte `scripts/test.py --gpu-backend opengl --screenshots logs/screenshots/bucket-persistent` terminou com código 0, incluindo regressões de instalação, renderização Eevee/Cycles e interface.
+
+
+## 2026-12-12 · Etapa 14D · Ajuda contextual e Blend Modes
+
+- Blender 5.3.0, Windows, OpenGL, perfis temporários. `scripts/build.py` validou o manifesto e o ZIP.
+- `verify_layer_context.py` acionou o clique direito na barra N, abriu Blend Modes e aplicou Multiply à camada de baixo enquanto a camada de cima permanecia selecionada. Conferiu o modo no menu do inspetor e abriu o menu de contexto no Workspace Layout. [Submenu](screenshots/layer-context/04-blend-submenu.png) · [Inspetor após a alteração](screenshots/layer-context/07-inspector-context.png).
+- A inspeção visual confirmou dicas em inglês na [linha de camada](screenshots/layer-context/02-layer-tooltip.png) e no [controle de opacidade](screenshots/layer-context/09-opacity-tooltip.png). O mesmo teste verificou as descrições dinâmicas de máscara, empacotamento de imagem e Wave.
+- Passaram as verificações focadas de mesclagem, procedurais, filtros e decalques. A atualização isolada de 0.28.2 para 0.28.3 reabriu o material com a seleção preservada e alterou o modo da camada inativa pelo identificador.
+- Suíte completa omitida conforme instrução do usuário nesta sessão. A auditoria gráfica foi por amostragem no Windows.

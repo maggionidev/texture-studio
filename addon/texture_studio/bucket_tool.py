@@ -94,17 +94,29 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         items=(('COLOR', "Layer Image", ""), ('A', "Mask A", ""), ('B', "Mask B", "")),
         options={'HIDDEN', 'SKIP_SAVE'},
     )
-    mode: bpy.props.EnumProperty(name="Region", items=bucket.MODES)
-    action: bpy.props.EnumProperty(name="Action", items=(
+    mode: bpy.props.EnumProperty(
+        name="Region",
+        description="Choose which faces or connected pixels a fill affects.", items=bucket.MODES,
+    )
+    action: bpy.props.EnumProperty(name="Action", description="Choose whether to replace the region with paint or clear it.", items=(
         ('ADD', "Add", "Replace the region with the fill color or mask value"),
         ('REMOVE', "Remove", "Clear the region to reveal what's underneath"),
     ))
     color: bpy.props.FloatVectorProperty(
-        name="Color", subtype='COLOR', size=3, min=0, max=1, default=(1, 1, 1),
+        name="Color", description="Set the color used to fill the paint region.", subtype='COLOR', size=3, min=0, max=1, default=(1, 1, 1),
     )
-    value: bpy.props.FloatProperty(name="Mask Value", min=0, max=1, default=1)
-    margin: bpy.props.IntProperty(name="Margin (px)", min=0, max=16, default=2)
-    tolerance: bpy.props.IntProperty(name="Tolerance (%)", min=0, max=100, default=10)
+    value: bpy.props.FloatProperty(
+        name="Mask Value",
+        description="Set the fill value from black (hidden) to white (visible).", min=0, max=1, default=1,
+    )
+    margin: bpy.props.IntProperty(
+        name="Margin (px)",
+        description="Extend the fill into unused pixels around the selected UV region.", min=0, max=16, default=2,
+    )
+    tolerance: bpy.props.IntProperty(
+        name="Tolerance (%)",
+        description="Set how different a neighboring pixel may be from the clicked pixel and still be filled.", min=0, max=100, default=10,
+    )
     face_index: bpy.props.IntProperty(default=-1, options={'HIDDEN', 'SKIP_SAVE'})
     pixel: bpy.props.IntVectorProperty(size=2, default=(-1, -1), options={'HIDDEN', 'SKIP_SAVE'})
 

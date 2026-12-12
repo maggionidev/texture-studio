@@ -161,9 +161,18 @@ class TEXTURE_STUDIO_PG_import_image(bpy.types.PropertyGroup):
 
 class TEXTURE_STUDIO_PG_import_map(bpy.types.PropertyGroup):
     name: bpy.props.StringProperty()
-    image: bpy.props.StringProperty(name="Image")
-    color_space: bpy.props.EnumProperty(name="Color Space", items=_FORMATS)
-    transform: bpy.props.EnumProperty(name="Conversion", items=_TRANSFORMS)
+    image: bpy.props.StringProperty(
+        name="Image",
+        description="Choose the source image assigned to this PBR channel.",
+    )
+    color_space: bpy.props.EnumProperty(
+        name="Color Space",
+        description="Choose how Blender interprets the color values in this image.", items=_FORMATS,
+    )
+    transform: bpy.props.EnumProperty(
+        name="Conversion",
+        description="Choose whether to convert the source values when creating this map.", items=_TRANSFORMS,
+    )
 
 
 class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
@@ -178,13 +187,28 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
     filter_glob: bpy.props.StringProperty(default="*.zip", options={'SKIP_SAVE', 'HIDDEN'})
     folder: bpy.props.BoolProperty(options={'SKIP_SAVE', 'HIDDEN'})
     review: bpy.props.BoolProperty(options={'SKIP_SAVE', 'HIDDEN'})
-    name: bpy.props.StringProperty(name="Name", options={'SKIP_SAVE'})
-    destination: bpy.props.EnumProperty(name="Destination", items=_DESTINATIONS, options={'SKIP_SAVE'})
+    name: bpy.props.StringProperty(
+        name="Name",
+        description="Enter the name displayed for this item.", options={'SKIP_SAVE'},
+    )
+    destination: bpy.props.EnumProperty(
+        name="Destination",
+        description="Choose whether to create a material, a layer, or a mask.", items=_DESTINATIONS, options={'SKIP_SAVE'},
+    )
     images: bpy.props.CollectionProperty(type=TEXTURE_STUDIO_PG_import_image, options={'SKIP_SAVE'})
     maps: bpy.props.CollectionProperty(type=TEXTURE_STUDIO_PG_import_map, options={'SKIP_SAVE'})
-    mask_image: bpy.props.StringProperty(name="Mask Image", options={'SKIP_SAVE'})
-    show_mask: bpy.props.BoolProperty(name="Preview Mask in Grayscale", default=True, options={'SKIP_SAVE'})
-    save_preset: bpy.props.BoolProperty(name="Save Local Preset", options={'SKIP_SAVE'})
+    mask_image: bpy.props.StringProperty(
+        name="Mask Image",
+        description="Choose the source image to load as a grayscale mask.", options={'SKIP_SAVE'},
+    )
+    show_mask: bpy.props.BoolProperty(
+        name="Preview Mask in Grayscale",
+        description="Isolate the mask so you can inspect its coverage in grayscale.", default=True, options={'SKIP_SAVE'},
+    )
+    save_preset: bpy.props.BoolProperty(
+        name="Save Local Preset",
+        description="Save a reusable copy in the local Texture Studio library.", options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def poll(cls, context):

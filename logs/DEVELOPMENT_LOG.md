@@ -350,3 +350,14 @@ Bucket Fill ou pressionar Esc sai do modo. O operador atualiza sua referência
 de imagem após cada preenchimento empacotado e registra um passo de desfazer
 por alteração. Full Image e Selected Faces continuam de execução imediata.
 A aprovação da 14B foi registrada em `3eac7b4`.
+
+
+## 2026-12-12 · Etapa 14D · Ajuda contextual e Blend Modes
+
+O Workspace e a barra N usam o mesmo menu de contexto. O operador resolve a
+camada pelo identificador da linha clicada, preservando a seleção da pilha.
+Grupos, filtros e resultados mesclados indicam que seus modos não são
+editáveis. Foram acrescentadas descrições em inglês a operadores, menus,
+painéis, opções de diálogo e sockets criados pela extensão. Os controles
+nativos e sockets de materiais gravados em versões anteriores usam os textos
+que o Blender e o arquivo fornecem, respectivamente.

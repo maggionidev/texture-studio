@@ -48,8 +48,14 @@ def _fill_template():
 
     template = bpy.data.node_groups.new("Texture Studio Fill", 'ShaderNodeTree')
     interface = template.interface
-    interface.new_socket("Visible", in_out='INPUT', socket_type='NodeSocketBool').default_value = True
-    opacity = interface.new_socket("Opacity", in_out='INPUT', socket_type='NodeSocketFloat')
+    interface.new_socket(
+        "Visible", in_out='INPUT', socket_type='NodeSocketBool',
+        description="Show or hide this layer in the composed material",
+    ).default_value = True
+    opacity = interface.new_socket(
+        "Opacity", in_out='INPUT', socket_type='NodeSocketFloat',
+        description="Control the overall contribution of this layer",
+    )
     opacity.default_value = 1.0
     opacity.min_value = 0.0
     opacity.max_value = 1.0
@@ -421,11 +427,28 @@ def replace_text_image(layer, image):
             bpy.data.texts.remove(old_font)
 
 
-def set_blend(material, channel, selected):
+def blend_layer(material, layer_id=""):
     _, stack, conflict = inspect(material)
-    node = active(material, stack.node_tree) if stack is not None else None
-    if conflict or node is None or is_group(node) or is_merged(node) or filters.kind(node):
-        raise ValueError(conflict or "Select a layer with editable blend modes.")
+    if conflict or stack is None:
+        raise ValueError(conflict or "Select a Texture Studio layer.")
+    tree = stack.node_tree
+    node = (next((layer for layer in ordered(tree) if layer[LAYER_ID] == layer_id), None)
+            if layer_id else active(material, tree))
+    if not blend_channels(node):
+        raise ValueError("This layer does not have editable blend modes.")
+    return node
+
+
+def blend_channels(node):
+    if node is None or is_group(node) or is_merged(node) or merge_locked(node) or filters.kind(node):
+        return ()
+    if painted := painting.channel(node):
+        return (painted,)
+    return CHANNEL_NAMES
+
+
+def set_blend(material, channel, selected, *, layer_id=""):
+    node = blend_layer(material, layer_id)
     if channel not in CHANNEL_NAMES or selected not in {mode[0] for mode in blends.choices(channel)}:
         raise ValueError("This blend mode is unavailable for the selected channel.")
     painted = painting.channel(node)

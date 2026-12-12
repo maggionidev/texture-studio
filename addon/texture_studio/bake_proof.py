@@ -99,7 +99,10 @@ class TEXTURE_STUDIO_OT_bake_proof(bpy.types.Operator):
     bl_description = "Bake the active material's Base Color into a packed image"
     bl_options = {'UNDO'}
 
-    resolution: bpy.props.EnumProperty(name="Resolution", items=RESOLUTIONS, default='2048')
+    resolution: bpy.props.EnumProperty(
+        name="Resolution",
+        description="Set the width and height of the texture in pixels.", items=RESOLUTIONS, default='2048',
+    )
 
     @classmethod
     def poll(cls, context):

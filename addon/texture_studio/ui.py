@@ -81,9 +81,30 @@ def draw_layer_context_menu(self, context):
         row.operator_context = 'INVOKE_DEFAULT'
         row.operator("texture_studio.import_layer_image", icon='IMAGE_DATA').layer_id = node[layers.LAYER_ID]
 
+    row = self.layout.row()
+    row.enabled = materials.can_edit(obj)
+    row.menu("TEXTURE_STUDIO_MT_layer_blend_modes", icon='NODETREE')
+
+
+class TEXTURE_STUDIO_MT_layer_blend_modes(bpy.types.Menu):
+    bl_label = "Blend Modes"
+    bl_description = "Choose how the clicked layer combines its channels with the layers below"
+
+    def draw(self, context):
+        node = getattr(context, "texture_studio_layer_row", None)
+        channels = layers.blend_channels(node)
+        if not channels:
+            self.layout.label(text="This layer has no editable blend modes", icon='INFO')
+            return
+        enabled = tuple(name for name in channels if node.inputs[f"Use {name}"].default_value)
+        self.layout.operator_context = 'INVOKE_DEFAULT'
+        for name in enabled or channels:
+            _draw_blend_button(self.layout, node, name)
+
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
     bl_label = "Move to Group"
+    bl_description = "Move the selected layer into a group or back to the top level."
 
     def draw(self, context):
         material = context.object.active_material
@@ -121,6 +142,7 @@ def _draw_base(layout, node):
 
 class TEXTURE_STUDIO_MT_mask_combination(bpy.types.Menu):
     bl_label = "Combine Masks"
+    bl_description = "Choose how masks A and B combine to control layer coverage."
 
     def draw(self, context):
         for operation, label, _ in masks.COMBINATIONS:
@@ -147,10 +169,12 @@ class _MaskSourceMenu:
 
 
 class TEXTURE_STUDIO_MT_mask_source_a(_MaskSourceMenu, bpy.types.Menu):
+    bl_description = "Choose the texture, image, or generated effect for mask A."
     slot = 'A'
 
 
 class TEXTURE_STUDIO_MT_mask_source_b(_MaskSourceMenu, bpy.types.Menu):
+    bl_description = "Choose the texture, image, or generated effect for mask B."
     slot = 'B'
 
 
@@ -406,17 +430,22 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
                         depress=active_here).target = target
 
 
+def _draw_blend_button(layout, node, channel):
+    mode = blends.mode(node.node_tree, channel)
+    label = next(label for value, label, _ in blends.choices(channel) if value == mode)
+    display = "Normal Map" if channel == "Normal" else channel
+    operator = layout.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
+    operator.channel = channel
+    operator.layer_id = node[layers.LAYER_ID]
+
+
 def _draw_channels(layout, node, *, decal=False, text_layer=False):
     header, body = layout.panel("texture_studio_blend_modes", default_closed=decal)
     header.label(text="Blend Modes")
     if body is not None:
         for name in layers.CHANNEL_NAMES:
             if node.inputs[f"Use {name}"].default_value:
-                mode = blends.mode(node.node_tree, name)
-                label = next(label for value, label, _ in blends.choices(name) if value == mode)
-                display = "Normal Map" if name == "Normal" else name
-                operator = body.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
-                operator.channel = name
+                _draw_blend_button(body, node, name)
     for name in layers.CHANNEL_NAMES:
         if not (text_layer and name == "Base Color"):
             _draw_channel(layout, node, name, decal=decal)
@@ -677,6 +706,7 @@ class ProceduralPanel:
 
 class TEXTURE_STUDIO_MT_procedural_patterns(bpy.types.Menu):
     bl_label = "Procedural Pattern"
+    bl_description = "Choose the procedural texture that drives this layer."
     pattern_action = 'PATTERN'
 
     def draw(self, context):
@@ -687,12 +717,14 @@ class TEXTURE_STUDIO_MT_procedural_patterns(bpy.types.Menu):
 
 class TEXTURE_STUDIO_MT_second_pattern(bpy.types.Menu):
     bl_label = "Second Pattern"
+    bl_description = "Add or replace a second texture to combine with the main pattern."
     pattern_action = 'SECOND_PATTERN'
     draw = TEXTURE_STUDIO_MT_procedural_patterns.draw
 
 
 class TEXTURE_STUDIO_MT_pattern_combination(bpy.types.Menu):
     bl_label = "Combine Patterns"
+    bl_description = "Choose how the two procedural texture patterns combine."
 
     def draw(self, context):
         for key, label, _ in procedural.COMBINATIONS:
@@ -702,6 +734,7 @@ class TEXTURE_STUDIO_MT_pattern_combination(bpy.types.Menu):
 
 class TEXTURE_STUDIO_MT_procedural_projection(bpy.types.Menu):
     bl_label = "Procedural Coordinates"
+    bl_description = "Choose which coordinates place and orient the pattern on the mesh."
 
     def draw(self, context):
         for key in procedural.PROJECTIONS:
@@ -713,11 +746,13 @@ class TEXTURE_STUDIO_MT_procedural_projection(bpy.types.Menu):
 
 class TEXTURE_STUDIO_PT_layers(LayersPanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Layers"
+    bl_description = "Create and edit material layers, channels, masks, and paint images."
     bl_order = 0
 
 
 class TEXTURE_STUDIO_PT_procedural(ProceduralPanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Procedural"
+    bl_description = "Create and adjust node-based patterns and height relief for the selected layer."
     bl_order = 1
 
 
@@ -732,12 +767,14 @@ class WorkspaceInspector(TextureStudioSection):
 
 class TEXTURE_STUDIO_PT_workspace_layers(LayersPanel, WorkspaceInspector, bpy.types.Panel):
     bl_label = "Layers"
+    bl_description = "Create and edit material layers, channels, masks, and paint images."
     bl_order = -50
     compact = True
 
 
 class TEXTURE_STUDIO_PT_workspace_procedural(ProceduralPanel, WorkspaceInspector, bpy.types.Panel):
     bl_label = "Procedural"
+    bl_description = "Create and adjust node-based patterns and height relief for the selected layer."
     bl_order = -49
 
 
@@ -772,11 +809,13 @@ class LibraryPanel:
 
 class TEXTURE_STUDIO_PT_library(LibraryPanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Library"
+    bl_description = "Import PBR maps and manage reusable local material, layer, and mask presets."
     bl_order = 2
 
 
 class TEXTURE_STUDIO_PT_workspace_library(LibraryPanel, WorkspaceInspector, bpy.types.Panel):
     bl_label = "Library"
+    bl_description = "Import PBR maps and manage reusable local material, layer, and mask presets."
     bl_order = -47
     bl_options = {'DEFAULT_CLOSED'}
 
@@ -799,11 +838,13 @@ class BakePanel:
 
 class TEXTURE_STUDIO_PT_bake(BakePanel, TextureStudioSection, bpy.types.Panel):
     bl_label = "Bake"
+    bl_description = "Bake material channels or the composed Base Color into texture images."
     bl_order = 3
 
 
 class TEXTURE_STUDIO_PT_workspace_bake(BakePanel, WorkspaceInspector, bpy.types.Panel):
     bl_label = "Bake"
+    bl_description = "Bake material channels or the composed Base Color into texture images."
     bl_order = -48
     bl_options = {'DEFAULT_CLOSED'}
 
@@ -817,6 +858,7 @@ PANELS = (
 
 CLASSES = (
     TEXTURE_STUDIO_UL_fill_layers,
+    TEXTURE_STUDIO_MT_layer_blend_modes,
     TEXTURE_STUDIO_MT_move_to_group,
     TEXTURE_STUDIO_MT_mask_combination,
     TEXTURE_STUDIO_MT_mask_source_a,

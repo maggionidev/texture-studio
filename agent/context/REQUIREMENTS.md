@@ -12,6 +12,7 @@ A [visão](PROJECT_VISION.md) descreve o público e os objetivos. Os prompts reg
 | RF-04 | Biblioteca local de presets editáveis | Salvar e aplicar presets de material, camada e máscara sem perder a pilha, organizar por categoria, duplicar, excluir e transferir entre bibliotecas | Etapas 12A–12D |
 | RF-05 | Importação PBR, bake, atlas e exportação | Exercitar pasta e ZIP, editar escala, projeção e força dos mapas importados pelos painéis, validar fidelidade e reimportar a saída conforme a especificação. Importar uma imagem em uma Fill Layer e copiar a máscara para uma Fill Layer editável no topo | Etapas 13–16, com ferramentas 14A–14B antecipadas |
 | RF-06 | Workspace e barra N | Usar os mesmos operadores e dados nos dois pontos. Verificar atualização recíproca, troca de Workspace e reabertura | Regra transversal |
+| RF-07 | Ajuda contextual e menu de camadas | Descrever os controles do Texture Studio em inglês e oferecer os Blend Modes da camada clicada no Workspace ou na barra N | Etapa 14D |
 
 ## Requisitos não funcionais
 

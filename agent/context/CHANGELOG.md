@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.3 · Ajuda contextual e Blend Modes · 2026-12-12
+
+- Descrições em inglês para ações, menus, opções de diálogo e controles do Texture Studio.
+- O menu de contexto da pilha abre os Blend Modes da camada clicada. Os modos continuam disponíveis nos controles de canal e a seleção atual pode ser mantida.
+
 ## 0.28.2 · Bucket Fill persistente · 2026-12-12
 
 - Os métodos de preenchimento por clique permanecem ativos na viewport e no Editor de Imagem. Clique novamente em Bucket Fill ou pressione Esc para sair. Cada preenchimento com alteração de pixels tem seu próprio passo de desfazer.

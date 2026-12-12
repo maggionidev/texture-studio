@@ -22,6 +22,7 @@ A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 20
 | 14A | Exportar a máscara combinada da camada ativa em PNG | [Especificação](../prompts/14A-ETAPA.txt) | 14 | Dimensões, profundidade e conteúdo do PNG, Paint Mask e preservação da pilha | Aprovada em 2026-12-12 (0.27.0 · `2624f17`) |
 | 14B | Importar imagem na Fill Layer e copiar máscara para uma Fill Layer no topo | [Especificação](../prompts/14B-ETAPA.txt) | 14A | Preservação da camada e da máscara, Blend Modes editáveis e persistência | Aprovada em 2026-12-12 na 0.28.0 (`0ed97fe`) |
 | 14C | Bucket Fill persistente nos métodos por clique | [Especificação](../prompts/14C-ETAPA.txt) | 14B | Cliques sucessivos, desativação explícita e desfazer por clique | Aprovada em 2026-12-12 na 0.28.2 (`274c2f4`) |
+| 14D | Ajuda contextual e Blend Modes no menu da camada | [Especificação](../prompts/14D-ETAPA.txt) | 14C | Descrições em inglês e alteração da camada clicada nos dois painéis | Testada na 0.28.3. Aguardando aprovação |
 | 15 | Consolidação e atlas | [Especificação](../prompts/15-ETAPA.txt) | 14 | Ver especificação | Planejada |
 | 16 | Exportação de camada isolada ou pilha composta em ZIP PBR reimportável e perfis para outros destinos | [Especificação](../prompts/16-ETAPA.txt) | 15 | Ver especificação | Planejada |
 | 17 | Otimização e estabilidade | [Especificação](../prompts/17-ETAPA.txt) | 16 | Ver especificação | Antecipada por solicitação do usuário. Otimizações 17A rejeitadas, remoção aprovada |

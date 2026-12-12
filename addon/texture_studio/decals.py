@@ -52,12 +52,19 @@ def make_template(template, image, *, tint=False):
                       and node.inputs[0].is_linked
                       and node.inputs[0].links[0].from_socket.name == "Visible")
 
-    for name, kind, default, minimum in zip(
+    for name, kind, default, minimum, description in zip(
         SETTINGS, ('Vector', 'Vector', 'Float', 'Float'),
         ((0, 0, 0), (1.57079632679, 0, 0), 1.5, 1.1),
         (None, None, 0.001, 0.001),
+        ("Move the decal projection origin in object space",
+         "Tilt the decal projection around the object axes",
+         "Change the size of the decal on the mesh",
+         "Set how far the image projects in front of and behind its origin"),
+        strict=True,
     ):
-        socket = tree.interface.new_socket(name, in_out='INPUT', socket_type=f'NodeSocket{kind}')
+        socket = tree.interface.new_socket(
+            name, in_out='INPUT', socket_type=f'NodeSocket{kind}', description=description,
+        )
         if name == "Decal Rotation":
             socket.subtype = 'EULER'
         if minimum is not None:

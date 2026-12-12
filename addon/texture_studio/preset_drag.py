@@ -45,6 +45,7 @@ def _destination(context, x, y):
 class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
     bl_idname = "texture_studio.drag_preset"
     bl_label = "Drag Preset as Fill Layer"
+    bl_description = "Drag a local preset onto a mesh to add it as a layer."
     bl_options = {'UNDO', 'INTERNAL'}
 
     @classmethod
@@ -121,6 +122,7 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_preset_press_listener(bpy.types.Operator):
     bl_idname = "texture_studio.preset_press_listener"
     bl_label = "Listen for Texture Studio Preset Press"
+    bl_description = "Enable drag-and-drop from the Texture Studio Asset Browser."
     bl_options = {'INTERNAL'}
 
     def execute(self, context):

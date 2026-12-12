@@ -55,19 +55,20 @@ class TEXTURE_STUDIO_OT_restore_material(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
     bl_idname = "texture_studio.edit_layers"
     bl_label = "Edit Layers"
+    bl_description = "Manage the selected layer or group in the stack."
     bl_options = {'REGISTER', 'UNDO'}
 
-    action: bpy.props.EnumProperty(
-        items=[
-            ('ADD', "Add Fill Layer", "Create a Fill Layer"),
-            ('ADD_GROUP', "Add Group", "Create a top-level layer group"),
-            ('REMOVE', "Remove", "Remove the selected layer. For a pending merge, restore its originals."),
-            ('DUPLICATE', "Duplicate", "Duplicate the selected layer or group and its contents"),
-            ('UP', "Move Up", "Raise the selected layer in the stack"),
-            ('DOWN', "Move Down", "Lower the selected layer in the stack"),
-            ('REPARENT', "Move to Group", "Move the selected Fill Layer into a group or to the top level"),
-        ],
-    )
+    ACTION_ITEMS = [
+        ('ADD', "Add Fill Layer", "Create a Fill Layer"),
+        ('ADD_GROUP', "Add Group", "Create a top-level layer group"),
+        ('REMOVE', "Remove", "Remove the selected layer. For a pending merge, restore its originals."),
+        ('DUPLICATE', "Duplicate", "Duplicate the selected layer or group and its contents"),
+        ('UP', "Move Up", "Raise the selected layer in the stack"),
+        ('DOWN', "Move Down", "Lower the selected layer in the stack"),
+        ('REPARENT', "Move to Group", "Move the selected Fill Layer into a group or to the top level"),
+    ]
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS)
     destination: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
 
     @classmethod
@@ -77,7 +78,7 @@ class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
 
     @classmethod
     def description(cls, context, properties):
-        return cls.bl_rna.properties["action"].enum_items[properties.action].description
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     def execute(self, context):
         try:
@@ -149,11 +150,15 @@ class TEXTURE_STUDIO_OT_select_layer_row(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_rename_layer(bpy.types.Operator):
     bl_idname = "texture_studio.rename_layer"
     bl_label = "Rename Layer"
+    bl_description = "Rename the clicked layer in the stack."
     bl_options = {'UNDO', 'INTERNAL'}
     bl_property = "label"
 
     layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    label: bpy.props.StringProperty(name="Name", options={'SKIP_SAVE'})
+    label: bpy.props.StringProperty(
+        name="Name",
+        description="Enter the name displayed for this item.", options={'SKIP_SAVE'},
+    )
 
     def invoke(self, context, event):
         _, node = _merge_context(context, self.layer_id, allow_paint=True)
@@ -229,7 +234,10 @@ class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
 
     anchor_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     use_selection: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    end: bpy.props.EnumProperty(name="Merge Through", items=_merge_choices, options={'SKIP_SAVE'})
+    end: bpy.props.EnumProperty(
+        name="Merge Through",
+        description="Choose the last layer in the consecutive range to merge.", items=_merge_choices, options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def poll(cls, context):
@@ -314,8 +322,14 @@ class TEXTURE_STUDIO_OT_add_filter(bpy.types.Operator):
     bl_description = "Adjust a channel of the material below this layer"
     bl_options = {'UNDO'}
 
-    kind: bpy.props.EnumProperty(name="Filter", items=filters.ITEMS)
-    channel: bpy.props.EnumProperty(name="Channel", items=[(name, name, "") for name in filters.CHANNELS])
+    kind: bpy.props.EnumProperty(
+        name="Filter",
+        description="Choose the adjustment applied to the material underneath.", items=filters.ITEMS,
+    )
+    channel: bpy.props.EnumProperty(
+        name="Channel",
+        description="Choose which material channel to edit.", items=[(name, name, "") for name in filters.CHANNELS],
+    )
 
     @classmethod
     def poll(cls, context):
@@ -347,7 +361,10 @@ class TEXTURE_STUDIO_OT_copy_layer_to_material(bpy.types.Operator):
     bl_description = "Copy the selected layer or group into another Texture Studio material"
     bl_options = {'REGISTER', 'UNDO'}
 
-    target: bpy.props.StringProperty(name="Material", options={'SKIP_SAVE'})
+    target: bpy.props.StringProperty(
+        name="Material",
+        description="Choose the destination Texture Studio material.", options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def poll(cls, context):
@@ -383,9 +400,10 @@ def _mask_context(context):
 class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
     bl_idname = "texture_studio.edit_mask"
     bl_label = "Edit Mask"
+    bl_description = "Create, edit, preview, or remove the selected layer mask."
     bl_options = {'REGISTER', 'UNDO'}
 
-    action: bpy.props.EnumProperty(items=[
+    ACTION_ITEMS = [
         ('ADD', "Add Mask", "Add a noise mask to the selected layer or group"),
         ('REMOVE', "Remove Mask", "Remove the mask and restore the layer's opacity control"),
         ('APPLY', "Apply Mask", "Apply the combined mask to the layer coverage and keep the original"),
@@ -394,10 +412,20 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
         ('COMBINE', "Combine Masks", "Change how masks A and B are combined"),
         ('PREVIEW', "Preview Mask", "Show the selected mask in grayscale on this material"),
         ('RETURN', "Return to Material", "Turn off the isolated mask preview"),
-    ])
+    ]
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS)
     slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
     source: bpy.props.EnumProperty(items=masks.MASK_SOURCES)
     operation: bpy.props.EnumProperty(items=masks.COMBINATIONS)
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.action == 'SOURCE':
+            return next(help_text for key, _, help_text in masks.MASK_SOURCES if key == properties.source)
+        if properties.action == 'COMBINE':
+            return next(help_text for key, _, help_text in masks.COMBINATIONS if key == properties.operation)
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     @classmethod
     def poll(cls, context):
@@ -450,10 +478,10 @@ class TEXTURE_STUDIO_OT_export_mask(bpy.types.Operator, ExportHelper):
 
     filename_ext = ".png"
     filter_glob: bpy.props.StringProperty(default="*.png", options={'HIDDEN'})
-    resolution: bpy.props.EnumProperty(name="Resolution", items=[
+    resolution: bpy.props.EnumProperty(name="Resolution", description="Set the width and height of the texture in pixels.", items=[
         (str(size), f"{size} × {size}", "") for size in (512, 1024, 2048, 4096, 8192)
     ], default='1024')
-    png_depth: bpy.props.EnumProperty(name="Bit Depth", items=[
+    png_depth: bpy.props.EnumProperty(name="Bit Depth", description="Set the precision used to store each channel of the exported image.", items=[
         ('8', "8-bit", ""), ('16', "16-bit", ""),
     ], default='16')
 
@@ -558,18 +586,21 @@ class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
     bl_options = {'REGISTER', 'UNDO'}
 
     channel: bpy.props.StringProperty(name="Channel", options={'HIDDEN', 'SKIP_SAVE'})
-    mode: bpy.props.EnumProperty(name="Mode", items=lambda self, context: blends.choices(self.channel))
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    mode: bpy.props.EnumProperty(
+        name="Mode", description="Choose how this channel combines with the layers below",
+        items=lambda self, context: blends.choices(self.channel),
+    )
 
     @classmethod
     def poll(cls, context):
         return TEXTURE_STUDIO_OT_edit_layers.poll(context)
 
     def invoke(self, context, event):
-        material = context.object.active_material
-        _, stack, conflict = layers.inspect(material)
-        node = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or node is None or layers.is_group(node) or layers.is_merged(node):
-            self.report({'WARNING'}, conflict or "Select a Fill Layer.")
+        try:
+            node = layers.blend_layer(context.object.active_material, self.layer_id)
+        except ValueError as error:
+            self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
         self.mode = blends.mode(node.node_tree, self.channel)
         return context.window_manager.invoke_props_dialog(self)
@@ -580,7 +611,8 @@ class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
 
     def execute(self, context):
         try:
-            layers.set_blend(context.object.active_material, self.channel, self.mode)
+            layers.set_blend(context.object.active_material, self.channel, self.mode,
+                             layer_id=self.layer_id)
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -632,14 +664,17 @@ class TEXTURE_STUDIO_OT_optimize_preview(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
     bl_idname = "texture_studio.edit_procedural"
     bl_label = "Procedural Texture"
+    bl_description = "Edit the procedural texture that drives the selected layer."
     bl_options = {'UNDO'}
 
-    action: bpy.props.EnumProperty(items=[
-        ('PATTERN', "Pattern", ""), ('PROJECTION', "Coordinates", ""),
-        ('RELIEF', "Relief", ""), ('REMOVE', "Remove", ""),
-        ('SECOND_PATTERN', "Second Pattern", ""), ('COMBINE', "Combine Patterns", ""),
-        ('REMOVE_SECOND', "Remove Second Pattern", ""),
-    ], options={'HIDDEN', 'SKIP_SAVE'})
+    ACTION_ITEMS = [
+        ('PATTERN', "Pattern", "Replace the main procedural texture pattern."), ('PROJECTION', "Coordinates", "Choose the coordinates used to place the pattern on the mesh."),
+        ('RELIEF', "Relief", "Use the procedural pattern as bump height, or turn its relief off."), ('REMOVE', "Remove", "Remove the procedural texture from the selected layer."),
+        ('SECOND_PATTERN', "Second Pattern", "Add or replace the second procedural texture pattern."), ('COMBINE', "Combine Patterns", "Choose how the primary and secondary patterns combine."),
+        ('REMOVE_SECOND', "Remove Second Pattern", "Remove the second pattern and use the primary pattern alone."),
+    ]
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS, options={'HIDDEN', 'SKIP_SAVE'})
     pattern: bpy.props.EnumProperty(items=[
         (key, info[0], "") for key, info in procedural.PATTERNS.items()
     ], options={'SKIP_SAVE'})
@@ -648,6 +683,17 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
     ], options={'SKIP_SAVE'})
     combination: bpy.props.EnumProperty(items=procedural.COMBINATIONS, options={'SKIP_SAVE'})
     enabled: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.action in {'PATTERN', 'SECOND_PATTERN'}:
+            return procedural.PATTERN_DESCRIPTIONS[properties.pattern]
+        if properties.action == 'COMBINE':
+            return next(help_text for key, _, help_text in procedural.COMBINATIONS
+                        if key == properties.combination)
+        if properties.action == 'PROJECTION':
+            return procedural.PROJECTION_DESCRIPTIONS[properties.projection]
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     @classmethod
     def poll(cls, context):
@@ -707,11 +753,15 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_add_paint_layer(bpy.types.Operator):
     bl_idname = "texture_studio.add_paint_layer"
     bl_label = "Add Paint Layer"
+    bl_description = "Create an editable image layer for a material channel."
     bl_options = {'REGISTER', 'UNDO'}
 
-    resolution: bpy.props.EnumProperty(name="Resolution", items=painting.RESOLUTIONS, default='1024')
+    resolution: bpy.props.EnumProperty(
+        name="Resolution",
+        description="Set the width and height of the texture in pixels.", items=painting.RESOLUTIONS, default='1024',
+    )
     channel: bpy.props.EnumProperty(
-        name="Channel", items=[(name, name, description) for name, _, _, description in materials.CHANNELS],
+        name="Channel", description="Choose which material channel to edit.", items=[(name, name, description) for name, _, _, description in materials.CHANNELS],
         default="Base Color",
     )
 
@@ -752,10 +802,14 @@ class TEXTURE_STUDIO_OT_add_paint_layer(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
     bl_idname = "texture_studio.add_paint_mask"
     bl_label = "Add Paint Mask"
+    bl_description = "Create a grayscale image mask that you can paint to reveal or hide the layer."
     bl_options = {'REGISTER', 'UNDO'}
 
     slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
-    resolution: bpy.props.EnumProperty(name="Resolution", items=painting.RESOLUTIONS, default='1024')
+    resolution: bpy.props.EnumProperty(
+        name="Resolution",
+        description="Set the width and height of the texture in pixels.", items=painting.RESOLUTIONS, default='1024',
+    )
 
     @classmethod
     def poll(cls, context):
@@ -796,20 +850,27 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
     bl_idname = "texture_studio.paint_layer"
     bl_label = "Paint Layer"
+    bl_description = "Paint or pack the texture image for this layer or mask."
     bl_options = {'UNDO'}
 
-    action: bpy.props.EnumProperty(items=[
-        ('PAINT', "Paint in 3D", ""),
-        ('IMAGE', "Paint in 2D", ""),
-        ('PACK', "Pack Image", ""),
-        ('EXIT', "Exit Texture Paint", ""),
-        ('BLACK', "Paint Black", ""),
-        ('WHITE', "Paint White", ""),
+    ACTION_ITEMS = [
+        ('PAINT', "Paint in 3D", "Paint directly on the surface of the active mesh."),
+        ('IMAGE', "Paint in 2D", "Open the layer or mask image for painting in the Image Editor."),
+        ('PACK', "Pack Image", "Store the edited texture inside the current Blender file."),
+        ('EXIT', "Exit Texture Paint", "Leave Texture Paint and return to Object Mode."),
+        ('BLACK', "Paint Black", "Paint the mask black to hide the layer in brushed areas."),
+        ('WHITE', "Paint White", "Paint the mask white to reveal the layer in brushed areas."),
         ('FLAT_NORMAL', "Flat Normal", "Use neutral tangent-space normal RGB"),
-    ], options={'SKIP_SAVE'})
+    ]
+
+    action: bpy.props.EnumProperty(items=ACTION_ITEMS, options={'SKIP_SAVE'})
     target: bpy.props.EnumProperty(items=[
         ('COLOR', "Base Color", ""), *[(slot, f"Mask {slot}", "") for slot in masks.SLOTS],
     ], options={'SKIP_SAVE'})
+
+    @classmethod
+    def description(cls, context, properties):
+        return next(help_text for key, _, help_text in cls.ACTION_ITEMS if key == properties.action)
 
     def execute(self, context):
         obj = context.object
@@ -955,11 +1016,26 @@ class TEXTURE_STUDIO_OT_edit_text(bpy.types.Operator):
 
     create: bpy.props.BoolProperty(default=False, options={'HIDDEN', 'SKIP_SAVE'})
     layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    body: bpy.props.StringProperty(name="Text", default="SN-001", maxlen=text.MAX_BODY)
-    alignment: bpy.props.EnumProperty(name="Alignment", items=text.ALIGNMENTS, default='LEFT')
-    tracking: bpy.props.FloatProperty(name="Character Spacing", default=1, min=.1, max=4)
-    line_spacing: bpy.props.FloatProperty(name="Line Spacing", default=1, min=.1, max=4)
-    use_builtin: bpy.props.BoolProperty(name="Use Blender Font", default=False, options={'SKIP_SAVE'})
+    body: bpy.props.StringProperty(
+        name="Text",
+        description="Enter the characters displayed by this text layer.", default="SN-001", maxlen=text.MAX_BODY,
+    )
+    alignment: bpy.props.EnumProperty(
+        name="Alignment",
+        description="Align text to the left edge, center, or right edge.", items=text.ALIGNMENTS, default='LEFT',
+    )
+    tracking: bpy.props.FloatProperty(
+        name="Character Spacing",
+        description="Control the distance between adjacent characters.", default=1, min=.1, max=4,
+    )
+    line_spacing: bpy.props.FloatProperty(
+        name="Line Spacing",
+        description="Control the distance between lines of text.", default=1, min=.1, max=4,
+    )
+    use_builtin: bpy.props.BoolProperty(
+        name="Use Blender Font",
+        description="Use the font built into Blender for this text layer.", default=False, options={'SKIP_SAVE'},
+    )
 
     @classmethod
     def poll(cls, context):
@@ -1052,7 +1128,10 @@ class TEXTURE_STUDIO_OT_spin_decal(bpy.types.Operator):
     bl_description = "Rotate the image in its projection plane"
     bl_options = {'UNDO'}
 
-    angle: bpy.props.FloatProperty(name="Angle", subtype='ANGLE')
+    angle: bpy.props.FloatProperty(
+        name="Angle",
+        description="Rotate the decal in its projection plane.", subtype='ANGLE',
+    )
 
     @classmethod
     def poll(cls, context):
@@ -1199,6 +1278,7 @@ class TEXTURE_STUDIO_OT_enable_pbr_controls(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_set_pbr_projection(bpy.types.Operator):
     bl_idname = "texture_studio.set_pbr_projection"
     bl_label = "Map Projection"
+    bl_description = "Choose how the imported PBR maps are projected onto the mesh."
     bl_options = {'UNDO'}
 
     projection: bpy.props.EnumProperty(items=pbr_maps.PROJECTIONS)
