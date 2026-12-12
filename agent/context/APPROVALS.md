@@ -127,3 +127,4 @@ Os caminhos `prompts/...` nas manifestações anteriores são históricos. As es
 | 2026-12-12 | 14C · Bucket Fill persistente | 0.28.2 · `274c2f4` | “aprovado.” | **APROVADA** | A mensagem também autorizou as melhorias de interface. |
 
 | 2026-12-12 | 14D · Ajuda contextual e Blend Modes | 0.28.3 · `2717eb4` | “aprovado.” nesta conversa, em resposta à entrega da 14D | **APROVADA** | Validação focada conforme instrução do usuário para esta sessão. |
+| 2026-12-12 | 14 · Prova visual de Edge Wear multivista na Suzanne | 0.28.3 · `7aebc38` | «aprovadi man» nesta conversa, em resposta à solicitação de aprovação do visual com máscara fixa | **APROVADA** | Aprovação da prova na cena aberta. Integração ao addon depende de nova autorização. |
