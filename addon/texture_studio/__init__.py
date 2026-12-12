@@ -31,7 +31,7 @@ def register():
         if painting.pack_on_save not in bpy.app.handlers.save_pre:
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
         bucket_tool.register_history()
-        preset_drag.register_keymap()
+        preset_drag.register_listener()
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -39,7 +39,7 @@ def register():
 
 
 def unregister():
-    preset_drag.unregister_keymap()
+    preset_drag.unregister_listener()
     bucket_tool.unregister_history()
     if painting.pack_on_save in bpy.app.handlers.save_pre:
         bpy.app.handlers.save_pre.remove(painting.pack_on_save)

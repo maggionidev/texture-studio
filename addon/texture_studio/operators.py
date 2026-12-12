@@ -856,6 +856,7 @@ class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
 OPERATORS = (
     *library.OPERATORS,
     preset_drag.TEXTURE_STUDIO_OT_drag_preset,
+    preset_drag.TEXTURE_STUDIO_OT_preset_press_listener,
     TEXTURE_STUDIO_OT_edit_text,
     TEXTURE_STUDIO_OT_load_text_font,
     TEXTURE_STUDIO_OT_fix_decal_projection,

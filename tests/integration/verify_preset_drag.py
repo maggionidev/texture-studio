@@ -23,14 +23,15 @@ def layers_on(addon, obj):
     return addon.layers.ordered(stack.node_tree)
 
 
-def drag(window, start, end, *, cancel=False):
+def drag(window, start, end, *, cancel=False, direct=False):
     x, y = start
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
     yield
     window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
     yield
-    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 20, y=y + 16)
-    yield
+    if not direct:
+        window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 20, y=y + 16)
+        yield
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=end[0], y=end[1])
     yield
     if cancel:
@@ -93,7 +94,7 @@ def gui(package, screenshots):
     start = (browser_region.x + 48, browser_region.y + browser_region.height - 48)
     capture(window, screenshots / "01-before.png")
 
-    yield from drag(window, start, end)
+    yield from drag(window, start, end, direct=True)
     print("DROP_MATERIAL", obj.active_material.name, "orig", orig_material.name, flush=True)
     assert obj.active_material == orig_material
     assert source.active_material == source_material and layers_on(addon, source) == [source_layer]
@@ -108,21 +109,38 @@ def gui(package, screenshots):
 
     with bpy.context.temp_override(area=view, region=view_region):
         assert bpy.ops.ed.undo() == {'FINISHED'}
-    yield
+    for _ in range(3):
+        yield
     obj = bpy.data.objects["Drop target"]
     assert len(layers_on(addon, obj)) == 1
     with bpy.context.temp_override(area=view, region=view_region):
         assert bpy.ops.ed.redo() == {'FINISHED'}
-    yield
+    for _ in range(3):
+        yield
     obj = bpy.data.objects["Drop target"]
     source = bpy.data.objects["Selected source"]
     base, new = layers_on(addon, obj)
     assert new.label == TITLE
 
+    # Reproduce the material assignment left by Blender's native link drop.
+    material_before_recovery = obj.active_material
+    with bpy.data.libraries.load(str(path), link=True, assets_only=True) as (src, dst):
+        dst.materials = src.materials
+    linked, = dst.materials
+    assert linked.library is not None and not linked.is_editable
+    obj.material_slots[obj.active_material_index].material = linked
+    yield from drag(window, start, end)
+    assert obj.active_material == material_before_recovery
+    restored = layers_on(addon, obj)
+    assert restored[:2] == [base, new] and len(restored) == 3
+    assert restored[-1].label == TITLE
+    capture(window, screenshots / "03-recovered.png")
+
     yield from drag(window, start, end, cancel=True)
-    assert layers_on(addon, obj) == [base, new]
+    assert layers_on(addon, obj) == restored
     yield from drag(window, start, (view_region.x + view_region.width // 2, view_region.y + 28))
-    assert layers_on(addon, obj) == [base, new]
+    assert layers_on(addon, obj) == restored
+
 
     # Select the dropped object and exercise the original sidebar entry point.
     source.select_set(False)
@@ -135,24 +153,24 @@ def gui(package, screenshots):
     with bpy.context.temp_override(area=view, region=sidebar):
         assert bpy.ops.texture_studio.apply_preset(preset=key) == {'FINISHED'}
     new.inputs["Base Color"].default_value = (.5, .1, .4, 1)
-    base, edited, reapplied = layers_on(addon, obj)
+    base, edited, recovered, reapplied = layers_on(addon, obj)
     assert new == edited
     assert abs(reapplied.inputs["Base Color"].default_value[2] - .5) < .001
     assert path.read_bytes() == asset_bytes
     for _ in range(8):
         yield
-    capture(window, screenshots / "03-sidebar.png")
+    capture(window, screenshots / "04-sidebar.png")
     persisted = Path(os.environ["TMP"]) / "preset-dropped.blend"
     assert bpy.ops.wm.save_as_mainfile(filepath=str(persisted)) == {'FINISHED'}
     assert bpy.ops.wm.open_mainfile(filepath=str(persisted), load_ui=True) == {'FINISHED'}
     for _ in range(8):
         yield
     obj = bpy.data.objects["Drop target"]
-    base, edited, reapplied = layers_on(addon, obj)
+    base, edited, recovered, reapplied = layers_on(addon, obj)
     assert abs(base.inputs["Base Color"].default_value[0] - .48) < .001
     assert abs(edited.inputs["Base Color"].default_value[0] - .5) < .001
     assert abs(reapplied.inputs["Base Color"].default_value[2] - .5) < .001
-    print("PRESET_DRAG_TARGET_CANCEL_MISS_UNDO_REDO_SIDEBAR_REOPEN_OK", flush=True)
+    print("PRESET_DRAG_TARGET_DIRECT_RECOVERY_CANCEL_MISS_UNDO_REDO_SIDEBAR_REOPEN_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

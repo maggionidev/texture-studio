@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.19.1 · Correção da 12B · 2026-12-11
+
+- Captura o arraste da miniatura antes da atribuição nativa de material e aplica o preset pelo mesmo fluxo de **Apply Preset as Fill Layer**.
+- Recupera pelo próprio arraste a pilha de um slot afetado anteriormente quando há um único material original registrado e editável.
+
 ## 0.19.0 · Etapa 12B · 2026-12-11
 
 - Arrasta um preset da biblioteca Texture Studio Presets para adicionar uma Fill Layer ao material ativo do objeto sob o cursor.

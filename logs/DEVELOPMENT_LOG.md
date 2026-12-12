@@ -265,3 +265,5 @@
 - Build e regressão passaram. Estado **AGUARDANDO APROVAÇÃO** da 12B.
 - 2026-12-11 · Aprovação da 12B registrada. Mesclar camadas entrou no escopo documentado da etapa 14 e segue planejada. A etapa 13 ainda está planejada. Nenhum teste de addon foi executado para esta alteração documental.
 - 2026-12-11 · Apply Mask incluído no escopo planejado da etapa 14 a pedido do usuário. Alteração documental sem execução de testes do addon.
+
+- 2026-12-11 · 12B, correção 0.19.1. A captura do pressionamento migrou para um operador modal por janela. Botão e arraste compartilham a aplicação e a recuperação do slot. Build validado pelo Blender 5.3.0. ZIP dist/texture_studio-0.19.1.zip, SHA-256 f18b64b191f813c048e223335f3c0ed51b7e5ac656588fb0560319d9d168ce67.

@@ -107,6 +107,33 @@ def _apply(material, key):
         _discard_unused(_datablocks() - before)
 
 
+def _apply_to_object(obj, key):
+    material = obj.active_material
+    if not materials.is_managed(material):
+        raise ValueError("Use a mesh with a Texture Studio material in its active slot.")
+    if material.is_editable:
+        _apply(material, key)
+        return
+
+    # Older versions could natively link a preset over the managed slot. Recover
+    # only when that slot still has one unambiguous, editable original.
+    slot = obj.material_slots[obj.active_material_index]
+    if (slot.link != 'OBJECT' or material.library is None or material.get(PRESET_KEY) != SCHEMA
+            or Path(bpy.path.abspath(material.library.filepath)).parent != directory()):
+        raise ValueError("The active Texture Studio material is read-only.")
+    candidates = set()
+    for name, record in obj.items():
+        if name.startswith("texture_studio_slot_") and record.get("index") == slot.slot_index:
+            original = record.get("managed")
+            if materials.editable_group(original) is not None and materials._slot_key(original) == name:
+                candidates.add(original)
+    if len(candidates) != 1:
+        raise ValueError("Could not identify the original Texture Studio material for this slot.")
+    original, = candidates
+    _apply(original, key)
+    slot.material = original
+
+
 def _browser_areas(context):
     return [area for area in context.screen.areas
             if area.type == 'FILE_BROWSER' and area.ui_type == 'ASSETS'
@@ -259,7 +286,7 @@ class TEXTURE_STUDIO_OT_apply_preset(bpy.types.Operator):
 
     def execute(self, context):
         try:
-            _apply(context.object.active_material, self.preset)
+            _apply_to_object(context.object, self.preset)
         except (ValueError, RuntimeError, OSError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
