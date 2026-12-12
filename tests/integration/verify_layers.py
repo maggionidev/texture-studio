@@ -93,6 +93,23 @@ def run(package, temp):
     assert target.links[0].from_socket == nodes[0].outputs["AO"]
     tree.links.new(expected, target)
 
+    # A linked channel toggle contributes even when its fallback value is off.
+    gate = nodes[-1].inputs["Use Metallic"]
+    metallic = layers._stack_output(tree).inputs["Metallic"]
+    assert not gate.default_value and metallic.links[0].from_node.type == 'GROUP_INPUT'
+    driver = tree.nodes.new('ShaderNodeValue')
+    driver.outputs[0].default_value = 1.0
+    tree.links.new(driver.outputs[0], gate)
+    assert layers.inspect(material)[2] == "Layer stack wiring changed."
+    layers._sync(tree, nodes)
+    assert layers.inspect(material)[2] is None
+    assert metallic.links[0].from_node == nodes[-1] and gate.links[0].from_node == driver
+    tree.nodes.remove(driver)
+    assert layers.inspect(material)[2] == "Layer stack wiring changed."
+    layers._sync(tree, nodes)
+    assert layers.inspect(material)[2] is None
+    assert metallic.links[0].from_node.type == 'GROUP_INPUT'
+
     bpy.ops.object.camera_add(location=(0, 0, 5))
     scene.camera = bpy.context.object
     scene.camera.rotation_euler = (0, 0, 0)

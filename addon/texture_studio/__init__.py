@@ -8,7 +8,7 @@ from . import bucket_tool, layers, operators, painting, preset_drag, ui
 
 
 def _active_layer_changed(material, context):
-    obj = context.object
+    obj = getattr(context, "object", None)
     if obj is None or obj.active_material != material:
         return
     editors = tuple(painting.paint_editors(context.screen))

@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "texture_studio"
-version = "0.21.2"
+version = "0.22.0"
 name = "Texture Studio"
 tagline = "Offline, non-destructive texturing in the 3D Viewport"
 maintainer = "Texture Studio"

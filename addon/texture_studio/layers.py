@@ -22,6 +22,10 @@ TEMPLATE_KEY = "texture_studio_fill_schema"
 LEGACY_FILL_SCHEMA = 1
 FILL_SCHEMA = 2
 CHANNEL_NAMES = tuple(channel[0] for channel in materials.CHANNELS)
+CHANNEL_SOCKETS = tuple((name, f"Under {name}", f"Use {name}") for name in CHANNEL_NAMES)
+CHANNEL_FLAGS = tuple(flag for _, _, flag in CHANNEL_SOCKETS)
+LAYER_CONTROLS = ("Visible", "Opacity")
+FILL_CONTROLS = (*LAYER_CONTROLS, *CHANNEL_NAMES, *CHANNEL_FLAGS)
 
 
 def _socket(interface, channel, name, direction):
@@ -204,26 +208,54 @@ def _routes(node, channel, incoming, selective):
     return not node.get(MERGED_INTO) and (not selective or _contributes(node, channel, incoming))
 
 
-def _connections(tree, order):
+def _connections(tree, order, *, children=None, links=None):
     source = next((node for node in tree.nodes if node.type == 'GROUP_INPUT' and node.get(STACK_KEY)), None)
     output = _stack_output(tree)
     if source is None or output is None or not output.get(STACK_KEY):
         raise ValueError("Layer stack inputs or output changed.")
-    children = _hierarchy(order)
+    if children is None:
+        children = _hierarchy(order)
+    if links is None:
+        links = _tree_links(tree)
     selective = tree.get(CHANNEL_ROUTING)
-    for name in CHANNEL_NAMES:
+    roots = [
+        (node, children.get(node[LAYER_ID], ()) if is_group(node) else None)
+        for node in children[""]
+    ]
+    normal_fills = set()
+    normal_processed = set()
+    if selective:
+        for node in order:
+            if node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA:
+                normal_fills.add(node)
+                normal_processed.add(node)
+            elif _normal_is_processed(node):
+                normal_processed.add(node)
+    merged_originals = {node for node in order if node.get(MERGED_INTO)}
+
+    def route(node, incoming, flag, normal):
+        if node in merged_originals:
+            return False
+        if not selective:
+            return True
+        enabled = node.inputs[flag]
+        return (enabled.default_value or enabled in links
+                or (normal and node in normal_fills and incoming.node not in normal_processed))
+
+    for name, under, flag in CHANNEL_SOCKETS:
+        normal = name == "Normal"
         current = source.outputs[name]
-        for node in children[""]:
-            yield current, node.inputs[f"Under {name}"]
-            if is_group(node):
+        for node, branch in roots:
+            yield current, node.inputs[under]
+            if branch is not None:
                 # Blend the children's result against the incoming value once.
                 result = current
-                for child in children.get(node[LAYER_ID], ()):
-                    yield result, child.inputs[f"Under {name}"]
-                    if _routes(child, name, result, selective):
+                for child in branch:
+                    yield result, child.inputs[under]
+                    if route(child, result, flag, normal):
                         result = child.outputs[name]
                 yield result, node.inputs[name]
-            if _routes(node, name, current, selective):
+            if route(node, current, flag, normal):
                 current = node.outputs[name]
         yield current, output.inputs[name]
 
@@ -240,7 +272,7 @@ def _sync(tree, order):
         location = (index * 260, -180 if parent_id(node) else 0)
         if tuple(node.location) != location:
             node.location = location
-    for source, target in _connections(tree, order):
+    for source, target in _connections(tree, order, links=links):
         previous = links.get(target)
         if previous is None or previous.from_socket != source:
             tree.links.new(source, target)
@@ -290,9 +322,10 @@ def inspect(material):
             if any(name not in node.inputs for name in _setting_names(node)):
                 return shader, stack, "Layer stack interface changed."
         links = _tree_links(tree)
-        if any(target not in links or links[target].from_socket != source
-               for source, target in _connections(tree, nodes)):
-            return shader, stack, "Layer stack wiring changed."
+        for source, target in _connections(tree, nodes, children=children, links=links):
+            link = links.get(target)
+            if link is None or link.from_socket != source:
+                return shader, stack, "Layer stack wiring changed."
     except (KeyError, ValueError):
         return shader, stack, "Layer stack interface changed."
     if not tree.is_editable or tree.users > 1:
@@ -348,11 +381,9 @@ def _setting_names(node):
         return (*settings, channel) if channel == "Emission Strength" else settings
     if selected := filters.kind(node):
         return ("Visible", "Opacity", *(name for name, *_ in filters.CONTROLS.get(selected, ())))
-    flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
     if is_group(node) or is_merged(node):
-        return ("Visible", "Opacity", *flags)
-    settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
-    return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
+        return (*LAYER_CONTROLS, *CHANNEL_FLAGS)
+    return (*FILL_CONTROLS, *decals.SETTINGS) if decals.is_decal(node) else FILL_CONTROLS
 
 
 def _settings(node):
