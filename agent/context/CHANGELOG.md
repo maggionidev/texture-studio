@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.25.1 · Controles dos mapas importados · 2026-12-12
+
+- Adiciona escala, projeção e força dos canais importados ao painel **Procedural** no Workspace e na barra N.
+- Adiciona **Enable Map Controls** para atualizar uma camada criada na 0.25.0 com ajustes inicialmente neutros. Os valores acompanham duplicatas, cópias e presets.
+
 ## 0.25.0 · Importação PBR de pasta e ZIP · 2026-12-12
 
 - Detecta os canais PBR pelos nomes e subpastas, dá preferência a Normal OpenGL e a mapas separados e lê os componentes ARM/ORM para preencher canais ausentes.

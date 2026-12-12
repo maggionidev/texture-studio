@@ -106,4 +106,6 @@
 
 | 2026-12-12 | 13 · Importação PBR | 0.25.0 | “use os dois zip que eu mandei pra testar” e “devo poder importasr com um clique e automaticamente ter o material pra usar” nesta conversa | **AGUARDANDO APROVAÇÃO** | Solicitação de implementação e de validação com os dois ZIPs indicados. |
 
+| 2026-12-12 | 13 · Revisão dos materiais PBR importados | 0.25.1 | “sim, quero incluir. o material mesmo importado precisa ser costumozavel” nesta conversa, em resposta à proposta de escala, projeção e força no painel | **AGUARDANDO APROVAÇÃO** | Entrega anterior registrada em `dd598e3`. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

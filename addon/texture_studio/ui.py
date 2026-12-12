@@ -509,6 +509,42 @@ def _draw_pattern_controls(controls, tree, pattern):
         controls.prop(tree.nodes[name].inputs["Scale"], "default_value", text="Cells")
 
 
+def _draw_imported_maps(layout, obj, layer, source):
+    layout.label(text="Imported Maps", icon='IMAGE_DATA')
+    try:
+        pbr_maps.validate(source, layer)
+    except ValueError as error:
+        layout.label(text=str(error), icon='ERROR')
+        return
+    projection = source.node_tree.get(pbr_maps.PROJECTION)
+    if not projection:
+        layout.operator("texture_studio.enable_pbr_controls", icon='TOOL_SETTINGS')
+        return
+    name = next((label for key, label, _ in pbr_maps.PROJECTIONS if key == projection), "Projection")
+    layout.operator_menu_enum("texture_studio.set_pbr_projection", "projection", text=name)
+    if projection != 'UV' and source.outputs.get("Normal") is not None:
+        layout.label(text="Normal map uses UV coordinates.", icon='INFO')
+    if (projection == 'UV' or source.outputs.get("Normal") is not None) and not obj.data.uv_layers.active:
+        layout.label(text="This mesh has no active UV map.", icon='ERROR')
+    controls = layout.column(align=True)
+    controls.use_property_split = True
+    controls.use_property_decorate = False
+    if scale := source.inputs.get(pbr_maps.SCALE):
+        controls.prop(scale, "default_value", text="Scale")
+    header, body = layout.panel("texture_studio_imported_strength", default_closed=False)
+    header.label(text="Channel Strength")
+    if body is not None:
+        strengths = body.column(align=True)
+        strengths.use_property_split = True
+        strengths.use_property_decorate = False
+        for channel in source.outputs:
+            factor = source.inputs.get(pbr_maps.strength_name(channel.name))
+            if factor is not None:
+                row = strengths.row()
+                row.enabled = layer.inputs[f"Use {channel.name}"].default_value
+                row.prop(factor, "default_value", text="Opacity" if channel.name == "Alpha" else channel.name)
+
+
 class ProceduralPanel:
     def draw(self, context):
         layout = self.layout
@@ -527,9 +563,11 @@ class ProceduralPanel:
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])
         imported = pbr_maps.attached(layer, layer[layers.LAYER_ID])
-        if pbr_maps.owns_input(imported, layer.inputs["Base Color"]):
-            layout.label(text="Base Color uses an imported image.", icon='IMAGE_DATA')
-            return
+        if imported is not None:
+            _draw_imported_maps(layout, obj, layer, imported)
+            if pbr_maps.owns_input(imported, layer.inputs["Base Color"]):
+                return
+            layout.separator()
         if error := procedural.inspect(source, layer):
             layout.label(text=error, icon='ERROR')
             return

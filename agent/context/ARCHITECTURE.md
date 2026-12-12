@@ -15,6 +15,8 @@ O [propósito](PROJECT_VISION.md) orienta as interfaces e a composição nativa.
 
 A pilha é persistida por material. Os operadores da interface editam os mesmos datablocks. Consulte [decisões](../../logs/DECISIONS.md) e [testes](../../logs/TEST_LOG.md) por etapa ou módulo.
 
+O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
+
 ## Fundação implementada
 
 O manifesto em `addon/texture_studio/blender_manifest.toml` identifica a extensão. `__init__.py` controla o ciclo de registro e `ui.py` define os quatro painéis nativos em `VIEW_3D/UI`. As classes são removidas em ordem inversa. A recarga de desenvolvimento substitui as classes da interface e mantém o estado de ativação.

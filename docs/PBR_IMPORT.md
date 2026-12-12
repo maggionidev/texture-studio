@@ -32,6 +32,15 @@ Se houver mapas concorrentes ou sem identificação segura, o diálogo **Review 
 
 O diálogo permite ajustar o espaço de cor, a inversão de glossiness, a conversão de Normal DirectX e os componentes de mapas combinados. Use **Save Local Preset** para guardar o resultado na biblioteca ou salve depois pelos controles de preset.
 
+## Personalizar a camada importada
+
+1. Em **Layers**, selecione a camada que recebeu os mapas. Abra **Procedural > Imported Maps** no Workspace ou em **N > Texture Studio > Procedural**.
+2. Se você importou o material na versão 0.25.0, clique em **Enable Map Controls**. As imagens já empacotadas continuam disponíveis. A escala e a força começam em `1.0`, com a projeção UV original.
+3. Ajuste **Scale**. Aumente o valor para repetir mais a textura e diminuir o tamanho aparente do padrão. Escolha **UV**, **Generated (Planar)** ou **Object (Box)** para mudar como o material é projetado. O mapa Normal tangente continua em UV, com a mesma escala. Para alinhar todos os mapas à normal, use **UV**. [Projeções de imagem no Blender](https://docs.blender.org/manual/en/4.4/render/shader_nodes/textures/image.html)
+4. Em **Channel Strength**, ajuste cada mapa. **Roughness** altera o nível de rugosidade, **Metallic** altera a metalicidade, **Normal** e **Height** alteram o relevo de formas diferentes. **Base Color** altera a intensidade da cor. Em AO e opacidade, `0` neutraliza o efeito do mapa. Os canais continuam disponíveis em **Layers > Channels** para ligar ou desligar.
+
+Salve o `.blend` para guardar os ajustes ou use **Save Layer Preset** para reutilizá-los em outro material.
+
 ## Conferência rápida
 
 - Importe **Concrete049**. Confira a cor, a rugosidade, o relevo, o AO e a preferência por `NormalGL` quando as duas variantes estiverem presentes.

@@ -121,6 +121,8 @@ def main():
     run_blender(args.blender, factory_tests, [str(package.resolve())], scratch, background=True)
     pbr_tests = integration.with_name("verify_pbr_import.py")
     run_blender(args.blender, pbr_tests, [str(package.resolve())], scratch, background=True)
+    pbr_controls = integration.with_name("verify_pbr_controls.py")
+    run_blender(args.blender, pbr_controls, [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))
@@ -129,6 +131,10 @@ def main():
     if args.screenshots:
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)
+        run_blender(
+            args.blender, pbr_controls, [str(package.resolve()), str(screenshots / "pbr-controls")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
         run_blender(
             args.blender, pbr_tests, [str(package.resolve()), str(screenshots / "pbr-import")],
             scratch, background=False, gpu_backend=args.gpu_backend,

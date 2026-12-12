@@ -4,6 +4,8 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
+A versão 0.25.1 adiciona **Scale**, projeção e força por canal às camadas importadas, no painel **Procedural**. Os materiais criados na 0.25.0 recebem os controles com **Enable Map Controls**. [Ajuste de materiais importados](docs/PBR_IMPORT.md#personalizar-a-camada-importada).
+
 A versão 0.25.0 importa conjuntos de mapas PBR de ZIPs ou pastas locais. Em **Library**, escolha a importação automática ou revise os canais e o destino. [Guia de importação PBR](docs/PBR_IMPORT.md).
 
 A versão 0.24.0 inclui uma coleção inicial offline de dez materiais procedurais e três máscaras de efeito na biblioteca. [Coleção inicial](docs/LIBRARY.md#coleção-inicial).

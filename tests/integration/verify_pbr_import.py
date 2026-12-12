@@ -84,7 +84,9 @@ def background(package, paths):
     assert bpy.ops.texture_studio.import_pbr(folder=True, directory=str(folder)) == {'FINISHED'}
     material, _, bottom, source = material_state(addon)
     assert any(node.type == 'COMBINE_COLOR' for node in source.node_tree.nodes)
-    assert sum(node.type == 'MATH' and node.operation == 'SUBTRACT' for node in source.node_tree.nodes) == 2
+    conversions = [node for node in source.node_tree.nodes if node.type == 'MATH'
+                   and node.operation == 'SUBTRACT' and not node.inputs[0].is_linked]
+    assert len(conversions) == 2
     assert bpy.ops.texture_studio.import_pbr(filepath=str(archive), destination='LAYER') == {'FINISHED'}
     _, stack, layer, source = material_state(addon)
     assert addon.layers.ordered(stack.node_tree) == [bottom, layer]

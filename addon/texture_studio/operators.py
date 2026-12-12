@@ -7,7 +7,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, preset_drag, procedural, text, workspace
+from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -1032,9 +1032,62 @@ class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def _active_imported_maps(context):
+    material = context.object.active_material
+    _, stack, conflict = layers.inspect(material)
+    layer = layers.active(material, stack.node_tree) if stack is not None else None
+    if conflict or layer is None or layers.merge_locked(layer):
+        raise ValueError(conflict or "Select an editable imported layer.")
+    source = pbr_maps.attached(layer, layer[layers.LAYER_ID])
+    if source is None:
+        raise ValueError("Select a layer with imported PBR maps.")
+    return source, layer
+
+
+class TEXTURE_STUDIO_OT_enable_pbr_controls(bpy.types.Operator):
+    bl_idname = "texture_studio.enable_pbr_controls"
+    bl_label = "Enable Map Controls"
+    bl_description = "Add neutral scale and strength controls to the previously imported layer"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return materials.can_edit(context.object)
+
+    def execute(self, context):
+        try:
+            pbr_maps.enable_controls(*_active_imported_maps(context))
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_set_pbr_projection(bpy.types.Operator):
+    bl_idname = "texture_studio.set_pbr_projection"
+    bl_label = "Map Projection"
+    bl_options = {'UNDO'}
+
+    projection: bpy.props.EnumProperty(items=pbr_maps.PROJECTIONS)
+
+    @classmethod
+    def poll(cls, context):
+        return materials.can_edit(context.object)
+
+    def execute(self, context):
+        try:
+            pbr_maps.set_projection(*_active_imported_maps(context), self.projection)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 OPERATORS = (
     *library.OPERATORS,
     *pbr_import.CLASSES,
+    TEXTURE_STUDIO_OT_enable_pbr_controls,
+    TEXTURE_STUDIO_OT_set_pbr_projection,
     preset_drag.TEXTURE_STUDIO_OT_drag_preset,
     preset_drag.TEXTURE_STUDIO_OT_preset_press_listener,
     TEXTURE_STUDIO_OT_edit_text,
