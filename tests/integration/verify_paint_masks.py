@@ -3,6 +3,7 @@
 from array import array
 import os
 from pathlib import Path
+import struct
 import sys
 import traceback
 
@@ -170,6 +171,18 @@ def workflow(package, screenshots):
     image = addon.masks.paint_node(mask, "A").image
     assert image.packed_file and abs(mask_amount(image) - final) < 0.03
     assert bpy.ops.texture_studio.paint_layer(action='EXIT') == {'FINISHED'}
+
+    output = path.with_name("paint-mask-export.png")
+    capture(bpy.context.window, screenshots / "04-export-mask-controls.png")
+    assert bpy.ops.texture_studio.export_mask(filepath=str(output), resolution='512',
+                                              png_depth='8') == {'FINISHED'}
+    assert struct.unpack(">IIBB", output.read_bytes()[16:26]) == (512, 512, 8, 0)
+    exported = bpy.data.images.load(str(output), check_existing=False)
+    exported.colorspace_settings.name = "Non-Color"
+    assert 10 < mask_amount(exported) < 512 * 512 * 0.9
+    bpy.data.images.remove(exported)
+    assert addon.masks.paint_node(mask, "A").image == image
+    assert abs(mask_amount(image) - final) < 0.03
 
     assert bpy.ops.texture_studio.edit_mask(action='SOURCE', slot='B', source='NOISE') == {'FINISHED'}
     assert addon.masks.source_type(mask, "B") == 'NOISE'

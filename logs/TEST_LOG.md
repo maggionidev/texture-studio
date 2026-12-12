@@ -437,3 +437,12 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - `scripts/test.py --screenshots` com OpenGL terminou com código 0 no ZIP final da alpha.2. A suíte incluiu os renders de bake PBR em Eevee e Cycles, os Workspaces clássico e experimental, máscaras, pintura, instalação e reabertura. Log completo em `dist/artifacts/workspace-alpha2-suite.log`.
 
 - 2026-12-12 · Texture Studio Lab · 0.26.1. O Blender 5.3.0 validou o ZIP estável. Comparadas as 42 entradas com o ZIP alpha.2 que passou na suíte completa. A única diferença no pacote é a versão do manifesto. `verify_workspace_lab.py` voltou a passar em perfil isolado Windows/OpenGL com o ZIP 0.26.1, cobrindo Walnut, prévia 2D, retorno à pintura, troca de layout e reabertura do `.blend`.
+
+
+## 2026-12-12 · Etapa 14A · Exportação de máscara PNG
+
+- **Ambiente.** Blender 5.3.0 no Windows, OpenGL na interface e Cycles CPU para a exportação. Instalações em perfis isolados. A cena aberta do usuário foi preservada.
+- **Integração.** Máscara combinada exportada como PNG cinza de 512 × 512 e 16 bits. Os valores de preto e 64/255 foram conferidos diretamente nos pixels. O arquivo foi reimportado em uma entrada de máscara. Edge Wear preservou variação de cinza. Paint Mask exportou um PNG de 512 × 512 e 8 bits. Uma prova em memória preservou 0,125 e 0,875 com o arredondamento do formato de 8 bits.
+- **Interface.** Verificados o botão abaixo de Apply Mask no inspetor e na barra N, a abertura do seletor por clique e a gravação pelo seletor. Evidências em [antes](screenshots/export-mask/01-before.png), [depois](screenshots/export-mask/02-after.png) e [seletor](screenshots/export-mask/03-file-selector.png).
+- **Regressão.** `scripts/test.py --screenshots logs/screenshots/export-mask --gpu-backend opengl` terminou com código 0. Após o ajuste visual dos rótulos do seletor, a validação do ZIP final repetiu a exportação pelo seletor, os testes de máscaras, Paint Mask e bake PBR em perfis novos.
+- **Limites da validação.** O fluxo foi verificado em 512 e 1024 pixels. Resoluções maiores e outros sistemas operacionais não foram testados nesta entrega. A exportação usa as UVs de renderização dentro do tile 0–1 e avalia a malha isolada.

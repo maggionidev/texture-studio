@@ -174,6 +174,7 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         restore = row.row(align=True)
         restore.enabled = context.object.mode == 'OBJECT'
         restore.operator("texture_studio.edit_mask", text="Restore Mask", icon='LOOP_BACK').action = 'RESTORE'
+        body.operator("texture_studio.export_mask", icon='EXPORT')
         return
     for slot in masks.SLOTS:
         column = body.column(align=True)
@@ -220,6 +221,7 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     row = body.row()
     row.enabled = context.object.mode == 'OBJECT'
     row.operator("texture_studio.edit_mask", text="Apply Mask", icon='CHECKMARK').action = 'APPLY'
+    body.operator("texture_studio.export_mask", icon='EXPORT')
 
 
 def _draw_stack(layout, context, material, stack, compact):

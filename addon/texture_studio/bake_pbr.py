@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import bmesh
 import bpy
 
-from . import blends, decals, filters, layers, materials, painting
+from . import blends, decals, filters, layers, masks, materials, painting
 
 
 CHANNELS = tuple(name for name in layers.CHANNEL_NAMES if name != "Emission Strength")
@@ -132,16 +132,24 @@ def _isolate(tree, layer_name, scratch_groups, scratch_images):
         tree.links.new(channel, output.inputs[name])
 
 
-def _prepare(source, shader_name, stack_name, layer_name, scratch_groups, scratch_images):
+def _prepare(source, shader_name, stack_name, layer_name, scratch_groups, scratch_images, mask_name):
     tree = source.node_tree
     shader = tree.nodes[shader_name]
-    if layer_name:
+    if layer_name or mask_name:
         stack = tree.nodes[stack_name]
         group = stack.node_tree.copy()
         scratch_groups.append(group)
         stack.node_tree = group
-        _isolate(group, layer_name, scratch_groups, scratch_images)
+        if layer_name:
+            _isolate(group, layer_name, scratch_groups, scratch_images)
+        if mask_name:
+            output = next(node for node in group.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output)
+            if masks.PREVIEW_SOCKET not in output.inputs:
+                group.interface.new_socket(masks.PREVIEW_SOCKET, in_out='OUTPUT', socket_type='NodeSocketFloat')
+            group.links.new(group.nodes[mask_name].outputs["Mask"], output.inputs[masks.PREVIEW_SOCKET])
     emission = tree.nodes.new('ShaderNodeEmission')
+    if mask_name:
+        tree.links.new(stack.outputs[masks.PREVIEW_SOCKET], emission.inputs["Color"])
     tree.links.new(emission.outputs[0], tree.get_output_node('CYCLES').inputs["Surface"])
     target = tree.nodes.new('ShaderNodeTexImage')
     target.select = True
@@ -181,7 +189,7 @@ def _rebuild(name, images):
         raise
 
 
-def bake(context, settings, *, preview=False):
+def bake(context, settings, *, preview=False, mask_name=None):
     obj = context.object
     if not bpy.app.build_options.cycles:
         raise ValueError("Cycles is required for PBR baking.")
@@ -198,7 +206,7 @@ def bake(context, settings, *, preview=False):
                 or layer.node_tree.get(filters.KIND)):
             raise ValueError("Select a layer with independent PBR inputs. Groups, merged layers and filters require the stack source.")
         layer_name = layer.name
-    channels = [channel for channel in CHANNELS if channel in settings.channels]
+    channels = ["Mask"] if mask_name else [channel for channel in CHANNELS if channel in settings.channels]
     if not channels:
         raise ValueError("Select at least one map.")
     prefix = settings.prefix.strip()
@@ -208,6 +216,8 @@ def bake(context, settings, *, preview=False):
     suffix = ".exr" if settings.format == 'OPEN_EXR' else ".png"
     depth = settings.exr_depth if settings.format == 'OPEN_EXR' else settings.png_depth
     names = {channel: f"{prefix}_{channel.lower().replace(' ', '_')}{suffix}" for channel in channels}
+    if mask_name:
+        names["Mask"] = f"{prefix}.png"
     if directory is not None:
         if not directory.is_dir():
             raise ValueError("Choose an existing output folder.")
@@ -264,7 +274,7 @@ def bake(context, settings, *, preview=False):
         for face in mesh.polygons:
             face.material_index = 0
         shader, emission, target = _prepare(scratch, shader.name, stack.name if stack else None,
-                                            layer_name, groups, source_images)
+                                            layer_name, groups, source_images, mask_name)
 
         scene = bpy.data.scenes.new("Texture Studio PBR Bake")
         scene.render.engine = 'CYCLES'
@@ -287,16 +297,24 @@ def bake(context, settings, *, preview=False):
                                                 is_data=channel not in COLOR_CHANNELS)
                     images[channel] = image
                     target.image = image
-                    _route(scratch.node_tree, shader, emission, channel)
+                    if not mask_name:
+                        _route(scratch.node_tree, shader, emission, channel)
                     if bpy.ops.object.bake(type='EMIT', target='IMAGE_TEXTURES', margin=settings.margin,
                                            uv_layer=uv_name) != {'FINISHED'}:
                         raise RuntimeError(f"Cycles could not bake {channel}.")
                     output = scene.render.image_settings
                     output.file_format = settings.format
-                    output.color_mode = 'RGB'
+                    output.color_mode = 'BW' if mask_name else 'RGB'
                     output.color_depth = depth
                     path = Path(temp) / names[channel]
                     image.save_render(str(path), scene=scene)
+                    if mask_name:
+                        destination = directory / names[channel]
+                        with destination.open('xb') as stream:
+                            written.append(destination)
+                            stream.write(path.read_bytes())
+                        success = True
+                        return destination
                     packed = bpy.data.images.load(str(path), check_existing=False)
                     images[channel] = packed
                     target.image = None
@@ -335,9 +353,10 @@ def bake(context, settings, *, preview=False):
             bpy.data.node_groups.remove(group)
         for image in source_images:
             bpy.data.images.remove(image)
-        if not success:
+        if mask_name or not success:
             for image in images.values():
                 bpy.data.images.remove(image)
+        if not success:
             for path in written:
                 path.unlink(missing_ok=True)
 

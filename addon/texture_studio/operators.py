@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from pathlib import Path
 from sys import intern
+from types import SimpleNamespace
 
 import bpy
 from bpy_extras import view3d_utils
-from bpy_extras.io_utils import ImportHelper
+from bpy_extras.io_utils import ExportHelper, ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
 from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
@@ -387,6 +389,53 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
         except (ValueError, RuntimeError, OSError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_export_mask(bpy.types.Operator, ExportHelper):
+    bl_idname = "texture_studio.export_mask"
+    bl_label = "Export Mask as PNG"
+    bl_description = "Bake the selected layer's combined mask to a grayscale PNG using the mesh UVs"
+
+    filename_ext = ".png"
+    filter_glob: bpy.props.StringProperty(default="*.png", options={'HIDDEN'})
+    resolution: bpy.props.EnumProperty(name="Resolution", items=[
+        (str(size), f"{size} × {size}", "") for size in (512, 1024, 2048, 4096, 8192)
+    ], default='1024')
+    png_depth: bpy.props.EnumProperty(name="Bit Depth", items=[
+        ('8', "8-bit", ""), ('16', "16-bit", ""),
+    ], default='16')
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def draw(self, context):
+        column = self.layout.column(align=True)
+        column.label(text="Resolution")
+        column.prop(self, "resolution", text="")
+        column = self.layout.column(align=True)
+        column.label(text="Bit Depth")
+        column.prop(self, "png_depth", text="")
+
+    def execute(self, context):
+        try:
+            _, _, _, mask = _mask_context(context)
+            if mask is None:
+                raise ValueError("Select a layer with a mask.")
+            if not self.filepath:
+                raise ValueError("Choose a destination for the PNG.")
+            path = Path(bpy.path.abspath(self.filepath)).absolute()
+            settings = SimpleNamespace(
+                source='STACK', prefix=path.stem, directory=str(path.parent),
+                format='PNG', png_depth=self.png_depth, resolution=self.resolution,
+                samples=1, margin=16,
+            )
+            destination = bake_pbr.bake(context, settings, mask_name=mask.name)
+        except (ValueError, OSError, RuntimeError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        self.report({'INFO'}, f"Exported mask: {destination.name}")
         return {'FINISHED'}
 
 
@@ -1103,6 +1152,7 @@ OPERATORS = (
     workspace.TEXTURE_STUDIO_OT_open_workspace,
     bake_pbr.TEXTURE_STUDIO_OT_bake_pbr,
     bake_pbr.TEXTURE_STUDIO_OT_preview_2d,
+    TEXTURE_STUDIO_OT_export_mask,
     bake_proof.TEXTURE_STUDIO_OT_bake_proof,
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,

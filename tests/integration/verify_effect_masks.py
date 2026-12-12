@@ -99,6 +99,17 @@ def background(package):
     assert abs(scenes['CYCLES'] - scenes['BLENDER_EEVEE']) < .06
     bpy.data.objects.remove(bar, do_unlink=True)
 
+    source('WEAR')
+    output = temp / "edge-wear-mask.png"
+    assert bpy.ops.texture_studio.export_mask(filepath=str(output), resolution='512') == {'FINISHED'}
+    image = bpy.data.images.load(str(output), check_existing=False)
+    image.colorspace_settings.name = "Non-Color"
+    try:
+        values = image.pixels[::4]
+        assert min(values) < 0.02 and max(values) > 0.2
+    finally:
+        bpy.data.images.remove(image)
+
     source('HEIGHT')
     source('DIRT', "B")
     mask = current(addon)

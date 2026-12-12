@@ -321,3 +321,10 @@
 - 2026-12-12 · Revisão experimental do Lab · 0.26.1-alpha.2. Adicionada a ação Base Color Preview no Editor de Imagem. Reutiliza o bake da pilha a 512 px em Cycles e exibe a imagem empacotada no editor. O botão 2D de pintura mantém seu comportamento. O novo template reduz guias e elementos auxiliares da Viewport. ZIP `dist/texture_studio-0.26.1-alpha.2.zip`, SHA-256 `7a79cfda35f0a1abb25f041080b60f8d4063ace213755c89914bb866242a6ba1`.
 
 - 2026-12-12 · Texture Studio Lab · 0.26.1. A revisão testada `98b6419` foi aprovada para a `main` com layout opcional e prévia 2D. Promoção do manifesto e documentação. ZIP `dist/texture_studio-0.26.1.zip`, SHA-256 `e560b5c77a1229c92fd54aa5475a49cf2809806392e665ffa3d881f582c572e7`.
+
+
+## 2026-12-12 · Etapa 14A · Exportação de máscara PNG
+
+- Implementado **Export Mask as PNG** no painel compartilhado de máscaras, com resolução de 512 a 8192 e profundidade de 8 ou 16 bits.
+- O bake avalia a saída Mask da camada em cena temporária, com a combinação e as inversões. A opacidade da camada e os canais PBR ficam fora do PNG.
+- Exercitados seleção de destino, exportação, reimportação e regressão do bake. A versão 0.27.0 foi empacotada para validação pelo usuário. As etapas seguintes permanecem suspensas.

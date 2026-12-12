@@ -85,6 +85,22 @@ def run(package, temp):
     assert max(low) < 0.18 and min(high) > 0.85, (low, high)
     mask.inputs["Invert A"].default_value = False
     assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(image_b)) == {'FINISHED'}
+    exported = temp / "combined-mask.png"
+    assert bpy.ops.texture_studio.export_mask(filepath=str(exported), resolution='512',
+                                              png_depth='16') == {'FINISHED'}
+    assert struct.unpack(">IIBB", exported.read_bytes()[16:26]) == (512, 512, 16, 0)
+    pixels = bpy.data.images.load(str(exported), check_existing=False)
+    pixels.colorspace_settings.name = "Non-Color"
+    for x, expected in ((128, 0), (384, 64 / 255)):
+        offset = 4 * (256 * 512 + x)
+        assert abs(pixels.pixels[offset] - expected) < 0.005, (x, pixels.pixels[offset])
+    bpy.data.images.remove(pixels)
+    assert sorted(temp.glob("combined-mask*")) == [exported]
+    assert masks.preview_owner(material) == layer[api.LAYER_ID]
+    assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(exported)) == {'FINISHED'}
+    imported = masks.source_nodes(mask, "B")[1].image
+    assert tuple(imported.size) == (512, 512) and imported.packed_file
+    assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(image_b)) == {'FINISHED'}
     multiply = sample_row(scene, temp)
     assert max(multiply[0]) < 0.18 and 0.43 < multiply[1][0] < 0.62, multiply
     assert bpy.ops.texture_studio.edit_mask(action='COMBINE', operation='ADD') == {'FINISHED'}

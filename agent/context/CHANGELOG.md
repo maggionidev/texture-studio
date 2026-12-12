@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.27.0 · Exportação de máscara PNG · 2026-12-12
+
+- **Export Mask as PNG** exporta a máscara combinada da camada ativa nas UVs, incluindo Paint Mask, Edge Wear, inversões e combinações. O seletor oferece resolução e profundidade de 8 ou 16 bits.
+
 ## 0.26.1 · Texture Studio Lab · 2026-12-12
 
 - Integra o Workspace opcional Texture Studio Lab, a pintura no Editor de Imagem dedicado e a prévia UV da cor composta. O layout clássico permanece disponível.
