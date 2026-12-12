@@ -125,3 +125,5 @@ Os caminhos `prompts/...` nas manifestações anteriores são históricos. As es
 | 2026-12-12 | 14B · Imagens e máscaras em Fill Layers | 0.28.0 · `0ed97fe` | “14B ok” | **APROVADA** | A mesma mensagem autorizou a correção do Bucket Fill. |
 
 | 2026-12-12 | 14C · Bucket Fill persistente | 0.28.2 · `274c2f4` | “aprovado.” | **APROVADA** | A mensagem também autorizou as melhorias de interface. |
+
+| 2026-12-12 | 14D · Ajuda contextual e Blend Modes | 0.28.3 · `2717eb4` | “aprovado.” nesta conversa, em resposta à entrega da 14D | **APROVADA** | Validação focada conforme instrução do usuário para esta sessão. |

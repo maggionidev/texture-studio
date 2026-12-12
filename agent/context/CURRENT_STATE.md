@@ -1,6 +1,6 @@
 # Estado atual
 
-- **Etapa 14D · Ajuda contextual e Blend Modes — 0.28.3 testada, aguardando aprovação (2026-12-12).** [Especificação](../prompts/14D-ETAPA.txt). Autorização literal nesta conversa «cada coisa do meu addon, ao passar o mouse encima, deve ter uma explicacao do que faz, em ingles.
+- **Etapa 14D · Ajuda contextual e Blend Modes — 0.28.3 aprovada em 2026-12-12 (`2717eb4`).** Aprovação literal «aprovado.» nesta conversa, em resposta à entrega. [Especificação](../prompts/14D-ETAPA.txt). Autorização literal nesta conversa «cada coisa do meu addon, ao passar o mouse encima, deve ter uma explicacao do que faz, em ingles.
 ao clicar com o botao direito em qualquer layer, eu poosso selecionar a opcao de mudar o modo de mesclagem tambem». Identificador indisponível. Validação focada conforme instrução da mesma mensagem. Autorização encerrada na entrega. ZIP `dist/texture_studio-0.28.3.zip`. Evidências no [log de testes](../../logs/TEST_LOG.md).
 
 - **Etapa 14C · Bucket Fill persistente — 0.28.2 aprovada em 2026-12-12 (`274c2f4`), com a manifestação literal «aprovado.».** [Especificação](../prompts/14C-ETAPA.txt). Autorização literal nesta conversa «14B ok, agora faca a atualizacao do bucket fill». Identificador indisponível. Autorização encerrada na entrega. ZIP `dist/texture_studio-0.28.2.zip`. Evidências no [log de testes](../../logs/TEST_LOG.md).
