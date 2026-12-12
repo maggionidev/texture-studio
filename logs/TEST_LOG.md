@@ -560,3 +560,9 @@ O Blender aberto carregava a cópia instalada sem a validação do commit 6c2423
 - `verify_workspace_lab.py` passou. `verify_paint_masks.py` passou após atualizar as coordenadas dos botões Black e White. Cobriu pinceladas 3D e 2D, restauração, troca de Workspace e reabertura.
 - `scripts/test.py --screenshots logs/screenshots/layers-layout/suite` interrompeu em `verify_pbr_bake.py` ao receber uma chamada sem diretório de saída. `verify_workspace.py`, executado isoladamente, passou pelos cliques de Apply Mask, undo/redo, atualização entre inspetor e barra N, procedural e prévia. O roteiro isolado de Workspace foi concluído em uma cópia do teste com pasta temporária e prefixos distintos para os bakes de pilha e camada. Verificou também reabertura, Merge Layers, undo/redo e menu de contexto. Os mesmos ajustes de diretório, prefixo e coordenadas foram incorporados ao teste de Workspace.
 - SHA-256 do ZIP `5B3F06C03B02F1D7FA9CAB733F3FBEC449A9670A5CDE08554B1AFD5C94AB5A34`.
+
+## 2026-12-12 · Manual ilustrado do Texture Studio 0.28.8
+
+O exercício Atlas 07 foi executado no Blender 5.3.0 Windows, OpenGL, com o ZIP 0.28.8 instalado em perfil temporário. A cena de teste gerou e reimportou Base Color, Roughness, Metallic e Normal. O .blend foi reaberto e a imagem de Base Color exportada foi conferida empacotada no Editor de Imagens. As capturas do exercício e as referências do repositório são identificadas no manual.
+
+O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As páginas foram rasterizadas para revisão visual e os 25 destinos internos de navegação foram conferidos. [PDF](../output/pdf/manual-texture-studio.pdf) · [Cubo de exemplo](../output/pdf/cubo-atlas-07.blend).
