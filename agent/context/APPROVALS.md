@@ -121,3 +121,5 @@
 | 2026-12-12 | 14 · Correção do bake e da reimportação de Height/Normal | 0.28.1 · `331a407` | “aprovei” nesta conversa, em resposta à entrega da correção | **APROVADA** | Aprova a preservação do relevo no Normal da pilha composta e a reimportação do par Height/Normal. |
 
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
+
+| 2026-12-12 | 14B · Imagens e máscaras em Fill Layers | 0.28.0 · `0ed97fe` | “14B ok” | **APROVADA** | A mesma mensagem autorizou a correção do Bucket Fill. |
