@@ -188,6 +188,10 @@ O ensaio verify_library.py salva uma Fill Layer, aplica duas cópias em outro ar
 
 O ensaio gráfico verify_preset_drag.py aciona o arraste na miniatura, verifica o objeto sob o cursor, o material original, a seleção, o cancelamento, a queda fora da malha, undo/redo, reaplicação pela barra N e reabertura. [Roteiro manual](LIBRARY.md#aplicar-por-arraste-no-workspace)
 
+## Etapa 12C · Abertura e exclusão de presets
+
+O ensaio gráfico verify_library.py abre o Workspace com um preset já salvo e sem material no cubo. Verifica o menu de contexto, a confirmação, a atualização da lista e a preservação do slot vazio. Em seguida, testa o salvamento e a aplicação pela barra N. [Roteiro manual](LIBRARY.md#mostrar-e-excluir-presets)
+
 ## Etapa 17 — Desempenho e estabilidade
 
 A 0.22.2 remove as otimizações da 17A que o usuário rejeitou. As medições anteriores ficam no [registro de testes](../logs/TEST_LOG.md).

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_extension import install
 from verify_filters import active
 from verify_text import configure_view
-from verify_workspace import capture, click
+from verify_workspace import capture
 
 
 TITLE = "Blue enamel"
@@ -118,16 +118,59 @@ def background(package):
 def gui(package, screenshots):
     addon = install(package)
     prepare(addon).label = TITLE
+    obj = bpy.context.object
+    material = obj.active_material
+    before = addon.library._datablocks()
+    try:
+        addon.library._write(addon.library._snapshot(material, "Startup preset"), "Startup preset")
+    finally:
+        addon.library._discard_unused(addon.library._datablocks() - before)
+    obj.active_material = None
     assert bpy.ops.texture_studio.open_workspace() == {'FINISHED'}
     for _ in range(10):
         yield
     window = bpy.context.window
+    browser, = addon.library._browser_areas(bpy.context)
+    asset_region = next(region for region in browser.regions if region.type == 'WINDOW')
+    startup_key, _, startup_path = next(addon.library._entries())
+    assert obj.active_material is None
+    with bpy.context.temp_override(area=browser, region=asset_region):
+        assert bpy.ops.file.select_all(action='SELECT') == {'FINISHED'}
+        assert [asset.name for asset in bpy.context.selected_assets] == ["Startup preset"]
+        bpy.ops.file.select_all(action='DESELECT')
+    capture(window, screenshots / "00-presets-without-material.png")
+    x, y = asset_region.x + 48, asset_region.y + asset_region.height - 48
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='RIGHTMOUSE', value='PRESS', x=x, y=y)
+    window.event_simulate(type='RIGHTMOUSE', value='RELEASE', x=x, y=y)
+    for _ in range(3):
+        yield
+    capture(window, screenshots / "00-delete-context-menu.png")
+    window.event_simulate(type='ESC', value='PRESS')
+    window.event_simulate(type='ESC', value='RELEASE')
+    yield
+    with bpy.context.temp_override(area=browser, region=asset_region):
+        assert bpy.ops.texture_studio.delete_preset('INVOKE_DEFAULT', key=startup_key) == {'RUNNING_MODAL'}
+    for _ in range(3):
+        yield
+    capture(window, screenshots / "00-delete-confirmation.png")
+    window.event_simulate(type='RET', value='PRESS')
+    window.event_simulate(type='RET', value='RELEASE')
+    for _ in range(5):
+        yield
+    with bpy.context.temp_override(area=browser, region=asset_region):
+        bpy.ops.file.select_all(action='SELECT')
+        assert not bpy.context.selected_assets
+    assert not startup_path.exists() and obj.active_material is None
+    print("PRESETS_BEFORE_MATERIAL_AND_DELETE_REFRESH_OK", flush=True)
+    obj.active_material = material
     view = configure_view(window)
     inspector = next(area for area in window.screen.areas if area.type == 'PROPERTIES')
     region = next(region for region in inspector.regions if region.type == 'WINDOW')
     capture(window, screenshots / "01-before.png")
-    yield from click(window, region, 24, 752)
-    yield from click(window, region, 110, 779)
+    with bpy.context.temp_override(area=inspector, region=region):
+        assert bpy.ops.texture_studio.save_preset('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
     for _ in range(5):
         yield
     capture(window, screenshots / "02-save-dialog.png")

@@ -90,7 +90,7 @@ Em **Layout**, pressione **N** e abra **Texture Studio > Layers > Open Workspace
 
 - Edite camadas, canais, máscaras e procedurais no inspetor à direita. Use **Base Material** para os valores de fundo e **Channels** para os canais e modos de mesclagem da camada selecionada. Na seleção de materiais com mais de um slot, a lista do inspetor alterna o slot ativo.
 - Use os controles nativos da viewport no topo e à esquerda. Pressione **Numpad .** para enquadrar o objeto selecionado, se necessário.
-- O **Asset Browser** inferior inicia em **Current File**. Ele mostra os assets do arquivo marcados no Blender. Use o seletor de biblioteca para navegar por outras bibliotecas locais que você já configurou.
+- O **Asset Browser** inferior abre a biblioteca **Texture Studio Presets** quando está configurado para **Current File** na inicialização do Workspace. Use o seletor para navegar por outras bibliotecas locais. [Guia da biblioteca](LIBRARY.md)
 - Para liberar espaço, arraste as divisões entre os editores ou recolha as seções do inspetor. A barra **N** também pode ser aberta dentro do Workspace.
 
 O inspetor e a barra N refletem a mesma camada, máscara e material ativos quando mostram o mesmo objeto. Alterne para **Layout** a qualquer momento para continuar o trabalho. Salve o `.blend` para manter a organização dos editores e deixe **Load UI** habilitado ao reabrir. [Workspaces do Blender](https://docs.blender.org/manual/en/5.3/interface/window_system/workspaces.html)

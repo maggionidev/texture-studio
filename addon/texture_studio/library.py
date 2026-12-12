@@ -30,6 +30,15 @@ def _choices(_operator, _context):
     return [(intern(key), intern(name), "") for key, name, _ in _entries()]
 
 
+def selected_preset(context):
+    asset = context.asset
+    if (asset is None or asset.id_type != 'MATERIAL' or asset.local_id is not None
+            or not any(item.full_path == asset.full_path for item in context.selected_assets)):
+        return None
+    path = Path(asset.full_library_path)
+    return next((key for key, _, entry in _entries() if entry == path), None)
+
+
 def _datablocks():
     return set(bpy.data.materials) | set(bpy.data.node_groups) | set(bpy.data.images) | set(bpy.data.texts)
 
@@ -175,6 +184,78 @@ def _open_library(context):
     bpy.app.timers.register(refresh, first_interval=.1)
 
 
+def _refresh_preset_browsers():
+    folder = directory()
+    names = {entry.name for entry in bpy.context.preferences.filepaths.asset_libraries
+             if not entry.use_remote_url and Path(entry.path) == folder}
+    for window in bpy.context.window_manager.windows:
+        with bpy.context.temp_override(window=window):
+            for area in _browser_areas(bpy.context):
+                if area.spaces.active.params.asset_library_reference not in names | {'ALL'}:
+                    continue
+                region = next(item for item in area.regions if item.type == 'WINDOW')
+                with bpy.context.temp_override(area=area, region=region):
+                    bpy.ops.asset.library_refresh()
+                area.tag_redraw()
+
+
+class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
+    bl_idname = "texture_studio.delete_preset"
+    bl_label = "Delete Preset"
+    bl_description = "Permanently remove a saved preset from the local Texture Studio library"
+
+    key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(name="Material Preset", items=_choices, options={'SKIP_SAVE'})
+
+    def draw(self, _context):
+        self.layout.prop(self, "preset")
+        self.layout.label(text="This permanently deletes the preset file.", icon='ERROR')
+
+    def invoke(self, context, event):
+        if self.key:
+            name = next((name for key, name, _ in _entries() if key == self.key), None)
+            if name is None:
+                return {'CANCELLED'}
+            return context.window_manager.invoke_confirm(
+                self, event, message=f'Permanently delete "{name}" from the preset library?')
+        if not _choices(self, context):
+            self.report({'WARNING'}, "No saved presets.")
+            return {'CANCELLED'}
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, _context):
+        path = next((path for key, _, path in _entries() if key == (self.key or self.preset)), None)
+        if path is None:
+            self.report({'WARNING'}, "The selected preset is no longer available.")
+            return {'CANCELLED'}
+        if any(Path(bpy.path.abspath(item.filepath)) == path for item in bpy.data.libraries):
+            self.report({'WARNING'}, "This preset is linked into the current file.")
+            return {'CANCELLED'}
+        try:
+            path.unlink()
+        except OSError as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        if not bpy.app.background and not bpy.app.timers.is_registered(_refresh_preset_browsers):
+            bpy.app.timers.register(_refresh_preset_browsers, first_interval=.1)
+        return {'FINISHED'}
+
+
+def draw_preset_context_menu(self, context):
+    key = selected_preset(context)
+    if key is not None:
+        self.layout.separator()
+        row = self.layout.row()
+        row.operator_context = 'INVOKE_DEFAULT'
+        row.operator("texture_studio.delete_preset", icon='TRASH').key = key
+
+
+def draw_delete_preset(self, _context):
+    row = self.layout.row()
+    row.operator_context = 'INVOKE_DEFAULT'
+    row.operator("texture_studio.delete_preset", icon='TRASH')
+
+
 class TEXTURE_STUDIO_OT_show_presets(bpy.types.Operator):
     bl_idname = "texture_studio.show_presets"
     bl_label = "Show Local Presets"
@@ -301,4 +382,5 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_show_presets,
     TEXTURE_STUDIO_OT_save_preset,
     TEXTURE_STUDIO_OT_apply_preset,
+    TEXTURE_STUDIO_OT_delete_preset,
 )

@@ -1,6 +1,14 @@
-# Biblioteca local nas etapas 12A e 12B
+# Biblioteca local de presets
 
 A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os canais, a opacidade, os padrões procedurais e as máscaras da camada. Cada preset fica em um arquivo de biblioteca local do Blender, no diretório de dados do usuário da extensão, fora da pasta substituída em atualizações. O Asset Browser mostra a prévia nativa em esfera e permite pesquisa pelo nome. [Manual do Asset Browser para Blender 5.3](https://docs.blender.org/manual/en/5.3/editors/asset_browser.html)
+
+## Mostrar e excluir presets
+
+1. Abra o Workspace **Texture Studio** em um arquivo novo com uma biblioteca que já contenha presets. As miniaturas aparecem no Asset Browser inferior antes de criar um material no cubo.
+2. Clique com o botão direito sobre um preset de teste, escolha **Delete Preset** e confirme. A miniatura deve desaparecer da biblioteca. A exclusão remove o arquivo do preset permanentemente.
+3. Os painéis **Library** no Workspace e em **N > Texture Studio** também oferecem **Delete Preset** com um seletor pelo nome.
+
+Se o arquivo aberto ainda usa o preset como material vinculado, a exclusão é bloqueada. Uma Fill Layer aplicada como cópia continua disponível na pilha.
 
 ## Salvar e aplicar
 

@@ -95,3 +95,5 @@
 | 2026-12-11 | 17A · 0.22.1 | Oferecer pausa de Material Preview no Workspace e na barra N. | A viewport Solid permite editar a pilha sem esperar pelo shader após cada clique. | Aplicar as operações usuais sobre o mesmo material. Restaurar o sombreamento ao retomar, salvar, abrir outro arquivo ou desativar a extensão. A atualização contínua em Eevee permanece pendente. |
 
 | 2026-12-12 | 17A · 0.22.2 | Remover a pausa da prévia da 0.22.1 e restaurar a lógica de validação da 0.21.2. | O usuário rejeitou as otimizações da 17A. | Preservar a correção de inicialização, a cobertura de teste para um canal com conexão externa e os recursos da versão aprovada. |
+
+| 2026-12-12 | 12C · 0.22.4 | Inicializar a biblioteca inferior quando ela aponta para Current File e adicionar Delete Preset à miniatura e aos painéis Library. | A biblioteca local é independente da criação de materiais na cena. | Preservar o layout dos editores e impedir a exclusão de presets vinculados ao arquivo aberto. |

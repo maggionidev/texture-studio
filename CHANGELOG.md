@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.22.4 · Acesso e exclusão de presets · 2026-12-12
+
+- Abre a biblioteca local no Asset Browser do Workspace quando ele ainda mostra os assets do arquivo atual na inicialização.
+- Adiciona **Delete Preset** ao menu de contexto da miniatura e ao painel **Library** no Workspace e na barra N.
+
 ## 0.22.2 · Remoção das otimizações da 17A · 2026-12-12
 
 - Remove **Pause Material Preview** do Workspace e da barra N.

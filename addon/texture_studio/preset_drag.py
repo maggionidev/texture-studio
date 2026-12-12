@@ -10,15 +10,7 @@ from . import library, materials, workspace
 
 
 _listeners = {}
-
-
-def _preset_at_selection(context):
-    asset = context.asset
-    if (asset is None or asset.id_type != 'MATERIAL' or asset.local_id is not None
-            or not any(item.full_path == asset.full_path for item in context.selected_assets)):
-        return None
-    path = Path(asset.full_library_path)
-    return next((key for key, _, entry in library._entries() if entry == path), None)
+_initialized_browsers = set()
 
 
 def _contains(region, x, y):
@@ -71,7 +63,7 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
                                      for entry in context.preferences.filepaths.asset_libraries):
             return {'PASS_THROUGH'}
         bpy.ops.file.select('INVOKE_DEFAULT', open=False, deselect_all=True)
-        self._preset = _preset_at_selection(context)
+        self._preset = library.selected_preset(context)
         if self._preset is None:
             return {'PASS_THROUGH'}
         self._source_area = context.area.as_pointer()
@@ -162,9 +154,19 @@ def _ensure_listeners():
     for pointer in _listeners.keys() - windows.keys():
         del _listeners[pointer]
     for pointer, window in windows.items():
-        if pointer not in _listeners and workspace.is_texture_studio(window.workspace):
-            with bpy.context.temp_override(window=window, area=None, region=None):
+        if not workspace.is_texture_studio(window.workspace):
+            continue
+        with bpy.context.temp_override(window=window, area=None, region=None):
+            if pointer not in _listeners:
                 bpy.ops.texture_studio.preset_press_listener()
+            browsers = library._browser_areas(bpy.context)
+            if browsers:
+                browser = min(browsers, key=lambda area: area.y)
+                browser_id = browser.as_pointer()
+                if browser_id not in _initialized_browsers:
+                    _initialized_browsers.add(browser_id)
+                    if browser.spaces.active.params.asset_library_reference == 'LOCAL':
+                        library._open_library(bpy.context)
     return .2
 
 
@@ -173,12 +175,19 @@ def _clear_listeners(_dummy):
     _listeners.clear()
 
 
+@persistent
+def _clear_browsers(_dummy):
+    _initialized_browsers.clear()
+
+
 def register_listener():
     if bpy.app.background:
         return
     for handlers in (bpy.app.handlers.load_pre, bpy.app.handlers.undo_post, bpy.app.handlers.redo_post):
         if _clear_listeners not in handlers:
             handlers.append(_clear_listeners)
+    if _clear_browsers not in bpy.app.handlers.load_pre:
+        bpy.app.handlers.load_pre.append(_clear_browsers)
     if not bpy.app.timers.is_registered(_ensure_listeners):
         bpy.app.timers.register(_ensure_listeners, first_interval=0, persistent=True)
 
@@ -189,4 +198,7 @@ def unregister_listener():
     for handlers in (bpy.app.handlers.load_pre, bpy.app.handlers.undo_post, bpy.app.handlers.redo_post):
         if _clear_listeners in handlers:
             handlers.remove(_clear_listeners)
-    _listeners.clear()
+    if _clear_browsers in bpy.app.handlers.load_pre:
+        bpy.app.handlers.load_pre.remove(_clear_browsers)
+    _clear_listeners(None)
+    _clear_browsers(None)

@@ -171,7 +171,10 @@ def workflow(package, screenshots):
     print("WORKSPACE_REGIONS", [(area.type, area.ui_type, area.width, area.height)
                                 for area in window.screen.areas], inspector.spaces.active.context, flush=True)
     assert view.spaces.active.show_region_toolbar and not view.spaces.active.show_region_ui
-    assert browser.spaces.active.params.asset_library_reference == 'LOCAL'
+    reference = browser.spaces.active.params.asset_library_reference
+    assert any(entry.name == reference and Path(entry.path) == addon.library.directory()
+               for entry in bpy.context.preferences.filepaths.asset_libraries)
+    browser.spaces.active.params.asset_library_reference = 'LOCAL'
     assert inspector.spaces.active.context == 'TOOL'
     assert not target.use_pin_scene
     region = next(region for region in view.regions if region.type == 'WINDOW')
@@ -342,6 +345,7 @@ def workflow(package, screenshots):
     yield
     yield
     assert window.workspace == target and tuple(entry.name for entry in bpy.data.workspaces) == names
+    assert browser.spaces.active.params.asset_library_reference == 'LOCAL'
     assert browser.spaces.active.params.filter_search == "Cobalt"
 
     expected = ui_state(addon, material)
