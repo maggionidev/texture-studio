@@ -49,7 +49,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
     - [x] 06B2 — Projeção triplanar e bake de prova — revisão de fidelidade aprovada em 2026-12-10 (0.7.4)
 
 - [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
-- [ ] Revisão experimental Texture Studio Lab em branch separada, com Viewport 3D, Editor de Imagem e atalhos no cabeçalho. Integração depende da avaliação do usuário.
+- [x] Texture Studio Lab aprovado em 2026-12-12 para a `main` na versão 0.26.1, a partir da revisão testada `98b6419`. Workspace opcional com Editor de Imagem, prévia de Base Color e atalhos na Viewport 3D.
 
 ### 07 · Pintura
 

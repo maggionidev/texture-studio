@@ -114,4 +114,6 @@
 
 | 2026-12-12 | 14 · Bake PBR unificado | 0.26.0 · `2a288c9` | “aprovadissimo.” nesta conversa, em resposta à entrega | **APROVADA** | Conclui a etapa 14. |
 
+| 2026-12-12 | Texture Studio Lab · Integração à main | 0.26.1 · revisão testada `98b6419` | “esquece. vamos aprovar o texture studio lab pra versao principal main” nesta conversa | **APROVADA** | Aprova a integração do Workspace e da prévia 2D. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-Na branch experimental, instale `dist/texture_studio-0.26.1-alpha.2.zip` no Blender 5.3.0. Na barra **N**, abra **Texture Studio > Layers > Open Texture Studio Lab**. A Viewport 3D traz **Layers**, **Fill**, **Paint Layer** e **Bake** no cabeçalho. Ao selecionar uma camada pintável, **2D** abre a textura no Editor de Imagem dedicado. Em **Object Mode**, use **Base Color Preview** no cabeçalho do Editor de Imagem para projetar a cor composta do material ativo nas UVs. Repita após editar as camadas. O botão **2D** continua usando a imagem editável da camada. Os presets ficam no Asset Browser inferior. O botão **Open Workspace** abre o layout clássico.
+Para usar o Texture Studio Lab, instale `dist/texture_studio-0.26.1.zip` no Blender 5.3.0. Na barra **N**, abra **Texture Studio > Layers > Open Texture Studio Lab**. A Viewport 3D traz **Layers**, **Fill**, **Paint Layer** e **Bake** no cabeçalho. Ao selecionar uma camada pintável, **2D** abre a textura no Editor de Imagem dedicado. Em **Object Mode**, use **Base Color Preview** no cabeçalho do Editor de Imagem para projetar a cor composta do material ativo nas UVs. Repita após editar as camadas. O botão **2D** continua usando a imagem editável da camada. Os presets ficam no Asset Browser inferior. O botão **Open Workspace** abre o layout clássico.
 
 A versão 0.26.0 consolida a pilha de camadas ou uma camada selecionada em mapas PBR com Cycles. [Guia de bake](docs/BAKE.md) · [Guia de importação](docs/PBR_IMPORT.md).
 

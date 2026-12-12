@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.26.1 · Texture Studio Lab · 2026-12-12
+
+- Integra o Workspace opcional Texture Studio Lab, a pintura no Editor de Imagem dedicado e a prévia UV da cor composta. O layout clássico permanece disponível.
+
 ## 0.26.1-alpha.2 · Prévia de material no Lab · 2026-12-12
 
 - Exibe a cor base composta do material ativo nas UVs pelo botão **Base Color Preview** no Editor de Imagem. A atualização é sob demanda e usa Cycles. Os padrões do novo layout reduzem a grade, os eixos e os detalhes de objetos auxiliares na Viewport 3D.
