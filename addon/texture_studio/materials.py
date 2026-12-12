@@ -150,10 +150,22 @@ def create_material(obj):
     if not can_edit(obj) or is_managed(obj.active_material):
         raise ValueError("Select a local mesh with an unmanaged material slot in Object Mode.")
 
-    original_mesh = obj.data
-    copied_mesh = None
     material = new_managed_material(f"{obj.name} · Texture Studio")
     group = editable_group(material).node_tree
+    try:
+        assign_material(obj, material)
+    except Exception:
+        bpy.data.materials.remove(material)
+        bpy.data.node_groups.remove(group)
+        raise
+    return material
+
+
+def assign_material(obj, material):
+    if not can_edit(obj) or editable_group(material) is None:
+        raise ValueError("Select an editable mesh in Object Mode.")
+    original_mesh = obj.data
+    copied_mesh = None
     added_slot = False
     slot = None
     state = None
@@ -186,11 +198,7 @@ def create_material(obj):
         if copied_mesh is not None:
             obj.data = original_mesh
             bpy.data.meshes.remove(copied_mesh)
-        bpy.data.materials.remove(material)
-        if group is not None:
-            bpy.data.node_groups.remove(group)
         raise
-    return material
 
 
 def restore_material(obj):

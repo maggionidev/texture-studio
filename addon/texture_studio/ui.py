@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, procedural, text, workspace
+from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, pbr_maps, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -429,7 +429,10 @@ def _draw_channel(layout, node, name, *, decal=False, label=None):
     socket = node.inputs[name]
     if socket.is_linked:
         source = socket.links[0].from_node
-        label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
+        if source.get(pbr_maps.OWNER) == node[layers.LAYER_ID]:
+            label = "Imported Map"
+        else:
+            label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
         value.label(text=label, icon='LINKED')
     else:
         if decal and name == "Base Color":
@@ -523,6 +526,10 @@ class ProceduralPanel:
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])
+        imported = pbr_maps.attached(layer, layer[layers.LAYER_ID])
+        if pbr_maps.owns_input(imported, layer.inputs["Base Color"]):
+            layout.label(text="Base Color uses an imported image.", icon='IMAGE_DATA')
+            return
         if error := procedural.inspect(source, layer):
             layout.label(text=error, icon='ERROR')
             return
@@ -653,6 +660,14 @@ class LibraryPanel:
     def draw(self, context):
         layout = self.layout
         layout.operator_context = 'INVOKE_DEFAULT'
+        imports = layout.column(align=True)
+        row = imports.row(align=True)
+        row.operator("texture_studio.import_pbr", text="Import PBR ZIP", icon='IMPORT')
+        row.operator("texture_studio.import_pbr", text="Folder", icon='FILE_FOLDER').folder = True
+        review = imports.row(align=True)
+        review.operator("texture_studio.import_pbr", text="Review ZIP Channels").review = True
+        operator = review.operator("texture_studio.import_pbr", text="Review Folder")
+        operator.folder = operator.review = True
         actions = layout.column(align=True)
         for kind in ('MATERIAL', 'LAYER', 'MASK'):
             row = actions.row(align=True)

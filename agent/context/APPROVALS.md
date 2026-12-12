@@ -104,4 +104,6 @@
 
 | 2026-12-12 | 12D · Coleção inicial de presets procedurais | 0.24.0 · `f0d856a` | “paorovo” nesta conversa, em referência à entrega da 12D | **APROVADA** | Manifestação interpretada como “aprovo”. Conclui a etapa 12. |
 
+| 2026-12-12 | 13 · Importação PBR | 0.25.0 | “use os dois zip que eu mandei pra testar” e “devo poder importasr com um clique e automaticamente ter o material pra usar” nesta conversa | **AGUARDANDO APROVAÇÃO** | Solicitação de implementação e de validação com os dois ZIPs indicados. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

@@ -10,6 +10,7 @@ O [propósito](PROJECT_VISION.md) orienta as interfaces e a composição nativa.
 | Material e composição | `materials.py`, `layers.py`, `blends.py`, `masks.py` e `merge.py` |
 | Fontes e efeitos | `procedural.py`, `triplanar.py`, `decals.py`, `text.py`, `filters.py`, `effect_masks.py` |
 | Pintura e preenchimento | `painting.py`, `bucket.py`, `bucket_tool.py` |
+| Importação PBR | `pbr_files.py` faz inventário e detecção local. `pbr_import.py` controla seleção, empacotamento e destino. `pbr_maps.py` liga as imagens aos canais com nós nativos. [Guia](../../docs/PBR_IMPORT.md) |
 | Biblioteca e bake de prova | `library.py`, `preset_drag.py`, `bake_proof.py`. [Fluxo de biblioteca](../../docs/LIBRARY.md) |
 
 A pilha é persistida por material. Os operadores da interface editam os mesmos datablocks. Consulte [decisões](../../logs/DECISIONS.md) e [testes](../../logs/TEST_LOG.md) por etapa ou módulo.

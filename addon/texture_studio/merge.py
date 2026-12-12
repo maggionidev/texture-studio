@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import layers, masks, materials, procedural
+from . import layers, masks, materials, pbr_maps, procedural
 
 
 SELECTION = "texture_studio_merge_selection"
@@ -192,6 +192,9 @@ def apply_merge(material):
                 retired.add(archive)
         if pattern := procedural.attached(original, owner):
             retired.add(pattern)
+        if imported := pbr_maps.attached(original, owner):
+            pbr_maps.validate(imported, original)
+            retired.add(imported)
     preview = layers._stack_output(tree).inputs.get(masks.PREVIEW_SOCKET)
     if any(link.from_node in retired and link.to_node not in retired and link.to_socket != preview
            for link in tree.links):

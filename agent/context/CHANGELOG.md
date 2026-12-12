@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.25.0 · Importação PBR de pasta e ZIP · 2026-12-12
+
+- Detecta os canais PBR pelos nomes e subpastas, dá preferência a Normal OpenGL e a mapas separados e lê os componentes ARM/ORM para preencher canais ausentes.
+- Importa como material, Fill Layer ou máscara. A revisão permite selecionar manualmente as imagens, os espaços de cor e as conversões. O importador empacota as imagens antes de alterar a pilha.
+
 ## 0.24.0 · Coleção inicial de presets procedurais · 2026-12-12
 
 - Inclui dez materiais procedurais e três máscaras de efeito com miniaturas nativas. Os materiais podem ser arrastados para a viewport e as máscaras podem ser aplicadas pelo painel **Library**.

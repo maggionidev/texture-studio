@@ -4,6 +4,8 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
+A versão 0.25.0 importa conjuntos de mapas PBR de ZIPs ou pastas locais. Em **Library**, escolha a importação automática ou revise os canais e o destino. [Guia de importação PBR](docs/PBR_IMPORT.md).
+
 A versão 0.24.0 inclui uma coleção inicial offline de dez materiais procedurais e três máscaras de efeito na biblioteca. [Coleção inicial](docs/LIBRARY.md#coleção-inicial).
 
 A versão 0.23.0 adiciona presets de camada e máscara à biblioteca local. O painel **Library** permite aplicar, categorizar, duplicar, excluir, importar e exportar presets no Workspace e na barra N. [Guia da biblioteca](docs/LIBRARY.md).
@@ -26,7 +28,7 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação da etapa 08B](docs/TESTING.md#etapa-08b--flood-fill-2d-por-tolerância)
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
-- [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)
+- [Fluxo PBR e exportação planejada](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)
 - [Roadmap](agent/context/ROADMAP.md) e [aprovações](agent/context/APPROVALS.md)
 
 Após a distribuição, a etapa 19 prevê ampliar a biblioteca com coleções de materiais PBR, efeitos de desgaste e padrões repetíveis. [Plano das coleções](agent/prompts/19-ETAPA.txt)
