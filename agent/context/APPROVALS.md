@@ -112,4 +112,6 @@
 
 | 2026-12-12 | 13 · Importação PBR, controles e preservação da pilha | 0.25.2 · `d7e7e33` | “aprovado” nesta conversa, em resposta à entrega da correção | **APROVADA** | Conclui a etapa 13. O pedido inclui o registro e o resumo da etapa 14. |
 
+| 2026-12-12 | 14 · Bake PBR unificado | 0.26.0 · `2a288c9` | “aprovadissimo.” nesta conversa, em resposta à entrega | **APROVADA** | Conclui a etapa 14. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
