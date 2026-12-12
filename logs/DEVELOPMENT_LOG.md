@@ -6,7 +6,7 @@
 - **Estrutura.** `git init --initial-branch=main`. Foram criados `.gitignore`, `README.md`, `CHANGELOG.md`, os documentos em `docs/`, os logs e a estrutura de código, scripts, testes e distribuição. As pastas vazias usam `.gitkeep` para aparecer no checkout.
 - **Validação.** O MCP identificou a instalação e capturou a viewport. Uma instância Blender em segundo plano renderizou a cena de fábrica com Eevee e com Cycles configurado para CPU. Os procedimentos e resultados estão em [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** A regra de liberação da etapa 02 foi explicitada em `AGENTS.md`. O roadmap e o log de aprovações registram **AGUARDANDO APROVAÇÃO**. Commit de preparação `e285aa3492bb3c1150032569e8031131f24279ae` em `main`.
-- **Aprovação humana.** O usuário aprovou explicitamente a etapa 01 e solicitou a execução do prompt de fundação. A aprovação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+- **Aprovação humana.** O usuário aprovou explicitamente a etapa 01 e solicitou a execução do prompt de fundação. A aprovação foi registrada em [APPROVALS.md](../agent/context/APPROVALS.md) e no [roadmap](../agent/context/ROADMAP.md).
 
 ## 2026-12-09 · Etapa 02
 
@@ -14,7 +14,7 @@
 - **Implementação.** Criados manifesto e licença da extensão, ciclo de registro e recarga, quatro painéis nativos informativos, scripts de build e teste, testes unitários e integração com o ZIP em perfis temporários.
 - **Validação.** `scripts/build.py` validou fonte e pacote. `scripts/test.py --screenshots logs/screenshots/02_fundacao` validou o ciclo de vida, preservou os dados verificados da cena de teste e gerou evidências da interface. O MCP confirmou o estado da sessão ativa e leu os cabeçalhos das capturas gravadas no projeto. Os detalhes estão em [TEST_LOG.md](TEST_LOG.md).
 - **Entrega.** `dist/texture_studio-0.1.0.zip`. SHA-256 `43d713777d0f2461a408e908119e8f51489552ad147f81910835eb2f51302a00`. Commit de implementação `82fceb90fbcadd9df7f7d5fbebed10a166496527`. Estado **AGUARDANDO APROVAÇÃO**.
-- **Aprovação humana.** O usuário aprovou a etapa 02 e autorizou a etapa seguinte. A manifestação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+- **Aprovação humana.** O usuário aprovou a etapa 02 e autorizou a etapa seguinte. A manifestação foi registrada em [APPROVALS.md](../agent/context/APPROVALS.md) e no [roadmap](../agent/context/ROADMAP.md).
 
 ## 2026-12-09 · Etapa 03
 
@@ -22,7 +22,7 @@
 - **Implementação.** `materials.py` compõe o grupo PBR e gerencia atribuições. `operators.py` expõe criação e restauração. `ui.py` edita os canais do grupo no slot ativo. O manifesto passou à versão 0.2.0.
 - **Validação.** `scripts/build.py` validou a fonte e o ZIP. `scripts/test.py --screenshots logs/screenshots/03_materiais_pbr` validou a fundação, os materiais, a persistência, os renders e a viewport em perfis isolados. Um teste separado reinstalou a versão 0.2.0 sobre a 0.1.0. O MCP conferiu a sessão ativa e leu os cabeçalhos dos PNGs do projeto.
 - **Entrega.** `dist/texture_studio-0.2.0.zip`. SHA-256 `6554fd3e3cb55c76a3cdbc982b629998832bcc091016e67bf508d43295e4e237`. Commit de implementação `0e896561acb0e75a7cfaab3581fcbcae5ce9c0c5`. Estado **AGUARDANDO APROVAÇÃO**.
-- **Aprovação humana.** O usuário aprovou a etapa 03 e autorizou a etapa 04. A manifestação foi registrada em [APPROVALS.md](APPROVALS.md) e no [roadmap](../ROADMAP.md).
+- **Aprovação humana.** O usuário aprovou a etapa 03 e autorizou a etapa 04. A manifestação foi registrada em [APPROVALS.md](../agent/context/APPROVALS.md) e no [roadmap](../agent/context/ROADMAP.md).
 
 ## 2026-12-09 · Etapa 04A
 
@@ -30,7 +30,7 @@
 - **Implementação.** `layers.py` implementa a pilha nativa e a composição por canal. Operador com Undo e lista nativa expõem criação, exclusão, duplicação, ordenação, nomes, visibilidade, opacidade e seleção de canais.
 - **Validação.** `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py --screenshots logs/screenshots/04a_fill_layers` exercitou regressão PBR, composição e persistência, além de Undo/Redo em instância gráfica separada. O teste de atualização partiu de um material criado na 0.2.0.
 - **Entrega.** `dist/texture_studio-0.3.0.zip`. SHA-256 `cf50fe6076986c6d6c23244a01eef9f7947469a00c8a13efbd89b27bb63cdf82`. Commit de implementação `db389c565445ddb9f7b52b43174ca09f1d507cdb`. Estado da subetapa **AGUARDANDO APROVAÇÃO**.
-- **Aprovação humana.** O usuário aprovou a entrega 04A e solicitou a 04B. A manifestação foi registrada no [roadmap](../ROADMAP.md) e em [APPROVALS.md](APPROVALS.md).
+- **Aprovação humana.** O usuário aprovou a entrega 04A e solicitou a 04B. A manifestação foi registrada no [roadmap](../agent/context/ROADMAP.md) e em [APPROVALS.md](../agent/context/APPROVALS.md).
 
 ## 2026-12-09 · Etapa 04B
 
@@ -71,7 +71,7 @@
 
 ## 2026-12-09 · Planejamento da etapa 19
 
-- O usuário solicitou uma etapa incremental de presets após a última etapa do roadmap. A etapa 19 ficou planejada após o empacotamento final, com três entregas sujeitas a aprovação. O prompt detalha materiais PBR, acabamentos e máscaras, e padrões repetíveis. [Etapa 19](../prompts/19_colecoes_de_presets.txt)
+- O usuário solicitou uma etapa incremental de presets após a última etapa do roadmap. A etapa 19 ficou planejada após o empacotamento final, com três entregas sujeitas a aprovação. O prompt detalha materiais PBR, acabamentos e máscaras, e padrões repetíveis. [Etapa 19](../agent/prompts/19-ETAPA.txt)
 - Revisão documental de ordem, links e critérios de aceitação. Testes no Blender e geração de ZIP se aplicam às futuras entregas dos presets.
 
 ## 2026-12-10 · Etapa 06A · Texturas procedurais
@@ -89,7 +89,7 @@
 - **Implementação.** `workspace.py` acrescenta o operador de abertura. `assets/workspace.blend` contém o layout e `scripts/create_workspace_template.py` reproduz sua geração. Layers e Procedural compartilham o código de desenho e os operadores. O Asset Browser inferior usa a biblioteca do arquivo atual.
 - **Validação.** `verify_workspace.py` abriu o layout por clique, conferiu redesenho simultâneo com a barra N, alternância para Layout e reabertura. A sessão ativa foi consultada pelo MCP somente em leitura. [Registro de testes](TEST_LOG.md)
 - **Entrega.** `dist/texture_studio-0.7.1.zip`. SHA-256 `c524d8f3900e2d3daedfc7659eea4f76639ccb823ca1bec2d9b8ce1745d90ed5`. Commit de implementação `206c8b0ce083c1ec6a1e2a1bd5ced9e2435f72ec`. Estado **AGUARDANDO APROVAÇÃO**. [Teste manual](../docs/TESTING.md#workspace-texture-studio)
-- **Aprovação.** O usuário aprovou a entrega do Workspace 0.7.1 em 2026-12-10 e perguntou qual é a próxima etapa. [Registro de aprovações](APPROVALS.md)
+- **Aprovação.** O usuário aprovou a entrega do Workspace 0.7.1 em 2026-12-10 e perguntou qual é a próxima etapa. [Registro de aprovações](../agent/context/APPROVALS.md)
 - **Diretriz para as próximas etapas.** A pedido do usuário, `AGENTS.md`, o roadmap e a arquitetura passaram a exigir a integração do Workspace nas entregas com interface. Os prompts da 06B e da etapa 07 incluem essa integração nos critérios de teste. Atualização documental, com revisão por `git diff --check`.
 
 ## 2026-12-10 · Etapa 06B1 · Combinação de padrões
@@ -301,3 +301,5 @@
 - 2026-12-12 · 12C · v0.22.4. A primeira abertura do Asset Browser em Current File passa a mostrar os presets locais. A exclusão usa o menu de contexto da miniatura e os painéis Library. Alterados library.py, preset_drag.py, __init__.py, manifesto, verify_library.py e verify_workspace.py. O pacote foi montado sobre a revisão aprovada, com os arquivos desta entrega. As alterações locais preexistentes na interface de texto e em verify_text.py ficaram na árvore de trabalho. O ZIP dist/texture_studio-0.22.4.zip tem SHA-256 3a7703c680e37e0c1803ca807bf30b3983feefd6b5c3a8733f7af10a755fc9ed.
 
 - 2026-12-12 · O usuário aprovou a v0.22.4 (commit 1450446) e pediu para encerrar nesta entrega. As tarefas seguintes aguardam nova instrução.
+
+- 2026-12-12 · Migração documental V5. Fonte: `agent-project-v5.zip`, extraído para inspeção fora do repositório. Centralizados política, contexto, roadmap, changelog, aprovações e 19 especificações em `agent/`. Substituídos os modelos e instruções anteriores. Guias e evidências do produto preservados. Referência pré-migração: `f1e25e1`. Aguardar aprovação da migração e nova instrução antes de implementar.

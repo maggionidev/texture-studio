@@ -1,9 +1,0 @@
-TEXTURE STUDIO — PACOTE DE INSTRUÇÕES PARA CODEX
-
-1. Extraia este ZIP. Abra no Codex a pasta de trabalho onde deseja criar o projeto e mantenha este pacote acessível.
-2. Envie o conteúdo de 00_INICIO.txt. Informe ao Codex o caminho da pasta extraída caso necessário. Ele criará ./blender-texture-studio/ e copiará AGENTS.md e os modelos pertinentes para lá.
-3. Teste a entrega inicial conforme instruções. Responda APROVADO: ETAPA 01, ou descreva o problema. A aprovação não autoriza automaticamente a etapa seguinte.
-4. Envie o TXT seguinte da pasta prompts/ apenas depois de aprovar a anterior. Repita até terminar. Cada etapa pode ser subdividida se necessário.
-5. Para retomar em outra sessão, abra o repositório e peça que o Codex leia AGENTS.md, ROADMAP.md e logs/. Não precisa reenviar todo o contexto.
-
-Este pacote contém especificações, não código executável nem um addon pronto. A versão do Blender e as capacidades do MCP serão verificadas pelo Codex. O caminho padrão é relativo à pasta de trabalho; altere-o no início se preferir.

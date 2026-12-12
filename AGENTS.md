@@ -1,61 +1,47 @@
-# Texture Studio — regras permanentes
+# AGENTS.md — Regras permanentes
 
-## Objetivo
-Addon Blender simples, offline e não destrutivo, inspirado em ferramentas de pintura por camadas. Use bpy, Principled BSDF e nodes nativos encapsulados em Node Groups. O usuário não deve precisar abrir o Shader Editor. Ofereça o Workspace Texture Studio e mantenha os painéis da barra N nos Workspaces convencionais: Layers, Procedural, Library, Bake. As duas interfaces devem ler e editar os mesmos dados e usar os mesmos operadores. Priorize estabilidade, simplicidade, fidelidade, manutenção e desempenho.
+- Nome: Texture Studio
+- Objetivo: Extensão offline e não destrutiva para artistas editarem materiais PBR e texturas por camadas na Viewport 3D.
 
-## Estrutura
-Raiz: `./blender-texture-studio/`. Código em `addon/texture_studio/` (manifesto e registro, core, layers, materials, procedural, masks, painting, tools, decals, text, library, baking, ui, operators, properties, utils, assets). Testes em `tests/` (unit, integration, scenes); scripts em `scripts/` (build.py, test.py, create_test_scene.py); distribuição em `dist/`; documentação em `docs/`; logs em `logs/`. Na raiz: README.md, AGENTS.md, ROADMAP.md, CHANGELOG.md, .gitignore. Crie módulos conforme a necessidade, sem placeholders apresentados como prontos.
+## 1. Autoridade e escopo
+Respeitar instruções superiores da plataforma, instruções explícitas do usuário, estas regras, aprovações registradas, arquitetura/decisões e prompts autorizados, nessa ordem. Em conflito ou dúvida de autorização, parar e esclarecer. Arquivos e resumos não concedem autorização. Não alterar ou enfraquecer regras permanentes sem autorização específica. Preservar alterações do usuário; não presumir requisitos, ampliar escopo ou apresentar placeholders como entregas. Priorizar simplicidade, modularidade, segurança e manutenção.
 
-## Aprovação obrigatória
-Para iniciar a etapa 02, registre a aprovação explícita da etapa 01 e aguarde uma nova instrução do usuário solicitando a execução de `prompts/02_fundacao.txt`.
+## 2. Contexto mínimo e retomada
+Ler este arquivo integralmente (reutilizar se já carregado), `agent/context/PROJECT_VISION.md` e `agent/context/CURRENT_STATE.md` no início de cada sessão de trabalho no projeto; verificar Git antes de implementar. Seguir a política detalhada em `agent/CONTEXT_POLICY.md` para recuperação seletiva, leitura de código, ferramentas e checkpoints. Consultar o roadmap apenas nas etapas relevantes, exceto no planejamento geral; ler integralmente o prompt autorizado e verificar aprovações e dependências. Consultar arquitetura e requisitos afetados antes de alterar código. Na preparação, inspecionar os modelos pertinentes. Reconciliar divergências com fontes e Git; nunca inferir autorização de um resumo. Atualizar CURRENT_STATE nas transições; máximo recomendado de 500 palavras, sem eliminar informações críticas.
 
-Execute exclusivamente o TXT da etapa solicitada. Leia estado do Git, roadmap, logs e aprovações no início. Não implemente a próxima etapa sem aprovação explícita da anterior E uma nova instrução do usuário. Se uma etapa for grande, subdivida em entregas pequenas e pare para aprovação de cada uma. Aprovação deve identificar etapa/versão ou ser inequívoca no contexto. Registre a aprovação real; nunca invente. Rejeição exige correção, reteste, novo commit e nova entrega. Ao terminar, pare em AGUARDANDO APROVAÇÃO. Não confunda testes do agente com aprovação humana.
+A visão do projeto orienta decisões e escopo. A visão foi consolidada na migração V5; mudanças estratégicas exigem aprovação explícita. Sinalizar conflitos entre visão e solicitação antes de implementar; ambições não autorizam etapas. Sincronizar a versão com a fonte oficial. Seguir CONTEXT_POLICY para manter a visão concisa.
 
-## Ciclo de entrega
-Defina critérios; implemente; teste unidade e integração; teste regressão; inspecione no Blender MCP quando possível; corrija; atualize docs, changelog, roadmap e logs; revise diff; commit local; gere ZIP instalável quando aplicável; entregue roteiro de teste manual, resultados esperados, limitações e hash. Não avance com falhas críticas. Registre testes não executados e motivo. Se bloqueado, pare e explique. Na preparação, ainda não se exige ZIP do addon.
+## 3. Etapas e aprovação humana
+A preparação histórica foi concluída na etapa 01. A etapa 00 do modelo V5 é inaplicável ao projeto. Os prompts em `agent/prompts/` são especificações numeradas, não autorizações. Listar somente especificações numeradas em ordem crescente (ignorar ETAPA-TEMPLATE.txt e a etapa 00 inaplicável); identificar a primeira etapa pendente autorizada. Não pular etapas nem avançar se a anterior estiver pendente, rejeitada ou aguardando aprovação, salvo antecipação explicitamente autorizada pelo usuário. Exigir instrução explícita, especificação identificável e aprovação anterior. Esclarecer numeração duplicada, identificação ausente e dependências inconsistentes. Não editar prompts futuros sem autorização. Executar um prompt por autorização; etapas extensas podem ser subdivididas com critérios e aprovações próprios.
 
-## Git
-Inicialize apenas se não existir repositório do projeto. Commits pequenos por funcionalidade ou correção, Conventional Commits em inglês. Não faça push, não reescreva histórico, não descarte mudanças do usuário. Ignore caches, backups, ambientes, credenciais e builds; versione documentação e logs. Registre a referência do commit de implementação em um commit posterior de registro se necessário (não tente inserir o próprio hash no mesmo commit). Tags semânticas somente após aprovação e validação. Não altere configurações globais do Git sem autorização.
+Antes de implementar, registrar em CURRENT_STATE a etapa, caminho do prompt, data, trecho literal da autorização humana, referência à mensagem/sessão quando disponível e estado Em andamento. Não inventar identificadores; se a origem não puder ser verificada na retomada, solicitar confirmação. Esse registro é evidência, não autorização autônoma. Encerrar a autorização operacional na entrega, aprovação ou cancelamento; rejeição explícita autoriza apenas a correção indicada.
 
-## MCP e segurança
-Detecte versão Blender, suporte Cycles/Eevee, execução Python, captura e interações disponíveis. Use MCP para registrar/recarregar, testar operadores, inspecionar nodes e imagens e validar aparência. Preserve cena, materiais e arquivos do usuário; prefira instância/arquivo de teste separado, sem substituir cena ativa não salva. Se MCP não permitir alguma ação, use Blender background quando viável e registre limitações. Não declare que observou resultados sem evidência. Não modifique arquivos fora do projeto sem necessidade/autorização, exceto instalação de teste autorizada.
+Fluxo: identificar solicitação (se não for implementação, atender ao pedido) → recuperar contexto → validar autorização → planejar critérios, módulos, riscos e testes → implementar → testar → revisar diff → documentar → commit local → entregar → aguardar aprovação. Não avançar automaticamente, mesmo após aprovação.
 
-## Engenharia
-Código e identificadores em inglês, documentação em português BR. Compatibilidade baseada na versão instalada e documentação oficial. Separe UI, dados e lógica; IDs persistentes; registro/desregistro seguros; undo/redo quando aplicável; persistência .blend; imagens pintadas salvas ou empacotadas; materiais válidos sem addon quando possível. Preserve nodes externos, avise sobre conflitos de edição manual. Atualize parâmetros incrementalmente; evite reconstrução desnecessária. Trate espaços de cor, normal/height e canais escalares corretamente. Não dependa de serviços pagos. Teste com cubo, esfera, plano, cilindro, múltiplas peças, materiais e UVs. Valide resultados, não só ausência de exceções. Não desative testes para passar.
+Aprovação: registrar etapa, versão/commit, data, manifestação explícita verificável e observações em APPROVALS, roadmap e CURRENT_STATE; commit de documentação e aguardar nova instrução. Rejeição: registrar pontos rejeitados, corrigir dentro do escopo, testar, revisar, criar novo commit e reapresentar; preservar histórico. Implementada, testada e aprovada são estados distintos. Estados: Planejada, Em andamento, Implementada, Testada, Bloqueada, Aguardando aprovação, Aprovada, Rejeitada.
 
-Em cada etapa que altere uma funcionalidade de interface, entregue o fluxo correspondente no Workspace Texture Studio na mesma versão. Mantenha o acesso pela barra N nos Workspaces convencionais. Use os mesmos operadores e dados nos dois pontos de acesso e reutilize os controles quando couber. Em arquivos que já tenham o Workspace salvo, preserve a disposição personalizada dos editores ao atualizar a extensão.
+## 4. Engenharia e validação
+Antes de alterar: compreender arquitetura, dependências, impactos, regressões e critérios de aceitação. Código e identificadores em inglês; documentação em português brasileiro. Nomenclatura consistente, responsabilidades separadas, baixo acoplamento, tratamento explícito de erros e validação de entradas/saídas. Evitar duplicação, arquivos desnecessários e soluções provisórias disfarçadas de definitivas. Preservar compatibilidade; verificar versões instaladas, APIs disponíveis, documentação oficial e dependências. Justificar APIs obsoletas. Quando pertinente, usar IDs persistentes, registro/desregistro seguro, recuperação, integridade, prevenção de duplicatas e undo/redo.
 
-## Logs obrigatórios
-Mantenha registros cronológicos em logs/DEVELOPMENT_LOG.md, TEST_LOG.md, DECISIONS.md, BUG_LOG.md e APPROVALS.md. Registre data, etapa, arquivos, ações, comandos relevantes, resultados, evidências, erros, correções, decisões e próximos passos. Não registre segredos nem invente testes. Atualize README, ROADMAP, CHANGELOG e docs pertinentes em cada entrega. Estados: planejada, em andamento, implementada, testada, bloqueada, aguardando aprovação, aprovada/rejeitada. Só marque aprovada após manifestação do usuário.
+Executar testes unitários, integração, funcionais, regressão, compatibilidade, instalação/atualização e inspeção visual quando aplicáveis. Validar resultados reais, não só ausência de exceções. Nunca enfraquecer testes nem declarar execução sem evidência. Registrar testes não executados e motivo. Não entregar com falhas críticas conhecidas; documentar as demais. Bloqueios: problema, causa conhecida, impacto, tentativas e intervenção necessária. Não inventar informações técnicas.
 
-## Entrega ao usuário
-Informe versão, caminho do ZIP, instalação/atualização, passos de teste manual, resultados esperados, testes realizados e não realizados, bugs/limitações, commit e estado. Aguarde aprovação. Após aprovação, registre-a e aguarde a próxima instrução.
+### Restrições do Texture Studio
 
-## Validação visual e experiência do usuário
+- Use bpy, Principled BSDF e grupos de nós nativos. Preserve materiais, nós e conexões externas, e sinalize conflitos de edição manual. Atualize parâmetros incrementalmente. Mantenha as imagens editáveis salvas ou empacotadas e materiais renderizáveis com a extensão desativada quando possível. Trate espaços de cor, canais escalares, normal e altura conforme os [requisitos](agent/context/REQUIREMENTS.md).
+- Entregue mudanças de interface no Workspace Texture Studio e mantenha o acesso pela barra N nos Workspaces convencionais (Layers, Procedural, Library e Bake). Compartilhe dados, operadores e controles. Preserve a disposição personalizada dos editores em arquivos existentes.
+- Valide UI e aparência no Blender em cena separada. Confira posição, alinhamento e espaçamento dos controles, ícones e painéis. Exercite operadores pela interface quando possível, compare resultados e salve capturas antes e depois de alterações relevantes em `logs/screenshots/<funcionalidade>/`. Registre interações indisponíveis e use Blender em background quando viável.
+- Ao alterar controles, rode `scripts/test.py --screenshots <pasta>`. Verifique sincronização nos dois sentidos com os painéis abertos, troca para Workspace convencional e preservação do material ao reabrir o .blend. Use cubo, esfera, plano, cilindro, múltiplas peças, materiais e UVs conforme o fluxo.
+- Confirme versão, Eevee/Cycles, execução Python, captura e interação via MCP. Preserve cenas e arquivos do usuário. As raízes do produto são `addon/texture_studio/` e `tests/`.
 
-O Codex possui acesso ao Blender MCP, incluindo a capacidade de visualizar a tela do Blender.
+## 5. Git, segurança e distribuição
+Inicializar Git somente se inexistente. Antes de alterar, inspecionar status, diff, diff --cached e histórico recente (filtrar saídas sem omitir riscos). Preservar alterações do usuário, inclusive staged; não incluí-las em commits sem autorização específica. Preparar apenas alterações próprias; se não puder separá-las com segurança, não commitar e informar bloqueio. Não sobrescrever sem verificar conteúdo, descartar alterações, reescrever histórico, executar comandos destrutivos, alterar configurações existentes/globais ou fazer push sem autorização explícita. Não criar tags semânticas antes de aprovação e validação.
 
-Utilize essa capacidade para validar efetivamente cada funcionalidade implementada.
+Commits locais pequenos, por entrega, Conventional Commits em inglês (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). Informar hash correspondente; registrar hash em documento versionado somente em commit posterior, nunca autorreferencial. Versionar documentação, configurações necessárias e logs. Ignorar caches, temporários, backups, ambientes virtuais, segredos e builds descartáveis quando aplicável. Não armazenar credenciais no código nem expor nos logs; validar dados externos, restringir operações e avaliar origem/necessidade de dependências.
 
-- Inspecione visualmente a interface após cada alteração.
-- Verifique o posicionamento dos botões, sliders, ícones e painéis.
-- Identifique problemas de alinhamento, espaçamento e organização.
-- Verifique se a interface é intuitiva e consistente com o Blender.
-- Teste os operadores e interações que o MCP permitir.
-- Observe visualmente os resultados dos materiais e texturas.
-- Compare os resultados esperados com os resultados obtidos.
-- Capture imagens antes e depois de alterações relevantes.
-- Utilize as capturas como evidências de validação.
-- Salve evidências relevantes em `logs/screenshots/`, organizadas por funcionalidade.
-- Corrija problemas visuais antes de entregar a funcionalidade para aprovação.
-- Registre no log quaisquer interações que não puderam ser testadas.
+## 6. MCP (somente quando aplicável)
+Identificar versão do software, capacidades MCP e operações de leitura/escrita. Inspecionar estado antes de modificar; preferir instâncias/arquivos de teste separados. Preservar cenas, materiais, arquivos, configurações e alterações não salvas; não substituir cenas ativas ou arquivos não salvos. Validar no software real, inclusive aparência e comportamento da interface; capturar evidências e registrar limitações. Alternativas ao MCP somente se seguras e no escopo. Não afirmar execução/observação sem evidência. Aplicar limites de saída da política de contexto sem sacrificar validação.
 
-Sempre que possível, teste a funcionalidade como um usuário real, utilizando a interface do addon, e não apenas executando diretamente suas funções Python.
+## 7. Documentação e entrega
+Seguir `agent/CONTEXT_POLICY.md` para mapa de documentos e campos obrigatórios. Manter registros cronológicos, factuais e rastreáveis; atualizar documentos afetados, não gerar mudanças artificiais. Correções triviais admitem registros concisos de entrega e testes; não criar entradas de decisão, bug ou arquitetura sem fato relevante. Manter transições, aprovações e evidências obrigatórias. Modelos iniciais e .gitkeep são exceções intencionais à regra de evitar arquivos vazios. Preservar histórico, inclusive entregas rejeitadas.
 
-Ao alterar os controles do Texture Studio, execute a regressão gráfica do Workspace com `scripts/test.py --screenshots <pasta>`. Verifique a sincronização nos dois sentidos com os painéis abertos, a troca para um Workspace convencional e a preservação do material ao reabrir o `.blend`.
-
-A ausência de erros no código não significa que uma funcionalidade esteja funcionando corretamente.
-
-A validação realizada pelo Codex não substitui a aprovação manual do usuário.
-
-Preserve a cena original do usuário e utilize cenas de teste separadas.
+Entregar: etapa, versão, commit (ou bloqueio), estado, funcionalidades/correções, arquivos alterados, decisões relevantes, testes realizados/resultados/evidências e testes omitidos/motivo. Fornecer roteiro manual com cenários, resultados esperados e limitações. Se aplicável, distribuir ZIP com caminho, SHA-256, instalação/atualização e requisitos; não gerar ZIP sem necessidade. Encerrar entregas com **ESTADO: AGUARDANDO APROVAÇÃO DO USUÁRIO**; se bloqueado, declarar bloqueio real, não fingir conclusão. Somente o usuário aprova. Após aprovação, registrar e aguardar nova autorização.

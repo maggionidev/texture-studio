@@ -13,7 +13,7 @@ A versão 0.21.2 adiciona **Apply Merge** para finalizar uma mesclagem como uma 
 As próximas entregas incluem a integração dos novos fluxos ao Workspace e a validação do acesso pela barra N.
 
 - [Instalação do ZIP](docs/INSTALLATION.md) e [uso da interface](docs/USER_GUIDE.md)
-- [Arquitetura](docs/ARCHITECTURE.md) e [ambiente de desenvolvimento](docs/DEVELOPMENT.md)
+- [Arquitetura](agent/context/ARCHITECTURE.md) e [ambiente de desenvolvimento](docs/DEVELOPMENT.md)
 - [Roteiro de validação da etapa 06A](docs/TESTING.md#etapa-06a--texturas-procedurais)
 - [Roteiro de validação da etapa 06B1](docs/TESTING.md#etapa-06b1--combinação-de-padrões)
 - [Roteiro de validação da etapa 06B2](docs/TESTING.md#etapa-06b2--projeção-triplanar-e-bake-de-prova)
@@ -25,6 +25,8 @@ As próximas entregas incluem a integração dos novos fluxos ao Workspace e a v
 - [Roteiro de validação do Workspace](docs/TESTING.md#workspace-texture-studio)
 - [Limitações conhecidas](docs/KNOWN_ISSUES.md) e [registros de teste](logs/TEST_LOG.md)
 - [Fluxo planejado de importação e exportação PBR](docs/EXPORT_GUIDE.md#fluxo-pbr-planejado)
-- [Roadmap](ROADMAP.md) e [aprovações](logs/APPROVALS.md)
+- [Roadmap](agent/context/ROADMAP.md) e [aprovações](agent/context/APPROVALS.md)
 
-Após a distribuição, a etapa 19 prevê ampliar a biblioteca com coleções de materiais PBR, efeitos de desgaste e padrões repetíveis. [Plano das coleções](prompts/19_colecoes_de_presets.txt)
+Após a distribuição, a etapa 19 prevê ampliar a biblioteca com coleções de materiais PBR, efeitos de desgaste e padrões repetíveis. [Plano das coleções](agent/prompts/19-ETAPA.txt)
+
+Para retomar o desenvolvimento, consulte [as instruções](INSTRUCOES.txt) e [a política de contexto](agent/CONTEXT_POLICY.md).

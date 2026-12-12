@@ -1,0 +1,231 @@
+# Changelog
+
+## 2026-12-12 · Migração documental V5
+
+Política de contexto e especificações consolidadas em `agent/`, com histórico preservado. A versão do produto permanece 0.22.4.
+
+## Planejado
+
+- Integrar cada novo fluxo de interface ao Workspace e validar a sincronização com a barra N na mesma entrega.
+- Importar materiais PBR de pasta ou ZIP para criar materiais, Fill Layers ou máscaras. Exportar os mapas de uma camada ou da pilha composta em ZIP PBR reimportável. [Roadmap](ROADMAP.md)
+
+- Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
+
+## 0.22.4 · Acesso e exclusão de presets · 2026-12-12
+
+- Abre a biblioteca local no Asset Browser do Workspace quando ele ainda mostra os assets do arquivo atual na inicialização.
+- Adiciona **Delete Preset** ao menu de contexto da miniatura e ao painel **Library** no Workspace e na barra N.
+
+## 0.22.2 · Remoção das otimizações da 17A · 2026-12-12
+
+- Remove **Pause Material Preview** do Workspace e da barra N.
+- Restaura a lógica de validação da pilha da 0.21.2. Mantém a correção de seleção durante a inicialização do Blender.
+
+## 0.22.1 · Edição de camadas em lote · 2026-12-11 · Rejeitada
+
+- Adiciona pausa da prévia no painel Layers. A viewport do Workspace corrente fica em Solid durante os ajustes e volta ao modo de sombreamento original ao retomar ou salvar.
+
+## 0.22.0 · Desempenho e estabilidade · 2026-12-11 · Otimização retirada
+
+- Reutiliza o mapa de conexões e a hierarquia da pilha durante a validação e consulta os estados de roteamento sem repetir leituras dos mesmos metadados para cada canal.
+- Aceita mudanças programáticas de seleção durante a inicialização do Blender, quando o contexto ainda está sem objeto.
+
+## 0.21.2 · Aplicar e excluir mesclagem · 2026-12-11
+
+- **Apply Merge** mantém uma Fill Layer e retira da pilha as originais do intervalo.
+- O botão **−** exclui uma mesclagem pendente e reativa as originais. Depois de aplicar, o botão exclui a Fill Layer resultante.
+
+## 0.21.1 · Seleção de camadas e presets mesclados · 2026-12-11
+
+- Seleciona um intervalo na lista com **Shift+clique** e oferece **Merge Layers** pelo botão direito, no Workspace e na barra N.
+- Salva a **Merged Fill Layer** como preset com suas camadas originais restauráveis. Reaplicar o preset mantém a pilha do material de destino.
+
+## 0.21.0 · Mesclar camadas · 2026-12-11
+
+- **Merge Layers** captura a composição de um intervalo consecutivo de camadas do mesmo nível em uma **Merged Fill Layer** com visibilidade e opacidade próprias.
+- Mantém as originais editáveis e excluídas da composição enquanto o resultado está ativo. **Restore Original Layers** reaplica as originais e suas edições.
+
+## 0.20.0 · Apply Mask · 2026-12-11
+
+- Aplica a máscara combinada da camada ou grupo ativo à cobertura, preservando a aparência e o controle de opacidade.
+- Mantém a máscara original disponível por **Restore Mask**, no Workspace e na barra N.
+
+## 0.19.1 · Correção da 12B · 2026-12-11
+
+- Captura o arraste da miniatura antes da atribuição nativa de material e aplica o preset pelo mesmo fluxo de **Apply Preset as Fill Layer**.
+- Recupera pelo próprio arraste a pilha de um slot afetado anteriormente quando há um único material original registrado e editável.
+
+## 0.19.0 · Etapa 12B · 2026-12-11
+
+- Arrasta um preset da biblioteca Texture Studio Presets para adicionar uma Fill Layer ao material ativo do objeto sob o cursor.
+- Preserva a atribuição do material, a seleção e as camadas anteriores. O mesmo fluxo de aplicação continua disponível pela barra N.
+
+## 0.18.1 · Correção da 12A · 2026-12-11
+
+- Atualiza a área inferior do Workspace após salvar presets em sequência. Os presets gravados nas versões anteriores continuam disponíveis na mesma biblioteca local.
+
+## 0.18.0 · Etapa 12A · 2026-12-11
+
+- Salva uma Fill Layer como preset local de material com miniatura em esfera no Asset Browser.
+- Aplica o preset como uma camada editável acima da pilha existente, pelo Workspace ou pela barra N.
+
+## 0.17.0 · Etapa 11B · 2026-12-11
+
+- Adiciona máscaras de desgaste em arestas, cavidades, altura, poeira, sujeira, ferrugem e arranhões nos slots A e B.
+- Reutiliza prévia em cinza, inversão, combinação e os controles compartilhados entre o Workspace e a barra N.
+
+## 0.16.0 · Etapa 11A · 2026-12-11
+
+- Adiciona camadas de filtro por canal, com brilho e contraste, saturação, inversão, rampa de cor, remapeamento e limiar com transição suave.
+- Reutiliza a ordem, a visibilidade, as máscaras e a opacidade da pilha de camadas no Workspace e na barra N.
+
+## 0.15.0 · Etapa 10 · 2026-12-11
+
+- Adiciona **Add Text**, **Edit Text** e **Load Font** em Layers, no Workspace e na barra N.
+- Permite editar conteúdo, fonte TTF ou OTF, alinhamento e espaçamento. Os textos usam a projeção de decalque com cor, opacidade, canais PBR e relevo.
+- Empacota a imagem do texto e incorpora a fonte local para edição após reabertura.
+
+## 0.14.0 · Etapa 09B · 2026-12-11
+
+- Adiciona **Channels** às camadas de decalque no Workspace e na barra N, com controles PBR e modos de mesclagem por canal.
+- Usa a luminância da imagem das novas camadas para **Height** e o Bump nativo do material.
+
+## 0.13.2 · Revisão da etapa 09A · 2026-12-11
+
+- Restringe novas projeções a faces com normais a menos de 45° do eixo do decalque, evitando vazamentos entre faces perpendiculares.
+- Oferece **Fix Projection** para aplicar o ajuste a decalques existentes.
+
+## 0.13.1 · Revisão da etapa 09A · 2026-12-11
+
+- Adiciona **Place on Surface** para alinhar a projeção à superfície clicada durante o reposicionamento.
+- Adiciona **Spin Decal** para girar a imagem no plano da projeção e identifica a rotação por eixo como **Projection Tilt**.
+- Os dois comandos operam também nas camadas de decalque criadas na 0.13.0.
+
+## 0.13.0 · Etapa 09A · 2026-12-11
+
+- Adiciona Decal Layers de Base Color com imagem empacotada e proporção preservada.
+- Aplica a imagem numa projeção planar localizada que considera a orientação da superfície e a profundidade.
+- Oferece a importação e os controles no Workspace e na barra N.
+
+## 0.12.0 · Etapa 08B · 2026-12-10
+
+- Adiciona Flood Fill 2D com tolerância de 0% a 100% em Paint Layers e Paint Masks.
+- Preenche ou apaga pixels conectados ao ponto clicado, com comparação de cor e transparência.
+- Preserva o alvo do Editor de Imagens ao desfazer e refazer e empacota o resultado no arquivo.
+
+## 0.11.0 · Etapa 08A · 2026-12-10
+
+- Adiciona o Balde Seletivo para preencher ou apagar faces, peças conectadas, ilhas UV, faces selecionadas ou a imagem inteira.
+- Aceita Paint Layers e Paint Masks no Workspace e na barra N, com margem em pixels e proteção para UVs compartilhadas com faces fora da seleção.
+- Integra desfazer e refazer do Object Mode e preserva o preenchimento no `.blend`.
+
+## 0.10.0 · Etapa 07C · 2026-12-10
+
+- Adiciona Paint Layers de Roughness, Metallic, Normal, Height, AO, Emission, Emission Strength e Alpha.
+- Permite escolher o canal e a resolução na criação. Cada camada guarda uma imagem própria e usa o alfa pintado para controlar sua contribuição.
+- Adiciona **Flat Normal**, controle **White Strength** e os modos de mesclagem do canal pintado.
+
+## 0.9.0 · Etapa 07B · 2026-12-10
+
+- Adiciona máscaras pintáveis de 256 a 2048 px às camadas e aos grupos, com pintura 3D e 2D.
+- Oferece controles de preto e branco e borracha. As máscaras pintadas usam a opacidade e a combinação A/B existentes.
+- Sincroniza o alvo de pintura do material e do Editor de Imagens. Salvar o `.blend` empacota as máscaras, e duplicar uma camada cria uma imagem de máscara independente.
+
+## 0.8.1 · Etapa 07A · 2026-12-10
+
+- Mostra uma confirmação ao empacotar a imagem e ao preparar a pintura 3D ou 2D.
+
+## 0.8.0 · Etapa 07A · 2026-12-10
+
+- Adiciona Paint Layers de Base Color com imagem transparente de 256 a 2048 px no UV ativo.
+- Integra o alvo de pintura às duas interfaces do Texture Studio e às ferramentas nativas de Texture Paint 3D e 2D.
+- Usa borracha de alfa para revelar as camadas inferiores e empacota as imagens ao salvar o `.blend`.
+
+## 0.7.4 · Fidelidade do bake da 06B2 · 2026-12-10
+
+- Oferece bake de prova de Base Color em até 2048 px. A resolução padrão passa a ser 2048 px.
+- Mostra as dimensões da última imagem no painel Bake, no Workspace e na barra N.
+- Valida a textura de 2048 px reaplicada a um Brick triplanar denso, comparando com o procedural sob a mesma iluminação.
+
+## 0.7.3 · Etapa 06B2 · 2026-12-10
+
+- Oferece projeção triplanar em coordenadas locais para os dois padrões da Fill Layer, preservando seus parâmetros ao trocar o mapeamento.
+- Adiciona bake de prova de Base Color em Cycles CPU, com imagem empacotada no `.blend`.
+- Expõe projeção e bake no Workspace e na barra N.
+
+## 0.7.2 · Etapa 06B1 · 2026-12-10
+
+- Adiciona um segundo padrão opcional à Fill Layer com Mix, Multiply, Add, Subtract e Maximum, com controle de Amount.
+- A combinação alimenta Color Ramp e Relief e pode ser editada no Workspace ou na barra N.
+
+## 0.7.1 · Workspace Texture Studio · 2026-12-10
+
+- Adiciona uma aba de Workspace com Viewport 3D, barra de ferramentas nativa, inspetor e Asset Browser local.
+- Reutiliza os operadores e propriedades dos painéis Layers e Procedural da barra N.
+- Abre o layout sob demanda e reutiliza o Workspace já existente no arquivo.
+
+## 0.7.0 · Etapa 06A · 2026-12-10
+
+- Adiciona Noise, Voronoi, Wave, Brick, Gradient, White Noise, Checker e Magic às Fill Layers.
+- Edita parâmetros nativos, contraste, intensidade, Color Ramp e relevo pela barra N.
+- Oferece coordenadas Generated, UV e Object, com escala, rotação e deslocamento.
+- Conserva o padrão no `.blend` e cria cópias independentes ao duplicar ou transferir uma camada.
+
+## 0.6.2 · Roteamento dos canais da pilha · 2026-12-09
+
+- Canais desativados em uma camada passam direto para a camada seguinte. A alteração reduz as dependências do shader ao editar a pilha.
+- As caixas de seleção dos canais atualizam a fiação e funcionam com o histórico de desfazer do Blender.
+- Ligar ou desligar uma fonte de máscara já conectada altera o controle da instância, mantendo as ligações e o último tipo de fonte.
+- **Optimize Preview** aplica o roteamento a materiais existentes, preservando os valores, a ordem, as máscaras e os modos de mesclagem.
+
+## 0.6.1 · Correção de desempenho da 05B · 2026-12-09
+
+- Máscaras reutilizam ligações para ocultar e mostrar uma fonte já definida. A prévia da máscara também reutiliza sua rota após a primeira configuração.
+- Novas camadas constroem a composição RNM somente quando **Detail (RNM)** é selecionado.
+- **Optimize Preview** atualiza materiais da 0.6.0 preservando parâmetros, modos, IDs e aparência.
+
+## 0.6.0 · Etapa 05B · 2026-12-09
+
+- Modos Normal, Multiply, Add, Subtract, Screen e Overlay em Base Color e Emission.
+- Mesclagem escalar para roughness, metallic, altura, AO, intensidade de emissão e alpha, com operações limitadas ao intervalo do canal.
+- Normais tangentes interpoladas e normalizadas ou combinadas com Detail (RNM). A altura alimenta o Bump nativo junto da saída do Normal Map.
+- Modos preservados em cópias, com edição independente e atualização sob demanda das camadas anteriores.
+
+## 0.5.0 · Etapa 05A · 2026-12-09
+
+- Até duas fontes por máscara, com entrada de imagem UV empacotada como Non-Color ou Noise Texture em coordenadas Generated.
+- Inversão independente e combinação de máscaras por Multiply, Add, Subtract e Maximum.
+- Visualização isolada da máscara e retorno ao material composto.
+- Máscaras persistentes em Fill Layers e grupos, incluídas na duplicação e na transferência entre materiais.
+
+## 0.4.0 · Etapa 04B · 2026-12-09
+
+- Grupos de camadas com visibilidade, opacidade, reordenação, duplicação e dissolução.
+- Movimentação de Fill Layers entre grupos e nível principal.
+- Cópia de camada ou grupo entre materiais gerenciados com novos IDs e preservação da base e da pilha de destino.
+
+## 0.3.0 · Etapa 04A · 2026-12-09
+
+- Fill Layers com nomes editáveis, duplicação, remoção, reordenação, visibilidade, opacidade e seleção independente dos canais.
+- Composição por canal em grupos de nós nativos. Os valores do material gerenciado anterior entram como base da pilha.
+- Persistência da pilha no `.blend`, com identificadores persistentes e operações estruturais integradas ao Undo do Blender.
+
+## 0.2.0 · Etapa 03 · 2026-12-09
+
+- Criação de material com Principled BSDF encapsulado em grupo nativo e identificadores persistentes.
+- Controles de Base Color, Roughness, Metallic, Normal, Height, AO, Emission, intensidade de emissão e Alpha na barra N.
+- Atribuição local ao objeto, preservação de materiais anteriores e restauração no slot ativo.
+- Testes de persistência `.blend`, de regressão de atribuições e de renderização nativa com o addon desativado.
+
+## 0.1.0 · Etapa 02 · 2026-12-09
+
+- Extensão instalável pelo Blender, com licença GPL-3.0-or-later e ambiente de referência Blender 5.3.0.
+- Aba Texture Studio na barra N com quatro painéis nativos informativos.
+- Registro e desregistro repetíveis, com reversão de registro parcial e recarga da interface para desenvolvimento.
+- Scripts de build e testes com validação do ZIP e execução em perfis temporários do Blender.
+
+## Em preparação · Etapa 01 · 2026-12-09
+
+- Estrutura inicial, roteiro de validação e registros de desenvolvimento.
+- Arquitetura e compatibilidade inicial definidas com base no Blender instalado e na documentação oficial.
+- Verificação da sessão Blender via MCP, com captura da viewport.

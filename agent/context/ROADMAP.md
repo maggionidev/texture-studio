@@ -1,0 +1,92 @@
+# Roadmap
+
+| Etapa | Objetivo | Prompt | Dependências | Critérios | Estado |
+|---|---|---|---|---|---|
+| 00 | Preparação do modelo V5 | [Registro](../prompts/00-ETAPA.txt) | — | Preparação real concluída na 01 | Inaplicável |
+| 01 | Preparação do projeto | [Especificação](../prompts/01-ETAPA.txt) | — | Ver especificação | Aprovada em 2026-12-09 |
+| 02 | Fundação e interface | [Especificação](../prompts/02-ETAPA.txt) | 01 | Ver especificação | Aprovada em 2026-12-09 (0.1.0) |
+| 03 | Materiais PBR | [Especificação](../prompts/03-ETAPA.txt) | 02 | Ver especificação | Aprovada em 2026-12-09 (0.2.0) |
+| 04 | Sistema de camadas | [Especificação](../prompts/04-ETAPA.txt) | 03 | Ver especificação | Aprovada em 2026-12-09 (0.4.0) |
+| 05 | Máscaras e mesclagem | [Especificação](../prompts/05-ETAPA.txt) | 04 | Ver especificação | Aprovada em 2026-12-10 (0.6.2) |
+| 06 | Texturas procedurais | [Especificação](../prompts/06-ETAPA.txt) | 05 | Ver especificação | Aprovada em 2026-12-10 (0.7.4) |
+| 07 | Pintura e borracha na viewport e nas ferramentas do Workspace | [Especificação](../prompts/07-ETAPA.txt) | 06 | Ver especificação | Aprovada em 2026-12-10 (0.10.0) |
+| 08 | Balde seletivo | [Especificação](../prompts/08-ETAPA.txt) | 07 | Ver especificação | Aprovada em 2026-12-11 (0.12.0) |
+| 09 | Decalques | [Especificação](../prompts/09-ETAPA.txt) | 08 | Ver especificação | Aprovada em 2026-12-11 (0.14.0) |
+| 10 | Textos personalizados | [Especificação](../prompts/10-ETAPA.txt) | 09 | Ver especificação | Aprovada em 2026-12-11 (0.15.0) |
+| 11 | Filtros e efeitos | [Especificação](../prompts/11-ETAPA.txt) | 10 | Ver especificação | Aprovada em 2026-12-11 (0.17.0) |
+| 12 | Biblioteca e presets integrados à área inferior do Workspace | [Especificação](../prompts/12-ETAPA.txt) | 11 | Ver especificação | Parcialmente aprovada. Consulte 12A–12D abaixo |
+| 13 | Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa | [Especificação](../prompts/13-ETAPA.txt) | 12 | Ver especificação | Planejada |
+| 14 | Bake PBR de camada isolada ou pilha composta, mesclagem de camadas consecutivas em uma Fill Layer e aplicação de máscara à camada ativa, com controles no Workspace e na barra N | [Especificação](../prompts/14-ETAPA.txt) | 13 | Ver especificação | Planejada com ferramentas antecipadas aprovadas |
+| 15 | Consolidação e atlas | [Especificação](../prompts/15-ETAPA.txt) | 14 | Ver especificação | Planejada |
+| 16 | Exportação de camada isolada ou pilha composta em ZIP PBR reimportável e perfis para outros destinos | [Especificação](../prompts/16-ETAPA.txt) | 15 | Ver especificação | Planejada |
+| 17 | Otimização e estabilidade | [Especificação](../prompts/17-ETAPA.txt) | 16 | Ver especificação | Antecipada por solicitação do usuário. Otimizações 17A rejeitadas, remoção aprovada |
+| 18 | Empacotamento final | [Especificação](../prompts/18-ETAPA.txt) | 17 | Ver especificação | Planejada |
+| 19 | Expansão incremental da biblioteca de presets após a distribuição | [Especificação](../prompts/19-ETAPA.txt) | 18 e referência à 12 | Ver especificação | Planejada |
+
+## Subetapas e marcos registrados
+
+Cada etapa após a primeira exige aprovação explícita da anterior e nova instrução do usuário. As antecipações abaixo foram autorizadas separadamente.
+
+O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de interface entram na mesma entrega no Workspace e mantêm um ponto de acesso pela barra N. A validação confere a sincronização em tempo real dos controles compartilhados, a troca de Workspace e a persistência do material no `.blend`.
+
+### 04 · Camadas
+
+  - [x] 04A — Fill Layers e composição por canal — aprovada em 2026-12-09 (0.3.0)
+  - [x] 04B — Grupos e cópia entre materiais — aprovada em 2026-12-09 (0.4.0)
+
+### 05 · Máscaras
+
+  - [x] 05A — Máscaras de imagem e ruído — aprovada em 2026-12-09 (0.5.0)
+  - [x] 05B — Modos de mesclagem, normal e bump — aprovada em 2026-12-10 (0.6.2)
+
+### 06 · Procedurais
+
+  - [x] 06A — Padrões individuais, controles e coordenadas UV, Object e Generated — aprovada em 2026-12-10 (0.7.0)
+  - [x] 06B — Combinação de padrões e projeção triplanar no Procedural, com bake de prova — aprovada em 2026-12-10 (0.7.4)
+    - [x] 06B1 — Combinação de padrões na mesma Fill Layer — aprovada em 2026-12-10 (0.7.2)
+    - [x] 06B2 — Projeção triplanar e bake de prova — revisão de fidelidade aprovada em 2026-12-10 (0.7.4)
+
+- [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
+
+### 07 · Pintura
+
+  - [x] 07A — Paint Layers de Base Color, pincel e borracha em 3D e 2D — aprovada em 2026-12-10 (0.8.1)
+  - [x] 07B — Paint Masks e controles preto/branco — aprovada em 2026-12-10 (0.9.0)
+  - [x] 07C — Pintura nos demais canais PBR — aprovada em 2026-12-10 (0.10.0)
+
+### 08 · Balde
+
+  - [x] 08A — Preenchimentos por geometria e seleção — aprovada em 2026-12-10 (0.11.0)
+  - [x] 08B — Flood Fill 2D por tolerância — aprovada em 2026-12-11 (0.12.0)
+
+### 09 · Decalques
+
+  - [x] 09A — Decal Layer de Base Color com projeção localizada — aprovada em 2026-12-11 (0.13.2), com revisão do recorte adiada
+  - [x] 09B — Demais canais PBR, relevo e avaliação de gizmos — aprovada em 2026-12-11 (0.14.0)
+
+### 11 · Filtros
+
+  - [x] 11A — Filtros por camada e canal — aprovada em 2026-12-11 (0.16.0)
+  - [x] 11B — Máscaras de desgaste, cavidades, altura, poeira, sujeira, ferrugem e arranhões — aprovada em 2026-12-11 (0.17.0)
+
+### 12 · Biblioteca
+
+  - [x] 12A — Preset local de material a partir de uma Fill Layer, prévia em esfera e aplicação pelos painéis — aprovada em 2026-12-11 (0.18.1).
+  - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — correção v0.19.1 aprovada em 2026-12-11.
+  - [ ] 12C — Presets de camada e máscara, categorias, duplicação, exclusão e importação/exportação.
+    - [x] Abertura automática da biblioteca e exclusão de presets de material — v0.22.4, aprovada em 2026-12-12.
+  - [ ] 12D — Coleção inicial de presets procedurais incluídos na extensão.
+
+- [x] Ferramentas antecipadas da etapa 14, aprovadas em 2026-12-11
+  - [x] Apply Mask — aprovada em 2026-12-11 (0.20.0)
+  - [x] Mesclar camadas consecutivas — aprovada em 2026-12-11 (0.21.2)
+
+### 17 · Estabilidade
+
+  - [ ] 17A — Otimizações rejeitadas. A 0.22.2 remove a pausa e restaura a validação anterior. Remoção aprovada em 2026-12-12 (0.22.2). A latência do Eevee segue pendente.
+
+### 19 · Coleções
+
+  - [ ] 19A — Materiais PBR, com variações de concreto, ferrugem e madeira
+  - [ ] 19B — Acabamentos e máscaras, com desgaste em bordas, lascas, riscos e sujeira
+  - [ ] 19C — Padrões repetíveis, com grades, grelhas, faixas e formas geométricas

@@ -31,7 +31,7 @@ Acrescente `--screenshots logs/screenshots/05b_blends` ao teste para abrir uma i
 
 ## Fluxo de trabalho
 
-1. Confira `git status --short --branch`, o roadmap e os logs. Execute apenas o TXT autorizado.
+1. Siga a [política de contexto](../agent/CONTEXT_POLICY.md) para retomar a etapa autorizada.
 2. Valide lógica isolada em `tests/unit/` e API do Blender em `tests/integration/`. Execute a integração com `blender --background --factory-startup --python-exit-code 1 --python <script>`.
 3. Use o MCP para inspeção da interface e operadores em uma cena de teste separada. Confirme antes se a sessão conectada contém trabalho do usuário. Guarde capturas em `logs/screenshots/<funcionalidade>/`.
 4. Atualize a documentação e os logs, revise o diff e faça commit local em inglês. Registre a aprovação humana antes de iniciar outra etapa e aguarde a nova instrução.
