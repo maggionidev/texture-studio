@@ -47,7 +47,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — 12B aprovada
   - [x] 12A — Preset local de material a partir de uma Fill Layer, prévia em esfera e aplicação pelos painéis — aprovada em 2026-12-11 (0.18.1).
-  - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — v0.19.0 aprovada em 2026-12-11. Correção v0.19.1 em validação.
+  - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — v0.19.0 aprovada em 2026-12-11. Correção v0.19.1 aguardando aprovação.
   - [ ] 12C — Presets de camada e máscara, categorias, duplicação, exclusão e importação/exportação.
   - [ ] 12D — Coleção inicial de presets procedurais incluídos na extensão.
 

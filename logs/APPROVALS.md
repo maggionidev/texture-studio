@@ -71,3 +71,4 @@
 
 | 2026-12-11 | 12B · Presets como Fill Layer por arraste | 0.19.0 · 940bee7bd02e57c2803f1fa375af0e6325070f3f | A mensagem que aprovou a 12A autorizou explicitamente a 12B. | **AGUARDANDO APROVAÇÃO** | Entrega em validação pelo usuário. |
 | 2026-12-11 | 12B · Presets como Fill Layer por arraste | 0.19.0 · 940bee7bd02e57c2803f1fa375af0e6325070f3f | “Aprovo a 12B (v0.19.0). Pode registrar a aprovação e CRIAR a função Mesclar camadas” | **APROVADA** | A mensagem também solicita a mesclagem de camadas. |
+| 2026-12-11 | 12B · Correção do arraste e recuperação do slot | 0.19.1 · b2798ad3c9caf7e5aa5eda066191cf02f3e71e2f | Correção solicitada após reprodução na 0.19.0. | **AGUARDANDO APROVAÇÃO** | Build, ensaio gráfico e regressão completa concluídos em perfil isolado. |
