@@ -187,6 +187,11 @@ def main():
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
         run_blender(
+            args.blender, integration.with_name("verify_workspace_lab.py"),
+            [str(package.resolve()), str(screenshots / "workspace-lab")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
             args.blender, integration.with_name("verify_painting.py"),
             [str(package.resolve()), str(screenshots / "painting")],
             scratch, background=False, gpu_backend=args.gpu_backend,

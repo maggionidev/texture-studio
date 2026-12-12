@@ -1,8 +1,10 @@
 # Texture Studio
 
-Projeto de extensão offline para texturização não destrutiva no Blender. A proposta é editar camadas e materiais PBR na barra lateral da Viewport 3D, usando Principled BSDF e grupos de nós nativos.
+Projeto de extensão offline para texturização não destrutiva no Blender. A proposta é editar camadas e materiais PBR na Viewport 3D, usando Principled BSDF e grupos de nós nativos.
 
 ## Workspace Texture Studio
+
+Na branch experimental, instale `dist/texture_studio-0.26.1-alpha.1.zip` no Blender 5.3.0. Na barra **N**, abra **Texture Studio > Layers > Open Texture Studio Lab**. A Viewport 3D traz **Layers**, **Fill**, **Paint Layer** e **Bake** no cabeçalho. Ao selecionar uma camada pintável, **2D** abre a textura no Editor de Imagem dedicado. Os presets ficam no Asset Browser inferior. O botão **Open Workspace** abre o layout clássico.
 
 A versão 0.26.0 consolida a pilha de camadas ou uma camada selecionada em mapas PBR com Cycles. [Guia de bake](docs/BAKE.md) · [Guia de importação](docs/PBR_IMPORT.md).
 

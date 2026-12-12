@@ -1,5 +1,7 @@
 # Estado atual
 
+- **Revisão experimental do Workspace aguardando aprovação em 2026-12-12.** Especificação na conversa, com referência visual do ArmorPaint e proposta de Viewport 3D, editor de imagem, inspetor e biblioteca. Autorização literal: «faca agora imediatamente, em uma branch separada, como teste. se der certo, fica no projeto princippal». Identificador indisponível. Branch `codex/workspace-layout-test` a partir de `558f39c`. ZIP local `dist/texture_studio-0.26.1-alpha.1.zip`. A avaliação do usuário determina a integração à `main`.
+
 - **Etapa 14 · Aprovada.** Texture Studio 0.26.0, commit de entrega `2a288c9`, aprovado em 2026-12-12 com a manifestação «aprovadissimo.» nesta conversa. Identificador da mensagem indisponível. Bake PBR da pilha composta ou da camada selecionada, com resultado empacotado e material independente. Apply Mask e Mesclar camadas foram antecipados, aprovados e verificados juntos na regressão gráfica.
 - **Autorização da etapa 14.** Prompt `agent/prompts/14-ETAPA.txt`. Nesta conversa, o usuário disse «pode seguir» e confirmou com «isos» em resposta à pergunta explícita sobre a implementação da etapa 14. Identificador da mensagem indisponível. A execução autorizada foi encerrada na entrega.
 - **Validação.** Blender 5.3.0 no Windows, Cycles para bake, Eevee e Cycles para comparação, interface em OpenGL. Evidências de pixels, rollback, instalação, reabertura e capturas no [log de testes](../../logs/TEST_LOG.md). ZIP `dist/texture_studio-0.26.0.zip`.

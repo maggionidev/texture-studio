@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.26.1-alpha.1 · Workspace experimental · 2026-12-12
+
+- Oferece o Workspace opcional Texture Studio Lab com área 3D, Editor de Imagem dedicado, inspetor e Asset Browser. Adiciona atalhos de camada, pintura e bake ao cabeçalho 3D.
+
 ## 0.26.0 · Bake PBR unificado · 2026-12-12
 
 - Adiciona bake da pilha composta e de uma camada selecionada com Cycles no Workspace e na barra N. Gera mapas PNG ou OpenEXR e monta um material separado com imagens empacotadas. [Guia de bake](../../docs/BAKE.md)

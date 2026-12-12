@@ -12,7 +12,7 @@ import traceback
 import bpy
 
 
-def build(output):
+def build(output, experimental=False):
     window = bpy.context.window
     screen = window.screen
     workspace = window.workspace
@@ -45,6 +45,17 @@ def build(output):
     yield
     assert assets.height > height + 60, (height, assets.height)
 
+    if experimental:
+        with bpy.context.temp_override(window=window, area=viewport):
+            assert bpy.ops.screen.area_split(direction='VERTICAL', factor=0.70) == {'FINISHED'}
+        yield
+        yield
+        views = sorted((area for area in screen.areas if area.type == 'VIEW_3D'), key=lambda area: area.x)
+        assert len(views) == 2
+        viewport, image = views
+        image.type = 'IMAGE_EDITOR'
+        viewport.spaces.active.show_region_tool_header = True
+
     assets.ui_type = 'ASSETS'
     inspector.spaces.active.context = 'TOOL'
     inspector.spaces.active.outliner_sync = 'NEVER'
@@ -58,8 +69,10 @@ def build(output):
     params.display_size = 80
     assets.spaces.active.show_region_tool_props = False
 
-    workspace.name = "Texture Studio"
+    workspace.name = "Texture Studio Lab" if experimental else "Texture Studio"
     workspace["texture_studio_workspace"] = True
+    if experimental:
+        workspace["texture_studio_workspace_lab"] = True
     workspace.use_pin_scene = False
     workspace.use_filter_by_owner = False
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -70,7 +83,7 @@ def build(output):
 
 if __name__ == "__main__":
     output = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-    workflow = build(output)
+    workflow = build(output, experimental='--experimental' in sys.argv[sys.argv.index('--') + 2:])
 
     def advance():
         try:

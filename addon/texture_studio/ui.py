@@ -444,6 +444,35 @@ def _draw_channel(layout, node, name, *, decal=False, label=None):
             value.prop(socket, "default_value", text="Amount" if has_image_height else "")
 
 
+def draw_workspace_header(self, context):
+    if not workspace.is_experimental(context.workspace):
+        return
+    obj = context.object
+    if obj is None or obj.type != 'MESH':
+        return
+    row = self.layout.row(align=True)
+    row.operator_context = 'INVOKE_REGION_WIN'
+    row.popover(panel="TEXTURE_STUDIO_PT_layers", text="Layers", icon='RENDERLAYERS')
+    material = obj.active_material
+    if obj.mode == 'TEXTURE_PAINT':
+        row.operator("texture_studio.paint_layer", text="Exit Paint", icon='LOOP_BACK').action = 'EXIT'
+    elif materials.can_edit(obj):
+        if not materials.is_managed(material):
+            row.operator("texture_studio.create_material", text="New PBR", icon='MATERIAL')
+            return
+        row.operator("texture_studio.edit_layers", text="Fill", icon='ADD').action = 'ADD'
+        row.operator("texture_studio.add_paint_layer", text="Paint Layer", icon='TPAINT_HLT')
+        row.operator("texture_studio.bake_pbr", text="Bake", icon='RENDER_STILL')
+    else:
+        return
+    _, stack, conflict = layers.inspect(material)
+    layer = layers.active(material, stack.node_tree) if stack and not conflict else None
+    if layers.paint_target(layer, 'COLOR'):
+        if obj.mode == 'OBJECT':
+            row.operator("texture_studio.paint_layer", text="3D", icon='BRUSH_DATA').action = 'PAINT'
+        row.operator("texture_studio.paint_layer", text="2D", icon='IMAGE_DATA').action = 'IMAGE'
+
+
 class LayersPanel:
     compact = False
 
@@ -451,6 +480,8 @@ class LayersPanel:
         layout = self.layout
         if not workspace.is_texture_studio(context.workspace):
             layout.operator("texture_studio.open_workspace", text="Open Workspace", icon='WORKSPACE')
+            layout.operator("texture_studio.open_workspace", text="Open Texture Studio Lab",
+                            icon='WORKSPACE').experimental = True
         obj = context.object
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')

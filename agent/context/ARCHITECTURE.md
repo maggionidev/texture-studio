@@ -113,6 +113,8 @@ No modo triplanar, `triplanar.py` amostra cada padrão em três instâncias de u
 
 ## Workspace
 
+A revisão experimental oferece um segundo Workspace, **Texture Studio Lab**, importado de `assets/workspace_lab.blend` e identificado por um marcador próprio. Ele usa a Viewport 3D, o Editor de Imagem, o Asset Browser e o mesmo inspetor, com comandos no cabeçalho 3D. O Workspace clássico continua usando o seu próprio arquivo e marcador. A troca de layout reutiliza a cena, o material, os operadores de pintura e a seleção de camada.
+
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
 
 A biblioteca guarda cada preset como um asset em um arquivo Blender local. A coleção inicial fica em `addon/texture_studio/factory_presets/` e é sincronizada em uma subpasta própria da biblioteca para aparecer no mesmo Asset Browser. O script `scripts/build_factory_presets.py` gera os arquivos e miniaturas em um perfil gráfico isolado. Os presets de material mantêm a estrutura usada pelas versões anteriores. Camadas e máscaras usam subpastas por tipo. Categorias ficam nos metadados e nas tags de pesquisa. A aplicação copia as configurações para a pilha de destino e a importação valida o tipo e os recursos antes de gravar uma entrada local.
