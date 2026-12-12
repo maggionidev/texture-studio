@@ -5,6 +5,7 @@ from array import array
 from math import isfinite
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 
 import bmesh
 import bpy
@@ -15,6 +16,7 @@ from . import blends, decals, filters, layers, materials, painting
 CHANNELS = tuple(name for name in layers.CHANNEL_NAMES if name != "Emission Strength")
 COLOR_CHANNELS = {"Base Color", "Emission"}
 LAST_MATERIAL = "texture_studio_baked_material"
+PREVIEW_IMAGE = "texture_studio_2d_preview"
 
 
 def _feed(tree, source, target):
@@ -179,7 +181,7 @@ def _rebuild(name, images):
         raise
 
 
-def bake(context, settings):
+def bake(context, settings, *, preview=False):
     obj = context.object
     if not bpy.app.build_options.cycles:
         raise ValueError("Cycles is required for PBR baking.")
@@ -309,6 +311,12 @@ def bake(context, settings):
                             written.append(destination)
                             stream.write(path.read_bytes())
                     window_manager.progress_update(index + 1)
+        if preview:
+            image = images["Base Color"]
+            image.name = f"{original.name} · Base Color Preview"
+            image[PREVIEW_IMAGE] = True
+            success = True
+            return image
         material = _rebuild(original.name, images)
         original[LAST_MATERIAL] = material
         success = True
@@ -332,6 +340,42 @@ def bake(context, settings):
                 bpy.data.images.remove(image)
             for path in written:
                 path.unlink(missing_ok=True)
+
+
+class TEXTURE_STUDIO_OT_preview_2d(bpy.types.Operator):
+    bl_idname = "texture_studio.preview_2d"
+    bl_label = "Refresh Base Color Preview"
+    bl_description = "Bake the composed Base Color to the active mesh UVs for this 2D editor"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.object
+        return (context.area is not None and context.area.type == 'IMAGE_EDITOR'
+                and materials.can_edit(obj) and materials.is_managed(obj.active_material))
+
+    def execute(self, context):
+        editor = context.area.spaces.active
+        settings = SimpleNamespace(source='STACK', channels={"Base Color"}, prefix="base_color_preview",
+                                   directory="", format='PNG', png_depth='16', resolution='512',
+                                   samples=1, margin=4)
+        try:
+            image = bake(context, settings, preview=True)
+        except (ValueError, OSError, RuntimeError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+
+        previous = editor.image
+        editor.mode = 'VIEW'
+        editor.image = image
+        if previous is not None and previous.get(PREVIEW_IMAGE) and previous.users == 0:
+            bpy.data.images.remove(previous)
+        region = next((region for region in context.area.regions if region.type == 'WINDOW'), None)
+        if region is not None:
+            with context.temp_override(region=region):
+                if bpy.ops.image.view_all.poll():
+                    bpy.ops.image.view_all(fit_view=True)
+        return {'FINISHED'}
 
 
 class TEXTURE_STUDIO_OT_bake_pbr(bpy.types.Operator):

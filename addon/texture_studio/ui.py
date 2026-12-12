@@ -444,6 +444,11 @@ def _draw_channel(layout, node, name, *, decal=False, label=None):
             value.prop(socket, "default_value", text="Amount" if has_image_height else "")
 
 
+def draw_workspace_image_header(self, context):
+    if workspace.is_experimental(context.workspace):
+        self.layout.operator("texture_studio.preview_2d", text="Base Color Preview", icon='FILE_REFRESH')
+
+
 def draw_workspace_header(self, context):
     if not workspace.is_experimental(context.workspace):
         return

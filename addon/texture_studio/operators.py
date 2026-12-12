@@ -1102,6 +1102,7 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_paint_layer,
     workspace.TEXTURE_STUDIO_OT_open_workspace,
     bake_pbr.TEXTURE_STUDIO_OT_bake_pbr,
+    bake_pbr.TEXTURE_STUDIO_OT_preview_2d,
     bake_proof.TEXTURE_STUDIO_OT_bake_proof,
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,

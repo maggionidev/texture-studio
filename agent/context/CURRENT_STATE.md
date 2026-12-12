@@ -1,5 +1,7 @@
 # Estado atual
 
+- **Revisão da prévia 2D e apresentação do Lab aguardando aprovação em 2026-12-12.** Autorização nesta conversa «use css pra deixar parecido ao armor paint. alem disso o bagulho 2d nao ta mostrando oque eu estou vendo no 3d», com captura do Walnut. Continuação experimental a partir de `4d7ba66`. Identificador indisponível. ZIP `dist/texture_studio-0.26.1-alpha.2.zip`. A autorização da revisão encerra-se na entrega.
+
 - **Revisão experimental do Workspace aguardando aprovação em 2026-12-12.** Especificação na conversa, com referência visual do ArmorPaint e proposta de Viewport 3D, editor de imagem, inspetor e biblioteca. Autorização literal: «faca agora imediatamente, em uma branch separada, como teste. se der certo, fica no projeto princippal». Identificador indisponível. Branch `codex/workspace-layout-test` a partir de `558f39c`. ZIP local `dist/texture_studio-0.26.1-alpha.1.zip`. A avaliação do usuário determina a integração à `main`.
 
 - **Etapa 14 · Aprovada.** Texture Studio 0.26.0, commit de entrega `2a288c9`, aprovado em 2026-12-12 com a manifestação «aprovadissimo.» nesta conversa. Identificador da mensagem indisponível. Bake PBR da pilha composta ou da camada selecionada, com resultado empacotado e material independente. Apply Mask e Mesclar camadas foram antecipados, aprovados e verificados juntos na regressão gráfica.

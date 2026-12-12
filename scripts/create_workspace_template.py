@@ -54,7 +54,14 @@ def build(output, experimental=False):
         assert len(views) == 2
         viewport, image = views
         image.type = 'IMAGE_EDITOR'
-        viewport.spaces.active.show_region_tool_header = True
+        space = viewport.spaces.active
+        space.show_region_tool_header = True
+        space.overlay.show_floor = False
+        space.overlay.show_axis_x = False
+        space.overlay.show_axis_y = False
+        space.overlay.show_extras = False
+        space.shading.background_type = 'VIEWPORT'
+        space.shading.background_color = (0.025, 0.025, 0.025)
 
     assets.ui_type = 'ASSETS'
     inspector.spaces.active.context = 'TOOL'

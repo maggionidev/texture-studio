@@ -41,6 +41,8 @@ def register():
             menu.append(ui.draw_layer_context_menu)
         bpy.types.VIEW3D_HT_header.remove(ui.draw_workspace_header)
         bpy.types.VIEW3D_HT_header.append(ui.draw_workspace_header)
+        bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
+        bpy.types.IMAGE_HT_header.prepend(ui.draw_workspace_image_header)
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -48,6 +50,7 @@ def register():
 
 
 def unregister():
+    bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
     bpy.types.VIEW3D_HT_header.remove(ui.draw_workspace_header)
     bpy.types.ASSETBROWSER_MT_context_menu.remove(library.draw_preset_context_menu)
     if bpy.app.timers.is_registered(library._refresh_preset_browsers):
