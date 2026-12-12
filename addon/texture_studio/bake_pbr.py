@@ -193,6 +193,9 @@ def _rebuild(name, images, baked_relief):
 
 
 def bake(context, settings, *, preview=False, mask_name=None):
+    output_folder = settings.directory
+    if not preview and not output_folder.strip():
+        raise ValueError("Choose an existing output folder.")
     obj = context.object
     if not bpy.app.build_options.cycles:
         raise ValueError("Cycles is required for PBR baking.")
@@ -215,7 +218,7 @@ def bake(context, settings, *, preview=False, mask_name=None):
     prefix = settings.prefix.strip()
     if not prefix or prefix in {".", ".."} or any(char in prefix for char in '<>:"/\\|?*'):
         raise ValueError("Enter a file name prefix without path separators or reserved characters.")
-    directory = Path(bpy.path.abspath(settings.directory)) if settings.directory else None
+    directory = Path(bpy.path.abspath(output_folder)) if output_folder else None
     suffix = ".exr" if settings.format == 'OPEN_EXR' else ".png"
     depth = settings.exr_depth if settings.format == 'OPEN_EXR' else settings.png_depth
     names = {channel: f"{prefix}_{channel.lower().replace(' ', '_')}{suffix}" for channel in channels}

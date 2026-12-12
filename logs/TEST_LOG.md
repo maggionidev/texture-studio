@@ -527,3 +527,7 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 ## 2026-12-12 · Etapa 14D · Dica de Fix Effect in UV
 
 A função de descrição do operador registrado no Blender 5.3 retornou a nova ajuda em inglês para Fix Effect in UV, compartilhada pelos dois painéis. A ação Use Live Effect manteve sua descrição. A conferência foi pela API do Blender, sem captura de hover ou suíte completa. ZIP 0.28.5 construído e validado pelo CLI de extensões do Blender.
+
+## 2026-12-12 — Etapa 14 · Pasta de saída no Bake PBR
+
+Blender 5.3.0 em instância separada (--background --factory-startup --python-exit-code 1 --python-expr). O método do operador retornou CANCELLED com o aviso esperado ao receber a pasta vazia ou apenas espaços. Código de saída 0. Regressão dispensada pelo usuário. Interface e renderização fora da checagem pontual.

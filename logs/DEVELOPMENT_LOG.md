@@ -366,3 +366,7 @@ que o Blender e o arquivo fornecem, respectivamente.
 
 - Integrados Fix Effect in UV e Use Live Effect para Edge Wear e Cavities, em camadas comuns e em máscaras internas de camadas mescladas. A captura mantém o efeito procedural e os controles de combinação. A textura é específica da geometria e do UV de render ativos.
 - Versão 0.28.4. [Uso e limites](../docs/EFFECT_MASKS.md). [Validação focada](TEST_LOG.md).
+
+## 2026-12-12 — Etapa 14 · Pasta de saída no Bake PBR
+
+O serviço de Bake PBR exige a pasta antes de acessar a cena. A prévia de Base Color mantém o fluxo com imagem empacotada.

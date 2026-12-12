@@ -1,5 +1,7 @@
 # Estado atual
 
+- **Correção da etapa 14 · Pasta de saída obrigatória no Bake PBR — aguardando aprovação em 2026-12-12 (0.28.5).** Especificação em `agent/prompts/14-ETAPA.txt`. Autorização literal nesta mensagem «corrija um buguizxinho, ao fazer bake, nao deve permitiri o bake se eu nao selecionar um output folder, nao precisar fazer teste dde regressao nenhum». Identificador indisponível. Branch `codex/base-color-bake-test`. Módulo `bake_pbr.py`. Verificação pontual concluída no Blender 5.3.0. Autorização encerrada na entrega. [Resultados](../../logs/TEST_LOG.md).
+
 - **Correção da etapa 14D · Ajuda de Fix Effect in UV — aguardando aprovação em 2026-12-12 (0.28.5).** [Especificação](../prompts/14D-ETAPA.txt). Autorização literal «adicione uma descricao mais complexa ao passar o mouse encima» nesta conversa sobre Fix Effect in UV. Identificador indisponível. Branch codex/base-color-bake-test. Entrega em dist/texture_studio-0.28.5.zip. [Resultados](../../logs/TEST_LOG.md).
 
 
