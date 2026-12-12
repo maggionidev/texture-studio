@@ -296,6 +296,7 @@ def _draw_stack(layout, context, material, stack, compact):
                 edit.operator_context = 'INVOKE_DEFAULT'
                 edit.operator("texture_studio.edit_text").create = False
                 edit.operator("texture_studio.load_text_font", icon='FILE_FOLDER')
+                _draw_channel(layout, node, "Base Color", label="Text Color")
             actions = layout.row(align=True)
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.place_decal")
@@ -406,33 +407,38 @@ def _draw_channels(layout, node, *, decal=False, text_layer=False):
                 operator = body.operator("texture_studio.set_layer_blend", text=f"{display} · {label}")
                 operator.channel = name
     for name in layers.CHANNEL_NAMES:
-        channel = layout.row(align=True)
-        enabled = node.inputs[f"Use {name}"]
-        toggle = channel.row()
-        toggle.enabled = not enabled.is_linked
-        operator = toggle.operator(
-            "texture_studio.set_layer_channel",
-            text="Strength" if name == "Emission Strength" else name,
-            icon='CHECKBOX_HLT' if enabled.default_value else 'CHECKBOX_DEHLT',
-            emboss=False,
-        )
-        operator.channel = name
-        operator.enabled = not enabled.default_value
-        value = channel.row()
-        value.enabled = enabled.default_value or enabled.is_linked
-        socket = node.inputs[name]
-        if socket.is_linked:
-            source = socket.links[0].from_node
-            label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
-            value.label(text=label, icon='LINKED')
+        if not (text_layer and name == "Base Color"):
+            _draw_channel(layout, node, name, decal=decal)
+
+
+def _draw_channel(layout, node, name, *, decal=False, label=None):
+    channel = layout.row(align=True)
+    enabled = node.inputs[f"Use {name}"]
+    toggle = channel.row()
+    toggle.enabled = not enabled.is_linked
+    operator = toggle.operator(
+        "texture_studio.set_layer_channel",
+        text="Strength" if name == "Emission Strength" else (label or name),
+        icon='CHECKBOX_HLT' if enabled.default_value else 'CHECKBOX_DEHLT',
+        emboss=False,
+    )
+    operator.channel = name
+    operator.enabled = not enabled.default_value
+    value = channel.row()
+    value.enabled = enabled.default_value or enabled.is_linked
+    socket = node.inputs[name]
+    if socket.is_linked:
+        source = socket.links[0].from_node
+        label = "Procedural" if source.get(procedural.OWNER) == node[layers.LAYER_ID] else "Linked"
+        value.label(text=label, icon='LINKED')
+    else:
+        if decal and name == "Base Color":
+            value.label(text="Decal Image")
         else:
-            if decal and not text_layer and name == "Base Color":
-                value.label(text="Decal Image")
-            else:
-                has_image_height = decal and name == "Height" and any(
-                    entry.get(blends.SCALAR_SOURCE) == "Height" for entry in node.node_tree.nodes
-                )
-                value.prop(socket, "default_value", text="Amount" if has_image_height else "")
+            has_image_height = decal and name == "Height" and any(
+                entry.get(blends.SCALAR_SOURCE) == "Height" for entry in node.node_tree.nodes
+            )
+            value.prop(socket, "default_value", text="Amount" if has_image_height else "")
 
 
 class LayersPanel:

@@ -127,6 +127,16 @@ def background(package):
     assert max(color[2] - color[0] for color in front) > .25, front
     for pixel in back:
         near(pixel, (.8,) * 3)
+    # An opaque Fill above the text covers its color. Moving it below reveals the glyphs.
+    assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+    _, fill = selection(addon, obj.active_material)
+    fill.inputs["Base Color"].default_value = (.45, .12, .04, 1)
+    for pixel in measure("Base Color"):
+        near(pixel, (.45, .12, .04))
+    assert bpy.ops.texture_studio.edit_layers(action='DOWN') == {'FINISHED'}
+    assert any(pixel[2] - pixel[0] > .25 for pixel in measure("Base Color"))
+    assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'FINISHED'}
+
     for channel, under, value in (("Roughness", .5, .1), ("Metallic", 0, .85), ("Height", 0, .7)):
         assert bpy.ops.texture_studio.set_layer_channel(channel=channel, enabled=True) == {'FINISHED'}
         layer.inputs[channel].default_value = value
