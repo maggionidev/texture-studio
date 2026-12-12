@@ -1,5 +1,9 @@
 # Limitações conhecidas
 
+## Versão 0.22.0
+
+- No NEXO 07 com 39 camadas, criar uma Fill Layer em Material Preview pode exibir o shader provisório do Eevee enquanto o material é compilado. O ensaio de cliques e as condições dos perfis estão no [registro de testes](../logs/TEST_LOG.md). A correção de latência segue pendente na etapa 17A.
+
 ## Versão 0.12.0
 
 - O Balde Seletivo atua sobre imagens de pintura em Object Mode. Os modos geométricos exigem UVs no intervalo 0–1 e detectam sobreposição na resolução da imagem.
