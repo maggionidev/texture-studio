@@ -350,3 +350,5 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Barra N e persistência | A barra N reaplicou o mesmo preset. Após reabertura, as três camadas da esfera e os valores distintos nas duas cópias foram verificados. Capturas em screenshots/12b_preset_drag. |
 | Sessão | MCP identificou Blender 5.3.0, Cycles disponível e cena ativa não salva. Os gestos, as capturas e a instalação foram executados em perfis isolados. Vulkan ficou fora da validação. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12b encerrou com código 0. Incluiu unidade, integração, interface do Workspace e regressões das ferramentas de pintura. |
+
+- 2026-12-11 · Reteste 12B. Com Blender 5.3.0 e OpenGL em perfil isolado, verify_preset_drag.py passou com o ZIP 0.19.0. Verificou camada editável, material e seleção preservados, cancelamento, soltar fora, Undo/Redo, aplicação pela barra N e reabertura. Capturas em dist/recheck-0190-preset-drag. A suíte completa não foi repetida neste diagnóstico.
