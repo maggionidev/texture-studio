@@ -102,4 +102,6 @@
 
 | 2026-12-12 | 12D · Coleção inicial de presets procedurais | 0.24.0 | “faca imediatamente, e esse nao precis de teste de regressao completo, so ate a parte dos assets” nesta conversa | **AGUARDANDO APROVAÇÃO** | Autorização de implementação com validação restrita aos assets. |
 
+| 2026-12-12 | 12D · Coleção inicial de presets procedurais | 0.24.0 · `f0d856a` | “paorovo” nesta conversa, em referência à entrega da 12D | **APROVADA** | Manifestação interpretada como “aprovo”. Conclui a etapa 12. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

@@ -16,7 +16,7 @@ A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 20
 | 09 | Decalques | [Especificação](../prompts/09-ETAPA.txt) | 08 | Ver especificação | Aprovada em 2026-12-11 (0.14.0) |
 | 10 | Textos personalizados | [Especificação](../prompts/10-ETAPA.txt) | 09 | Ver especificação | Aprovada em 2026-12-11 (0.15.0) |
 | 11 | Filtros e efeitos | [Especificação](../prompts/11-ETAPA.txt) | 10 | Ver especificação | Aprovada em 2026-12-11 (0.17.0) |
-| 12 | Biblioteca e presets integrados à área inferior do Workspace | [Especificação](../prompts/12-ETAPA.txt) | 11 | Ver especificação | Parcialmente aprovada. Consulte 12A–12D abaixo |
+| 12 | Biblioteca e presets integrados à área inferior do Workspace | [Especificação](../prompts/12-ETAPA.txt) | 11 | Ver especificação | Aprovada. Consulte 12A–12D abaixo |
 | 13 | Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa | [Especificação](../prompts/13-ETAPA.txt) | 12 | Ver especificação | Planejada |
 | 14 | Bake PBR de camada isolada ou pilha composta, mesclagem de camadas consecutivas em uma Fill Layer e aplicação de máscara à camada ativa, com controles no Workspace e na barra N | [Especificação](../prompts/14-ETAPA.txt) | 13 | Ver especificação | Planejada com ferramentas antecipadas aprovadas |
 | 15 | Consolidação e atlas | [Especificação](../prompts/15-ETAPA.txt) | 14 | Ver especificação | Planejada |
@@ -77,7 +77,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — correção v0.19.1 aprovada em 2026-12-11.
   - [x] 12C — Presets de camada e máscara, categorias, duplicação, exclusão e importação/exportação. Aprovada em 2026-12-12 (0.23.0 · `9b11975`).
     - [x] Abertura automática da biblioteca e exclusão de presets de material — v0.22.4, aprovada em 2026-12-12.
-  - [ ] 12D — Coleção inicial de dez materiais procedurais e três máscaras de efeito. Implementada e testada no escopo dos assets na 0.24.0, aguardando aprovação.
+  - [x] 12D — Coleção inicial de dez materiais procedurais e três máscaras de efeito. Aprovada em 2026-12-12 (0.24.0 · `f0d856a`), com validação restrita aos assets.
 
 - [x] Ferramentas antecipadas da etapa 14, aprovadas em 2026-12-11
   - [x] Apply Mask — aprovada em 2026-12-11 (0.20.0)
