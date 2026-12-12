@@ -273,3 +273,5 @@
 
 - 2026-12-11 · Apply Mask 0.20.0 implementado em masks.py, layers.py, operators.py e ui.py. ZIP dist/texture_studio-0.20.0.zip, SHA-256 d5100321c4230d8ac52c83e2b6ef008b5b8b5934d279cec0dfc403f2b2e1b1a0. Restauração volta aos controles originais e mantém a opacidade atual.
 - Implementação da 0.20.0 em 6c376ad22c70eb0b601cbbad87832ef9a3ecdcfc. Regressão completa passou. Estado **AGUARDANDO APROVAÇÃO**.
+
+- 2026-12-11 · Aprovação da 0.20.0 registrada após o teste do usuário. Mesclar camadas entra em implementação antes da etapa 13.

@@ -52,8 +52,8 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [ ] 12D — Coleção inicial de presets procedurais incluídos na extensão.
 
 - [ ] Ferramentas antecipadas da etapa 14, autorizadas em 2026-12-11
-  - [ ] Apply Mask — aguardando aprovação (0.20.0)
-  - [ ] Mesclar camadas consecutivas — autorizada, após a validação de Apply Mask
+  - [ ] Apply Mask — aprovada em 2026-12-11 (0.20.0)
+  - [ ] Mesclar camadas consecutivas — em andamento
 
 - [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 
