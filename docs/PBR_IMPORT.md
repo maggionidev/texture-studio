@@ -6,7 +6,7 @@ Selecione uma malha com UVs em **Object Mode**. Em **Library**, no Workspace Tex
 
 No Workspace, você pode soltar o ZIP sobre a viewport com a malha selecionada. Também pode soltar uma imagem da pasta para importar o conjunto daquela pasta. Para uma pasta inteira, use o seletor **Folder**. O manipulador de arraste do Blender identifica arquivos pela extensão. [API FileHandler do Blender 5.3](https://docs.blender.org/api/5.3/bpy.types.FileHandler.html)
 
-Quando os mapas são identificados com segurança, o material é atribuído ao objeto automaticamente. A opção **Restore Previous Material** recupera a atribuição anterior. O importador abre somente as imagens escolhidas. Os arquivos de cena e metadados no ZIP ficam fora da importação. As imagens selecionadas são empacotadas para acompanhar o `.blend`.
+Quando os mapas são identificados com segurança, **Automatic** adiciona uma Fill Layer no topo se o objeto já tem um material Texture Studio no slot ativo. Se o slot não tem um material Texture Studio, a importação cria e atribui um material. Para trocar o material deliberadamente, use **Review ZIP Channels** ou **Review Folder** e escolha **New Material**. **Layers > Restore Previous Material** recupera a atribuição anterior após essa troca. O importador abre somente as imagens escolhidas. Os arquivos de cena e metadados no ZIP ficam fora da importação. As imagens selecionadas são empacotadas para acompanhar o `.blend`.
 
 ## Como os mapas são identificados
 
@@ -26,6 +26,7 @@ O importador reconhece abreviações, separadores, diferenças entre maiúsculas
 
 Se houver mapas concorrentes ou sem identificação segura, o diálogo **Review PBR Maps** abre com os canais conhecidos preenchidos e os demais disponíveis para seleção manual. Escolha as imagens que correspondem a cada canal ou deixe vazios os que estiverem ausentes. Para revisar um conjunto reconhecido, use **Review ZIP Channels** ou **Review Folder**.
 
+- **Automatic** adiciona uma camada ao material Texture Studio ativo ou cria um material quando necessário.
 - **New Material** cria e atribui um material.
 - **Fill Layer** acrescenta uma camada editável a um material Texture Studio. Canais ausentes continuam vindo das camadas abaixo.
 - **Mask** usa a imagem escolhida com dados em escala de cinza em uma camada sem máscara. Use **Return to Material** para sair da prévia isolada.

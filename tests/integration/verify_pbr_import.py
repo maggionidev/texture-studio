@@ -87,7 +87,8 @@ def background(package, paths):
     conversions = [node for node in source.node_tree.nodes if node.type == 'MATH'
                    and node.operation == 'SUBTRACT' and not node.inputs[0].is_linked]
     assert len(conversions) == 2
-    assert bpy.ops.texture_studio.import_pbr(filepath=str(archive), destination='LAYER') == {'FINISHED'}
+    assert bpy.ops.texture_studio.import_pbr(filepath=str(archive)) == {'FINISHED'}
+    assert bpy.context.object.active_material == material
     _, stack, layer, source = material_state(addon)
     assert addon.layers.ordered(stack.node_tree) == [bottom, layer]
     assert bpy.ops.texture_studio.save_preset(title="Imported textures") == {'FINISHED'}
@@ -146,12 +147,37 @@ def background(package, paths):
             "Height": "Concrete049_2K-PNG_Displacement.png", "Roughness": "Concrete049_2K-PNG_Roughness.png",
             "AO": "Concrete049_2K-PNG_AmbientOcclusion.png",
         })
+        previous, _, concrete_layer, _ = material_state(addon)
+        assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+        _, _, added, _ = material_state(addon)
+        assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+        mask = addon.masks.attached(added, added[addon.layers.LAYER_ID])
+        mask.inputs["Opacity"].default_value = .565
         result = expect_channels(addon, stucco, {
             "Base Color": "textures/white_stucco_02_diff_2k.jpg", "Normal": "textures/white_stucco_02_nor_gl_2k.exr",
             "Height": "textures/white_stucco_02_disp_2k.png", "Roughness": "textures/white_stucco_02_rough_2k.exr",
             "AO": "textures/white_stucco_02_ao_2k.jpg", "Metallic": "textures/white_stucco_02_arm_2k.jpg",
         })
         assert result.channels["Metallic"].operation == 'BLUE'
+        material, stack, stucco_layer, _ = material_state(addon)
+        assert material == previous
+        assert addon.layers.ordered(stack.node_tree) == [concrete_layer, added, stucco_layer]
+        assert addon.masks.attached(added, added[addon.layers.LAYER_ID]) == mask
+        assert abs(mask.inputs["Opacity"].default_value - .565) < .001
+        assert bpy.ops.texture_studio.import_pbr(filepath=str(stucco), destination='MATERIAL') == {'FINISHED'}
+        assert bpy.context.object.active_material != previous
+        assert bpy.ops.texture_studio.restore_material() == {'FINISHED'}
+        assert bpy.context.object.active_material == previous
+        assert addon.layers.ordered(stack.node_tree) == [concrete_layer, added, stucco_layer]
+        ids = [item[addon.layers.LAYER_ID] for item in (concrete_layer, added, stucco_layer)]
+        saved = root / "repeated-real-pbr-import.blend"
+        assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+        assert bpy.ops.wm.open_mainfile(filepath=str(saved)) == {'FINISHED'}
+        _, stack, _, _ = material_state(addon)
+        order = addon.layers.ordered(stack.node_tree)
+        assert [item[addon.layers.LAYER_ID] for item in order] == ids
+        mask = addon.masks.attached(order[1], ids[1])
+        assert abs(mask.inputs["Opacity"].default_value - .565) < .001
         print("PBR_AMBIENTCG_POLY_HAVEN_REAL_ZIPS_OK", flush=True)
 
 
@@ -176,14 +202,26 @@ def graphical(package, screenshots, paths):
                                            files=[{"name": concrete.name}]) in ({'FINISHED'}, {'INTERFACE'})
     for _ in range(10):
         yield
-    original, _, _, _ = material_state(addon)
+    original, _, first, _ = material_state(addon)
     assert original.name.startswith(concrete.stem)
-    capture(window, screenshots / "02-automatic-zip-drop.png")
     with bpy.context.temp_override(area=view, region=region):
-        assert bpy.ops.texture_studio.import_pbr('INVOKE_DEFAULT', filepath=str(stucco)) == {'FINISHED'}
+        assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+        assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+    _, _, added, _ = material_state(addon)
+    for _ in range(8):
+        yield
+    capture(window, screenshots / "02-before-second-import.png")
+    with bpy.context.temp_override(area=view, region=region):
+        assert bpy.ops.wm.drop_import_file('INVOKE_DEFAULT',
+                                           directory=str(stucco.parent) + os.sep,
+                                           files=[{"name": stucco.name}]) in ({'FINISHED'}, {'INTERFACE'})
     for _ in range(10):
         yield
-    capture(window, screenshots / "03-automatic-nested-zip.png")
+    material, stack, imported, _ = material_state(addon)
+    assert material == original
+    assert imported.label == stucco.stem
+    assert addon.layers.ordered(stack.node_tree) == [first, added, imported]
+    capture(window, screenshots / "03-after-second-import.png")
 
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(10):
@@ -212,7 +250,7 @@ def graphical(package, screenshots, paths):
     for _ in range(4):
         yield
     material, _, _, _ = material_state(addon)
-    assert material.name.startswith(stucco.stem)
+    assert material == original
     print("PBR_WORKSPACE_FILE_HANDLER_AND_SIDEBAR_SELECTOR_REVIEW_OK", flush=True)
     bpy.ops.wm.quit_blender()
 

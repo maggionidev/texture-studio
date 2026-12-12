@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.25.2 · Preservação da pilha em novas importações · 2026-12-12
+
+- Com um material Texture Studio ativo, outra importação PBR automática acrescenta uma Fill Layer no topo da pilha. **New Material** continua disponível na revisão para uma troca explícita.
+
 ## 0.25.1 · Controles dos mapas importados · 2026-12-12
 
 - Adiciona escala, projeção e força dos canais importados ao painel **Procedural** no Workspace e na barra N.

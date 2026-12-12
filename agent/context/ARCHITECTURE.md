@@ -15,7 +15,7 @@ O [propósito](PROJECT_VISION.md) orienta as interfaces e a composição nativa.
 
 A pilha é persistida por material. Os operadores da interface editam os mesmos datablocks. Consulte [decisões](../../logs/DECISIONS.md) e [testes](../../logs/TEST_LOG.md) por etapa ou módulo.
 
-O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
+O destino automático da importação PBR acrescenta uma Fill Layer ao material Texture Studio ativo. A criação de outro material nesse slot exige o destino explícito **New Material**. O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
 
 ## Fundação implementada
 

@@ -28,6 +28,7 @@ _TRANSFORMS = (
     ('BLUE', "Blue channel", ""),
 )
 _DESTINATIONS = (
+    ('AUTO', "Automatic", "Add a Fill Layer to an existing Texture Studio material or create a new material"),
     ('MATERIAL', "New Material", "Assign a new material and keep the former slot recoverable"),
     ('LAYER', "Fill Layer", "Add an editable layer above the current stack"),
     ('MASK', "Mask", "Use an image as coverage on the active layer"),
@@ -247,6 +248,9 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
     def execute(self, context):
         try:
             path = self._path()
+            destination = self.destination
+            if destination == 'AUTO':
+                destination = 'LAYER' if materials.is_managed(context.object.active_material) else 'MATERIAL'
             if not self.maps:
                 result = self._prepare(path)
                 if self.review or (result.review and not bpy.app.background):
@@ -254,7 +258,7 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
                 if result.review:
                     raise ValueError("Some channels are uncertain. Review their assignments in Blender.")
             available = {entry.name: entry for entry in pbr_files.entries(path)}
-            if self.destination == 'MASK':
+            if destination == 'MASK':
                 if not self.mask_image:
                     raise ValueError("Choose an image for the mask.")
                 choices = {"Mask": (available[self.mask_image], 'NONE', "Non-Color")}
@@ -273,14 +277,14 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
                 raise ValueError("Enter a name for the import.")
             if self.save_preset:
                 library._validate_title(name)
-            _apply(context.object, name, self.destination, choices, path)
+            _apply(context.object, name, destination, choices, path)
         except KeyError:
             self.report({'WARNING'}, "A selected image is unavailable. Select the source again.")
             return {'CANCELLED'}
         except _ERRORS as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
-        if self.destination == 'MASK' and self.show_mask:
+        if destination == 'MASK' and self.show_mask:
             material = context.object.active_material
             _, stack, _ = layers.inspect(material)
             layer = layers.active(material, stack.node_tree)
@@ -288,12 +292,12 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
                 masks.show_preview(material, stack, masks.attached(layer, layer[layers.LAYER_ID]))
             except _ERRORS as error:
                 self.report({'WARNING'}, f"Mask imported. Preview: {error}")
-        self.report({'INFO'}, f"Imported {len(choices)} channels from {path.name}.")
+        label = {'MATERIAL': "new material", 'LAYER': "new Fill Layer", 'MASK': "mask"}[destination]
+        self.report({'INFO'}, f"Imported {len(choices)} channels from {path.name} as a {label}.")
         if not context.object.data.uv_layers:
             self.report({'WARNING'}, "Import complete. Add a UV map to display the textures on this mesh.")
         if self.save_preset:
-            kind = self.destination
-            if bpy.ops.texture_studio.save_preset('EXEC_DEFAULT', kind=kind, title=name) == {'CANCELLED'}:
+            if bpy.ops.texture_studio.save_preset('EXEC_DEFAULT', kind=destination, title=name) == {'CANCELLED'}:
                 self.report({'WARNING'}, "Import completed. Save the preset again from Library.")
         return {'FINISHED'}
 

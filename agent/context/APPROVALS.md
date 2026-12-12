@@ -108,4 +108,6 @@
 
 | 2026-12-12 | 13 · Revisão dos materiais PBR importados | 0.25.1 | “sim, quero incluir. o material mesmo importado precisa ser costumozavel” nesta conversa, em resposta à proposta de escala, projeção e força no painel | **AGUARDANDO APROVAÇÃO** | Entrega anterior registrada em `dd598e3`. |
 
+| 2026-12-12 | 13 · Preservação da pilha na importação PBR | 0.25.2 | “mas se eu importar outro pbr... ele exclui todas as camadas” nesta conversa | **AGUARDANDO APROVAÇÃO** | Correção do destino automático após a entrega `e3f8578`. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
