@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, procedural, text, workspace
+from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, preview_pause, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -443,7 +443,10 @@ class LayersPanel:
         if not workspace.is_texture_studio(context.workspace):
             layout.operator("texture_studio.open_workspace", text="Open Workspace", icon='WORKSPACE')
         obj = context.object
+        paused = preview_pause.paused(context.screen)
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
+            if paused:
+                layout.operator("texture_studio.pause_material_preview", text="Resume Preview", icon='PLAY')
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
             return
 
@@ -454,10 +457,16 @@ class LayersPanel:
         if obj.mode == 'TEXTURE_PAINT':
             layout.operator("texture_studio.paint_layer", text="Exit Texture Paint", icon='LOOP_BACK').action = 'EXIT'
         if not materials.is_managed(material):
+            if paused:
+                layout.operator("texture_studio.pause_material_preview", text="Resume Preview", icon='PLAY')
             layout.operator("texture_studio.create_material", icon='MATERIAL')
             return
 
-        layout.label(text=material.name, icon='MATERIAL')
+        header = layout.row(align=True)
+        header.label(text=material.name, icon='MATERIAL')
+        if bpy.ops.texture_studio.pause_material_preview.poll():
+            header.operator("texture_studio.pause_material_preview",
+                            text="Resume Preview" if paused else "", icon='PLAY' if paused else 'PAUSE')
         if masks.preview_owner(material):
             layout.operator("texture_studio.edit_mask", text="Return to Material", icon='LOOP_BACK').action = 'RETURN'
         shader, stack, conflict = layers.inspect(material)

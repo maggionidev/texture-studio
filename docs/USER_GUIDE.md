@@ -15,6 +15,14 @@ Após [instalar a extensão](INSTALLATION.md), selecione uma malha no **Object M
 
 Use **Restore Previous Material** para recuperar a atribuição anterior ou **Ctrl+Z** para desfazer a criação ou restauração. As alterações nos canais são salvas no `.blend`. Os painéis Procedural, Library e Bake indicam os recursos previstos nas etapas seguintes.
 
+## Editar camadas em lote
+
+1. No painel **Layers**, clique no ícone de pausa ao lado do nome do material. Ele aparece quando o Workspace atual tem uma Viewport 3D em Material Preview ou Rendered.
+2. Oculte, mostre ou crie camadas como de costume. A lista reflete as mudanças enquanto a viewport usa Solid.
+3. Clique em **Resume Preview** para voltar ao sombreamento anterior e ver o material completo. Salvar também encerra a pausa.
+
+A pausa vale para o layout atual. O Eevee ainda pode compilar o material ao retomar a prévia.
+
 ## Fill Layers
 
 1. No material gerenciado, escolha **Add Fill Layer**. Use **Base Material** para acessar os valores abaixo da pilha.

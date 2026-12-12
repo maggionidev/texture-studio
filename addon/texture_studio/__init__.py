@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, operators, painting, preset_drag, ui
+from . import bucket_tool, layers, operators, painting, preset_drag, preview_pause, ui
 
 
 def _active_layer_changed(material, context):
@@ -36,6 +36,7 @@ def register():
         if menu is not None:
             menu.remove(ui.draw_layer_context_menu)
             menu.append(ui.draw_layer_context_menu)
+        preview_pause.register()
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -43,6 +44,7 @@ def register():
 
 
 def unregister():
+    preview_pause.unregister()
     menu = getattr(bpy.types, "UI_MT_button_context_menu", None)
     if menu is not None:
         menu.remove(ui.draw_layer_context_menu)
