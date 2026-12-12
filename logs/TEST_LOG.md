@@ -492,3 +492,10 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - Bake Cycles de 1024 px, 16 samples, PNG de 16 bits. Comparação de emissão em câmera fixa, EXR de 256 px e RGB linear nos pixels opacos. Cycles com média original 0,117986, média do bake 0,118128 e erro absoluto médio 0,006339. Eevee com média original 0,332827, média do bake 0,117718 e erro absoluto médio 0,215799.
 - Edge Wear usa Ambient Occlusion com Inside. O Eevee avalia o nó com a profundidade da tela. O bake UV avalia a geometria com Cycles. [Manual do Blender 5.3](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/ao.html).
 - Validação focada na cena aberta. Suíte completa omitida por solicitação.
+
+## 2026-12-12 · Etapa 14 · Prova de Edge Wear multivista
+
+- Blender 5.3.0, cena aberta via MCP, Texture Studio 0.28.3. Prova na Suzanne sem mudanças no código do addon. Máscara Edge Wear de 1024 px com 27 capturas ortográficas no Eevee, incluindo a direção da vista do artista. Projeção com teste de visibilidade por profundidade e maior peso para superfícies de frente para a câmera. Das 722.575 amostras sob as ilhas UV, 662.019 tiveram observação direta (91,6%). O restante foi preenchido por vizinhança na superfície, com peso de orientação. Nenhum texel interno ficou vazio.
+- Base Color gerado pelo bake PBR existente em Cycles, PNG de 16 bits, 2048 px, quatro samples. Para a comparação na viewport, somente o Base Color da terceira Suzanne usa esse mapa. A primeira tem o material original e a segunda usa Edge Wear fixo. Inspeção feita pela frente, traseira e em três quartos.
+- Comparação de emissão em Eevee em seis vistas de 384 px, RGB linear nos pixels opacos. Erro absoluto médio entre a versão de máscara fixa e a versão com Base Color baked de 0,00025 a 0,00042. Entre o Edge Wear ao vivo e o fixo, de 0,03276 a 0,06642.
+- Cópia separada suzanne-edge-wear-uv.blend gravada com as imagens empacotadas. Conferidos os nomes dos três objetos e das duas imagens no arquivo pelo leitor de bibliotecas do Blender. Suíte completa omitida por solicitação.

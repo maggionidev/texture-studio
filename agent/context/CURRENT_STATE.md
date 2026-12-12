@@ -1,6 +1,6 @@
 # Estado atual
 
-- **Correção da etapa 14 · Base Color, bloqueada para paridade com Eevee em 2026-12-12.** Versão 0.28.3, branch codex/base-color-bake-test, [especificação](../prompts/14-ETAPA.txt). Autorização literal nesta conversa «analise, identifique e corrija em uma branch de teste. nao rode todos os testes de retorno, ao fsazer a mudanca no codigo. use minha cena aberta, nao precisa de outra instancia, pode mecher, editar e testar.» Identificador indisponível. Na Suzanne, o Edge Wear do Eevee depende da vista e difere da avaliação UV do Cycles. O bake permanece sem alteração. A representação fixa do efeito exige uma referência escolhida. [Resultados](../../logs/TEST_LOG.md).
+- **Prova da etapa 14 · Edge Wear multivista — aguardando aprovação em 2026-12-12.** Texture Studio 0.28.3, branch codex/base-color-bake-test, diagnóstico em 9f3209f. Autorização literal «isso» nesta conversa, em resposta à proposta de comparar uma máscara fixa de múltiplos ângulos com o bake na Suzanne. Identificador indisponível. A prova fica na cena aberta e na cópia suzanne-edge-wear-uv.blend. A integração ao addon permanece pendente. [Resultados](../../logs/TEST_LOG.md).
 
 
 - **Etapa 14D · Ajuda contextual e Blend Modes — 0.28.3 aprovada em 2026-12-12 (`2717eb4`).** Aprovação literal «aprovado.» nesta conversa, em resposta à entrega. [Especificação](../prompts/14D-ETAPA.txt). Autorização literal nesta conversa «cada coisa do meu addon, ao passar o mouse encima, deve ter uma explicacao do que faz, em ingles.
