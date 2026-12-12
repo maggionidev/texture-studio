@@ -57,7 +57,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 ### 07 · Pintura
 
-- Extensão da etapa 07 para borracha em máscaras de imagem e procedurais. Execução antecipada autorizada em 2026-12-12. Aguardando aprovação da 0.28.6.
+- Extensão da etapa 07 para borracha em máscaras de imagem e procedurais. Execução antecipada autorizada em 2026-12-12. Aprovada em 2026-12-12 na 0.28.6 (`7d38576`), com a manifestação «aprovei».
 
   - [x] 07A — Paint Layers de Base Color, pincel e borracha em 3D e 2D — aprovada em 2026-12-10 (0.8.1)
   - [x] 07B — Paint Masks e controles preto/branco — aprovada em 2026-12-10 (0.9.0)
