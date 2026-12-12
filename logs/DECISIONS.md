@@ -91,3 +91,5 @@
 | 2026-12-11 | 17A · Latência da viewport | Usar o primeiro quadro compatível com a imagem final como critério de medição. | O olho, a contagem de camadas e o shader de substituição já podem aparecer antes de a viewport exibir o material correto. | Manter a correção pendente até medir ganho no OpenGL com quatro subprocessos e inspecionar os mesmos estados visuais. |
 
 | 2026-12-11 | 17A · Latência da viewport | Descartar a poda de ligações inativas e o desvio do Bump como correções. | A primeira variante piorou o tempo. A segunda suprimiu relevo e ainda apresentou atraso na criação. | Manter a fidelidade do material e a referência 0.22.0 para comparações. |
+
+| 2026-12-11 | 17A · 0.22.1 | Oferecer pausa de Material Preview no Workspace e na barra N. | A viewport Solid permite editar a pilha sem esperar pelo shader após cada clique. | Aplicar as operações usuais sobre o mesmo material. Restaurar o sombreamento ao retomar, salvar, abrir outro arquivo ou desativar a extensão. A atualização contínua em Eevee permanece pendente. |

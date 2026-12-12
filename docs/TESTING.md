@@ -198,3 +198,10 @@ Para validar a 0.22.0, guarde uma cópia do `.blend` do NEXO 07 e compare com a 
 4. Desfaça e refaça a mudança. Salve uma cópia, reabra e confira a pilha, o material e a disposição do Workspace.
 
 O esperado é preservar a composição em cada estado equivalente. A redução medida é no tempo de validação da pilha em CPU. A órbita é medida separadamente porque depende também da GPU, da composição do material e da janela.
+
+### 17A · Edição em lote
+
+1. Abra uma cópia do NEXO 07 em Material Preview. Em **Layers**, clique no ícone de pausa ao lado do nome do material.
+2. Confira que a viewport vai para Solid. Clique no olho de uma Fill Layer e depois em **+**. A lista deve mostrar a camada oculta e a nova camada.
+3. Com a barra N e o inspetor abertos, use **Resume Preview** no outro painel. Confira a retomada do modo original e a composição final. Troque para **Layout** e confirme a mesma pilha em **Texture Studio > Layers**.
+4. Pause novamente, salve a cópia e reabra. A viewport deve abrir em Material Preview e a pilha deve conservar a visibilidade e a nova camada.

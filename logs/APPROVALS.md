@@ -80,3 +80,5 @@
 | 2026-12-11 | Mesclar camadas · Aplicar e excluir | 0.21.2 · a40e8885231a26f1e5bfdd8495281d15bbf775f1 | Revisão solicitada para consolidar em uma única Fill Layer e permitir exclusão. | **AGUARDANDO APROVAÇÃO** | Verificações direcionadas concluídas. |
 | 2026-12-11 | Mesclar camadas · Aplicar e excluir | 0.21.2 · a40e8885231a26f1e5bfdd8495281d15bbf775f1 | “Testei o Apply Merge e a exclusão, funcionou. Aprovo a 0.21.2.” | **APROVADA** | O usuário validou a aplicação e a exclusão. A etapa 13 aguarda nova instrução. |
 | 2026-12-11 | Etapa 17A · Desempenho e estabilidade | 0.22.0 · db8823363b71b0ae37f7d2c90b080a8eacc1a00d | “Sim, pode antecipar a etapa 17 e começar agora.” | **AGUARDANDO APROVAÇÃO** | A mensagem autoriza antecipar a execução. A aprovação da entrega depende do teste do usuário. |
+
+| 2026-12-11 | Etapa 17A · Edição em lote urgente | 0.22.1 · 7dfdfb43e12fc5758e33934f33b0d7eb6c92633e | Usuário solicitou uma nova versão otimizada e classificou a demanda como urgente. | **AGUARDANDO APROVAÇÃO** | A validação humana segue pendente. As etapas seguintes permanecem paradas. |
