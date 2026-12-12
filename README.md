@@ -4,7 +4,7 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
-A versão 0.22.4 abre a biblioteca de presets no Workspace antes da criação de um material e adiciona a exclusão de presets pelo botão direito e pelo painel Library. [Guia da biblioteca](docs/LIBRARY.md).
+A versão 0.23.0 adiciona presets de camada e máscara à biblioteca local. O painel **Library** permite aplicar, categorizar, duplicar, excluir, importar e exportar presets no Workspace e na barra N. [Guia da biblioteca](docs/LIBRARY.md).
 
 A versão 0.22.2 remove a pausa da prévia e devolve a validação da pilha à lógica da 0.21.2. A latência do Eevee no NEXO 07 continua registrada no [guia de testes](docs/TESTING.md#etapa-17--desempenho-e-estabilidade).
 

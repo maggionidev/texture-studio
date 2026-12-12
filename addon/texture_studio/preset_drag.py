@@ -64,8 +64,10 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
             return {'PASS_THROUGH'}
         bpy.ops.file.select('INVOKE_DEFAULT', open=False, deselect_all=True)
         self._preset = library.selected_preset(context)
-        if self._preset is None:
+        entry = library._find(self._preset) if self._preset else None
+        if entry is None:
             return {'PASS_THROUGH'}
+        self._kind = entry[2]
         self._source_area = context.area.as_pointer()
         self._start = (event.mouse_x, event.mouse_y)
         self._dragging = False
@@ -92,7 +94,9 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
             self._dragging = max(abs(dx), abs(dy)) >= context.preferences.inputs.drag_threshold_mouse
             if self._dragging:
                 if context.area is not None:
-                    context.area.header_text_set("Drop over a Texture Studio mesh to add a Fill Layer · Esc cancels")
+                    message = ("Drop over a Texture Studio mesh to add a Fill Layer · Esc cancels"
+                               if self._kind == 'MATERIAL' else "Apply this preset from the Library panel")
+                    context.area.header_text_set(message)
                 context.window.cursor_modal_set('PAINT_BRUSH')
         if event.type != 'LEFTMOUSE' or event.value != 'RELEASE':
             return {'RUNNING_MODAL'}
@@ -101,6 +105,9 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
         dx = event.mouse_x - self._start[0]
         dy = event.mouse_y - self._start[1]
         if not self._dragging and max(abs(dx), abs(dy)) < context.preferences.inputs.drag_threshold_mouse:
+            return {'CANCELLED'}
+        if self._kind != 'MATERIAL':
+            self.report({'INFO'}, "Apply this preset from the Library panel.")
             return {'CANCELLED'}
         obj = _destination(context, event.mouse_x, event.mouse_y)
         if obj is None:

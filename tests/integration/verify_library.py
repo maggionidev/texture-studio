@@ -63,6 +63,81 @@ def apply(addon, key, original):
     return layer
 
 
+def typed_presets(addon):
+    base = target(addon)
+    assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='HEIGHT') == {'FINISHED'}
+    mask = addon.masks.attached(base, base[addon.layers.LAYER_ID])
+    coverage = addon.masks.effect_node(mask, "A", 'HEIGHT').inputs["Coverage"]
+    coverage.default_value = .42
+    assert bpy.ops.texture_studio.add_paint_mask(slot='B', resolution='256') == {'FINISHED'}
+    source_image = addon.masks.paint_node(mask, 'B').image
+    source_image.pixels[:4] = (.25, .25, .25, 1)
+    source_image.update()
+    assert bpy.ops.object.mode_set(mode='OBJECT') == {'FINISHED'}
+    assert bpy.ops.texture_studio.save_preset(kind='MASK', title="Edge wear", category="Wear") == {'FINISHED'}
+    key, _, original = next(addon.library._entries('MASK'))
+    before = original.read_bytes()
+    assert bpy.ops.texture_studio.preset_manage(key=key, title="Edge wear copy") == {'FINISHED'}
+    copy_key, _, copy_path = next(entry for entry in addon.library._entries('MASK') if entry[0] != key)
+    assert bpy.ops.texture_studio.preset_manage(action='CATEGORY', key=copy_key, category="Stone") == {'FINISHED'}
+    assert original.read_bytes() == before
+    with addon.library._load(copy_path) as (asset, _, kind, title):
+        assert kind == 'MASK' and title == "Edge wear copy"
+        assert asset.get(addon.library.CATEGORY_KEY) == "Stone"
+        assert "Category: Stone" in [tag.name for tag in asset.asset_data.tags]
+    temporary = Path(os.environ["TMP"])
+    exported = temporary / "exported.blend"
+    assert bpy.ops.texture_studio.preset_transfer(key=copy_key, filepath=str(exported)) == {'FINISHED'}
+    assert bpy.ops.texture_studio.preset_transfer(key=copy_key, filepath=str(exported)) == {'CANCELLED'}
+    assert exported.read_bytes() == copy_path.read_bytes()
+    assert bpy.ops.texture_studio.delete_preset(key=copy_key) == {'FINISHED'}
+    assert bpy.ops.texture_studio.preset_transfer(action='IMPORT', filepath=str(exported)) == {'FINISHED'}
+    imported_key, _, imported_path = next(entry for entry in addon.library._entries('MASK') if entry[0] != key)
+    with addon.library._load(imported_path) as (asset, _, kind, _):
+        assert kind == 'MASK' and asset.get(addon.library.CATEGORY_KEY) == "Stone"
+    assert bpy.ops.texture_studio.apply_preset(kind='MASK', preset=imported_key) == {'CANCELLED'}
+    assert addon.masks.attached(base, base[addon.layers.LAYER_ID]) == mask
+    existing = target(addon)
+    dest = bpy.context.object.active_material
+    assert bpy.ops.texture_studio.apply_preset(kind='MASK', preset=imported_key) == {'FINISHED'}
+    stack, receiving = active(addon)
+    assert receiving == existing and addon.layers.ordered(stack.node_tree) == [existing]
+    applied = addon.masks.attached(existing, existing[addon.layers.LAYER_ID])
+    assert applied.node_tree != mask.node_tree
+    image = addon.masks.paint_node(applied, 'B').image
+    assert image != source_image and image.packed_file
+    assert abs(image.pixels[0] - .25) < .01
+    value = addon.masks.effect_node(applied, "A", 'HEIGHT').inputs["Coverage"]
+    assert abs(value.default_value - .42) < .001
+    value.default_value = .7
+    assert abs(coverage.default_value - .42) < .001
+    assert bpy.ops.texture_studio.edit_layers(action='ADD_GROUP') == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+    stack, child = active(addon)
+    group = next(node for node in addon.layers.ordered(stack.node_tree) if addon.layers.is_group(node))
+    addon.layers._select(dest, stack.node_tree, group)
+    assert bpy.ops.texture_studio.save_preset(kind='LAYER', title="Layer collection") == {'FINISHED'}
+    group_key, _, _ = next(addon.library._entries('LAYER'))
+    target(addon)
+    assert bpy.ops.texture_studio.apply_preset(kind='LAYER', preset=group_key) == {'FINISHED'}
+    stack, result = active(addon)
+    lower, member, header = addon.layers.ordered(stack.node_tree)
+    assert result == header and addon.layers.is_group(header)
+    assert addon.layers.parent_id(member) == header[addon.layers.LAYER_ID]
+    assert header[addon.layers.LAYER_ID] != group[addon.layers.LAYER_ID]
+    assert member[addon.layers.LAYER_ID] != child[addon.layers.LAYER_ID]
+    assert addon.layers.parent_id(lower) == ""
+    saved = temporary / "typed-presets.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    assert bpy.ops.texture_studio.preset_transfer(
+        action='IMPORT', filepath=str(temporary / "before-preset.blend")) == {'CANCELLED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved)) == {'FINISHED'}
+    stack, result = active(addon)
+    assert addon.layers.is_group(result) and len(addon.layers.ordered(stack.node_tree)) == 3
+    print("MASK_LAYER_CATEGORY_DUPLICATE_TRANSFER_DELETE_REOPEN_OK", flush=True)
+
+
 def background(package):
     addon = install(package)
     prepare(addon)
@@ -113,6 +188,7 @@ def background(package):
     assert addon.layers.is_merged(merged)
     print("LIBRARY_SAVE_CROSS_FILE_COPY_EDIT_REAPPLY_OK", flush=True)
     print("MERGED_PRESET_SAVE_APPLY_RESTORE_ORIGINALS_OK", flush=True)
+    typed_presets(addon)
 
 
 def gui(package, screenshots):
@@ -246,6 +322,21 @@ def gui(package, screenshots):
     capture(window, screenshots / "07-merged-preset.png")
     assert bpy.ops.texture_studio.restore_merged_layers() == {'FINISHED'}
     print("MERGED_PRESET_SPHERE_AND_BROWSER_REFRESH_OK", flush=True)
+
+    with bpy.context.temp_override(area=inspector, region=region):
+        assert bpy.ops.texture_studio.save_preset(kind='MASK', title="Demo wear", category="Weathered") == {'RUNNING_MODAL'}
+    for _ in range(100):
+        yield
+        if "Demo wear" in visible_assets():
+            break
+    assert "Demo wear" in visible_assets(), visible_assets()
+    browser.spaces.active.params.filter_search = "Weathered"
+    for _ in range(12):
+        yield
+    assert visible_assets() == ["Demo wear"], visible_assets()
+    capture(window, screenshots / "08-category-search.png")
+    browser.spaces.active.params.filter_search = ""
+    print("MASK_PRESET_CATEGORY_ASSET_BROWSER_SEARCH_OK", flush=True)
 
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(10):

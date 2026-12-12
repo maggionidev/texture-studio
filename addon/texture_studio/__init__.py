@@ -35,9 +35,6 @@ def register():
         menu = bpy.types.ASSETBROWSER_MT_context_menu
         menu.remove(library.draw_preset_context_menu)
         menu.append(library.draw_preset_context_menu)
-        for panel in (ui.TEXTURE_STUDIO_PT_library, ui.TEXTURE_STUDIO_PT_workspace_library):
-            panel.remove(library.draw_delete_preset)
-            panel.append(library.draw_delete_preset)
         menu = getattr(bpy.types, "UI_MT_button_context_menu", None)
         if menu is not None:
             menu.remove(ui.draw_layer_context_menu)
@@ -49,9 +46,6 @@ def register():
 
 
 def unregister():
-    for panel in (ui.TEXTURE_STUDIO_PT_library, ui.TEXTURE_STUDIO_PT_workspace_library):
-        if panel.is_registered:
-            panel.remove(library.draw_delete_preset)
     bpy.types.ASSETBROWSER_MT_context_menu.remove(library.draw_preset_context_menu)
     if bpy.app.timers.is_registered(library._refresh_preset_browsers):
         bpy.app.timers.unregister(library._refresh_preset_browsers)

@@ -96,4 +96,6 @@
 | 2026-12-12 | Organização de dist | Produto 0.22.4 · `6d95cf2` | “mudanca aprovada. se der ruim eu volto pra antes” | **APROVADA** | Aprovação da separação dos instaladores e artefatos. Revisão anterior: `80108fa`. |
 | 2026-12-12 | Migração documental V5 | Produto 0.22.4 · `80108fa` | “aprovado” nesta conversa, em resposta à pergunta sobre a migração V5 | **APROVADA** | Aprovação da migração documental. |
 
+| 2026-12-12 | 12C · Presets de camada e máscara e gestão da biblioteca | 0.23.0 | “certo, pode fazer” nesta conversa, em resposta ao resumo da 12C | **AGUARDANDO APROVAÇÃO** | Autorização de implementação. Validação registrada no log de testes. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

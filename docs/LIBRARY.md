@@ -1,6 +1,21 @@
 # Biblioteca local de presets
 
-A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os canais, a opacidade, os padrões procedurais e as máscaras da camada. Cada preset fica em um arquivo de biblioteca local do Blender, no diretório de dados do usuário da extensão, fora da pasta substituída em atualizações. O Asset Browser mostra a prévia nativa em esfera e permite pesquisa pelo nome. [Manual do Asset Browser para Blender 5.3](https://docs.blender.org/manual/en/5.3/editors/asset_browser.html)
+A biblioteca guarda presets locais de material, camada e máscara. Cada preset fica em um arquivo do Blender no diretório de dados do usuário da extensão, fora da pasta substituída em atualizações. O Asset Browser mostra miniaturas e pesquisa por nome ou categoria. [Manual do Asset Browser para Blender 5.3](https://docs.blender.org/manual/en/5.3/editors/asset_browser.html)
+
+## Presets de camada e máscara
+
+1. Na pilha, selecione a camada, a coleção ou a camada com a máscara desejada. Abra **Library** no Workspace Texture Studio ou em **N > Texture Studio**.
+2. Use **Save Layer Preset** para guardar a camada ou coleção inteira, incluindo sua máscara e seus canais. Use **Save Mask Preset** para guardar somente a máscara da camada ativa. Informe um nome e, se quiser, uma categoria como `Desgaste`.
+3. Em outro material, clique em **Apply** na linha do tipo correspondente. A camada ou coleção é adicionada ao topo da pilha. A máscara é colocada na camada selecionada, que precisa estar sem máscara e com o controle de opacidade livre.
+4. Altere a nova camada ou máscara e aplique o preset de novo em outro destino para conferir que ele manteve os valores salvos. Para pintura e imagens que usam UV, use uma malha com os mapas UV correspondentes.
+
+O arraste na viewport fica disponível para presets de material. Aplique presets de camada e máscara pelo painel **Library**.
+
+## Categorias e transferência
+
+- Preencha **Category** ao salvar ou use **Set Preset Category** para alterar um preset existente. Deixe o campo vazio para limpar a categoria. No Asset Browser, digite o nome da categoria na busca para ver os itens associados. A categoria é armazenada como tag do preset.
+- Use **Duplicate Preset** para criar uma cópia com outro nome na mesma categoria. A cópia pode ser categorizada ou excluída pelo painel e pelo menu de contexto da miniatura.
+- Use **Export** para gravar o preset em um arquivo `.blend` fora da pasta da biblioteca. Escolha um nome livre no destino. Com **Import**, selecione esse arquivo para adicionar uma entrada independente à biblioteca local. O preset transporta as imagens empacotadas e conserva seu tipo e sua categoria.
 
 ## Mostrar e excluir presets
 
@@ -8,7 +23,7 @@ A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os 
 2. Clique com o botão direito sobre um preset de teste, escolha **Delete Preset** e confirme. A miniatura deve desaparecer da biblioteca. A exclusão remove o arquivo do preset permanentemente.
 3. Os painéis **Library** no Workspace e em **N > Texture Studio** também oferecem **Delete Preset** com um seletor pelo nome.
 
-Se o arquivo aberto ainda usa o preset como material vinculado, a exclusão é bloqueada. Uma Fill Layer aplicada como cópia continua disponível na pilha.
+Se o arquivo aberto ainda usa o preset como material vinculado, a exclusão é bloqueada. Camadas e máscaras aplicadas como cópias continuam disponíveis na pilha.
 
 ## Salvar e aplicar
 

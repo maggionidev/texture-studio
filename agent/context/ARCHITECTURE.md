@@ -110,6 +110,8 @@ No modo triplanar, `triplanar.py` amostra cada padrão em três instâncias de u
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
 
+A biblioteca guarda cada preset como um asset em um arquivo Blender local. Os presets de material mantêm a estrutura usada pelas versões anteriores. Camadas e máscaras usam subpastas por tipo. Categorias ficam nos metadados e nas tags de pesquisa. A aplicação copia as configurações para a pilha de destino e a importação valida o tipo e os recursos antes de gravar uma entrada local.
+
 O Workspace evolui junto com o addon. O inspetor recebe os controles de material, camada e máscara. As ferramentas de pintura entram na viewport nativa e a biblioteca visual usa a área inferior. A barra N oferece os pontos de acesso correspondentes nos Workspaces convencionais.
 
 Seleção, parâmetros e resultados ficam nos dados do material ou da cena, conforme o recurso. O layout do Workspace guarda somente a organização da interface. Atualizações disponibilizam os novos controles também nos Workspaces já salvos, preservando a disposição dos editores. Cada entrega com mudança de interface verifica os dois pontos de acesso usando o mesmo material, incluindo a atualização dos controles enquanto as duas interfaces estiverem abertas.

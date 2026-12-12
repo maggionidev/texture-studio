@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.23.0 · Presets de camada e máscara · 2026-12-12
+
+- Salva camadas, coleções e máscaras como presets editáveis e mantém os presets de material existentes.
+- Adiciona categorias pesquisáveis, duplicação, exclusão, importação e exportação ao painel **Library** no Workspace e na barra N.
+
 ## 0.22.4 · Acesso e exclusão de presets · 2026-12-12
 
 - Abre a biblioteca local no Asset Browser do Workspace quando ele ainda mostra os assets do arquivo atual na inicialização.

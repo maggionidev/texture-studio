@@ -1,33 +1,59 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from contextlib import contextmanager
 from pathlib import Path
+from shutil import copyfileobj
 from sys import intern
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 import bpy
 
-from . import decals, filters, layers, materials, painting, workspace
+from . import decals, filters, layers, masks, materials, painting, workspace
 
 
 LIBRARY_NAME = "Texture Studio Presets"
 PRESET_KEY = "texture_studio_material_preset"
 SCHEMA = 1
+KIND_KEY = "texture_studio_preset_kind"
+TITLE_KEY = "texture_studio_preset_title"
+CATEGORY_KEY = "texture_studio_preset_category"
+KINDS = (
+    ('MATERIAL', "Material", "A Fill Layer with the material base values for its preview"),
+    ('LAYER', "Layer", "An editable layer or layer collection"),
+    ('MASK', "Mask", "The active layer's mask"),
+)
+FOLDERS = {'MATERIAL': "", 'LAYER': "layers", 'MASK': "masks"}
 
 
 def directory(*, create=False):
     return Path(bpy.utils.extension_path_user(__package__, path="presets", create=create))
 
 
-def _entries():
-    for path in sorted(directory().glob("*.blend"), key=lambda entry: entry.name[34:].casefold()):
+def _entries(kind='MATERIAL'):
+    for path in sorted((directory() / FOLDERS[kind]).glob("*.blend"),
+                       key=lambda entry: entry.name[34:].casefold()):
         key, separator, name = path.stem.partition("--")
         if separator and len(key) == 32 and all(char in "0123456789abcdef" for char in key):
             yield key, name, path
 
 
-def _choices(_operator, _context):
-    return [(intern(key), intern(name), "") for key, name, _ in _entries()]
+def _all_entries():
+    for kind in FOLDERS:
+        for key, name, path in _entries(kind):
+            yield key, name, path, kind
+
+
+def _choices(operator, _context):
+    return [(intern(key), intern(name), "") for key, name, _ in _entries(operator.kind)]
+
+
+def _library_choices(_operator, _context):
+    return [(intern(key), intern(f"{kind.title()} - {name}"), "") for key, name, _, kind in _all_entries()]
+
+
+def _find(key):
+    return next(((name, path, kind) for entry, name, path, kind in _all_entries() if entry == key), None)
 
 
 def selected_preset(context):
@@ -36,7 +62,7 @@ def selected_preset(context):
             or not any(item.full_path == asset.full_path for item in context.selected_assets)):
         return None
     path = Path(asset.full_library_path)
-    return next((key for key, _, entry in _entries() if entry == path), None)
+    return next((key for key, _, entry, _ in _all_entries() if entry == path), None)
 
 
 def _datablocks():
@@ -63,25 +89,103 @@ def _active_fill(material):
     return shader, layer
 
 
-def _snapshot(source, title):
-    shader, _ = _active_fill(source)
+def _active_layer(material):
+    shader, stack, conflict = layers.inspect(material)
+    if conflict or stack is None:
+        raise ValueError(conflict or "Select a layer first.")
+    layer = layers.active(material, stack.node_tree)
+    if layer is None:
+        raise ValueError("Select a layer first.")
+    return shader, layer
+
+
+def _source_mask(layer):
+    mask = masks.attached(layer, layer[layers.LAYER_ID])
+    if not masks.owns_opacity(mask, layer.inputs["Opacity"]):
+        raise ValueError("Select a layer with an intact Texture Studio mask.")
+    backup = masks.archived(mask) if masks.is_applied(mask) else None
+    if any(socket.is_linked for node in (mask, backup) if node for socket in node.inputs):
+        raise ValueError("Mask presets require unlinked mask controls.")
+    return mask
+
+
+def _set_category(asset, category):
+    previous = asset.get(CATEGORY_KEY, "")
+    tags = asset.asset_data.tags
+    if previous and (tag := tags.get(f"Category: {previous}")) is not None:
+        tags.remove(tag)
+    if category:
+        tags.new(f"Category: {category}", skip_if_exists=True)
+    asset[CATEGORY_KEY] = category
+
+
+def _validate_title(title):
+    if (not isinstance(title, str) or not title or title.endswith(".") or any(ord(char) < 32 or char in '<>:"/\\|?*' for char in title)
+            or len(title.encode("utf-8")) > 120):
+        raise ValueError("Enter a name without path characters or a final dot.")
+
+
+def _validate_category(category):
+    if (not isinstance(category, str) or len(category.encode("utf-8")) > 48
+            or any(ord(char) < 32 for char in category)):
+        raise ValueError("Enter a category of up to 48 bytes without control characters.")
+
+
+def _snapshot(source, title, kind='MATERIAL', category=""):
+    shader, layer = _active_fill(source) if kind == 'MATERIAL' else _active_layer(source)
+    mask = _source_mask(layer) if kind == 'MASK' else None
     asset = materials.new_managed_material(title)
     target = materials.editable_group(asset)
-    for name, *_ in materials.CHANNELS:
-        target.inputs[name].default_value = shader.inputs[name].default_value
-    copy = layers.copy_to_material(source, asset)
+    if kind == 'MASK':
+        target.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        copy = layers.edit(asset, 'ADD')
+        copy.inputs["Base Color"].default_value = (1, 1, 1, 1)
+        masks.clone(mask, copy, copy[layers.LAYER_ID])
+    else:
+        for name, *_ in materials.CHANNELS:
+            target.inputs[name].default_value = shader.inputs[name].default_value
+        copy = layers.copy_to_material(source, asset)
     copy.label = title
     asset[PRESET_KEY] = SCHEMA
+    asset[KIND_KEY] = kind
+    asset[TITLE_KEY] = title
     asset.preview_render_type = 'SPHERE'
     asset.asset_mark()
-    asset.asset_data.description = "Texture Studio material preset. Use Apply Preset as Fill Layer."
+    asset.asset_data.tags.new(kind.title())
+    asset.asset_data.description = f"Texture Studio {kind.lower()} preset. Apply it from the Library panel."
+    _set_category(asset, category)
     return asset
 
 
-def _write(asset, title):
-    folder = directory(create=True)
-    target = folder / f"{uuid4().hex}--{title}.blend"
-    with NamedTemporaryFile(prefix=".preset-", suffix=".tmp", dir=folder, delete=False) as file:
+def _validate_dependencies(asset):
+    trees = [asset.node_tree]
+    checked = set()
+    if asset.animation_data and asset.animation_data.drivers:
+        raise ValueError("Preset materials must contain no drivers.")
+    while trees:
+        tree = trees.pop()
+        if tree is None or tree in checked:
+            continue
+        checked.add(tree)
+        if tree.library or (tree.animation_data and tree.animation_data.drivers):
+            raise ValueError("Preset node trees must be local and contain no drivers.")
+        for node in tree.nodes:
+            if node.type == 'SCRIPT':
+                raise ValueError("Preset nodes must contain no scripts.")
+            if node.type == 'GROUP':
+                trees.append(node.node_tree)
+            image = getattr(node, "image", None)
+            if image and (image.library or not image.packed_file):
+                raise ValueError("Pack all preset images in Blender before saving or importing.")
+
+
+def _write(asset, title, *, target=None):
+    _validate_dependencies(asset)
+    if target is None:
+        folder = directory(create=True) / FOLDERS[asset.get(KIND_KEY, 'MATERIAL')]
+        folder.mkdir(exist_ok=True)
+        target = folder / f"{uuid4().hex}--{title}.blend"
+    with NamedTemporaryFile(prefix=".preset-", suffix=".tmp", dir=target.parent, delete=False) as file:
         temp = Path(file.name)
     try:
         bpy.data.libraries.write(str(temp), {asset}, path_remap='RELATIVE_ALL', fake_user=True, compress=True)
@@ -90,34 +194,67 @@ def _write(asset, title):
         temp.unlink(missing_ok=True)
 
 
-def _apply(material, key):
-    path = next((path for entry, _, path in _entries() if entry == key), None)
-    if path is None:
-        raise ValueError("The selected preset is no longer available.")
+@contextmanager
+def _load(path):
     before = _datablocks()
     try:
         with bpy.data.libraries.load(str(path), assets_only=True) as (source, target):
-            if len(source.materials) != 1:
-                raise ValueError("This file does not contain one Texture Studio material preset.")
+            if len(source.materials) != 1 or getattr(source, "libraries", ()):
+                raise ValueError("Choose a self-contained Texture Studio preset file.")
+            title, = source.materials
             target.materials = source.materials
         asset = target.materials[0]
         if asset is None or asset.get(PRESET_KEY) != SCHEMA:
             raise ValueError("This Texture Studio preset version is unsupported.")
+        kind = asset.get(KIND_KEY, 'MATERIAL')
+        if not isinstance(kind, str) or kind not in FOLDERS:
+            raise ValueError("This Texture Studio preset type is unsupported.")
         _, stack, conflict = layers.inspect(asset)
         if conflict or stack is None:
             raise ValueError(conflict or "The preset has no layer stack.")
         order = layers.ordered(stack.node_tree)
         active = order[-1] if order else None
+        if active is None:
+            raise ValueError("The preset has no layer.")
         if layers.has_merge_originals(active):
-            if len(order) < 3 or layers.merged_originals(stack.node_tree, active) != order[:-1]:
+            if (kind == 'MASK' or len(order) < 3
+                    or layers.merged_originals(stack.node_tree, active) != order[:-1]):
                 raise ValueError("The merged preset has an invalid original layer range.")
-        elif len(order) != 1:
-            raise ValueError("The preset must contain one Fill Layer.")
+        elif layers.is_group(active):
+            if kind != 'LAYER' or any(layers.parent_id(node) != active[layers.LAYER_ID] for node in order[:-1]):
+                raise ValueError("The preset has an invalid layer collection.")
+        elif len(order) != 1 or layers.parent_id(active):
+            raise ValueError("The preset must contain one layer or collection.")
         layers._select(asset, stack.node_tree, active)
-        _active_fill(asset)
-        layers.copy_to_material(asset, material)
+        if kind == 'MATERIAL':
+            _active_fill(asset)
+        if kind == 'MASK':
+            _source_mask(active)
+        for node in order:
+            layers._validate_snapshot_source(node)
+        _validate_dependencies(asset)
+        yield asset, active, kind, asset.get(TITLE_KEY, title)
     finally:
         _discard_unused(_datablocks() - before)
+
+
+def _apply(material, key, kind='MATERIAL'):
+    path = next((path for entry, _, path in _entries(kind) if entry == key), None)
+    if path is None:
+        raise ValueError("The selected preset is no longer available.")
+    with _load(path) as (asset, source, saved_kind, _):
+        if saved_kind != kind:
+            raise ValueError("The preset does not match the selected type.")
+        if kind != 'MASK':
+            layers.copy_to_material(asset, material)
+            return
+        _, layer = _active_layer(material)
+        if layers.is_merged(layer) or layers.merge_locked(layer):
+            raise ValueError("Select an original layer or group for the mask preset.")
+        opacity = layer.inputs["Opacity"]
+        if opacity.is_linked or masks.attached(layer, layer[layers.LAYER_ID]):
+            raise ValueError("Remove the current mask before applying a mask preset.")
+        masks.clone(_source_mask(source), layer, layer[layers.LAYER_ID])
 
 
 def _apply_to_object(obj, key):
@@ -205,7 +342,7 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
     bl_description = "Permanently remove a saved preset from the local Texture Studio library"
 
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
-    preset: bpy.props.EnumProperty(name="Material Preset", items=_choices, options={'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
 
     def draw(self, _context):
         self.layout.prop(self, "preset")
@@ -213,22 +350,23 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
 
     def invoke(self, context, event):
         if self.key:
-            name = next((name for key, name, _ in _entries() if key == self.key), None)
-            if name is None:
+            entry = _find(self.key)
+            if entry is None:
                 return {'CANCELLED'}
             return context.window_manager.invoke_confirm(
-                self, event, message=f'Permanently delete "{name}" from the preset library?')
-        if not _choices(self, context):
+                self, event, message=f'Permanently delete "{entry[0]}" from the preset library?')
+        if not _library_choices(self, context):
             self.report({'WARNING'}, "No saved presets.")
             return {'CANCELLED'}
         return context.window_manager.invoke_props_dialog(self)
 
     def execute(self, _context):
-        path = next((path for key, _, path in _entries() if key == (self.key or self.preset)), None)
-        if path is None:
+        entry = _find(self.key or self.preset)
+        if entry is None:
             self.report({'WARNING'}, "The selected preset is no longer available.")
             return {'CANCELLED'}
-        if any(Path(bpy.path.abspath(item.filepath)) == path for item in bpy.data.libraries):
+        _, path, _ = entry
+        if _is_linked(path):
             self.report({'WARNING'}, "This preset is linked into the current file.")
             return {'CANCELLED'}
         try:
@@ -236,8 +374,7 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
         except OSError as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
-        if not bpy.app.background and not bpy.app.timers.is_registered(_refresh_preset_browsers):
-            bpy.app.timers.register(_refresh_preset_browsers, first_interval=.1)
+        _schedule_refresh()
         return {'FINISHED'}
 
 
@@ -247,13 +384,12 @@ def draw_preset_context_menu(self, context):
         self.layout.separator()
         row = self.layout.row()
         row.operator_context = 'INVOKE_DEFAULT'
+        row.operator("texture_studio.preset_manage", text="Duplicate Preset", icon='DUPLICATE').key = key
+        category = row.operator("texture_studio.preset_manage", text="Set Preset Category", icon='BOOKMARKS')
+        category.key = key
+        category.action = 'CATEGORY'
+        row.operator("texture_studio.preset_transfer", text="Export Preset", icon='EXPORT').key = key
         row.operator("texture_studio.delete_preset", icon='TRASH').key = key
-
-
-def draw_delete_preset(self, _context):
-    row = self.layout.row()
-    row.operator_context = 'INVOKE_DEFAULT'
-    row.operator("texture_studio.delete_preset", icon='TRASH')
 
 
 class TEXTURE_STUDIO_OT_show_presets(bpy.types.Operator):
@@ -279,7 +415,13 @@ class TEXTURE_STUDIO_OT_save_preset(bpy.types.Operator):
     bl_label = "Save Material Preset"
     bl_description = "Save the selected Fill Layer with a sphere preview in the local library"
 
-    title: bpy.props.StringProperty(name="Name", maxlen=48)
+    kind: bpy.props.EnumProperty(name="Type", items=KINDS, options={'HIDDEN', 'SKIP_SAVE'})
+    title: bpy.props.StringProperty(name="Name", maxlen=120)
+    category: bpy.props.StringProperty(name="Category", maxlen=48, options={'SKIP_SAVE'})
+
+    @classmethod
+    def description(cls, _context, properties):
+        return next(description for key, _, description in KINDS if key == properties.kind)
 
     @classmethod
     def poll(cls, context):
@@ -287,22 +429,23 @@ class TEXTURE_STUDIO_OT_save_preset(bpy.types.Operator):
 
     def invoke(self, context, event):
         try:
-            _, fill = _active_fill(context.object.active_material)
+            material = context.object.active_material
+            _, layer = _active_fill(material) if self.kind == 'MATERIAL' else _active_layer(material)
+            self.title = _source_mask(layer).label if self.kind == 'MASK' else layer.label
         except ValueError as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
-        self.title = fill.label
-        return context.window_manager.invoke_props_dialog(self)
+        return context.window_manager.invoke_props_dialog(
+            self, title=f"Save {self.kind.title()} Preset")
 
     def execute(self, context):
         title = self.title.strip()
-        if (not title or title.endswith(".") or any(ord(char) < 32 or char in '<>:"/\\|?*' for char in title)
-                or len(title.encode("utf-8")) > 120):
-            self.report({'WARNING'}, "Enter a name without path characters or a final dot.")
-            return {'CANCELLED'}
         before = _datablocks()
         try:
-            self._asset = _snapshot(context.object.active_material, title)
+            category = self.category.strip()
+            _validate_title(title)
+            _validate_category(category)
+            self._asset = _snapshot(context.object.active_material, title, self.kind, category)
         except (ValueError, RuntimeError) as error:
             _discard_unused(_datablocks() - before)
             self.report({'WARNING'}, str(error))
@@ -345,18 +488,27 @@ class TEXTURE_STUDIO_OT_save_preset(bpy.types.Operator):
             except (ValueError, RuntimeError, OSError, TypeError) as error:
                 self.report({'WARNING'}, f"Preset saved. Asset Browser: {error}")
                 return {'FINISHED'}
-        self.report({'INFO'}, f"Saved material preset: {title}")
+        _schedule_refresh()
+        self.report({'INFO'}, f"Saved {self.kind.lower()} preset: {title}")
         return {'FINISHED'}
 
 
 class TEXTURE_STUDIO_OT_apply_preset(bpy.types.Operator):
     bl_idname = "texture_studio.apply_preset"
-    bl_label = "Apply Preset as Fill Layer"
-    bl_description = "Add a new editable Fill Layer above the existing stack"
+    bl_label = "Apply Preset"
     bl_options = {'REGISTER', 'UNDO'}
     bl_property = "preset"
 
-    preset: bpy.props.EnumProperty(name="Material Preset", items=_choices)
+    kind: bpy.props.EnumProperty(name="Type", items=KINDS, options={'HIDDEN', 'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(name="Preset", items=_choices)
+
+    @classmethod
+    def description(cls, _context, properties):
+        return {
+            'MATERIAL': "Add the material preset as a new editable Fill Layer",
+            'LAYER': "Add a copy of the saved layer or collection above the stack",
+            'MASK': "Apply a copy of the saved mask to the active layer",
+        }[properties.kind]
 
     @classmethod
     def poll(cls, context):
@@ -364,14 +516,154 @@ class TEXTURE_STUDIO_OT_apply_preset(bpy.types.Operator):
 
     def invoke(self, context, event):
         if not _choices(self, context):
-            self.report({'WARNING'}, "Save a material preset first.")
+            self.report({'WARNING'}, f"Save a {self.kind.lower()} preset first.")
             return {'CANCELLED'}
         context.window_manager.invoke_search_popup(self)
         return {'RUNNING_MODAL'}
 
     def execute(self, context):
         try:
-            _apply_to_object(context.object, self.preset)
+            if self.kind == 'MATERIAL':
+                _apply_to_object(context.object, self.preset)
+            else:
+                _apply(context.object.active_material, self.preset, self.kind)
+        except (ValueError, RuntimeError, OSError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+
+def _schedule_refresh():
+    if not bpy.app.background and not bpy.app.timers.is_registered(_refresh_preset_browsers):
+        bpy.app.timers.register(_refresh_preset_browsers, first_interval=.1)
+
+
+def _is_linked(path):
+    target = path.resolve()
+    matching = {item for item in bpy.data.libraries
+                if Path(bpy.path.abspath(item.filepath)).resolve() == target}
+    return bool(matching) and any(block.library in matching for block in _datablocks())
+
+
+class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
+    bl_idname = "texture_studio.preset_manage"
+    bl_label = "Manage Preset"
+
+    action: bpy.props.EnumProperty(items=(
+        ('DUPLICATE', "Duplicate", ""),
+        ('CATEGORY', "Set Category", ""),
+    ), options={'HIDDEN', 'SKIP_SAVE'})
+    key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
+    title: bpy.props.StringProperty(name="New Name", maxlen=120, options={'SKIP_SAVE'})
+    category: bpy.props.StringProperty(name="Category", maxlen=48, options={'SKIP_SAVE'})
+
+    def invoke(self, context, _event):
+        if not _library_choices(self, context):
+            self.report({'WARNING'}, "No saved presets.")
+            return {'CANCELLED'}
+        title = "Duplicate Preset" if self.action == 'DUPLICATE' else "Set Preset Category"
+        return context.window_manager.invoke_props_dialog(self, title=title)
+
+    def draw(self, _context):
+        if not self.key:
+            self.layout.prop(self, "preset")
+        if self.action == 'DUPLICATE':
+            self.layout.prop(self, "title")
+        else:
+            self.layout.prop(self, "category")
+            self.layout.label(text="Leave blank to clear the category.")
+
+    def execute(self, _context):
+        entry = _find(self.key or self.preset)
+        if entry is None:
+            self.report({'WARNING'}, "The selected preset is no longer available.")
+            return {'CANCELLED'}
+        name, path, _ = entry
+        try:
+            if self.action == 'CATEGORY' and _is_linked(path):
+                raise ValueError("This preset is linked into the current file.")
+            with _load(path) as (asset, layer, kind, _):
+                if self.action == 'DUPLICATE':
+                    title = self.title.strip() or f"{name} Copy"
+                    _validate_title(title)
+                    asset.name = title
+                    asset[TITLE_KEY] = title
+                    if kind != 'MASK':
+                        layer.label = title
+                    _write(asset, title)
+                else:
+                    category = self.category.strip()
+                    _validate_category(category)
+                    _set_category(asset, category)
+                    _write(asset, name, target=path)
+        except (ValueError, RuntimeError, OSError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        _schedule_refresh()
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
+    bl_idname = "texture_studio.preset_transfer"
+    bl_label = "Transfer Preset"
+
+    action: bpy.props.EnumProperty(items=(
+        ('EXPORT', "Export", ""),
+        ('IMPORT', "Import", ""),
+    ), options={'HIDDEN', 'SKIP_SAVE'})
+    key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    preset: bpy.props.EnumProperty(name="Preset", items=_library_choices, options={'SKIP_SAVE'})
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
+    filter_glob: bpy.props.StringProperty(default="*.blend", options={'HIDDEN', 'SKIP_SAVE'})
+
+    def invoke(self, context, _event):
+        if self.action == 'EXPORT':
+            if not _library_choices(self, context):
+                self.report({'WARNING'}, "No saved presets.")
+                return {'CANCELLED'}
+            entry = _find(self.key)
+            if entry is not None:
+                self.filepath = f"{entry[0]}.blend"
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def draw(self, _context):
+        if self.action == 'EXPORT' and not self.key:
+            self.layout.prop(self, "preset")
+
+    def execute(self, _context):
+        if not self.filepath:
+            return {'CANCELLED'}
+        path = Path(bpy.path.abspath(self.filepath))
+        try:
+            if self.action == 'IMPORT':
+                if path.suffix.lower() != ".blend" or not path.is_file():
+                    raise ValueError("Choose a Texture Studio preset .blend file.")
+                with _load(path) as (asset, _, _, title):
+                    _validate_title(title)
+                    _validate_category(asset.get(CATEGORY_KEY, ""))
+                    asset.name = title
+                    asset[TITLE_KEY] = title
+                    _write(asset, title)
+                _schedule_refresh()
+            else:
+                entry = _find(self.key or self.preset)
+                if entry is None:
+                    raise ValueError("The selected preset is no longer available.")
+                if path.suffix.lower() != ".blend":
+                    path = path.with_suffix(".blend")
+                if path.resolve().is_relative_to(directory().resolve()):
+                    raise ValueError("Export to a folder outside the local preset library.")
+                with entry[1].open("rb") as source, path.open("xb") as destination:
+                    try:
+                        copyfileobj(source, destination)
+                        destination.flush()
+                    except OSError:
+                        destination.close()
+                        path.unlink()
+                        raise
         except (ValueError, RuntimeError, OSError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -383,4 +675,6 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_save_preset,
     TEXTURE_STUDIO_OT_apply_preset,
     TEXTURE_STUDIO_OT_delete_preset,
+    TEXTURE_STUDIO_OT_preset_manage,
+    TEXTURE_STUDIO_OT_preset_transfer,
 )

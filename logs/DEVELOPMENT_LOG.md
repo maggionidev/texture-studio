@@ -303,3 +303,5 @@
 - 2026-12-12 · O usuário aprovou a v0.22.4 (commit 1450446) e pediu para encerrar nesta entrega. As tarefas seguintes aguardam nova instrução.
 
 - 2026-12-12 · Migração documental V5. Fonte: `agent-project-v5.zip`, extraído para inspeção fora do repositório. Centralizados política, contexto, roadmap, changelog, aprovações e 19 especificações em `agent/`. Substituídos os modelos e instruções anteriores. Guias e evidências do produto preservados. Referência pré-migração: `f1e25e1`. Aguardar aprovação da migração e nova instrução antes de implementar.
+
+- 2026-12-12 · 12C · 0.23.0. Adicionados presets de camada, coleção e máscara, categorias pesquisáveis por tags, duplicação, exclusão e transferência por arquivos Blender. Fluxos compartilhados entre Workspace e barra N. Alterados library.py, preset_drag.py, ui.py, __init__.py, manifesto e verify_library.py. O pacote dist/texture_studio-0.23.0.zip tem SHA-256 adb6538ceba64eb6a4585304bfb29e85d27f95ae70ac2dc369149c5722356b21. Aguardando aprovação.

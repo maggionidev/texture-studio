@@ -9,7 +9,7 @@ A [visão](PROJECT_VISION.md) descreve o público e os objetivos. Os prompts reg
 | RF-01 | Material PBR nativo, camadas, grupos, máscaras e texturas procedurais | Editar os canais e a composição na viewport, validar aparência e reabrir o arquivo | Etapas 03–06 |
 | RF-02 | Pintura, borracha, balde e Flood Fill | Alterar apenas o alvo selecionado e preservar a imagem ao reabrir | Etapas 07–08 |
 | RF-03 | Decalques, textos, filtros e máscaras de efeitos | Ajustar projeção, aparência e canais sem perder a pilha | Etapas 09–11 |
-| RF-04 | Biblioteca local de presets editáveis | Salvar, visualizar, aplicar ou arrastar sem perder a pilha e excluir presets próprios | Etapa 12 parcial |
+| RF-04 | Biblioteca local de presets editáveis | Salvar e aplicar presets de material, camada e máscara sem perder a pilha, organizar por categoria, duplicar, excluir e transferir entre bibliotecas | Etapas 12A–12C |
 | RF-05 | Importação PBR, bake, atlas e exportação | Exercitar pasta e ZIP, validar canais e fidelidade dos mapas e reimportar a saída conforme a especificação | Etapas 13–16, com ferramentas da 14 antecipadas |
 | RF-06 | Workspace e barra N | Usar os mesmos operadores e dados nos dois pontos. Verificar atualização recíproca, troca de Workspace e reabertura | Regra transversal |
 

@@ -653,8 +653,19 @@ class LibraryPanel:
     def draw(self, context):
         layout = self.layout
         layout.operator_context = 'INVOKE_DEFAULT'
-        layout.operator("texture_studio.save_preset", icon='ASSET_MANAGER')
-        layout.operator("texture_studio.apply_preset", icon='ADD')
+        actions = layout.column(align=True)
+        for kind in ('MATERIAL', 'LAYER', 'MASK'):
+            row = actions.row(align=True)
+            row.operator("texture_studio.save_preset", text=f"Save {kind.title()} Preset").kind = kind
+            row.operator("texture_studio.apply_preset", text="Apply", icon='ADD').kind = kind
+        management = layout.column(align=True)
+        management.operator("texture_studio.preset_manage", text="Duplicate Preset", icon='DUPLICATE')
+        management.operator("texture_studio.preset_manage", text="Set Preset Category",
+                            icon='BOOKMARKS').action = 'CATEGORY'
+        management.operator("texture_studio.delete_preset", icon='TRASH')
+        transfer = layout.row(align=True)
+        transfer.operator("texture_studio.preset_transfer", text="Import", icon='IMPORT').action = 'IMPORT'
+        transfer.operator("texture_studio.preset_transfer", text="Export", icon='EXPORT')
         if workspace.is_texture_studio(context.workspace):
             layout.operator("texture_studio.show_presets", icon='FILEBROWSER')
 
