@@ -485,3 +485,10 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - A inspeção visual confirmou dicas em inglês na [linha de camada](screenshots/layer-context/02-layer-tooltip.png) e no [controle de opacidade](screenshots/layer-context/09-opacity-tooltip.png). O mesmo teste verificou as descrições dinâmicas de máscara, empacotamento de imagem e Wave.
 - Passaram as verificações focadas de mesclagem, procedurais, filtros e decalques. A atualização isolada de 0.28.2 para 0.28.3 reabriu o material com a seleção preservada e alterou o modo da camada inativa pelo identificador.
 - Suíte completa omitida conforme instrução do usuário nesta sessão. A auditoria gráfica foi por amostragem no Windows.
+
+## 2026-12-12 · Etapa 14 · Diagnóstico de Base Color no Eevee
+
+- Comparação visual na Suzanne aberta via MCP no Blender 5.3.0. Substituindo somente o Base Color pelo mapa de 4096 px existente ou pelo novo de 1024 px, o material escureceu em Material Preview. EXR também reproduziu o desvio. Com a camada mascarada por Edge Wear temporariamente desativada, original e bake ficaram visualmente próximos. Restituídos os links do shader e a visibilidade original.
+- Bake Cycles de 1024 px, 16 samples, PNG de 16 bits. Comparação de emissão em câmera fixa, EXR de 256 px e RGB linear nos pixels opacos. Cycles com média original 0,117986, média do bake 0,118128 e erro absoluto médio 0,006339. Eevee com média original 0,332827, média do bake 0,117718 e erro absoluto médio 0,215799.
+- Edge Wear usa Ambient Occlusion com Inside. O Eevee avalia o nó com a profundidade da tela. O bake UV avalia a geometria com Cycles. [Manual do Blender 5.3](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/ao.html).
+- Validação focada na cena aberta. Suíte completa omitida por solicitação.
