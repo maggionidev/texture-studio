@@ -7,6 +7,8 @@ Cycles: consolidar camadas, pinturas, máscaras, procedurais, decalques e textos
 
 Oferecer a pilha composta e a camada selecionada como origens de bake no Workspace e na barra N. O bake isolado usa os canais e a cobertura da camada selecionada e preserva máscara e opacidade no mapa de cobertura quando aplicável. A pilha composta mantém o resultado da mesclagem entre camadas. Reutilizar as duas origens na exportação PBR da etapa 16.
 
+Mesclar camadas: selecionar um intervalo consecutivo na pilha e criar uma única Fill Layer com os canais PBR e a cobertura resultantes, incluindo máscaras e opacidade. Manter as originais editáveis e desativar sua contribuição ao aplicar a camada resultante, evitando aplicar a composição duas vezes. Usar os mesmos dados e o mesmo operador no Workspace Texture Studio e na barra N. Se a combinação não puder ser reproduzida com fidelidade em uma Fill Layer, informar o motivo e preservar a pilha.
+
 CRITÉRIOS E TESTE MANUAL
 Material complexo; comparar original e reconstruído, verificar pixels, resolução, espaços de cor e mapas não vazios; testar falha/restauração. Usar duas camadas com cores distintas e verificar se o bake isolado contém apenas a contribuição da camada selecionada, incluindo sua cobertura. Começar em baixa resolução.
 

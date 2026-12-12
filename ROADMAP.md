@@ -45,15 +45,15 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 11A — Filtros por camada e canal — aprovada em 2026-12-11 (0.16.0)
   - [x] 11B — Máscaras de desgaste, cavidades, altura, poeira, sujeira, ferrugem e arranhões — aprovada em 2026-12-11 (0.17.0)
 
-- [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — aguardando aprovação da 12B
+- [ ] 12 — Biblioteca e presets integrados à área inferior do Workspace — 12B aprovada
   - [x] 12A — Preset local de material a partir de uma Fill Layer, prévia em esfera e aplicação pelos painéis — aprovada em 2026-12-11 (0.18.1).
-  - [ ] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — aguardando aprovação (0.19.0).
+  - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — aprovada em 2026-12-11 (0.19.0).
   - [ ] 12C — Presets de camada e máscara, categorias, duplicação, exclusão e importação/exportação.
   - [ ] 12D — Coleção inicial de presets procedurais incluídos na extensão.
 
 - [ ] 13 — Importação PBR de pasta ou ZIP por arrastar e soltar, com criação de material, Fill Layer ou máscara a partir de um mapa — planejada
 
-- [ ] 14 — Bake PBR de camada isolada ou pilha composta, com controles no Workspace e na barra N — planejada
+- [ ] 14 — Bake PBR de camada isolada ou pilha composta e mesclagem de camadas consecutivas em uma Fill Layer, com controles no Workspace e na barra N — planejada
 
 - [ ] 15 — Consolidação e atlas — planejada
 
