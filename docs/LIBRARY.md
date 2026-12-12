@@ -2,6 +2,15 @@
 
 A biblioteca guarda presets locais de material, camada e máscara. Cada preset fica em um arquivo do Blender no diretório de dados do usuário da extensão, fora da pasta substituída em atualizações. O Asset Browser mostra miniaturas e pesquisa por nome ou categoria. [Manual do Asset Browser para Blender 5.3](https://docs.blender.org/manual/en/5.3/editors/asset_browser.html)
 
+## Coleção inicial
+
+A versão 0.24.0 inclui **dez materiais procedurais**. São eles **Walnut** (madeira), **Cast Concrete**, **Molded Plastic**, **Textured Rubber**, **Brushed Metal**, **Painted Metal**, **Polished Metal**, **Rust**, **Granite** e **Woven Fabric**. As **três máscaras de efeito** são **Dust**, **Dirt** e **Scratches**. Os assets usam nós nativos do Blender e funcionam offline.
+
+1. Abra o Workspace **Texture Studio** e pesquise `Starter Collection` no Asset Browser. As miniaturas devem aparecer antes de criar um material. A pesquisa também aceita nomes como `Walnut` ou categorias como `Mineral`.
+2. Em uma malha com material Texture Studio, arraste **Walnut** para o modelo ou use **Apply** na linha de material em **Library**. Confira uma nova Fill Layer editável na pilha e ajuste a escala no painel **Procedural**.
+3. Selecione uma camada sem máscara e use **Apply** na linha de máscara para escolher **Dust**, **Dirt** ou **Scratches**. Confira o efeito em **Layers > Masks** e ajuste a cobertura.
+4. Use **Duplicate Preset** para criar uma cópia pessoal quando quiser trocar sua categoria ou removê-la da biblioteca. Os originais inclusos ficam protegidos.
+
 ## Presets de camada e máscara
 
 1. Na pilha, selecione a camada, a coleção ou a camada com a máscara desejada. Abra **Library** no Workspace Texture Studio ou em **N > Texture Studio**.

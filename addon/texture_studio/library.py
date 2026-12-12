@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 from pathlib import Path
-from shutil import copyfileobj
+from shutil import copy2, copyfileobj
 from sys import intern
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
@@ -24,32 +24,69 @@ KINDS = (
     ('MASK', "Mask", "The active layer's mask"),
 )
 FOLDERS = {'MATERIAL': "", 'LAYER': "layers", 'MASK': "masks"}
+FACTORY_SOURCE = Path(__file__).with_name("factory_presets")
+FACTORY_TAG = "Starter Collection"
 
 
 def directory(*, create=False):
     return Path(bpy.utils.extension_path_user(__package__, path="presets", create=create))
 
 
-def _entries(kind='MATERIAL'):
-    for path in sorted((directory() / FOLDERS[kind]).glob("*.blend"),
-                       key=lambda entry: entry.name[34:].casefold()):
+def _factory_folder():
+    return directory() / "factory"
+
+
+def _factory_path(path):
+    return path.is_relative_to(_factory_folder())
+
+
+def _sync_factory_assets(kind):
+    sources = list((FACTORY_SOURCE / FOLDERS[kind]).glob("*.blend"))
+    if not sources:
+        return
+    folder = _factory_folder() / FOLDERS[kind]
+    folder.mkdir(parents=True, exist_ok=True)
+    for source in sources:
+        destination = folder / source.name
+        if destination.is_file():
+            shipped, installed = source.stat(), destination.stat()
+            if (shipped.st_size, shipped.st_mtime_ns) == (installed.st_size, installed.st_mtime_ns):
+                continue
+        with NamedTemporaryFile(prefix=".factory-", suffix=".tmp", dir=folder, delete=False) as file:
+            temp = Path(file.name)
+        try:
+            copy2(source, temp)
+            temp.replace(destination)
+        finally:
+            temp.unlink(missing_ok=True)
+
+
+def _entries(kind='MATERIAL', *, include_factory=True):
+    entries = list((directory() / FOLDERS[kind]).glob("*.blend"))
+    if include_factory:
+        _sync_factory_assets(kind)
+        entries.extend((_factory_folder() / FOLDERS[kind]).glob("*.blend"))
+    for path in sorted(entries, key=lambda entry: entry.name[34:].casefold()):
         key, separator, name = path.stem.partition("--")
         if separator and len(key) == 32 and all(char in "0123456789abcdef" for char in key):
             yield key, name, path
 
 
-def _all_entries():
+def _all_entries(*, include_factory=True):
     for kind in FOLDERS:
-        for key, name, path in _entries(kind):
+        for key, name, path in _entries(kind, include_factory=include_factory):
             yield key, name, path, kind
 
 
 def _choices(operator, _context):
-    return [(intern(key), intern(name), "") for key, name, _ in _entries(operator.kind)]
+    return [(intern(key), intern(name), FACTORY_TAG if _factory_path(path) else "")
+            for key, name, path in _entries(operator.kind)]
 
 
-def _library_choices(_operator, _context):
-    return [(intern(key), intern(f"{kind.title()} - {name}"), "") for key, name, _, kind in _all_entries()]
+def _library_choices(operator, _context):
+    personal_only = getattr(operator, "action", 'DELETE') in {'CATEGORY', 'DELETE'}
+    return [(intern(key), intern(f"{kind.title()} - {name}"), FACTORY_TAG if _factory_path(path) else "")
+            for key, name, path, kind in _all_entries(include_factory=not personal_only)]
 
 
 def _find(key):
@@ -269,7 +306,7 @@ def _apply_to_object(obj, key):
     # only when that slot still has one unambiguous, editable original.
     slot = obj.material_slots[obj.active_material_index]
     if (slot.link != 'OBJECT' or material.library is None or material.get(PRESET_KEY) != SCHEMA
-            or Path(bpy.path.abspath(material.library.filepath)).parent != directory()):
+            or Path(bpy.path.abspath(material.library.filepath)).parent not in {directory(), _factory_folder()}):
         raise ValueError("The active Texture Studio material is read-only.")
     candidates = set()
     for name, record in obj.items():
@@ -290,8 +327,15 @@ def _browser_areas(context):
             and area.spaces.active.params is not None]
 
 
+def _uses_preset_library(context, reference):
+    return any(item.name == reference and not item.use_remote_url and Path(item.path) == directory()
+               for item in context.preferences.filepaths.asset_libraries)
+
+
 def _open_library(context):
     folder = directory(create=True)
+    for kind in FOLDERS:
+        _sync_factory_assets(kind)
     libraries = context.preferences.filepaths.asset_libraries
     entry = next((item for item in libraries if not item.use_remote_url and Path(item.path) == folder), None)
     if entry is None:
@@ -351,7 +395,7 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
     def invoke(self, context, event):
         if self.key:
             entry = _find(self.key)
-            if entry is None:
+            if entry is None or _factory_path(entry[1]):
                 return {'CANCELLED'}
             return context.window_manager.invoke_confirm(
                 self, event, message=f'Permanently delete "{entry[0]}" from the preset library?')
@@ -366,6 +410,9 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
             self.report({'WARNING'}, "The selected preset is no longer available.")
             return {'CANCELLED'}
         _, path, _ = entry
+        if _factory_path(path):
+            self.report({'WARNING'}, "Starter presets are built in. Duplicate one to make a personal copy.")
+            return {'CANCELLED'}
         if _is_linked(path):
             self.report({'WARNING'}, "This preset is linked into the current file.")
             return {'CANCELLED'}
@@ -380,16 +427,18 @@ class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
 
 def draw_preset_context_menu(self, context):
     key = selected_preset(context)
-    if key is not None:
+    entry = _find(key) if key is not None else None
+    if entry is not None:
         self.layout.separator()
         row = self.layout.row()
         row.operator_context = 'INVOKE_DEFAULT'
         row.operator("texture_studio.preset_manage", text="Duplicate Preset", icon='DUPLICATE').key = key
-        category = row.operator("texture_studio.preset_manage", text="Set Preset Category", icon='BOOKMARKS')
-        category.key = key
-        category.action = 'CATEGORY'
         row.operator("texture_studio.preset_transfer", text="Export Preset", icon='EXPORT').key = key
-        row.operator("texture_studio.delete_preset", icon='TRASH').key = key
+        if not _factory_path(entry[1]):
+            category = row.operator("texture_studio.preset_manage", text="Set Preset Category", icon='BOOKMARKS')
+            category.key = key
+            category.action = 'CATEGORY'
+            row.operator("texture_studio.delete_preset", icon='TRASH').key = key
 
 
 class TEXTURE_STUDIO_OT_show_presets(bpy.types.Operator):
@@ -582,14 +631,19 @@ class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
             return {'CANCELLED'}
         name, path, _ = entry
         try:
-            if self.action == 'CATEGORY' and _is_linked(path):
-                raise ValueError("This preset is linked into the current file.")
+            if self.action == 'CATEGORY':
+                if _factory_path(path):
+                    raise ValueError("Duplicate a starter preset to change its category.")
+                if _is_linked(path):
+                    raise ValueError("This preset is linked into the current file.")
             with _load(path) as (asset, layer, kind, _):
                 if self.action == 'DUPLICATE':
                     title = self.title.strip() or f"{name} Copy"
                     _validate_title(title)
                     asset.name = title
                     asset[TITLE_KEY] = title
+                    if tag := asset.asset_data.tags.get(FACTORY_TAG):
+                        asset.asset_data.tags.remove(tag)
                     if kind != 'MASK':
                         layer.label = title
                     _write(asset, title)
@@ -646,6 +700,8 @@ class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
                     _validate_category(asset.get(CATEGORY_KEY, ""))
                     asset.name = title
                     asset[TITLE_KEY] = title
+                    if tag := asset.asset_data.tags.get(FACTORY_TAG):
+                        asset.asset_data.tags.remove(tag)
                     _write(asset, title)
                 _schedule_refresh()
             else:

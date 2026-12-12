@@ -77,7 +77,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 12B — Aplicar o preset como Fill Layer por arraste sobre o objeto sob o cursor — correção v0.19.1 aprovada em 2026-12-11.
   - [x] 12C — Presets de camada e máscara, categorias, duplicação, exclusão e importação/exportação. Aprovada em 2026-12-12 (0.23.0 · `9b11975`).
     - [x] Abertura automática da biblioteca e exclusão de presets de material — v0.22.4, aprovada em 2026-12-12.
-  - [ ] 12D — Coleção inicial de presets procedurais incluídos na extensão.
+  - [ ] 12D — Coleção inicial de dez materiais procedurais e três máscaras de efeito. Implementada e testada no escopo dos assets na 0.24.0, aguardando aprovação.
 
 - [x] Ferramentas antecipadas da etapa 14, aprovadas em 2026-12-11
   - [x] Apply Mask — aprovada em 2026-12-11 (0.20.0)

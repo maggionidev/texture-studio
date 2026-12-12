@@ -32,7 +32,7 @@ def prepare(addon):
 
 
 def preset(addon):
-    key, name, path = next(iter(addon.library._entries()))
+    key, name, path = next(iter(addon.library._entries(include_factory=False)))
     assert name == TITLE
     assert path.is_file()
     return key, path
@@ -76,10 +76,10 @@ def typed_presets(addon):
     source_image.update()
     assert bpy.ops.object.mode_set(mode='OBJECT') == {'FINISHED'}
     assert bpy.ops.texture_studio.save_preset(kind='MASK', title="Edge wear", category="Wear") == {'FINISHED'}
-    key, _, original = next(addon.library._entries('MASK'))
+    key, _, original = next(addon.library._entries('MASK', include_factory=False))
     before = original.read_bytes()
     assert bpy.ops.texture_studio.preset_manage(key=key, title="Edge wear copy") == {'FINISHED'}
-    copy_key, _, copy_path = next(entry for entry in addon.library._entries('MASK') if entry[0] != key)
+    copy_key, _, copy_path = next(entry for entry in addon.library._entries('MASK', include_factory=False) if entry[0] != key)
     assert bpy.ops.texture_studio.preset_manage(action='CATEGORY', key=copy_key, category="Stone") == {'FINISHED'}
     assert original.read_bytes() == before
     with addon.library._load(copy_path) as (asset, _, kind, title):
@@ -93,7 +93,7 @@ def typed_presets(addon):
     assert exported.read_bytes() == copy_path.read_bytes()
     assert bpy.ops.texture_studio.delete_preset(key=copy_key) == {'FINISHED'}
     assert bpy.ops.texture_studio.preset_transfer(action='IMPORT', filepath=str(exported)) == {'FINISHED'}
-    imported_key, _, imported_path = next(entry for entry in addon.library._entries('MASK') if entry[0] != key)
+    imported_key, _, imported_path = next(entry for entry in addon.library._entries('MASK', include_factory=False) if entry[0] != key)
     with addon.library._load(imported_path) as (asset, _, kind, _):
         assert kind == 'MASK' and asset.get(addon.library.CATEGORY_KEY) == "Stone"
     assert bpy.ops.texture_studio.apply_preset(kind='MASK', preset=imported_key) == {'CANCELLED'}
@@ -170,7 +170,7 @@ def background(package):
     merged.inputs["Opacity"].default_value = .61
     title = "Merged enamel"
     assert bpy.ops.texture_studio.save_preset(title=title) == {'FINISHED'}
-    merged_key, merged_path = next((key, path) for key, name, path in addon.library._entries() if name == title)
+    merged_key, merged_path = next((key, path) for key, name, path in addon.library._entries(include_factory=False) if name == title)
     merged_bytes = merged_path.read_bytes()
     assert addon.layers.merged_originals(stack.node_tree, merged) == [first, last]
     original = target(addon)
@@ -208,7 +208,10 @@ def gui(package, screenshots):
     window = bpy.context.window
     browser, = addon.library._browser_areas(bpy.context)
     asset_region = next(region for region in browser.regions if region.type == 'WINDOW')
-    startup_key, _, startup_path = next(addon.library._entries())
+    startup_key, _, startup_path = next(addon.library._entries(include_factory=False))
+    browser.spaces.active.params.filter_search = "Startup preset"
+    for _ in range(5):
+        yield
     assert obj.active_material is None
     with bpy.context.temp_override(area=browser, region=asset_region):
         assert bpy.ops.file.select_all(action='SELECT') == {'FINISHED'}
@@ -239,6 +242,7 @@ def gui(package, screenshots):
         bpy.ops.file.select_all(action='SELECT')
         assert not bpy.context.selected_assets
     assert not startup_path.exists() and obj.active_material is None
+    browser.spaces.active.params.filter_search = ""
     print("PRESETS_BEFORE_MATERIAL_AND_DELETE_REFRESH_OK", flush=True)
     obj.active_material = material
     view = configure_view(window)
@@ -254,7 +258,7 @@ def gui(package, screenshots):
     window.event_simulate(type='RET', value='RELEASE')
     for _ in range(160):
         yield
-        if list(addon.library._entries()):
+        if list(addon.library._entries(include_factory=False)):
             break
     key, path = preset(addon)
     browser, = addon.library._browser_areas(bpy.context)
@@ -266,7 +270,8 @@ def gui(package, screenshots):
     def visible_assets():
         with bpy.context.temp_override(area=browser, region=browser_region):
             assert bpy.ops.file.select_all(action='SELECT') == {'FINISHED'}
-            names = sorted(asset.name for asset in (bpy.context.selected_assets or ()))
+            names = sorted(asset.name for asset in (bpy.context.selected_assets or ())
+                           if not Path(asset.full_library_path).is_relative_to(addon.library.directory() / "factory"))
             bpy.ops.file.select_all(action='DESELECT')
             return names
 
@@ -312,7 +317,7 @@ def gui(package, screenshots):
         if title in visible_assets():
             break
     assert title in visible_assets()
-    merged_path = next(path for _, name, path in addon.library._entries() if name == title)
+    merged_path = next(path for _, name, path in addon.library._entries(include_factory=False) if name == title)
     with bpy.data.libraries.load(str(merged_path), assets_only=True) as (available, loaded):
         loaded.materials = available.materials
     merged_asset, = loaded.materials

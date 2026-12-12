@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.24.0 · Coleção inicial de presets procedurais · 2026-12-12
+
+- Inclui dez materiais procedurais e três máscaras de efeito com miniaturas nativas. Os materiais podem ser arrastados para a viewport e as máscaras podem ser aplicadas pelo painel **Library**.
+- Disponibiliza a coleção offline no Asset Browser e junto dos presets pessoais nos seletores. Use **Duplicate Preset** para gerenciar uma cópia pessoal de um asset incluso.
+
 ## 0.23.0 · Presets de camada e máscara · 2026-12-12
 
 - Salva camadas, coleções e máscaras como presets editáveis e mantém os presets de material existentes.

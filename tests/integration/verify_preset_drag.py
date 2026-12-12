@@ -53,7 +53,7 @@ def gui(package, screenshots):
     assert bpy.ops.texture_studio.save_preset(title=TITLE) == {'RUNNING_MODAL'}
     for _ in range(160):
         yield
-        if list(addon.library._entries()):
+        if list(addon.library._entries(include_factory=False)):
             break
     key, path = preset(addon)
     asset_bytes = path.read_bytes()
@@ -81,6 +81,7 @@ def gui(package, screenshots):
     view_region = next(region for region in view.regions if region.type == 'WINDOW')
     browser, = addon.library._browser_areas(bpy.context)
     browser_region = next(region for region in browser.regions if region.type == 'WINDOW')
+    browser.spaces.active.params.filter_search = TITLE
     for _ in range(15):
         yield
     obj = bpy.data.objects["Drop target"]

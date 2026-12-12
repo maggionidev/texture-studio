@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from pathlib import Path
-
 import bpy
 from bpy.app.handlers import persistent
 from bpy_extras import view3d_utils
@@ -57,10 +55,7 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
 
     def invoke(self, context, event):
         params = context.space_data.params
-        folder = library.directory()
-        if params is None or not any(entry.name == params.asset_library_reference and not entry.use_remote_url
-                                     and Path(entry.path) == folder
-                                     for entry in context.preferences.filepaths.asset_libraries):
+        if params is None or not library._uses_preset_library(context, params.asset_library_reference):
             return {'PASS_THROUGH'}
         bpy.ops.file.select('INVOKE_DEFAULT', open=False, deselect_all=True)
         self._preset = library.selected_preset(context)
@@ -172,7 +167,8 @@ def _ensure_listeners():
                 browser_id = browser.as_pointer()
                 if browser_id not in _initialized_browsers:
                     _initialized_browsers.add(browser_id)
-                    if browser.spaces.active.params.asset_library_reference == 'LOCAL':
+                    reference = browser.spaces.active.params.asset_library_reference
+                    if reference == 'LOCAL' or library._uses_preset_library(bpy.context, reference):
                         library._open_library(bpy.context)
     return .2
 
