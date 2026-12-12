@@ -94,5 +94,6 @@
 
 | 2026-12-12 | Migração documental V5 | Produto 0.22.4 | Solicitação de migração documental nesta conversa | **AGUARDANDO APROVAÇÃO** | O pedido autoriza a migração. Aprovação humana pendente. |
 | 2026-12-12 | Organização de dist | Produto 0.22.4 · `6d95cf2` | “mudanca aprovada. se der ruim eu volto pra antes” | **APROVADA** | Aprovação da separação dos instaladores e artefatos. Revisão anterior: `80108fa`. |
+| 2026-12-12 | Migração documental V5 | Produto 0.22.4 · `80108fa` | “aprovado” nesta conversa, em resposta à pergunta sobre a migração V5 | **APROVADA** | Aprovação da migração documental. |
 
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).

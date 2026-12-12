@@ -22,4 +22,4 @@ Editar pelo Workspace ou pela barra N com resultados sincronizados, reabrir o .b
 
 ## Controle de revisão
 
-Consolidada em 2026-12-12 a partir das regras, documentação e entregas do projeto. A migração documental aguarda aprovação. Os [requisitos](REQUIREMENTS.md) e as [aprovações](APPROVALS.md) guardam o detalhamento e a evidência.
+Consolidada em 2026-12-12 a partir das regras, documentação e entregas do projeto. A migração documental foi aprovada em 2026-12-12. Os [requisitos](REQUIREMENTS.md) e as [aprovações](APPROVALS.md) guardam o detalhamento e a evidência.

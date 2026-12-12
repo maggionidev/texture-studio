@@ -1,5 +1,7 @@
 # Roadmap
 
+A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 2026-12-12. A manifestação consta em [aprovações](APPROVALS.md).
+
 | Etapa | Objetivo | Prompt | Dependências | Critérios | Estado |
 |---|---|---|---|---|---|
 | 00 | Preparação do modelo V5 | [Registro](../prompts/00-ETAPA.txt) | — | Preparação real concluída na 01 | Inaplicável |
