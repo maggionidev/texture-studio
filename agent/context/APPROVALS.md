@@ -98,4 +98,6 @@
 
 | 2026-12-12 | 12C · Presets de camada e máscara e gestão da biblioteca | 0.23.0 | “certo, pode fazer” nesta conversa, em resposta ao resumo da 12C | **AGUARDANDO APROVAÇÃO** | Autorização de implementação. Validação registrada no log de testes. |
 
+| 2026-12-12 | 12C · Presets de camada e máscara e gestão da biblioteca | 0.23.0 · `9b11975` | “aprovado” nesta conversa, em resposta à entrega da 0.23.0 | **APROVADA** | Aprovação da etapa 12C. A 12D aguarda instrução explícita. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
