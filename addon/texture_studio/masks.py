@@ -368,11 +368,11 @@ def _copy_instance(mask, tree):
     return copy
 
 
-def clone(mask, layer, owner):
+def clone(mask, layer, owner, *, keep_applied=True):
     tree = layer.id_data
     copy = _copy_instance(mask, tree)
     copy[OWNER] = owner
-    if is_applied(mask):
+    if keep_applied and is_applied(mask):
         source = archived(mask)
         if source is None:
             tree.nodes.remove(copy)

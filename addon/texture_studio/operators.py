@@ -9,7 +9,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_files, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -167,6 +167,57 @@ class TEXTURE_STUDIO_OT_rename_layer(bpy.types.Operator):
         if node is None or not self.label.strip():
             return {'CANCELLED'}
         node.label = self.label.strip()
+        return {'FINISHED'}
+
+
+def can_import_layer_image(layer):
+    return not (layers.is_group(layer) or layers.is_merged(layer) or layers.merge_locked(layer)
+                or filters.kind(layer) or painting.image_node(layer) or decals.image_node(layer))
+
+
+class TEXTURE_STUDIO_OT_import_layer_image(bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.import_layer_image"
+    bl_label = "Import Image"
+    bl_description = "Use a local image as Base Color on this Fill Layer"
+    bl_options = {'UNDO'}
+
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    filter_glob: bpy.props.StringProperty(
+        default=";".join(f"*{extension}" for extension in pbr_files.IMAGE_EXTENSIONS),
+        options={'HIDDEN'},
+    )
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        stack, layer = _merge_context(context, self.layer_id)
+        if layer is None or not can_import_layer_image(layer):
+            self.report({'ERROR'}, "Select an editable Fill Layer.")
+            return {'CANCELLED'}
+        source = pbr_maps.attached(layer, layer[layers.LAYER_ID])
+        channel = layer.inputs["Base Color"]
+        if channel.is_linked and not pbr_maps.owns_input(source, channel):
+            self.report({'ERROR'}, "Base Color already has a procedural or external source.")
+            return {'CANCELLED'}
+        material = context.object.active_material
+        previous_enabled = layer.inputs["Use Base Color"].default_value
+        before = library._datablocks()
+        try:
+            image = pbr_import.load_single_image(Path(bpy.path.abspath(self.filepath)))
+            layers.set_channel_enabled(material, "Base Color", True, layer=layer)
+            try:
+                pbr_maps.set_base_color(layer, layer[layers.LAYER_ID], image)
+            except Exception:
+                layers.set_channel_enabled(material, "Base Color", previous_enabled, layer=layer)
+                raise
+        except (ValueError, OSError, RuntimeError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        finally:
+            library._discard_unused(library._datablocks() - before)
+        merge.select_layer(material, stack, layer)
         return {'FINISHED'}
 
 
@@ -436,6 +487,39 @@ class TEXTURE_STUDIO_OT_export_mask(bpy.types.Operator, ExportHelper):
             self.report({'ERROR'}, str(error))
             return {'CANCELLED'}
         self.report({'INFO'}, f"Exported mask: {destination.name}")
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_mask_to_fill_layer(bpy.types.Operator):
+    bl_idname = "texture_studio.mask_to_fill_layer"
+    bl_label = "Mask to Fill Layer"
+    bl_description = "Create a Fill Layer at the top of the stack with a copy of this mask"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return TEXTURE_STUDIO_OT_edit_layers.poll(context)
+
+    def execute(self, context):
+        before = library._datablocks()
+        try:
+            material, stack, layer, mask = _mask_context(context)
+            if mask is None:
+                raise ValueError("Select a layer with a mask.")
+            fill = layers.edit(material, 'ADD', top=True)
+            try:
+                masks.clone(mask, fill, fill[layers.LAYER_ID], keep_applied=False)
+                fill.label = f"{layer.label} · Mask"
+                fill.inputs["Base Color"].default_value = (1, 1, 1, 1)
+            except Exception:
+                layers.edit(material, 'REMOVE')
+                merge.select_layer(material, stack, layer)
+                raise
+        except (ValueError, OSError, RuntimeError) as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        finally:
+            library._discard_unused(library._datablocks() - before)
         return {'FINISHED'}
 
 
@@ -1153,6 +1237,8 @@ OPERATORS = (
     bake_pbr.TEXTURE_STUDIO_OT_bake_pbr,
     bake_pbr.TEXTURE_STUDIO_OT_preview_2d,
     TEXTURE_STUDIO_OT_export_mask,
+    TEXTURE_STUDIO_OT_mask_to_fill_layer,
+    TEXTURE_STUDIO_OT_import_layer_image,
     bake_proof.TEXTURE_STUDIO_OT_bake_proof,
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,

@@ -467,10 +467,10 @@ def needs_preview_optimization(tree):
     return False
 
 
-def set_channel_enabled(material, channel, enabled):
+def set_channel_enabled(material, channel, enabled, *, layer=None):
     _, stack, conflict = inspect(material)
-    node = active(material, stack.node_tree) if stack is not None else None
-    if conflict or node is None or is_merged(node) or channel not in CHANNEL_NAMES:
+    node = (layer or active(material, stack.node_tree)) if stack is not None else None
+    if conflict or node is None or node.id_data != stack.node_tree or is_merged(node) or channel not in CHANNEL_NAMES:
         raise ValueError(conflict or "Select a layer and a valid channel.")
     if filters.kind(node):
         raise ValueError("Choose the filter channel when creating the layer.")
@@ -640,7 +640,7 @@ def copy_to_material(source_material, target_material):
     return copy
 
 
-def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None, filter_kind=""):
+def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None, filter_kind="", top=False):
     if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
@@ -673,6 +673,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             node = next(entry for entry in children[parent_id(node)] if entry[LAYER_ID] == merge_id)
         group = action == 'ADD_GROUP'
         parent = ""
+        if top:
+            node = None
         if node is not None:
             if group and parent_id(node):
                 node = next(entry for entry in children[""] if entry[LAYER_ID] == parent_id(node))

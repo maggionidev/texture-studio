@@ -57,6 +57,15 @@ def _image(path, entry, color_space):
     return image
 
 
+def load_single_image(path):
+    if not path.is_file() or path.suffix.lower() not in pbr_files.IMAGE_EXTENSIONS:
+        raise ValueError("Choose a supported local image.")
+    size = path.stat().st_size
+    if not 0 < size <= pbr_files.MAX_IMAGE_SIZE:
+        raise ValueError("The image exceeds the import size limit.")
+    return _image(path, pbr_files.Entry(path.name, size), None)
+
+
 def _read_images(path, choices):
     unique = {entry for entry, _, _ in choices.values()}
     if (any(entry.size <= 0 or entry.size > pbr_files.MAX_IMAGE_SIZE for entry in unique)

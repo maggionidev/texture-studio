@@ -184,6 +184,22 @@ def workflow(package, screenshots):
     assert addon.masks.paint_node(mask, "A").image == image
     assert abs(mask_amount(image) - final) < 0.03
 
+    assert bpy.ops.texture_studio.mask_to_fill_layer() == {'FINISHED'}
+    mask_fill = active()
+    copied_mask = addon.masks.attached(mask_fill, mask_fill[addon.layers.LAYER_ID])
+    copied_image = addon.masks.paint_node(copied_mask, "A").image
+    assert copied_image != image and abs(mask_amount(copied_image) - final) < 0.03
+    assert addon.layers.ordered(tree)[-1] == mask_fill
+    assert bpy.ops.texture_studio.set_layer_channel(channel="Base Color", enabled=False) == {'FINISHED'}
+    assert bpy.ops.texture_studio.set_layer_channel(channel="Height", enabled=True) == {'FINISHED'}
+    assert bpy.ops.texture_studio.set_layer_blend(channel="Height", mode='SUBTRACT') == {'FINISHED'}
+    assert addon.blends.mode(mask_fill.node_tree, "Height") == 'SUBTRACT'
+    for _ in range(3):
+        yield
+    capture(bpy.context.window, screenshots / "05-mask-to-fill-layer.png")
+    assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'FINISHED'}
+    assert active() == layer
+
     assert bpy.ops.texture_studio.edit_mask(action='SOURCE', slot='B', source='NOISE') == {'FINISHED'}
     assert addon.masks.source_type(mask, "B") == 'NOISE'
     assert bpy.ops.texture_studio.edit_layers(action='DUPLICATE') == {'FINISHED'}

@@ -446,3 +446,12 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - **Interface.** Verificados o botão abaixo de Apply Mask no inspetor e na barra N, a abertura do seletor por clique e a gravação pelo seletor. Evidências em [antes](screenshots/export-mask/01-before.png), [depois](screenshots/export-mask/02-after.png) e [seletor](screenshots/export-mask/03-file-selector.png).
 - **Regressão.** `scripts/test.py --screenshots logs/screenshots/export-mask --gpu-backend opengl` terminou com código 0. Após o ajuste visual dos rótulos do seletor, a validação do ZIP final repetiu a exportação pelo seletor, os testes de máscaras, Paint Mask e bake PBR em perfis novos.
 - **Limites da validação.** O fluxo foi verificado em 512 e 1024 pixels. Resoluções maiores e outros sistemas operacionais não foram testados nesta entrega. A exportação usa as UVs de renderização dentro do tile 0–1 e avalia a malha isolada.
+
+## 2026-12-12 · Etapa 14B · Imagens e máscaras em Fill Layers
+
+- **Ambiente.** Blender 5.3.0 no Windows, com OpenGL na interface e perfis de teste isolados. A sessão aberta do usuário foi preservada.
+- **Interface.** Clique em **Mask to Fill Layer** criou a camada acima da pilha. O menu de contexto abriu **Import Image** e o seletor carregou o PNG na camada indicada. O Base Color com Multiply, a imagem empacotada e a máscara Edge Wear foram recuperados ao reabrir o .blend após apagar o PNG de origem.
+- **Integração.** A troca de imagem preservou intensidade, Blend Mode e máscara. Uma Fill Layer dentro de grupo recebeu Base Color mantendo Roughness, projeção Box e escala. A cópia de uma máscara de camada dentro de grupo entrou no topo global. A Paint Mask duplicada manteve os pixels em uma imagem própria, e o Height da nova camada aceitou Subtract.
+- **Evidências.** [Antes](screenshots/fill-image-mask/01-before.png), [menu e botão](screenshots/fill-image-mask/02-context-menu.png) e [imagem com Multiply](screenshots/fill-image-mask/03-imported-image.png).
+- **Regressão.** `scripts/test.py --screenshots logs/screenshots/fill-image-mask --gpu-backend opengl` terminou com código 0. O teste gráfico complementar também verificou Undo e Redo após Import Image.
+- **Limites.** Teste visual concentrado em PNG, cubo e Windows. Sem validação de outros sistemas ou de todos os formatos aceitos pelo seletor.

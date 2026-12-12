@@ -328,3 +328,9 @@
 - Implementado **Export Mask as PNG** no painel compartilhado de máscaras, com resolução de 512 a 8192 e profundidade de 8 ou 16 bits.
 - O bake avalia a saída Mask da camada em cena temporária, com a combinação e as inversões. A opacidade da camada e os canais PBR ficam fora do PNG.
 - Exercitados seleção de destino, exportação, reimportação e regressão do bake. A versão 0.27.0 foi empacotada para validação pelo usuário. As etapas seguintes permanecem suspensas.
+
+## 2026-12-12 · Etapa 14B · Imagens e máscaras em Fill Layers
+
+- **Import Image** usa mapas nativos empacotados no Base Color da Fill Layer indicada pelo menu de contexto. Ligações de outras fontes em Base Color são protegidas.
+- **Mask to Fill Layer** cria uma camada branca no topo com a máscara copiada e editável. A imagem de Paint Mask é duplicada e os canais e Blend Modes da nova camada ficam disponíveis.
+- A entrega 0.28.0 foi construída e validada em perfil Blender isolado. A aprovação da 14B e a retomada das etapas seguintes dependem de instrução do usuário.

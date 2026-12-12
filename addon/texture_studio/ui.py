@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_pbr, bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, pbr_maps, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -76,6 +76,10 @@ def draw_layer_context_menu(self, context):
     row = self.layout.row()
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.rename_layer").layer_id = node[layers.LAYER_ID]
+    if materials.can_edit(obj) and operators.can_import_layer_image(node):
+        row = self.layout.row()
+        row.operator_context = 'INVOKE_DEFAULT'
+        row.operator("texture_studio.import_layer_image", icon='IMAGE_DATA').layer_id = node[layers.LAYER_ID]
 
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):
@@ -175,6 +179,7 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         restore.enabled = context.object.mode == 'OBJECT'
         restore.operator("texture_studio.edit_mask", text="Restore Mask", icon='LOOP_BACK').action = 'RESTORE'
         body.operator("texture_studio.export_mask", icon='EXPORT')
+        body.operator("texture_studio.mask_to_fill_layer", icon='ADD')
         return
     for slot in masks.SLOTS:
         column = body.column(align=True)
@@ -222,6 +227,7 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     row.enabled = context.object.mode == 'OBJECT'
     row.operator("texture_studio.edit_mask", text="Apply Mask", icon='CHECKMARK').action = 'APPLY'
     body.operator("texture_studio.export_mask", icon='EXPORT')
+    body.operator("texture_studio.mask_to_fill_layer", icon='ADD')
 
 
 def _draw_stack(layout, context, material, stack, compact):

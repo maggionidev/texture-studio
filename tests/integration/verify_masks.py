@@ -146,6 +146,29 @@ def run(package, temp):
     assert sample_row(scene, temp, range(8, 25)) == before_apply
     assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='NOISE', slot='A') == {'CANCELLED'}
 
+    assert bpy.ops.texture_studio.mask_to_fill_layer() == {'FINISHED'}
+    fill = api.active(material, layer.id_data)
+    assert api.ordered(layer.id_data)[-1] == fill and not api.parent_id(fill)
+    fill_mask = masks.attached(fill, fill[api.LAYER_ID])
+    assert not masks.is_applied(fill_mask) and fill_mask.node_tree != mask.node_tree
+    assert masks.combination_node(fill_mask).operation == masks.combination_node(mask).operation
+    fill_mask.inputs["Invert A"].default_value = True
+    assert not mask.inputs["Invert A"].default_value
+    assert masks.is_applied(masks.attached(layer, layer[api.LAYER_ID]))
+    fill_id = fill[api.LAYER_ID]
+    assert bpy.ops.texture_studio.import_layer_image(filepath=str(image_a), layer_id=fill_id) == {'FINISHED'}
+    assert bpy.ops.texture_studio.set_layer_blend(channel="Base Color", mode='MULTIPLY') == {'FINISHED'}
+    source = extension.pbr_maps.attached(fill, fill_id)
+    source.inputs["Base Color Strength"].default_value = 0.35
+    assert bpy.ops.texture_studio.import_layer_image(filepath=str(image_b), layer_id=fill_id) == {'FINISHED'}
+    assert extension.blends.mode(fill.node_tree, "Base Color") == 'MULTIPLY'
+    assert abs(source.inputs["Base Color Strength"].default_value - 0.35) < 1e-5
+    texture, = (node for node in source.node_tree.nodes if node.type == 'TEX_IMAGE')
+    assert texture.image.packed_file and texture.image.name.startswith(image_b.name)
+    assert masks.attached(fill, fill_id) == fill_mask
+    assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'FINISHED'}
+    assert api.active(material, layer.id_data) == layer
+
     copied_layer = api.copy_to_material(material, target)
     copied_applied = masks.attached(copied_layer, copied_layer[api.LAYER_ID])
     copied_archive = masks.archived(copied_applied)

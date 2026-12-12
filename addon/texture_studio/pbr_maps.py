@@ -277,6 +277,69 @@ def add(layer, owner, maps):
         raise
 
 
+def set_base_color(layer, owner, image):
+    source = attached(layer, owner)
+    if source is None:
+        return add(layer, owner, {"Base Color": (image, 'NONE')})
+
+    validate(source, layer)
+    previous = source.node_tree
+    tree = previous.copy()
+    channel = "Base Color"
+    try:
+        if not tree.get(PROJECTION):
+            _add_controls(tree)
+        output = next(node for node in tree.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output)
+        projection = tree.get(PROJECTION)
+        mapping = tree.nodes.get(UV_SCALE if projection == 'UV' else PROJECTED_SCALE)
+        if mapping is None or mapping.type != 'VECT_MATH':
+            raise ValueError("Imported image projection was edited.")
+
+        texture = tree.nodes.new('ShaderNodeTexImage')
+        texture.image = image
+        texture.label = image.name
+        texture.location = (-360, 460)
+        if projection == 'BOX':
+            texture.projection = 'BOX'
+            texture.projection_blend = .15
+        tree.links.new(mapping.outputs["Vector"], texture.inputs["Vector"])
+
+        if channel in output.inputs:
+            links = output.inputs[channel].links
+            factor = links[0].from_node if links else None
+            if factor is None or factor.type != 'VECT_MATH' or factor.operation != 'SCALE':
+                raise ValueError("Imported Base Color wiring was edited.")
+            prior_links = factor.inputs[0].links
+            prior_texture = prior_links[0].from_node if prior_links else None
+            if prior_texture is None or prior_texture.type != 'TEX_IMAGE':
+                raise ValueError("Imported Base Color wiring was edited.")
+            tree.links.new(texture.outputs["Color"], factor.inputs[0])
+            if not any(socket.is_linked for socket in prior_texture.outputs):
+                tree.nodes.remove(prior_texture)
+        else:
+            tree.interface.new_socket(channel, in_out='OUTPUT', socket_type='NodeSocketColor')
+            name = strength_name(channel)
+            _input(tree, name, 1, 0, 4)
+            controls = next(node for node in tree.nodes if node.type == 'GROUP_INPUT')
+            result = _strength(tree, channel, texture.outputs["Color"], controls.outputs[name])
+            result.node.location = (500, 460)
+            tree.links.new(result, output.inputs[channel])
+
+        source.node_tree = tree
+        for socket in source.outputs:
+            layer.id_data.links.new(socket, layer.inputs[socket.name])
+    except Exception:
+        if source.node_tree != previous:
+            source.node_tree = previous
+            for socket in source.outputs:
+                layer.id_data.links.new(socket, layer.inputs[socket.name])
+        bpy.data.node_groups.remove(tree)
+        raise
+    if not previous.users:
+        bpy.data.node_groups.remove(previous)
+    return source
+
+
 def clone(source, layer, owner):
     copy = _attach(source.node_tree.copy(), layer, owner)
     for socket in source.inputs:
