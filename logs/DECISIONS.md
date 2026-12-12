@@ -93,3 +93,5 @@
 | 2026-12-11 | 17A · Latência da viewport | Descartar a poda de ligações inativas e o desvio do Bump como correções. | A primeira variante piorou o tempo. A segunda suprimiu relevo e ainda apresentou atraso na criação. | Manter a fidelidade do material e a referência 0.22.0 para comparações. |
 
 | 2026-12-11 | 17A · 0.22.1 | Oferecer pausa de Material Preview no Workspace e na barra N. | A viewport Solid permite editar a pilha sem esperar pelo shader após cada clique. | Aplicar as operações usuais sobre o mesmo material. Restaurar o sombreamento ao retomar, salvar, abrir outro arquivo ou desativar a extensão. A atualização contínua em Eevee permanece pendente. |
+
+| 2026-12-12 | 17A · 0.22.2 | Remover a pausa da prévia da 0.22.1 e restaurar a lógica de validação da 0.21.2. | O usuário rejeitou as otimizações da 17A. | Preservar a correção de inicialização, a cobertura de teste para um canal com conexão externa e os recursos da versão aprovada. |

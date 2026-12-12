@@ -202,18 +202,6 @@ def workflow(package, screenshots):
         raise AssertionError((label, expected, seen))
 
     yield from verify_live("both surfaces in the Workspace")
-    mode = view.spaces.active.shading.type
-    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
-        assert bpy.ops.texture_studio.pause_material_preview() == {'FINISHED'}
-    assert addon.preview_pause.paused(window.screen)
-    assert view.spaces.active.shading.type == 'SOLID'
-    yield from verify_live("both surfaces during the preview pause")
-    capture(window, screenshots / "preview-pause-both-surfaces.png")
-    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
-        assert bpy.ops.texture_studio.pause_material_preview() == {'FINISHED'}
-    assert not addon.preview_pause.paused(window.screen)
-    assert view.spaces.active.shading.type == mode
-    print("PREVIEW_PAUSE_WORKSPACE_SIDEBAR_OK", flush=True)
     yield from click(window, inspector_region, 67, 444)
     yield
     capture(window, screenshots / "apply-mask-01-editable.png")
