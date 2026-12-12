@@ -190,18 +190,11 @@ O ensaio gráfico verify_preset_drag.py aciona o arraste na miniatura, verifica 
 
 ## Etapa 17 — Desempenho e estabilidade
 
-Para validar a 0.22.0, guarde uma cópia do `.blend` do NEXO 07 e compare com a 0.21.2 no Blender 5.3.0, com a mesma janela e em Material Preview.
+A 0.22.2 remove as otimizações da 17A que o usuário rejeitou. As medições anteriores ficam no [registro de testes](../logs/TEST_LOG.md).
 
-1. Abra a cópia no Workspace Texture Studio e gire o cubo em torno da frente. Observe as inscrições, os detalhes de relevo e o desgaste.
-2. Na lista Layers, desligue e ligue o olho de uma camada visível. Verifique se a contribuição some e volta.
-3. Ajuste Roughness de uma camada com o canal habilitado. Compare o reflexo e restaure o valor anterior. Verifique o mesmo valor na barra N.
-4. Desfaça e refaça a mudança. Salve uma cópia, reabra e confira a pilha, o material e a disposição do Workspace.
+1. Em um perfil de teste, instale a 0.22.2 sobre a 0.22.1 e abra uma cópia do NEXO 07 em **Material Preview**.
+2. Confira que **Layers** no Workspace Texture Studio e na barra N oferece os controles de camada sem o ícone de pausa.
+3. Oculte, reexiba e crie uma Fill Layer, alternando entre o inspetor e a barra N. A mesma pilha deve aparecer nos dois painéis.
+4. Alterne para **Layout**, volte ao Workspace Texture Studio e reabra a cópia salva. Confira a composição e a disposição dos editores.
 
-O esperado é preservar a composição em cada estado equivalente. A redução medida é no tempo de validação da pilha em CPU. A órbita é medida separadamente porque depende também da GPU, da composição do material e da janela.
-
-### 17A · Edição em lote
-
-1. Abra uma cópia do NEXO 07 em Material Preview. Em **Layers**, clique no ícone de pausa ao lado do nome do material.
-2. Confira que a viewport vai para Solid. Clique no olho de uma Fill Layer e depois em **+**. A lista deve mostrar a camada oculta e a nova camada.
-3. Com a barra N e o inspetor abertos, use **Resume Preview** no outro painel. Confira a retomada do modo original e a composição final. Troque para **Layout** e confirme a mesma pilha em **Texture Studio > Layers**.
-4. Pause novamente, salve a cópia e reabra. A viewport deve abrir em Material Preview e a pilha deve conservar a visibilidade e a nova camada.
+O Eevee ainda pode compilar o shader quando o material é atualizado.

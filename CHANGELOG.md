@@ -7,11 +7,16 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
-## 0.22.1 · Edição de camadas em lote · 2026-12-11
+## 0.22.2 · Remoção das otimizações da 17A · 2026-12-12
+
+- Remove **Pause Material Preview** do Workspace e da barra N.
+- Restaura a lógica de validação da pilha da 0.21.2. Mantém a correção de seleção durante a inicialização do Blender.
+
+## 0.22.1 · Edição de camadas em lote · 2026-12-11 · Rejeitada
 
 - Adiciona pausa da prévia no painel Layers. A viewport do Workspace corrente fica em Solid durante os ajustes e volta ao modo de sombreamento original ao retomar ou salvar.
 
-## 0.22.0 · Desempenho e estabilidade · 2026-12-11
+## 0.22.0 · Desempenho e estabilidade · 2026-12-11 · Otimização retirada
 
 - Reutiliza o mapa de conexões e a hierarquia da pilha durante a validação e consulta os estados de roteamento sem repetir leituras dos mesmos metadados para cada canal.
 - Aceita mudanças programáticas de seleção durante a inicialização do Blender, quando o contexto ainda está sem objeto.

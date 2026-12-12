@@ -1,10 +1,6 @@
 # Limitações conhecidas
 
-## Versão 0.22.1
-
-- A edição em lote usa Solid enquanto a prévia está pausada. A atualização ao retomar a prévia ainda passa pelo compilador do Eevee. Em outro Workspace ou janela que continue em Material Preview, o Blender pode atualizar o material durante o lote.
-
-## Versão 0.22.0
+## Versão 0.22.2
 
 - No NEXO 07 com 39 camadas, criar uma Fill Layer em Material Preview pode exibir o shader provisório do Eevee enquanto o material é compilado. O ensaio de cliques e as condições dos perfis estão no [registro de testes](../logs/TEST_LOG.md). A correção de latência segue pendente na etapa 17A.
 
