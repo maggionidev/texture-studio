@@ -178,6 +178,25 @@ class TEXTURE_STUDIO_MT_mask_source_b(_MaskSourceMenu, bpy.types.Menu):
     slot = 'B'
 
 
+def _draw_effect_capture(layout, context, mask, slot, effect, merged=False):
+    fixed = masks.fixed_effect(effect)
+    row = layout.row(align=True)
+    row.enabled = context.object.mode == 'OBJECT' and not masks.is_applied(mask)
+    if merged:
+        label = next(name for kind, name, _ in masks.MASK_SOURCES if kind == effect.get(masks.EFFECT_KIND))
+        row.label(text=f"{label} · {slot}")
+    if fixed and not merged:
+        row.label(text="Fixed UV mask", icon='IMAGE_DATA')
+    action = row.operator(
+        "texture_studio.edit_mask", text="Use Live Effect" if fixed else "Fix Effect in UV",
+        icon='LOOP_BACK' if fixed else 'UV',
+    )
+    action.slot = slot
+    action.action = 'LIVE_EFFECT' if fixed else 'FREEZE_EFFECT'
+    if merged:
+        action.merged_mask = mask.name
+
+
 def _draw_masks(layout, context, material, node, mask, *, compact):
     header, body = layout.panel("texture_studio_masks", default_closed=compact)
     header.label(text="Masks")
@@ -230,8 +249,11 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         else:
             effect = masks.effect_node(mask, slot, mode)
             if effect is not None:
-                for socket in effect.inputs:
-                    column.prop(socket, "default_value", text=socket.name)
+                if not masks.fixed_effect(effect):
+                    for socket in effect.inputs:
+                        column.prop(socket, "default_value", text=socket.name)
+                if mode in masks.effect_masks.DISTANCE:
+                    _draw_effect_capture(column, context, mask, slot, effect)
         if mode != 'NONE':
             column.prop(mask.inputs[f"Invert {slot}"], "default_value", text="Invert")
     if all(masks.source_type(mask, slot) != 'NONE' for slot in masks.SLOTS):
@@ -280,6 +302,15 @@ def _draw_stack(layout, context, material, stack, compact):
 
     if layers.is_merged(node):
         layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
+        for mask in node.node_tree.nodes:
+            if mask.type != 'GROUP' or not mask.get(masks.OWNER) or masks.is_applied(mask):
+                continue
+            for slot in masks.SLOTS:
+                mode = masks.source_type(mask, slot)
+                if mode in masks.effect_masks.DISTANCE:
+                    effect = masks.effect_node(mask, slot, mode)
+                    if effect is not None:
+                        _draw_effect_capture(layout, context, mask, slot, effect, merged=True)
         if layers.has_merge_originals(node):
             layout.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
             actions = layout.row()

@@ -361,3 +361,8 @@ editáveis. Foram acrescentadas descrições em inglês a operadores, menus,
 painéis, opções de diálogo e sockets criados pela extensão. Os controles
 nativos e sockets de materiais gravados em versões anteriores usam os textos
 que o Blender e o arquivo fornecem, respectivamente.
+
+## 2026-12-12 · Etapa 14 · Fixação UV de efeitos de oclusão
+
+- Integrados Fix Effect in UV e Use Live Effect para Edge Wear e Cavities, em camadas comuns e em máscaras internas de camadas mescladas. A captura mantém o efeito procedural e os controles de combinação. A textura é específica da geometria e do UV de render ativos.
+- Versão 0.28.4. [Uso e limites](../docs/EFFECT_MASKS.md). [Validação focada](TEST_LOG.md).

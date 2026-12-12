@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import effect_masks, painting
+from . import effect_capture, effect_masks, painting
 from .materials import MASK_PREVIEW
 
 
@@ -25,6 +25,7 @@ BASE_SOURCES = (
 MASK_SOURCES = BASE_SOURCES + effect_masks.SOURCES
 SOURCE_IDS = frozenset(mode for mode, _, _ in MASK_SOURCES)
 EFFECT_KIND = "texture_studio_effect_kind"
+EFFECT_CAPTURE = "texture_studio_effect_capture"
 COMBINATIONS = (
     ('MULTIPLY', "Multiply", "Keep areas shared by both masks"),
     ('ADD', "Add", "Add the masks and clamp to white"),
@@ -106,6 +107,81 @@ def _ensure_effect(mask, slot, kind):
         node.node_tree = group
         node[EFFECT_KIND] = kind
     return node
+
+
+def fixed_effect(effect):
+    return next((node for node in effect.node_tree.nodes if node.get(EFFECT_CAPTURE) == 'IMAGE'), None)
+
+
+def capture_effect(context, mask, slot):
+    require_unapplied(mask)
+    kind = source_type(mask, slot)
+    effect = effect_node(mask, slot, kind)
+    if kind not in effect_masks.DISTANCE or effect is None or fixed_effect(effect):
+        raise ValueError("Choose an unfixed Edge Wear or Cavities mask source.")
+    if not mask.node_tree.is_editable or mask.node_tree.users > 1:
+        raise ValueError("The mask is shared or read-only.")
+    source = context.object
+    material = source.active_material
+    if any(obj != source and any(slot.material == material for slot in obj.material_slots)
+           for obj in bpy.data.objects):
+        raise ValueError("Make this material single-user before capturing an object-specific effect.")
+
+    image, uv_name = effect_capture.capture(context, effect, kind)
+    group = None
+    try:
+        group = effect.node_tree.copy()
+        output = next(node for node in group.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output)
+        target = output.inputs["Mask"]
+        if not target.is_linked or target.links[0].from_node.type != 'MAP_RANGE':
+            raise ValueError("The effect mask output wiring changed.")
+        live = target.links[0].from_node
+        live[EFFECT_CAPTURE] = 'LIVE'
+        texture = group.nodes.new('ShaderNodeTexImage')
+        texture[EFFECT_CAPTURE] = 'IMAGE'
+        texture.image = image
+        texture.extension = 'EXTEND'
+        uv = group.nodes.new('ShaderNodeUVMap')
+        uv[EFFECT_CAPTURE] = 'UV'
+        uv.uv_map = uv_name
+        group.links.new(uv.outputs["UV"], texture.inputs["Vector"])
+        group.links.new(texture.outputs["Color"], target)
+        effect.node_tree = group
+    except Exception:
+        if group is not None:
+            bpy.data.node_groups.remove(group)
+        bpy.data.images.remove(image)
+        raise
+
+
+def restore_effect(mask, slot):
+    require_unapplied(mask)
+    kind = source_type(mask, slot)
+    effect = effect_node(mask, slot, kind)
+    if effect is None or not fixed_effect(effect):
+        raise ValueError("Choose a fixed effect.")
+    if not mask.node_tree.is_editable or mask.node_tree.users > 1:
+        raise ValueError("The mask is shared or read-only.")
+    group = None
+    try:
+        group = effect.node_tree.copy()
+        output = next(node for node in group.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output)
+        live = next((node for node in group.nodes if node.get(EFFECT_CAPTURE) == 'LIVE'), None)
+        if live is None or live.type != 'MAP_RANGE' or "Result" not in live.outputs:
+            raise ValueError("The effect's original mask wiring changed.")
+        target = output.inputs["Mask"]
+        if not target.is_linked or target.links[0].from_node.get(EFFECT_CAPTURE) != 'IMAGE':
+            raise ValueError("The fixed mask output wiring changed.")
+        group.links.new(live.outputs["Result"], target)
+        del live[EFFECT_CAPTURE]
+        for node in tuple(group.nodes):
+            if node.get(EFFECT_CAPTURE) in {'IMAGE', 'UV'}:
+                group.nodes.remove(node)
+        effect.node_tree = group
+    except Exception:
+        if group is not None:
+            bpy.data.node_groups.remove(group)
+        raise
 
 
 def paint_node(mask, slot):

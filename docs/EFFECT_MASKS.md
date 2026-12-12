@@ -18,6 +18,14 @@ No Workspace **Texture Studio** ou na barra N de **Layout**, selecione uma camad
 
 O Cycles consulta a geometria da cena para a oclusão. O Eevee usa informações do espaço de tela. Desgaste e cavidades podem mudar com o enquadramento ou perder regiões ocultas no Eevee. Compare o resultado final no Cycles antes de avaliar a prova de bake. Os cinco efeitos restantes usam posição e normal ou textura procedural. As distribuições de sujeira, poeira, ferrugem e riscos são aproximações visuais. [Manual do Blender 5.3 sobre o nó Ambient Occlusion](https://docs.blender.org/manual/en/5.3/render/shader_nodes/input/ao.html)
 
+## Fixar em UV
+
+Em Object Mode, selecione uma camada com **Edge Wear** ou **Cavities** e clique em **Fix Effect in UV** no slot da máscara. Em uma camada mesclada, o controle aparece na lista da pilha junto ao nome do efeito. Use um material exclusivo do objeto e UVs de renderização sem sobreposição no tile 0–1.
+
+O Texture Studio combina até 27 vistas do Eevee em uma imagem de 1024 × 1024 empacotada no arquivo. A viewport e o bake PBR usam essa imagem. Inversão, combinação entre slots e opacidade continuam ajustáveis. **Use Live Effect** volta para o efeito com seus parâmetros anteriores.
+
+O mapa aproxima o efeito das várias vistas. Áreas ocultas são preenchidas a partir de amostras vizinhas. Cavities considera as malhas visíveis próximas como geometria de contato. Após mover a geometria ou mudar o UV, volte ao efeito ao vivo e capture de novo. A captura pode levar alguns segundos ou minutos, conforme o hardware e a geometria.
+
 ## Teste manual
 
 1. Em um cubo chanfrado com UV, crie um material Texture Studio. Use metal cinza na base e uma Fill Layer azul menos metálica por cima.

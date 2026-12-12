@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.4 · Fixação UV de máscaras de oclusão · 2026-12-12
+
+Edge Wear e Cavities podem ser fixados como máscaras UV empacotadas, compartilhadas pela viewport e pelo bake. **Use Live Effect** restaura o efeito procedural.
+
 ## 0.28.3 · Ajuda contextual e Blend Modes · 2026-12-12
 
 - Descrições em inglês para ações, menus, opções de diálogo e controles do Texture Studio.

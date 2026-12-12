@@ -411,6 +411,8 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
         ('SOURCE', "Mask Source", "Change the mask source"),
         ('COMBINE', "Combine Masks", "Change how masks A and B are combined"),
         ('PREVIEW', "Preview Mask", "Show the selected mask in grayscale on this material"),
+        ('FREEZE_EFFECT', "Fix Effect in UV", "Capture this effect in Eevee from multiple angles and pack a UV mask"),
+        ('LIVE_EFFECT', "Use Live Effect", "Return to the editable procedural effect"),
         ('RETURN', "Return to Material", "Turn off the isolated mask preview"),
     ]
 
@@ -418,6 +420,7 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
     slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
     source: bpy.props.EnumProperty(items=masks.MASK_SOURCES)
     operation: bpy.props.EnumProperty(items=masks.COMBINATIONS)
+    merged_mask: bpy.props.StringProperty(options={'SKIP_SAVE', 'HIDDEN'})
 
     @classmethod
     def description(cls, context, properties):
@@ -442,7 +445,16 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
             if self.action == 'RETURN':
                 masks.clear_preview(material)
             else:
-                material, stack, layer, mask = _mask_context(context)
+                if self.merged_mask and self.action in {'FREEZE_EFFECT', 'LIVE_EFFECT'}:
+                    _, stack, conflict = layers.inspect(material)
+                    layer = layers.active(material, stack.node_tree) if stack is not None else None
+                    if conflict or not layers.is_merged(layer) or layer.node_tree.users > 1:
+                        raise ValueError(conflict or "Select an editable merged layer.")
+                    mask = layer.node_tree.nodes.get(self.merged_mask)
+                    if not mask or not mask.get(masks.OWNER):
+                        raise ValueError("The merged layer mask changed.")
+                else:
+                    material, stack, layer, mask = _mask_context(context)
                 if self.action == 'ADD':
                     masks.add(layer, layer[layers.LAYER_ID])
                 elif mask is None:
@@ -456,6 +468,10 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
                     masks.remove(material, layer, mask)
                 elif self.action == 'SOURCE':
                     masks.set_source(mask, self.slot, self.source)
+                elif self.action == 'FREEZE_EFFECT':
+                    masks.capture_effect(context, mask, self.slot)
+                elif self.action == 'LIVE_EFFECT':
+                    masks.restore_effect(mask, self.slot)
                 elif self.action == 'COMBINE':
                     masks.require_unapplied(mask)
                     masks.combination_node(mask).operation = self.operation

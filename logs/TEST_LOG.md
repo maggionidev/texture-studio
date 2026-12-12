@@ -516,3 +516,10 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Scratches | 0,00189 | 0,00169 |
 
 - Edge Wear e Cavities escureceram nas duas vistas. Ambos usam Ambient Occlusion. Os cinco efeitos restantes tiveram erro médio abaixo de 0,003 nas duas vistas. Comparação focada na Suzanne isolada, sem teste de contatos entre objetos ou suíte completa. Materiais e cenas temporários removidos ao fim.
+
+## 2026-12-12 · Etapa 14 · Fixação UV de Edge Wear e Cavities
+
+- Blender 5.3.0 com a Suzanne aberta via MCP. Testado o operador em máscara de camada mesclada e em slot B de uma camada comum. Máscaras capturadas empacotadas e lidas novamente de um .blend temporário. Confirmados o espaço Non-Color, a retenção do Coverage e o comando Use Live Effect.
+- Cavities foi capturado isoladamente e junto a um bloco em contato. O mapa mudou entre os casos (diferença absoluta média de 0,01363), preservou variação de cobertura e alimentou um bake PBR de Base Color de 1024 px empacotado. O teste usou cópias na instância aberta e preservou a malha e o material da Suzanne original.
+- Conferida a presença e disposição dos controles na barra N do Layout e no inspetor do Texture Studio Lab. [Layout](screenshots/effect-uv-capture/01-layout.png) e [Workspace](screenshots/effect-uv-capture/02-workspace.png). Operação exercitada por bpy.ops em vez de clique. A suíte completa e a suíte gráfica de retorno foram omitidas por solicitação.
+- Pacote 0.28.4 construído e validado pelo CLI de extensões do Blender 5.3.0. A execução dos operadores usou o código da branch carregado no Blender aberto. A instalação por interface do ZIP sobre a instalação do usuário não foi executada.
