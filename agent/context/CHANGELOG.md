@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.8 · Organização de Layers · 2026-12-12
+
+- Agrupa a pilha e seus botões, os ajustes da camada ativa e a criação de novas camadas em caixas nativas. Masks, Channels e Base Material continuam recolhíveis.
+- Exibe um único ícone de Layers no cabeçalho do Lab.
+
 ## 0.28.7 · Estilização dos painéis · 2026-12-12
 
 - Identifica Layers, Procedural, Bake e Library com ícones coloridos no Workspace e na barra N. Os atalhos de Workspace também ganham um ícone próprio.

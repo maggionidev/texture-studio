@@ -208,13 +208,13 @@ def workflow(package, screenshots):
         raise AssertionError((label, expected, seen))
 
     yield from verify_live("both surfaces in the Workspace")
-    yield from click(window, inspector_region, 67, 444)
+    yield from click(window, inspector_region, 67, 459)
     yield
     capture(window, screenshots / "apply-mask-01-editable.png")
     with bpy.context.temp_override(window=window, area=view, region=region):
         assert bpy.ops.ed.undo_push(message="Before Apply Mask") == {'FINISHED'}
     seen.clear()
-    yield from click(window, inspector_region, 187, 630)
+    yield from click(window, inspector_region, 187, 645)
     applied = addon.masks.attached(layer, layer_key)
     assert addon.masks.is_applied(applied)
     yield from verify_live("applied mask in both surfaces")
@@ -235,9 +235,9 @@ def workflow(package, screenshots):
     material = cube.active_material
     _, layer = selection(addon, material)
     assert addon.masks.is_applied(addon.masks.attached(layer, layer_key))
-    yield from click(window, studio_sidebar, 193, 304)
+    yield from click(window, studio_sidebar, 193, 319)
     assert not addon.masks.is_applied(addon.masks.attached(layer, layer_key))
-    yield from click(window, inspector_region, 67, 444)
+    yield from click(window, inspector_region, 67, 459)
     print("APPLY_MASK_WORKSPACE_SIDEBAR_UNDO_REDO_OK", flush=True)
     seen.clear()
     with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
@@ -252,22 +252,22 @@ def workflow(package, screenshots):
     yield from verify_live("procedural edited in the N sidebar")
 
     seen.clear()
-    yield from click(window, inspector_region, 124, 290)
+    yield from click(window, inspector_region, 124, 295)
     assert ui_state(addon, material)[1] == "Base Coat", ui_state(addon, material)
     yield from verify_live("layer selected in the inspector")
     seen.clear()
-    yield from click(window, studio_sidebar, 117, 72)
+    yield from click(window, studio_sidebar, 117, 77)
     assert ui_state(addon, material)[0] == layer_key, ui_state(addon, material)
     yield from verify_live("layer selected in the N sidebar")
 
-    x, y = coordinates(studio_sidebar, 194, 224)
+    x, y = coordinates(studio_sidebar, 194, 234)
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
     yield
     window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
     yield
     seen.clear()
     for position in (180, 155, 130, 105):
-        x, y = coordinates(studio_sidebar, position, 224)
+        x, y = coordinates(studio_sidebar, position, 234)
         window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
         yield
     assert 0 < ui_state(addon, material)[2] < 1, ui_state(addon, material)
@@ -288,7 +288,7 @@ def workflow(package, screenshots):
         assert bpy.ops.texture_studio.edit_procedural(action='COMBINE', combination='MULTIPLY') == {'FINISHED'}
     assert ui_state(addon, material)[5] == ('NOISE', 'MULTIPLY')
     yield from verify_live("combination set in the N sidebar")
-    yield from click(window, inspector_region, 36, 771)
+    yield from click(window, inspector_region, 36, 791)
     yield from click(window, inspector_region, 21, 210)
     for _ in range(24):
         yield
@@ -347,9 +347,10 @@ def workflow(package, screenshots):
     assert material.get(addon.bake_pbr.LAST_MATERIAL) is None
 
     settings = dict(resolution='512', samples=1, channels={"Base Color", "Alpha"})
+    settings["directory"] = os.environ["TMP"]
     for area, region, source in ((inspector, inspector_region, 'STACK'), (view, studio_sidebar, 'LAYER')):
         with bpy.context.temp_override(window=window, area=area, region=region):
-            assert bpy.ops.texture_studio.bake_pbr(source=source, **settings) == {'FINISHED'}
+            assert bpy.ops.texture_studio.bake_pbr(source=source, prefix=source.lower(), **settings) == {'FINISHED'}
         result = material[addon.bake_pbr.LAST_MATERIAL]
         for _ in range(12):
             if baked_pbr == {"sidebar": result.name, "workspace": result.name}:
@@ -417,7 +418,7 @@ def workflow(package, screenshots):
     yield from click(window, sidebar, 14, 12)
     with bpy.context.temp_override(window=window, area=view, region=viewport_window):
         assert bpy.ops.ed.undo_push(message="Before Merge Layers") == {'FINISHED'}
-    yield from click(window, inspector_region, 250, 395)
+    yield from click(window, inspector_region, 250, 410)
     for _ in range(4):
         yield
     capture(window, screenshots / "merge-01-dialog.png")
@@ -443,13 +444,13 @@ def workflow(package, screenshots):
         yield
     material = window.scene.objects["Cube"].active_material
     assert addon.layers.is_merged(selection(addon, material)[1])
-    yield from click(window, sidebar, 125, 224)
+    yield from click(window, sidebar, 125, 239)
     stack, active = selection(addon, material)
     assert [node[addon.layers.LAYER_ID] for node in addon.layers.ordered(stack.node_tree)] == ids
     assert not active.get(addon.layers.MERGED_INTO)
     print("MERGE_WORKSPACE_SIDEBAR_DIALOG_UNDO_REDO_OK", flush=True)
 
-    x, y = coordinates(sidebar, 115, 93)
+    x, y = coordinates(sidebar, 115, 98)
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
     yield
     window.event_simulate(type='LEFT_SHIFT', value='PRESS', x=x, y=y, shift=True)

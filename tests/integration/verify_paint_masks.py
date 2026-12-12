@@ -109,7 +109,7 @@ def workflow(package, screenshots):
     lower = surface_color(before, view)
     assert lower[2] > lower[0] + 0.08, lower
 
-    yield from click(window, region(view, 'UI'), 170, 404)
+    yield from click(window, region(view, 'UI'), 170, 424)
     yield from stroke(window, view)
     revealed = mask_amount(image)
     assert revealed > 10, revealed
@@ -120,7 +120,7 @@ def workflow(package, screenshots):
     upper = surface_color(after, view)
     assert upper[0] > upper[2] + 0.08, upper
 
-    yield from click(window, region(view, 'UI'), 60, 404)
+    yield from click(window, region(view, 'UI'), 60, 424)
     yield from stroke(window, view)
     hidden = mask_amount(image)
     assert hidden < revealed * 0.8, (hidden, revealed)

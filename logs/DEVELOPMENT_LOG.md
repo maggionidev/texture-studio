@@ -382,3 +382,9 @@ Alterações em `masks.py`, `layers.py`, `operators.py`, `painting.py`, `bucket_
 Experimento na branch `codex/test-panel-styling`, autorizado com «faca a estilizacao do meu texture studio». Os ícones locais têm contraste e silhuetas distintas. Os cabeçalhos compartilhados ficaram em `ui.py`, com registro e liberação das prévias em `__init__.py`. Os controles de Workspace clássico e Lab receberam o ícone cinza-azulado. As caixas de Library e o espaçamento de Bake usam o tema nativo. Nenhum arquivo de layout do Blender foi editado.
 
 O teste de ciclo de vida passou a conferir a coleção de ícones. [Resultados](TEST_LOG.md).
+
+## 2026-12-12 · Revisão da etapa 02 · Organização de Layers
+
+O pedido autorizou agrupar os controles de Layers seguindo a aparência de Library. A rotina compartilhada de `ui.py` divide o painel em pilha, ações e opacidade da camada ativa, e criação de camadas. Máscaras, canais e material base continuam nos painéis existentes. Os atalhos e operadores continuam compartilhados entre o inspetor, a barra N e o menu do Lab. O cabeçalho do Lab usa o ícone fornecido pelo próprio painel popover.
+
+Entrega de teste na branch `codex/test-panel-styling`. [Resultados](TEST_LOG.md).

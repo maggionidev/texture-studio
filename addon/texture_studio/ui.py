@@ -321,7 +321,8 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
 def _draw_stack(layout, context, material, stack, compact):
     tree = stack.node_tree
     node = layers.active(material, tree)
-    row = layout.row()
+    stack_box = layout.box()
+    row = stack_box.row()
     row.template_list("TEXTURE_STUDIO_UL_fill_layers", "", tree, "nodes", material,
                       layers.ACTIVE_INDEX, rows=3, maxrows=6)
     tools = row.column(align=True)
@@ -343,7 +344,8 @@ def _draw_stack(layout, context, material, stack, compact):
     down.operator("texture_studio.edit_layers", text="", icon='TRIA_DOWN').action = 'DOWN'
 
     if layers.is_merged(node):
-        layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
+        settings = layout.box().column(align=True)
+        settings.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
         for mask in node.node_tree.nodes:
             if mask.type != 'GROUP' or not mask.get(masks.OWNER) or masks.is_applied(mask):
                 continue
@@ -352,34 +354,35 @@ def _draw_stack(layout, context, material, stack, compact):
                 if mode in masks.effect_masks.DISTANCE:
                     effect = masks.effect_node(mask, slot, mode)
                     if effect is not None:
-                        _draw_effect_capture(layout, context, mask, slot, effect, merged=True)
+                        _draw_effect_capture(settings, context, mask, slot, effect, merged=True)
         if layers.has_merge_originals(node):
-            layout.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
-            actions = layout.row()
+            settings.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
+            actions = settings.row()
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.apply_merge", icon='CHECKMARK')
         else:
-            actions = layout.row(align=True)
+            actions = settings.row(align=True)
             actions.operator_context = 'INVOKE_DEFAULT'
             actions.operator("texture_studio.copy_layer_to_material")
             if bpy.ops.texture_studio.merge_layers.poll():
                 actions.operator("texture_studio.merge_layers", icon='NODETREE')
         return
     if node is not None:
-        actions = layout.row(align=True)
+        settings = layout.box().column(align=True)
+        actions = settings.row(align=True)
         actions.operator_context = 'INVOKE_DEFAULT'
         actions.operator("texture_studio.copy_layer_to_material")
         if not layers.merge_locked(node) and not layers.is_group(node) and any(
                 layers.is_group(entry) for entry in layers.ordered(tree)):
             actions.menu("TEXTURE_STUDIO_MT_move_to_group", text="", icon='FILE_FOLDER')
         if node.get(layers.MERGED_INTO):
-            layout.label(text="Original excluded from the active merge", icon='INFO')
+            settings.label(text="Original excluded from the active merge", icon='INFO')
         elif bpy.ops.texture_studio.merge_layers.poll():
             actions.operator("texture_studio.merge_layers", text="Merge Layers", icon='NODETREE')
         mask = masks.attached(node, node[layers.LAYER_ID])
         opacity = mask.inputs["Opacity"] if masks.owns_opacity(mask, node.inputs["Opacity"]) else node.inputs["Opacity"]
         if not opacity.is_linked:
-            layout.prop(opacity, "default_value", text="Opacity", slider=True)
+            settings.prop(opacity, "default_value", text="Opacity", slider=True)
         _draw_masks(layout, context, material, node, mask, compact=compact)
         if texture := painting.image_node(node):
             channel = painting.channel(node)
@@ -430,8 +433,7 @@ def _draw_stack(layout, context, material, stack, compact):
                 content = layout
             if content is not None:
                 _draw_channels(content, node)
-    layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
-    _draw_projected_layer_actions(layout)
+    _draw_add_layer_actions(layout.box().column(align=True))
 
 
 def _draw_filter(layout, node, selected):
@@ -453,7 +455,8 @@ def _draw_filter(layout, node, selected):
             layout.label(text="Color Ramp wiring changed.", icon='ERROR')
 
 
-def _draw_projected_layer_actions(layout):
+def _draw_add_layer_actions(layout):
+    layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
     row = layout.row(align=True)
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.add_decal", icon='IMAGE_DATA')
@@ -575,7 +578,7 @@ def draw_workspace_header(self, context):
         return
     row = self.layout.row(align=True)
     row.operator_context = 'INVOKE_REGION_WIN'
-    row.popover(panel="TEXTURE_STUDIO_PT_layers", text="Layers", icon_value=_section_icon("layers"))
+    row.popover(panel="TEXTURE_STUDIO_PT_layers", text="Layers")
     material = obj.active_material
     if obj.mode == 'TEXTURE_PAINT':
         row.operator("texture_studio.paint_layer", text="Exit Paint", icon='LOOP_BACK').action = 'EXIT'
@@ -630,11 +633,11 @@ class LayersPanel:
         if conflict:
             layout.label(text=conflict, icon='ERROR')
         elif stack is None:
-            row = layout.row(align=True)
+            creation = layout.box().column(align=True)
+            row = creation.row(align=True)
             row.operator("texture_studio.edit_layers", text="Add Fill Layer", icon='ADD').action = 'ADD'
             row.operator("texture_studio.edit_layers", text="Add Group", icon='NEWFOLDER').action = 'ADD_GROUP'
-            layout.operator("texture_studio.add_paint_layer", icon='IMAGE_DATA')
-            _draw_projected_layer_actions(layout)
+            _draw_add_layer_actions(creation)
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
