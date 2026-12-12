@@ -121,6 +121,11 @@ def main():
         screenshots = args.screenshots.resolve()
         screenshots.mkdir(parents=True, exist_ok=True)
         run_blender(
+            args.blender, integration.with_name("verify_preset_drag.py"),
+            [str(package.resolve()), str(screenshots / "preset-drag")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
             args.blender, library_tests, [str(package.resolve()), str(screenshots / "library")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )

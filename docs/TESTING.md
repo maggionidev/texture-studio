@@ -183,3 +183,7 @@ O ensaio verify_effect_masks.py renderiza as sete fontes em Cycles e Eevee e ver
 ## Etapa 12A · Preset local de material
 
 O ensaio verify_library.py salva uma Fill Layer, aplica duas cópias em outro arquivo, altera valores independentes e verifica a reabertura. O ensaio gráfico verifica o diálogo, as duas miniaturas após salvamentos consecutivos, a aplicação pelos dois painéis e a mudança para Layout. [Roteiro manual](LIBRARY.md#salvar-e-aplicar)
+
+## Etapa 12B · Preset por arraste
+
+O ensaio gráfico verify_preset_drag.py aciona o arraste na miniatura, verifica o objeto sob o cursor, o material original, a seleção, o cancelamento, a queda fora da malha, undo/redo, reaplicação pela barra N e reabertura. [Roteiro manual](LIBRARY.md#aplicar-por-arraste-no-workspace)

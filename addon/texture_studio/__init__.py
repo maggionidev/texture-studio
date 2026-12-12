@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, operators, painting, ui
+from . import bucket_tool, layers, operators, painting, preset_drag, ui
 
 
 def _active_layer_changed(material, context):
@@ -31,6 +31,7 @@ def register():
         if painting.pack_on_save not in bpy.app.handlers.save_pre:
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
         bucket_tool.register_history()
+        preset_drag.register_keymap()
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -38,6 +39,7 @@ def register():
 
 
 def unregister():
+    preset_drag.unregister_keymap()
     bucket_tool.unregister_history()
     if painting.pack_on_save in bpy.app.handlers.save_pre:
         bpy.app.handlers.save_pre.remove(painting.pack_on_save)

@@ -2,12 +2,15 @@
 
 ## Planejado
 
-- Arrastar presets da biblioteca sobre o modelo para criar uma Fill Layer. [Etapa 12](prompts/12_biblioteca.txt)
-
 - Integrar cada novo fluxo de interface ao Workspace e validar a sincronização com a barra N na mesma entrega.
 - Importar materiais PBR de pasta ou ZIP para criar materiais, Fill Layers ou máscaras. Exportar os mapas de uma camada ou da pilha composta em ZIP PBR reimportável. [Roadmap](ROADMAP.md)
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
+
+## 0.19.0 · Etapa 12B · 2026-12-11
+
+- Arrasta um preset da biblioteca Texture Studio Presets para adicionar uma Fill Layer ao material ativo do objeto sob o cursor.
+- Preserva a atribuição do material, a seleção e as camadas anteriores. O mesmo fluxo de aplicação continua disponível pela barra N.
 
 ## 0.18.1 · Correção da 12A · 2026-12-11
 

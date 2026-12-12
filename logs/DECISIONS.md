@@ -79,3 +79,5 @@
 | 2026-12-11 | 12A | Salvar um material marcado como asset por arquivo .blend, no diretório de dados da extensão | O Asset Browser oferece pesquisa por nome e prévia nativa em esfera. O pacote da extensão pode ser substituído sem apagar os presets. | A aplicação anexa o asset, copia a camada e descarta os dados temporários sem uso. |
 
 | 2026-12-11 | 12A | Atualizar o Asset Browser após finalizar a gravação | A operação é assíncrona no Blender e a lista podia continuar desatualizada quando o refresh era emitido pelo modal. | O timer verifica se a área ainda está aberta com a mesma biblioteca. O formato dos arquivos foi mantido. |
+
+| 2026-12-11 | 12B | Interceptar o pressionamento na miniatura da biblioteca local e concluir com um operador modal | Quando o gesto chegava a CLICK_DRAG, o Blender já iniciava a atribuição nativa de material. | O clique simples continua selecionando o asset. A aplicação só ocorre ao soltar sobre malha que tenha material Texture Studio editável no slot ativo. O operador compartilha a cópia de camada usada pela barra N. |

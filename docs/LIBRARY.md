@@ -1,4 +1,4 @@
-# Biblioteca local na etapa 12A
+# Biblioteca local nas etapas 12A e 12B
 
 A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os canais, a opacidade, os padrões procedurais e as máscaras da camada. Cada preset fica em um arquivo de biblioteca local do Blender, no diretório de dados do usuário da extensão, fora da pasta substituída em atualizações. O Asset Browser mostra a prévia nativa em esfera e permite pesquisa pelo nome. [Manual do Asset Browser para Blender 5.3](https://docs.blender.org/manual/en/5.3/editors/asset_browser.html)
 
@@ -10,4 +10,15 @@ A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os 
 4. Confira a nova camada acima da pilha. Se o preset tiver máscara, a camada anterior deve continuar visível fora da cobertura. Altere a cor ou a máscara da nova camada e reaplique o preset. A segunda cópia deve recuperar os valores salvos.
 5. Alterne entre **Layout** e o Workspace. Salve e reabra o arquivo para conferir a pilha e os valores.
 
-O valor e a aparência finais dependem do material de destino quando a Fill Layer usa transparência, mistura ou máscara. A miniatura usa os valores base do material de origem abaixo da camada, sem compor o restante da pilha. Para aplicar nesta versão, use **Apply Preset as Fill Layer**. O arraste nativo de materiais do Blender altera a atribuição do material e deve ficar fora do teste da 12A.
+O valor e a aparência finais dependem do material de destino quando a Fill Layer usa transparência, mistura ou máscara. A miniatura usa os valores base do material de origem abaixo da camada, sem compor o restante da pilha.
+
+## Aplicar por arraste no Workspace
+
+1. Em outro arquivo, use duas malhas em Object Mode e prepare uma camada de cor diferente no material Texture Studio da malha de destino. Deixe a outra malha selecionada.
+2. Abra **Library > Show Local Presets** no Workspace. Arraste a miniatura do preset da biblioteca **Texture Studio Presets** e solte sobre a malha de destino, diretamente na Viewport 3D. A camada deve aparecer no topo da pilha do material ativo da malha sob o cursor. A outra malha deve continuar selecionada.
+3. Selecione a malha de destino e abra Layers. Edite a camada recém-criada. Use **Ctrl+Z** e **Ctrl+Shift+Z** para verificar o histórico. Arraste novamente e pressione **Esc** antes de soltar. A quantidade de camadas deve permanecer igual.
+4. Em **Layout**, use **N > Texture Studio > Library > Apply Preset as Fill Layer** para reaplicar o mesmo preset. A cópia nova conserva os valores gravados. Salve e reabra o arquivo para conferir a pilha.
+
+O arraste da extensão atua na biblioteca **Texture Studio Presets** do Workspace e requer uma malha local com material Texture Studio editável no slot ativo. Em malhas com vários slots, escolha o slot de destino antes do arraste. Materiais compartilhados seguem o comportamento do Blender, com a mesma pilha em cada objeto que usa o material.
+
+Se um arraste feito antes da 0.19.0 deixou um material vinculado com o aviso **Managed shader changed or unavailable**, restaure a atribuição anterior com **Ctrl+Z** quando o arraste tiver sido a última ação. Com o material Texture Studio editável no slot ativo, reaplique o preset pelo novo arraste.

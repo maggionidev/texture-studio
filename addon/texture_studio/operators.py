@@ -5,7 +5,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, painting, procedural, text, workspace
+from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, painting, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -855,6 +855,7 @@ class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
 
 OPERATORS = (
     *library.OPERATORS,
+    preset_drag.TEXTURE_STUDIO_OT_drag_preset,
     TEXTURE_STUDIO_OT_edit_text,
     TEXTURE_STUDIO_OT_load_text_font,
     TEXTURE_STUDIO_OT_fix_decal_projection,
