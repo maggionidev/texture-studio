@@ -499,3 +499,20 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - Base Color gerado pelo bake PBR existente em Cycles, PNG de 16 bits, 2048 px, quatro samples. Para a comparação na viewport, somente o Base Color da terceira Suzanne usa esse mapa. A primeira tem o material original e a segunda usa Edge Wear fixo. Inspeção feita pela frente, traseira e em três quartos.
 - Comparação de emissão em Eevee em seis vistas de 384 px, RGB linear nos pixels opacos. Erro absoluto médio entre a versão de máscara fixa e a versão com Base Color baked de 0,00025 a 0,00042. Entre o Edge Wear ao vivo e o fixo, de 0,03276 a 0,06642.
 - Cópia separada suzanne-edge-wear-uv.blend gravada com as imagens empacotadas. Conferidos os nomes dos três objetos e das duas imagens no arquivo pelo leitor de bibliotecas do Blender. Suíte completa omitida por solicitação.
+
+## 2026-12-12 · Etapa 14 · Comparação dos sete efeitos no Base Color
+
+- Blender 5.3.0 na instância aberta via MCP. Cópia temporária da Suzanne com a mesma pilha, trocando apenas a fonte da máscara da camada preta. Edge Wear e Cavities com Coverage 0,9 e Distance 0,5. Demais efeitos com Coverage 0,35 e escala padrão.
+- Cada efeito passou pelo bake PBR de Base Color em Cycles, 2048 px, oito samples, PNG de 16 bits. Original e mapa renderizados como emissão no Eevee, comparação RGB linear em pixels opacos de 384 px, frente e traseira em diagonal. Erro absoluto médio em cada vista:
+
+| Efeito | Frente | Traseira diagonal |
+| --- | ---: | ---: |
+| Edge Wear | 0,18913 | 0,19016 |
+| Cavities | 0,15052 | 0,08820 |
+| Height | 0,00048 | 0,00019 |
+| Dust | 0,00057 | 0,00050 |
+| Dirt | 0,00193 | 0,00130 |
+| Rust | 0,00276 | 0,00263 |
+| Scratches | 0,00189 | 0,00169 |
+
+- Edge Wear e Cavities escureceram nas duas vistas. Ambos usam Ambient Occlusion. Os cinco efeitos restantes tiveram erro médio abaixo de 0,003 nas duas vistas. Comparação focada na Suzanne isolada, sem teste de contatos entre objetos ou suíte completa. Materiais e cenas temporários removidos ao fim.
