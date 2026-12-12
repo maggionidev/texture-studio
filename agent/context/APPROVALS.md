@@ -118,4 +118,6 @@
 
 | 2026-12-12 | 14A · Exportação de máscara PNG | 0.27.0 · `2624f17` | “aprovo” nesta conversa, em resposta à pergunta sobre a aprovação da 14A | **APROVADA** | Etapas seguintes suspensas até nova instrução. |
 
+| 2026-12-12 | 14 · Correção do bake e da reimportação de Height/Normal | 0.28.1 · `331a407` | “aprovei” nesta conversa, em resposta à entrega da correção | **APROVADA** | Aprova a preservação do relevo no Normal da pilha composta e a reimportação do par Height/Normal. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
