@@ -20,6 +20,7 @@ def _active_layer_changed(material, context):
 
 def register():
     registered = []
+    icons_loaded = ui.load_section_icons()
     try:
         for cls in operators.OPERATORS + ui.CLASSES:
             if not cls.is_registered:
@@ -46,6 +47,8 @@ def register():
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
+        if icons_loaded:
+            ui.remove_section_icons()
         raise
 
 
@@ -65,6 +68,7 @@ def unregister():
     for cls in reversed(operators.OPERATORS + ui.CLASSES):
         if cls.is_registered:
             bpy.utils.unregister_class(cls)
+    ui.remove_section_icons()
     if hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
         delattr(bpy.types.Material, layers.ACTIVE_INDEX)
 

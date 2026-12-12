@@ -17,12 +17,16 @@ class RegistrationTests(unittest.TestCase):
 
     def test_duplicate_registration_and_unregistration(self):
         texture_studio.register()
+        previews = texture_studio.ui._section_icons
         texture_studio.register()
+        self.assertIs(texture_studio.ui._section_icons, previews)
+        self.assertEqual(set(previews), set(texture_studio.ui._SECTION_NAMES))
         classes = texture_studio.operators.OPERATORS + texture_studio.ui.CLASSES
         self.assertTrue(all(cls.is_registered for cls in classes))
         texture_studio.unregister()
         texture_studio.unregister()
         self.assertFalse(any(cls.is_registered for cls in classes))
+        self.assertIsNone(texture_studio.ui._section_icons)
 
     def test_failed_registration_rolls_back(self):
         register_class = bpy.utils.register_class
@@ -37,6 +41,7 @@ class RegistrationTests(unittest.TestCase):
                 texture_studio.register()
         classes = texture_studio.operators.OPERATORS + texture_studio.ui.CLASSES
         self.assertFalse(any(cls.is_registered for cls in classes))
+        self.assertIsNone(texture_studio.ui._section_icons)
         texture_studio.register()
         self.assertTrue(all(panel.is_registered for panel in texture_studio.ui.PANELS))
 

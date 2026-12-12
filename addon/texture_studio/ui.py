@@ -1,8 +1,42 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from pathlib import Path
+
 import bpy
+import bpy.utils.previews
 
 from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
+
+
+_section_icons = None
+_SECTION_NAMES = ("workspace", "layers", "procedural", "bake", "library")
+
+
+def load_section_icons():
+    global _section_icons
+    if _section_icons is not None:
+        return False
+    previews = bpy.utils.previews.new()
+    folder = Path(__file__).parent / "assets" / "section_icons"
+    try:
+        for name in _SECTION_NAMES:
+            previews.load(name, str(folder / f"{name}.png"), 'IMAGE')
+    except Exception:
+        bpy.utils.previews.remove(previews)
+        raise
+    _section_icons = previews
+    return True
+
+
+def remove_section_icons():
+    global _section_icons
+    if _section_icons is not None:
+        bpy.utils.previews.remove(_section_icons)
+        _section_icons = None
+
+
+def _section_icon(name):
+    return _section_icons[name].icon_id if _section_icons is not None else 0
 
 
 class TextureStudioSection:
@@ -10,8 +44,8 @@ class TextureStudioSection:
     bl_region_type = 'UI'
     bl_category = "Texture Studio"
 
-    def draw(self, context):
-        self.layout.label(text=self.status)
+    def draw_header(self, context):
+        self.layout.label(icon_value=_section_icon(self.section_name))
 
 
 class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
@@ -541,7 +575,7 @@ def draw_workspace_header(self, context):
         return
     row = self.layout.row(align=True)
     row.operator_context = 'INVOKE_REGION_WIN'
-    row.popover(panel="TEXTURE_STUDIO_PT_layers", text="Layers", icon='RENDERLAYERS')
+    row.popover(panel="TEXTURE_STUDIO_PT_layers", text="Layers", icon_value=_section_icon("layers"))
     material = obj.active_material
     if obj.mode == 'TEXTURE_PAINT':
         row.operator("texture_studio.paint_layer", text="Exit Paint", icon='LOOP_BACK').action = 'EXIT'
@@ -551,7 +585,7 @@ def draw_workspace_header(self, context):
             return
         row.operator("texture_studio.edit_layers", text="Fill", icon='ADD').action = 'ADD'
         row.operator("texture_studio.add_paint_layer", text="Paint Layer", icon='TPAINT_HLT')
-        row.operator("texture_studio.bake_pbr", text="Bake", icon='RENDER_STILL')
+        row.operator("texture_studio.bake_pbr", text="Bake", icon_value=_section_icon("bake"))
     else:
         return
     _, stack, conflict = layers.inspect(material)
@@ -563,14 +597,17 @@ def draw_workspace_header(self, context):
 
 
 class LayersPanel:
+    section_name = "layers"
     compact = False
 
     def draw(self, context):
         layout = self.layout
         if not workspace.is_texture_studio(context.workspace):
-            layout.operator("texture_studio.open_workspace", text="Open Workspace", icon='WORKSPACE')
-            layout.operator("texture_studio.open_workspace", text="Open Texture Studio Lab",
-                            icon='WORKSPACE').experimental = True
+            launchers = layout.column(align=True)
+            icon = _section_icon("workspace")
+            launchers.operator("texture_studio.open_workspace", text="Open Workspace", icon_value=icon)
+            launchers.operator("texture_studio.open_workspace", text="Open Texture Studio Lab",
+                               icon_value=icon).experimental = True
         obj = context.object
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
@@ -666,6 +703,8 @@ def _draw_imported_maps(layout, obj, layer, source):
 
 
 class ProceduralPanel:
+    section_name = "procedural"
+
     def draw(self, context):
         layout = self.layout
         obj = context.object
@@ -823,10 +862,12 @@ class TEXTURE_STUDIO_PT_workspace_procedural(ProceduralPanel, WorkspaceInspector
 
 
 class LibraryPanel:
+    section_name = "library"
+
     def draw(self, context):
         layout = self.layout
         layout.operator_context = 'INVOKE_DEFAULT'
-        imports = layout.column(align=True)
+        imports = layout.box().column(align=True)
         row = imports.row(align=True)
         row.operator("texture_studio.import_pbr", text="Import PBR ZIP", icon='IMPORT')
         row.operator("texture_studio.import_pbr", text="Folder", icon='FILE_FOLDER').folder = True
@@ -834,17 +875,17 @@ class LibraryPanel:
         review.operator("texture_studio.import_pbr", text="Review ZIP Channels").review = True
         operator = review.operator("texture_studio.import_pbr", text="Review Folder")
         operator.folder = operator.review = True
-        actions = layout.column(align=True)
+        actions = layout.box().column(align=True)
         for kind in ('MATERIAL', 'LAYER', 'MASK'):
             row = actions.row(align=True)
             row.operator("texture_studio.save_preset", text=f"Save {kind.title()} Preset").kind = kind
             row.operator("texture_studio.apply_preset", text="Apply", icon='ADD').kind = kind
-        management = layout.column(align=True)
+        management = layout.box().column(align=True)
         management.operator("texture_studio.preset_manage", text="Duplicate Preset", icon='DUPLICATE')
         management.operator("texture_studio.preset_manage", text="Set Preset Category",
                             icon='BOOKMARKS').action = 'CATEGORY'
         management.operator("texture_studio.delete_preset", icon='TRASH')
-        transfer = layout.row(align=True)
+        transfer = management.row(align=True)
         transfer.operator("texture_studio.preset_transfer", text="Import", icon='IMPORT').action = 'IMPORT'
         transfer.operator("texture_studio.preset_transfer", text="Export", icon='EXPORT')
         if workspace.is_texture_studio(context.workspace):
@@ -865,6 +906,8 @@ class TEXTURE_STUDIO_PT_workspace_library(LibraryPanel, WorkspaceInspector, bpy.
 
 
 class BakePanel:
+    section_name = "bake"
+
     def draw(self, context):
         obj = context.object
         if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
@@ -874,6 +917,7 @@ class BakePanel:
         self.layout.operator("texture_studio.bake_pbr", icon='RENDER_STILL')
         if baked := obj.active_material.get(bake_pbr.LAST_MATERIAL):
             self.layout.label(text=baked.name, icon='MATERIAL')
+        self.layout.separator()
         self.layout.operator("texture_studio.bake_proof", icon='RENDER_STILL')
         if image := obj.active_material.get(bake_proof.LAST_PROOF):
             self.layout.label(text=image.name, icon='IMAGE_DATA')

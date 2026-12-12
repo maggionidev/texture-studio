@@ -376,3 +376,9 @@ O serviço de Bake PBR exige a pasta antes de acessar a cena. A prévia de Base 
 A execução antecipada foi autorizada com «aprovo e faça oque precisa ser feito», em resposta ao pedido de extensão da etapa 07. O botão **Enable Eraser** usa os controles compartilhados do Workspace e da barra N. A imagem editável pertence ao slot, é empacotada e não substitui a fonte. A cobertura do slot passa pelo recorte antes da combinação A/B. Duplicação e aplicação da máscara preservam uma cópia própria da imagem de recorte.
 
 Alterações em `masks.py`, `layers.py`, `operators.py`, `painting.py`, `bucket_tool.py` e `ui.py`. A versão 0.28.6 foi construída com `scripts/build.py`. Ver os [resultados](TEST_LOG.md).
+
+## 2026-12-12 · Extensão da etapa 02 · Estilização dos painéis
+
+Experimento na branch `codex/test-panel-styling`, autorizado com «faca a estilizacao do meu texture studio». Os ícones locais têm contraste e silhuetas distintas. Os cabeçalhos compartilhados ficaram em `ui.py`, com registro e liberação das prévias em `__init__.py`. Os controles de Workspace clássico e Lab receberam o ícone cinza-azulado. As caixas de Library e o espaçamento de Bake usam o tema nativo. Nenhum arquivo de layout do Blender foi editado.
+
+O teste de ciclo de vida passou a conferir a coleção de ícones. [Resultados](TEST_LOG.md).

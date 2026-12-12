@@ -33,6 +33,8 @@ A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 20
 
 Cada etapa após a primeira exige aprovação explícita da anterior e nova instrução do usuário. As antecipações abaixo foram autorizadas separadamente.
 
+A extensão da etapa 02 para estilização dos painéis aguarda aprovação da 0.28.7 na branch de teste `codex/test-panel-styling`.
+
 O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de interface entram na mesma entrega no Workspace e mantêm um ponto de acesso pela barra N. A validação confere a sincronização em tempo real dos controles compartilhados, a troca de Workspace e a persistência do material no `.blend`.
 
 ### 04 · Camadas

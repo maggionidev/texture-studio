@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.7 · Estilização dos painéis · 2026-12-12
+
+- Identifica Layers, Procedural, Bake e Library com ícones coloridos no Workspace e na barra N. Os atalhos de Workspace também ganham um ícone próprio.
+- Agrupa importação, aplicação de presets e gerenciamento em Library. Em Bake, separa o bake PBR da prévia de Base Color.
+
 ## 0.28.6 · Borracha em máscaras · 2026-12-12
 
 - Adiciona **Enable Eraser** às máscaras de imagem, ruído e efeitos. Pinceladas de **Eraser** e **Restore** alteram a cobertura do slot selecionado em 3D ou 2D.

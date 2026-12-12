@@ -21,6 +21,8 @@ O destino automático da importação PBR acrescenta uma Fill Layer ao material 
 
 O manifesto em `addon/texture_studio/blender_manifest.toml` identifica a extensão. `__init__.py` controla o ciclo de registro e `ui.py` define os quatro painéis nativos em `VIEW_3D/UI`. As classes são removidas em ordem inversa. A recarga de desenvolvimento substitui as classes da interface e mantém o estado de ativação.
 
+Os cabeçalhos do inspetor e da barra N usam a mesma coleção de ícones empacotados em `assets/section_icons/`. O ciclo de ativação libera as prévias na desativação, na recarga da interface e em caso de erro no registro inicial.
+
 ## Materiais da versão 0.2.0
 
 `materials.py` cria um material e um grupo nativos por atribuição, com UUIDs persistentes e versão de esquema no material. `operators.py` integra criação e restauração ao Undo do Blender. A interface edita os valores dos sockets do grupo diretamente. O grupo alimenta a saída de material com um Principled BSDF, com Base Color multiplicado por AO e um nó Bump que combina Height com o Normal Map em espaço tangente.
