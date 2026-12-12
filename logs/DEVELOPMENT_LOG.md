@@ -253,3 +253,7 @@
 - O segundo preset era gravado, mas o Asset Browser podia continuar mostrando só a primeira miniatura. A atualização passou para um timer após a gravação. O formato local dos presets foi mantido.
 - Correção e evidência em d03f6d357d2e719035b7fc8753cb05f1566025e4. ZIP dist/texture_studio-0.18.1.zip. SHA-256 9b8ddf5bf13293dce73a28c83d3b295b586a4f35a9ba25355bd64a2336f07c91.
 - Build e regressão passaram. Versão 0.18.1 **AGUARDANDO APROVAÇÃO** na 12A.
+
+## 2026-12-11 · Aprovação da 12A
+
+- O usuário aprovou a 12A (0.18.1) e solicitou a execução da 12B.
