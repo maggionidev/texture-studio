@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.22.0 · Desempenho e estabilidade · 2026-12-11
+
+- Reutiliza o mapa de conexões e a hierarquia da pilha durante a validação e consulta os estados de roteamento sem repetir leituras dos mesmos metadados para cada canal.
+- Aceita mudanças programáticas de seleção durante a inicialização do Blender, quando o contexto ainda está sem objeto.
+
 ## 0.21.2 · Aplicar e excluir mesclagem · 2026-12-11
 
 - **Apply Merge** mantém uma Fill Layer e retira da pilha as originais do intervalo.

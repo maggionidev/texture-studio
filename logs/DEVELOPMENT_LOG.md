@@ -284,3 +284,6 @@
 
 - 2026-12-11 · Revisão 0.21.2. Apply Merge finaliza a camada e remove as originais da pilha após confirmação. A exclusão pela lista recupera as originais de uma mesclagem pendente e remove a camada finalizada quando aplicada. ZIP dist/texture_studio-0.21.2.zip, SHA-256 5dfb7f69bba0d00e3a9a0c10db5a8a8baae9187d65a04870e137f604a0927390.
 - 2026-12-11 · 0.21.2 aprovada após o usuário testar Apply Merge e a exclusão. Encerradas as entregas antecipadas. A etapa 13 aguarda nova instrução.
+
+- 2026-12-11 · Etapa 17 antecipada a pedido do usuário. A primeira entrega, 17A, inclui medição antes e depois no NEXO 07, redução de leituras redundantes em layers.py e tratamento do contexto de seleção durante a inicialização em __init__.py. A referência foi o pacote 0.21.2. A sessão do usuário foi preservada e o cubo foi exercitado em uma cópia isolada.
+- 2026-12-11 · Entrega 17A implementada em db8823363b71b0ae37f7d2c90b080a8eacc1a00d. ZIP dist/texture_studio-0.22.0.zip validado, SHA-256 3f5fd48bb598e1c1b3ed09c62425e55d7df418ec1aa00a5dbefa55b745cc84fa. Estado **AGUARDANDO APROVAÇÃO**.

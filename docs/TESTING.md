@@ -187,3 +187,14 @@ O ensaio verify_library.py salva uma Fill Layer, aplica duas cópias em outro ar
 ## Etapa 12B · Preset por arraste
 
 O ensaio gráfico verify_preset_drag.py aciona o arraste na miniatura, verifica o objeto sob o cursor, o material original, a seleção, o cancelamento, a queda fora da malha, undo/redo, reaplicação pela barra N e reabertura. [Roteiro manual](LIBRARY.md#aplicar-por-arraste-no-workspace)
+
+## Etapa 17 — Desempenho e estabilidade
+
+Para validar a 0.22.0, guarde uma cópia do `.blend` do NEXO 07 e compare com a 0.21.2 no Blender 5.3.0, com a mesma janela e em Material Preview.
+
+1. Abra a cópia no Workspace Texture Studio e gire o cubo em torno da frente. Observe as inscrições, os detalhes de relevo e o desgaste.
+2. Na lista Layers, desligue e ligue o olho de uma camada visível. Verifique se a contribuição some e volta.
+3. Ajuste Roughness de uma camada com o canal habilitado. Compare o reflexo e restaure o valor anterior. Verifique o mesmo valor na barra N.
+4. Desfaça e refaça a mudança. Salve uma cópia, reabra e confira a pilha, o material e a disposição do Workspace.
+
+O esperado é preservar a composição em cada estado equivalente. A redução medida é no tempo de validação da pilha em CPU. A órbita é medida separadamente porque depende também da GPU, da composição do material e da janela.
