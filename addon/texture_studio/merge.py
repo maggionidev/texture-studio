@@ -5,6 +5,51 @@ import bpy
 from . import layers, masks, materials
 
 
+SELECTION = "texture_studio_merge_selection"
+SELECTION_ANCHOR = "texture_studio_merge_selection_anchor"
+
+
+def selection(material):
+    return set(material.get(SELECTION, "").split())
+
+
+def clear_selection(material):
+    for key in (SELECTION, SELECTION_ANCHOR):
+        if key in material:
+            del material[key]
+
+
+def select_layer(material, stack, node, extend=False):
+    tree = stack.node_tree
+    if extend:
+        roots = layers.ordered(tree)
+        anchor_id = material.get(SELECTION_ANCHOR)
+        anchor = (next((entry for entry in roots if entry[layers.LAYER_ID] == anchor_id), None)
+                  if anchor_id else layers.active(material, tree))
+        if not _eligible(anchor) or (node != anchor and node not in endpoints(stack, anchor)):
+            raise ValueError("Shift-click an endpoint in the same consecutive layer range.")
+        first, last = sorted((roots.index(anchor), roots.index(node)))
+        material[SELECTION_ANCHOR] = anchor[layers.LAYER_ID]
+        material[SELECTION] = " ".join(entry[layers.LAYER_ID] for entry in roots[first:last + 1])
+    else:
+        clear_selection(material)
+    layers._select(material, tree, node)
+
+
+def merge_selection(material):
+    _, stack, conflict = layers.inspect(material)
+    if conflict or stack is None:
+        raise ValueError(conflict or "Select at least two adjacent layers.")
+    selected = selection(material)
+    order = layers.ordered(stack.node_tree)
+    members = [node for node in order if node[layers.LAYER_ID] in selected]
+    if (len(members) < 2 or len(members) != len(selected)
+            or members[-1] not in endpoints(stack, members[0])
+            or len(members) != order.index(members[-1]) - order.index(members[0]) + 1):
+        raise ValueError("Shift-click to select one consecutive layer range first.")
+    return merge_range(material, members[-1][layers.LAYER_ID], members[0][layers.LAYER_ID])
+
+
 def _eligible(node):
     return node is not None and not layers.merge_locked(node) and not layers.is_group(node)
 
@@ -121,6 +166,7 @@ def merge_range(material, end_id, anchor_id=""):
         bpy.data.node_groups.remove(template)
         layers._sync(tree, order)
         raise
+    clear_selection(material)
     layers._select(material, tree, result)
     return result
 
@@ -134,7 +180,7 @@ def restore_originals(material):
     if not layers.is_merged(result):
         raise ValueError("Select a merged layer.")
     order = layers.ordered(tree)
-    originals = [node for node in order if node.get(layers.MERGED_INTO) == result[layers.LAYER_ID]]
+    originals = layers.merged_originals(tree, result)
     if len(originals) < 2:
         raise ValueError("The original layers are missing.")
     for node in originals:

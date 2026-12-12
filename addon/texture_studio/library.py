@@ -48,7 +48,7 @@ def _active_fill(material):
     if conflict or stack is None:
         raise ValueError(conflict or "Select a Fill Layer to save.")
     layer = layers.active(material, stack.node_tree)
-    if (layer is None or layers.is_group(layer) or layers.is_merged(layer) or filters.kind(layer)
+    if (layer is None or layers.is_group(layer) or filters.kind(layer)
             or painting.image_node(layer) or decals.image_node(layer)):
         raise ValueError("Select a Fill Layer to save.")
     return shader, layer
@@ -98,9 +98,13 @@ def _apply(material, key):
         if conflict or stack is None:
             raise ValueError(conflict or "The preset has no layer stack.")
         order = layers.ordered(stack.node_tree)
-        if len(order) != 1:
+        active = order[-1] if order else None
+        if layers.is_merged(active):
+            if len(order) < 3 or layers.merged_originals(stack.node_tree, active) != order[:-1]:
+                raise ValueError("The merged preset has an invalid original layer range.")
+        elif len(order) != 1:
             raise ValueError("The preset must contain one Fill Layer.")
-        layers._select(asset, stack.node_tree, order[0])
+        layers._select(asset, stack.node_tree, active)
         _active_fill(asset)
         layers.copy_to_material(asset, material)
     finally:

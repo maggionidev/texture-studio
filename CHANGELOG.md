@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.21.1 · Seleção de camadas e presets mesclados · 2026-12-11
+
+- Seleciona um intervalo na lista com **Shift+clique** e oferece **Merge Layers** pelo botão direito, no Workspace e na barra N.
+- Salva a **Merged Fill Layer** como preset com suas camadas originais restauráveis. Reaplicar o preset mantém a pilha do material de destino.
+
 ## 0.21.0 · Mesclar camadas · 2026-12-11
 
 - **Merge Layers** captura a composição de um intervalo consecutivo de camadas do mesmo nível em uma **Merged Fill Layer** com visibilidade e opacidade próprias.

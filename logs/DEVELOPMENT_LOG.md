@@ -278,3 +278,5 @@
 
 - 2026-12-11 · Mesclar camadas 0.21.0 implementado antes da etapa 13. A nova camada mantém controles de visibilidade e opacidade. As originais ficam fora da composição ativa e preservam ajustes e IDs. ZIP dist/texture_studio-0.21.0.zip, SHA-256 cf1f15adead58277ef921a15891e0fd6e64572f66bb44b6384c9480346cf0b44.
 - Implementação em ef1f8277296a9e7f5fa5a0dfd3ed31d76928314e. Regressão completa concluída. Estado da 0.21.0 **AGUARDANDO APROVAÇÃO**.
+
+- 2026-12-11 · Mesclar camadas 0.21.1. O usuário corrigiu o modificador para Shift. A lista oferece seleção de intervalo e menu de contexto no Workspace e na barra N. A biblioteca salva e aplica camadas mescladas com originais restauráveis. ZIP dist/texture_studio-0.21.1.zip, SHA-256 b30b3ef430393a427c21e944641aff0ab7104a35bf2b3afde7eb3ba85f8d40b8.

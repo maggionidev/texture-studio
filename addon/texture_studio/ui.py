@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, filters, layers, masks, materials, painting, procedural, text, workspace
+from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -28,6 +28,7 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         if not layers.is_layer(item):
             return
         row = layout.row(align=True)
+        row.context_pointer_set("texture_studio_layer_row", item)
         if layers.parent_id(item) or item.get(layers.MERGED_INTO):
             row.label(text="", icon='BLANK1')
         socket = item.inputs["Visible"]
@@ -48,7 +49,33 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
             icon = 'FILTER'
         elif texture or painting.image_node(item):
             icon = 'IMAGE_DATA'
-        row.prop(item, "label", text="", emboss=False, icon=icon)
+        selected = item[layers.LAYER_ID] in merge.selection(active_data)
+        row.operator_context = 'INVOKE_DEFAULT'
+        row.operator("texture_studio.select_layer_row", text=item.label, icon=icon,
+                     emboss=selected, depress=selected).layer_id = item[layers.LAYER_ID]
+
+
+def draw_layer_context_menu(self, context):
+    node = getattr(context, "texture_studio_layer_row", None)
+    obj = context.object
+    if node is None or not layers.is_layer(node) or obj is None or obj.type != 'MESH':
+        return
+    material = obj.active_material
+    if not materials.is_managed(material):
+        return
+    selected = merge.selection(material)
+    self.layout.separator()
+    if len(selected) >= 2 and materials.can_edit(obj):
+        row = self.layout.row()
+        row.operator_context = 'EXEC_DEFAULT'
+        row.operator("texture_studio.merge_layers", icon='NODETREE').use_selection = True
+    elif bpy.ops.texture_studio.merge_layers.poll() and not layers.merge_locked(node):
+        row = self.layout.row()
+        row.operator_context = 'INVOKE_DEFAULT'
+        row.operator("texture_studio.merge_layers", icon='NODETREE')
+    row = self.layout.row()
+    row.operator_context = 'INVOKE_DEFAULT'
+    row.operator("texture_studio.rename_layer").layer_id = node[layers.LAYER_ID]
 
 
 class TEXTURE_STUDIO_MT_move_to_group(bpy.types.Menu):

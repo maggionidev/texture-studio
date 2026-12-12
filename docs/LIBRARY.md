@@ -12,6 +12,8 @@ A biblioteca guarda uma **Fill Layer** como preset de material. Ela preserva os 
 
 O valor e a aparência finais dependem do material de destino quando a Fill Layer usa transparência, mistura ou máscara. A miniatura usa os valores base do material de origem abaixo da camada, sem compor o restante da pilha.
 
+Uma **Merged Fill Layer** também pode ser salva com **Save Material Preset**. A aplicação coloca a mesclagem no material de destino, acompanhada de cópias das originais. Selecione a camada mesclada e use **Restore Original Layers** para reativar essas cópias. A miniatura mostra a composição sobre os valores base salvos no preset.
+
 ## Aplicar por arraste no Workspace
 
 1. Em outro arquivo, use duas malhas em Object Mode e prepare uma camada de cor diferente no material Texture Studio da malha de destino. Deixe a outra malha selecionada.

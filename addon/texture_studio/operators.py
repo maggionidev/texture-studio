@@ -86,9 +86,11 @@ class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
         return {'FINISHED'}
 
 
-def _merge_context(context, anchor_id=""):
+def _merge_context(context, anchor_id="", *, allow_paint=False):
     obj = context.object
-    if not materials.can_edit(obj):
+    if not materials.can_edit(obj) and not (
+            allow_paint and obj is not None and obj.type == 'MESH' and obj.mode == 'TEXTURE_PAINT'
+            and obj.is_editable):
         return None, None
     _, stack, conflict = layers.inspect(obj.active_material)
     if conflict or stack is None:
@@ -115,6 +117,57 @@ def _merge_choices(operator, context):
     return items
 
 
+class TEXTURE_STUDIO_OT_select_layer_row(bpy.types.Operator):
+    bl_idname = "texture_studio.select_layer_row"
+    bl_label = "Select Layer"
+    bl_description = "Select this layer. Shift-click to select a consecutive range"
+    bl_options = {'INTERNAL'}
+
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    extend: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    def invoke(self, context, event):
+        self.extend = event.shift and materials.can_edit(context.object)
+        return self.execute(context)
+
+    def execute(self, context):
+        stack, node = _merge_context(context, self.layer_id, allow_paint=True)
+        if stack is None or node is None:
+            return {'CANCELLED'}
+        try:
+            merge.select_layer(context.object.active_material, stack, node, extend=self.extend)
+        except ValueError as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        for area in context.screen.areas:
+            area.tag_redraw()
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_rename_layer(bpy.types.Operator):
+    bl_idname = "texture_studio.rename_layer"
+    bl_label = "Rename Layer"
+    bl_options = {'UNDO', 'INTERNAL'}
+    bl_property = "label"
+
+    layer_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    label: bpy.props.StringProperty(name="Name", options={'SKIP_SAVE'})
+
+    def invoke(self, context, event):
+        _, node = _merge_context(context, self.layer_id, allow_paint=True)
+        if node is None:
+            return {'CANCELLED'}
+        self.label = node.label
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        _, node = _merge_context(context, self.layer_id, allow_paint=True)
+        if node is None or not self.label.strip():
+            return {'CANCELLED'}
+        node.label = self.label.strip()
+        return {'FINISHED'}
+
+
 class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
     bl_idname = "texture_studio.merge_layers"
     bl_label = "Merge Layers"
@@ -122,6 +175,7 @@ class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
     bl_options = {'UNDO'}
 
     anchor_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    use_selection: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
     end: bpy.props.EnumProperty(name="Merge Through", items=_merge_choices, options={'SKIP_SAVE'})
 
     @classmethod
@@ -143,7 +197,11 @@ class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
 
     def execute(self, context):
         try:
-            merge.merge_range(context.object.active_material, self.end, self.anchor_id)
+            material = context.object.active_material
+            if self.use_selection:
+                merge.merge_selection(material)
+            else:
+                merge.merge_range(material, self.end, self.anchor_id)
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -966,6 +1024,8 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
     TEXTURE_STUDIO_OT_edit_layers,
+    TEXTURE_STUDIO_OT_select_layer_row,
+    TEXTURE_STUDIO_OT_rename_layer,
     TEXTURE_STUDIO_OT_merge_layers,
     TEXTURE_STUDIO_OT_restore_merged_layers,
     TEXTURE_STUDIO_OT_add_filter,

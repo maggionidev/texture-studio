@@ -576,6 +576,10 @@ def _validate_snapshot_source(node):
         raise ValueError("Layer snapshots require unlinked settings or managed masks and patterns.")
 
 
+def merged_originals(tree, result):
+    return [node for node in ordered(tree) if node.get(MERGED_INTO) == result[LAYER_ID]]
+
+
 def copy_to_material(source_material, target_material):
     if target_material is None or target_material == source_material:
         raise ValueError("Choose another Texture Studio material.")
@@ -587,9 +591,12 @@ def copy_to_material(source_material, target_material):
     if source is None:
         raise ValueError("Select a layer or group to copy.")
     source_children = _hierarchy(ordered(source_tree))
-    branch = [source, *source_children.get(source[LAYER_ID], ())]
+    originals = merged_originals(source_tree, source) if is_merged(source) else []
+    if is_merged(source) and len(originals) < 2:
+        raise ValueError("The original layers are missing.")
+    branch = [source, *originals, *source_children.get(source[LAYER_ID], ())]
     for node in branch:
-        if is_merged(node) or (is_group(source) and merge_locked(node)):
+        if is_group(source) and merge_locked(node):
             raise ValueError("Restore the original layers before copying this collection.")
         _validate_snapshot_source(node)
 
@@ -599,10 +606,22 @@ def copy_to_material(source_material, target_material):
     if target_stack is None:
         target_stack = _create_stack(target_material, shader)
     tree = target_stack.node_tree
-    children = _hierarchy(ordered(tree))
-    copy = _clone_branch(tree, source, source_children, children, source.label)
-    children[""].append(copy)
-    _sync(tree, _flatten(children))
+    previous_order = ordered(tree)
+    previous_nodes = set(tree.nodes)
+    children = _hierarchy(previous_order)
+    try:
+        copy = _clone_branch(tree, source, source_children, children, source.label)
+        for original in originals:
+            clone = _clone_node(tree, original, original.label)
+            clone[MERGED_INTO] = copy[LAYER_ID]
+            children[""].append(clone)
+        children[""].append(copy)
+        _sync(tree, _flatten(children))
+    except Exception:
+        for node in set(tree.nodes) - previous_nodes:
+            tree.nodes.remove(node)
+        _sync(tree, previous_order)
+        raise
     _select(target_material, tree, copy)
     return copy
 

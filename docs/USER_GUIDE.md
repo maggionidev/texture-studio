@@ -189,8 +189,8 @@ A cobertura aplicada usa o grafo nativo de máscara. Máscaras procedurais conti
 
 ## Mesclar camadas consecutivas
 
-1. No **Workspace Texture Studio** ou em **N → Texture Studio → Layers**, selecione uma das extremidades do intervalo.
-2. Clique em **Merge Layers** e escolha a outra extremidade em **Through**. O intervalo inclui todas as camadas entre as duas escolhas.
+1. No **Workspace Texture Studio** ou em **N → Texture Studio → Layers**, clique no nome de uma das extremidades. Segure **Shift** e clique no nome da outra extremidade. A lista destaca o intervalo inteiro.
+2. Clique com o botão direito sobre uma camada selecionada e escolha **Merge Layers**. O botão **Merge Layers** também oferece o seletor **Through** para escolher a outra extremidade.
 3. Confira a **Merged Fill Layer**. A aparência deve permanecer igual com opacidade 1. A camada resultante tem controles próprios de visibilidade e opacidade, e seus canais continuam interagindo com as camadas abaixo.
 4. Selecione uma original indentada para editar seus parâmetros. Com a mesclagem ativa, ela fica fora da composição e suas edições ficam guardadas.
 5. Selecione **Merged Fill Layer** e use **Restore Original Layers** para reativar as originais com seus ajustes atuais. Para atualizar a mesclagem com as edições, restaure e mescle novamente.

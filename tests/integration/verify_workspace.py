@@ -414,6 +414,38 @@ def workflow(package, screenshots):
     assert [node[addon.layers.LAYER_ID] for node in addon.layers.ordered(stack.node_tree)] == ids
     assert not active.get(addon.layers.MERGED_INTO)
     print("MERGE_WORKSPACE_SIDEBAR_DIALOG_UNDO_REDO_OK", flush=True)
+
+    x, y = coordinates(sidebar, 115, 93)
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFT_SHIFT', value='PRESS', x=x, y=y, shift=True)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y, shift=True)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y, shift=True)
+    yield
+    window.event_simulate(type='LEFT_SHIFT', value='RELEASE', x=x, y=y)
+    for _ in range(3):
+        yield
+    assert addon.merge.selection(material) == set(ids), addon.merge.selection(material)
+    window.event_simulate(type='RIGHTMOUSE', value='PRESS', x=x, y=y)
+    yield
+    window.event_simulate(type='RIGHTMOUSE', value='RELEASE', x=x, y=y)
+    for _ in range(4):
+        yield
+    capture(window, screenshots / "merge-03-context.png")
+    scale = bpy.context.preferences.system.ui_scale
+    x -= round(75 * scale)
+    y -= round(54 * scale)
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
+    for _ in range(3):
+        yield
+    assert addon.layers.is_merged(selection(addon, material)[1])
+    assert not addon.merge.selection(material)
+    print("MERGE_SHIFT_SELECTION_CONTEXT_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

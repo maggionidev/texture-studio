@@ -32,6 +32,10 @@ def register():
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
         bucket_tool.register_history()
         preset_drag.register_listener()
+        menu = getattr(bpy.types, "UI_MT_button_context_menu", None)
+        if menu is not None:
+            menu.remove(ui.draw_layer_context_menu)
+            menu.append(ui.draw_layer_context_menu)
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -39,6 +43,9 @@ def register():
 
 
 def unregister():
+    menu = getattr(bpy.types, "UI_MT_button_context_menu", None)
+    if menu is not None:
+        menu.remove(ui.draw_layer_context_menu)
     preset_drag.unregister_listener()
     bucket_tool.unregister_history()
     if painting.pack_on_save in bpy.app.handlers.save_pre:

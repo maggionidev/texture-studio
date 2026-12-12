@@ -89,7 +89,30 @@ def background(package):
     stack, layer = active(addon)
     assert len(addon.layers.ordered(stack.node_tree)) == 3
     assert abs(layer.inputs["Metallic"].default_value - .7) < .001
+    initial, first, last = addon.layers.ordered(stack.node_tree)
+    assert bpy.ops.texture_studio.merge_layers(end=first[addon.layers.LAYER_ID]) == {'FINISHED'}
+    merged = addon.layers.active(bpy.context.object.active_material, stack.node_tree)
+    merged.inputs["Opacity"].default_value = .61
+    title = "Merged enamel"
+    assert bpy.ops.texture_studio.save_preset(title=title) == {'FINISHED'}
+    merged_key, merged_path = next((key, path) for key, name, path in addon.library._entries() if name == title)
+    merged_bytes = merged_path.read_bytes()
+    assert addon.layers.merged_originals(stack.node_tree, merged) == [first, last]
+    original = target(addon)
+    assert bpy.ops.texture_studio.apply_preset(preset=merged_key) == {'FINISHED'}
+    destination, applied = active(addon)
+    a, b = addon.layers.merged_originals(destination.node_tree, applied)
+    assert addon.layers.ordered(destination.node_tree) == [original, a, b, applied]
+    assert addon.layers.is_merged(applied) and applied.label == title
+    assert abs(applied.inputs["Opacity"].default_value - .61) < .001
+    assert a[addon.layers.LAYER_ID] != first[addon.layers.LAYER_ID]
+    assert b[addon.layers.LAYER_ID] != last[addon.layers.LAYER_ID]
+    assert bpy.ops.texture_studio.restore_merged_layers() == {'FINISHED'}
+    assert addon.layers.ordered(destination.node_tree) == [original, a, b]
+    assert merged_path.read_bytes() == merged_bytes
+    assert addon.layers.is_merged(merged)
     print("LIBRARY_SAVE_CROSS_FILE_COPY_EDIT_REAPPLY_OK", flush=True)
+    print("MERGED_PRESET_SAVE_APPLY_RESTORE_ORIGINALS_OK", flush=True)
 
 
 def gui(package, screenshots):
@@ -124,7 +147,7 @@ def gui(package, screenshots):
     def visible_assets():
         with bpy.context.temp_override(area=browser, region=browser_region):
             assert bpy.ops.file.select_all(action='SELECT') == {'FINISHED'}
-            names = sorted(asset.name for asset in bpy.context.selected_assets)
+            names = sorted(asset.name for asset in (bpy.context.selected_assets or ()))
             bpy.ops.file.select_all(action='DESELECT')
             return names
 
@@ -160,6 +183,26 @@ def gui(package, screenshots):
     assert min(saved.preview.image_size) >= 64, saved.preview.image_size[:]
     pixels = saved.preview.image_pixels_float[:]
     assert max(pixels[2::4]) - min(pixels[2::4]) > .12
+
+    title = "Merged enamel"
+    with bpy.context.temp_override(area=inspector, region=region):
+        assert bpy.ops.texture_studio.merge_layers(end=existing[addon.layers.LAYER_ID]) == {'FINISHED'}
+        assert bpy.ops.texture_studio.save_preset(title=title) == {'RUNNING_MODAL'}
+    for _ in range(100):
+        yield
+        if title in visible_assets():
+            break
+    assert title in visible_assets()
+    merged_path = next(path for _, name, path in addon.library._entries() if name == title)
+    with bpy.data.libraries.load(str(merged_path), assets_only=True) as (available, loaded):
+        loaded.materials = available.materials
+    merged_asset, = loaded.materials
+    assert merged_asset.preview and min(merged_asset.preview.image_size) >= 64
+    merged_pixels = merged_asset.preview.image_pixels_float[:]
+    assert max(merged_pixels[2::4]) - min(merged_pixels[2::4]) > .12
+    capture(window, screenshots / "07-merged-preset.png")
+    assert bpy.ops.texture_studio.restore_merged_layers() == {'FINISHED'}
+    print("MERGED_PRESET_SPHERE_AND_BROWSER_REFRESH_OK", flush=True)
 
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(10):
