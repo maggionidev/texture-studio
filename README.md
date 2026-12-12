@@ -4,6 +4,8 @@ Projeto de extensão offline para texturização não destrutiva no Blender. A p
 
 ## Workspace Texture Studio
 
+Em **Object Mode**, abra **Layers → Masks** e use **Enable Eraser** no slot A ou B da máscara de imagem ou procedural. Escolha a resolução e passe **Eraser** para ocultar a contribuição do slot. Use **Restore** para recuperá-la. O recorte usa as UVs da malha e é salvo no .blend. O fluxo também está disponível pela barra **N**.
+
 Em **Object Mode**, abra **Layers → Masks → Export Mask as PNG** para salvar apenas a máscara combinada da camada ativa. Escolha a resolução, a profundidade de 8 ou 16 bits e o destino. A exportação usa as UVs de renderização e aceita máscaras pintadas e procedurais. **Mask to Fill Layer** copia a máscara como cobertura editável de uma Fill Layer no topo. Para carregar uma imagem como Base Color de uma Fill Layer existente, clique com o botão direito na camada e escolha **Import Image**.
 
 Para usar o Texture Studio Lab, instale `dist/texture_studio-0.28.1.zip` no Blender 5.3.0. Na barra **N**, abra **Texture Studio > Layers > Open Texture Studio Lab**. A Viewport 3D traz **Layers**, **Fill**, **Paint Layer** e **Bake** no cabeçalho. Ao selecionar uma camada pintável, **2D** abre a textura no Editor de Imagem dedicado. Em **Object Mode**, use **Base Color Preview** no cabeçalho do Editor de Imagem para projetar a cor composta do material ativo nas UVs. Repita após editar as camadas. O botão **2D** continua usando a imagem editável da camada. Os presets ficam no Asset Browser inferior. O botão **Open Workspace** abre o layout clássico.

@@ -9,6 +9,7 @@ from . import blends
 IMAGE_NODE = "Texture Studio Paint Image"
 UV_NODE = "Texture Studio Paint UV"
 PAINT_IMAGE = "texture_studio_paint_image"
+MASK_ERASER = "MASK_ERASER"
 PAINT_CHANNEL = "texture_studio_paint_channel"
 RESOLUTIONS = tuple((str(size), str(size), "") for size in (256, 512, 1024, 2048))
 

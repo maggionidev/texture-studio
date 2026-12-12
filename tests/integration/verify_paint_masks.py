@@ -15,9 +15,11 @@ from verify_painting import region, stroke
 from verify_workspace import capture, click
 
 
-def mask_amount(image):
+def mask_amount(image, *, alpha_only=False):
     pixels = array('f', [0]) * len(image.pixels)
     image.pixels.foreach_get(pixels)
+    if alpha_only:
+        return sum(pixels[3::4])
     return sum(color * alpha for color, alpha in zip(pixels[::4], pixels[3::4], strict=True))
 
 
@@ -238,6 +240,68 @@ def workflow(package, screenshots):
         assert bpy.ops.texture_studio.paint_layer(action='PACK', target='A') == {'FINISHED'}
     assert color_mask.packed_file
     print("PAINT_MASK_REVEAL_HIDE_ERASE_2D_AND_PERSISTENCE_OK", flush=True)
+
+    assert bpy.ops.texture_studio.paint_layer(action='EXIT') == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_mask(action='SOURCE', slot='A', source='NOISE') == {'FINISHED'}
+    assert bpy.ops.texture_studio.edit_mask(action='PREVIEW') == {'FINISHED'}
+    for _ in range(5):
+        yield
+    before = screenshots / "06-noise-before-eraser.png"
+    capture(bpy.context.window, before)
+    original = surface_color(before, view)
+    with bpy.context.temp_override(area=view, region=region(view, 'UI')):
+        assert bpy.ops.texture_studio.add_paint_mask(slot='A', resolution='256', eraser=True) == {'FINISHED'}
+    eraser = addon.masks.eraser_node(paint_mask, "A").image
+    opaque = 256 * 256
+    assert mask_amount(eraser, alpha_only=True) == opaque
+    assert addon.masks.source_type(paint_mask, "A") == 'NOISE'
+    assert addon.masks.paint_node(paint_mask, "A").image == color_mask
+    assert material.texture_paint_images[material.paint_active_slot] == eraser
+    assert bpy.context.tool_settings.image_paint.brush.blend == 'ERASE_ALPHA'
+    assert editor.spaces.active.image == eraser
+    yield from stroke(bpy.context.window, view)
+    cut = mask_amount(eraser, alpha_only=True)
+    assert cut < opaque - 10, (cut, opaque)
+    for _ in range(4):
+        yield
+    after = screenshots / "07-noise-erased.png"
+    capture(bpy.context.window, after)
+    erased_color = surface_color(after, view)
+    assert sum(erased_color) < sum(original) * 0.7, (original, erased_color)
+
+    with bpy.context.temp_override(area=view, region=region(view, 'UI')):
+        assert bpy.ops.texture_studio.paint_layer(action='IMAGE', target='A') == {'FINISHED'}
+    with bpy.context.temp_override(area=editor, region=region(editor)):
+        assert bpy.ops.image.view_all(fit_view=True) == {'FINISHED'}
+    for _ in range(5):
+        yield
+    yield from stroke(bpy.context.window, editor, x_offset=-24)
+    final_cut = mask_amount(eraser, alpha_only=True)
+    assert final_cut < cut - 10, (final_cut, cut)
+    bpy.context.tool_settings.image_paint.brush.blend = 'ADD_ALPHA'
+    yield from stroke(bpy.context.window, editor, x_offset=-24)
+    restored = mask_amount(eraser, alpha_only=True)
+    assert restored > final_cut + 10, (restored, final_cut)
+    capture(bpy.context.window, screenshots / "08-noise-eraser-2d.png")
+
+    window = bpy.context.window
+    studio = window.workspace
+    window.workspace = bpy.data.workspaces['Layout']
+    for _ in range(5):
+        yield
+    assert window.workspace.name == 'Layout'
+    assert material.texture_paint_images[material.paint_active_slot] == eraser
+    window.workspace = studio
+    for _ in range(5):
+        yield
+    assert editor.spaces.active.image == eraser
+    eraser_name = eraser.name
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(path)) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=True) == {'FINISHED'}
+    yield
+    eraser = bpy.data.images[eraser_name]
+    assert eraser.packed_file and abs(mask_amount(eraser, alpha_only=True) - restored) < 0.03
+    print("NOISE_MASK_ERASER_RESTORE_3D_2D_AND_REOPEN_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

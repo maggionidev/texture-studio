@@ -192,6 +192,58 @@ def paint_node(mask, slot):
     return None
 
 
+def eraser_node(mask, slot):
+    return mask.node_tree.nodes.get(f"Eraser Image {slot}")
+
+
+def add_eraser(mask, slot, resolution, uv_name):
+    require_unapplied(mask)
+    tree = mask.node_tree
+    if not tree.is_editable or tree.users > 1:
+        raise ValueError("The mask is shared or read-only.")
+    if source_type(mask, slot) in {'NONE', 'PAINT'} or eraser_node(mask, slot):
+        raise ValueError("Select an enabled image or procedural mask without an eraser.")
+    if not tree.get(STABLE_ROUTES) and not optimize_routes(mask):
+        raise ValueError("The mask output has an external connection.")
+
+    origin = _nodes(mask)[f"Switch {slot}"].outputs["Result"]
+    roles = {"Combine", "A or White"} if slot == 'A' else {"Combine", "B or Combined"}
+    targets = [link.to_socket for link in origin.links if link.to_node.get(ROLE) in roles]
+    if len(targets) != 2:
+        raise ValueError("The mask coverage has been manually rewired.")
+
+    image = painting.new_image(f"Mask Eraser {slot}", resolution, mask=True)
+    image[painting.PAINT_IMAGE] = painting.MASK_ERASER
+    image.generated_color = (1, 1, 1, 1)
+    created = []
+    y = -1550 - 420 * SLOTS.index(slot)
+    try:
+        texture = _new(tree, 'ShaderNodeTexImage', f"Eraser Image {slot}", -650, y)
+        created.append(texture)
+        texture.name = f"Eraser Image {slot}"
+        texture.image = image
+        uv = _new(tree, 'ShaderNodeUVMap', f"Eraser UV {slot}", -860, y)
+        created.append(uv)
+        uv.uv_map = uv_name
+        coverage = _new(tree, 'ShaderNodeMath', f"Erased Coverage {slot}", -190, y)
+        created.append(coverage)
+        coverage.operation = 'MULTIPLY'
+        tree.links.new(uv.outputs["UV"], texture.inputs["Vector"])
+        tree.links.new(origin, coverage.inputs[0])
+        tree.links.new(texture.outputs["Alpha"], coverage.inputs[1])
+        painting.pack(image)
+        for target in targets:
+            tree.links.new(coverage.outputs[0], target)
+    except Exception:
+        for target in targets:
+            _connect(tree, origin, target)
+        for node in reversed(created):
+            tree.nodes.remove(node)
+        bpy.data.images.remove(image)
+        raise
+    return texture
+
+
 def combination_node(mask):
     return _nodes(mask)["Combine"]
 
@@ -357,6 +409,15 @@ def set_source(mask, slot, mode):
             origin = nodes[roles[mode]].outputs["Fac" if mode == 'NOISE' else 0]
         _connect(mask.node_tree, origin, nodes[f"Switch {slot}"].inputs["A"])
         _connect(mask.node_tree, origin, nodes[f"Invert {slot}"].inputs[1])
+    if eraser_node(mask, slot):
+        coverage = nodes[f"Erased Coverage {slot}"]
+        alpha = eraser_node(mask, slot).outputs["Alpha"]
+        if mode == 'PAINT':
+            if coverage.inputs[1].is_linked and coverage.inputs[1].links[0].from_socket == alpha:
+                mask.node_tree.links.remove(coverage.inputs[1].links[0])
+            coverage.inputs[1].default_value = 1.0
+        elif not coverage.inputs[1].is_linked:
+            _connect(mask.node_tree, alpha, coverage.inputs[1])
     if mask.node_tree.get(STABLE_ROUTES) == INSTANCE_GATES:
         mask.inputs[f"Use {slot}"].default_value = mode != 'NONE'
     else:
@@ -428,11 +489,11 @@ def _copy_instance(mask, tree):
         group = mask.node_tree.copy()
         copy.node_tree = group
         for slot in SLOTS:
-            texture = paint_node(copy, slot)
-            if texture is not None:
-                image = painting.duplicate_image(texture.image)
-                images.append(image)
-                texture.image = image
+            for texture in (paint_node(copy, slot), eraser_node(copy, slot)):
+                if texture is not None:
+                    image = painting.duplicate_image(texture.image)
+                    images.append(image)
+                    texture.image = image
         copy.label = mask.label
         copy.location = mask.location
         copy.hide = mask.hide

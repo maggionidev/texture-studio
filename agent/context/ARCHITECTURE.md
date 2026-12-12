@@ -137,6 +137,8 @@ A seleção compartilhada aponta o Texture Paint nativo para a imagem da camada.
 
 ## Máscaras pintáveis
 
+A borracha de máscaras de imagem e procedurais usa uma imagem UV empacotada por slot. O alfa multiplica a cobertura após a inversão e antes da combinação A/B. **Eraser** reduz o alfa e **Restore** o repõe. Cópias de máscara duplicam a imagem editável.
+
 `masks.py` mantém uma imagem de pintura independente das fontes de ruído e de imagem importada em cada slot. A luminância da imagem **Non-Color** vezes seu alfa passa pela inversão, combinação A/B e opacidade existentes. `painting.py` usa os mesmos alvos nativos e o mesmo empacotamento das Paint Layers. O caminho de nós ativos aponta para a imagem do slot selecionado.
 
 ## Paint Layers por canal

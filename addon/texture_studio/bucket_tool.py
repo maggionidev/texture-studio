@@ -154,7 +154,7 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None and not conflict else None
         texture = layers.paint_target(layer, self.target)
-        if texture is None:
+        if texture is None or texture.image.get(painting.PAINT_IMAGE) == painting.MASK_ERASER:
             raise ValueError(conflict or "Select a Paint Layer or Paint Mask.")
         if self.mode == 'FLOOD':
             return texture, None

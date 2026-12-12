@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.6 · Borracha em máscaras · 2026-12-12
+
+- Adiciona **Enable Eraser** às máscaras de imagem, ruído e efeitos. Pinceladas de **Eraser** e **Restore** alteram a cobertura do slot selecionado em 3D ou 2D.
+
 ## 0.28.5 · Ajuda contextual da captura UV · 2026-12-12
 
 A dica de Fix Effect in UV explica a captura multivista, o uso da mesma máscara na viewport e no bake, a estimativa de áreas ocultas e o retorno ao efeito ao vivo.

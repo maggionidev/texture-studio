@@ -828,6 +828,14 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
     bl_description = "Create a grayscale image mask that you can paint to reveal or hide the layer."
     bl_options = {'REGISTER', 'UNDO'}
 
+    eraser: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE', 'HIDDEN'})
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.eraser:
+            return "Enable a UV eraser on this mask while keeping its source editable."
+        return cls.bl_description
+
     slot: bpy.props.EnumProperty(items=[(slot, slot, "") for slot in masks.SLOTS])
     resolution: bpy.props.EnumProperty(
         name="Resolution",
@@ -850,10 +858,13 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
         try:
             material, _, layer, mask = _mask_context(context)
             created = mask is None
+            if self.eraser and (created or obj.mode != 'OBJECT'):
+                raise ValueError("Select an active mask in Object Mode.")
             if created:
                 mask = masks.add(layer, layer[layers.LAYER_ID], source='NONE')
             try:
-                masks.add_paint_source(mask, self.slot, int(self.resolution), uv.name)
+                add_source = masks.add_eraser if self.eraser else masks.add_paint_source
+                add_source(mask, self.slot, int(self.resolution), uv.name)
             except Exception:
                 if created:
                     masks.remove(material, layer, mask)
@@ -864,7 +875,7 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
         if painting.can_paint_mesh(obj):
             result = bpy.ops.texture_studio.paint_layer(action='PAINT', target=self.slot)
             if result == {'FINISHED'}:
-                bpy.ops.texture_studio.paint_layer(action='WHITE', target=self.slot)
+                bpy.ops.texture_studio.paint_layer(action='ERASE' if self.eraser else 'WHITE', target=self.slot)
         else:
             self.report({'INFO'}, "Mask created. Use Paint in 2D for this mesh.")
         return {'FINISHED'}
@@ -884,6 +895,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
         ('BLACK', "Paint Black", "Paint the mask black to hide the layer in brushed areas."),
         ('WHITE', "Paint White", "Paint the mask white to reveal the layer in brushed areas."),
         ('FLAT_NORMAL', "Flat Normal", "Use neutral tangent-space normal RGB"),
+        ('ERASE', "Eraser", "Hide the selected mask where you brush."),
     ]
 
     action: bpy.props.EnumProperty(items=ACTION_ITEMS, options={'SKIP_SAVE'})
@@ -912,7 +924,12 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
             self.report({'WARNING'}, conflict or "Select a Paint Layer or an active Paint Mask.")
             return {'CANCELLED'}
         try:
-            if self.action in {'BLACK', 'WHITE', 'FLAT_NORMAL'}:
+            if self.action == 'ERASE':
+                brush = context.tool_settings.image_paint.brush
+                if texture.image.get(painting.PAINT_IMAGE) != painting.MASK_ERASER or brush is None:
+                    raise ValueError("Open the mask eraser in Texture Paint and select a brush.")
+                brush.blend = 'ERASE_ALPHA'
+            elif self.action in {'BLACK', 'WHITE', 'FLAT_NORMAL'}:
                 paint = context.tool_settings.image_paint
                 brush = paint.brush
                 if brush is None:

@@ -7,7 +7,7 @@ A [visão](PROJECT_VISION.md) descreve o público e os objetivos. Os prompts reg
 | ID | Descrição | Critério verificável | Referência |
 |---|---|---|---|
 | RF-01 | Material PBR nativo, camadas, grupos, máscaras e texturas procedurais | Editar os canais e a composição na viewport, validar aparência e reabrir o arquivo | Etapas 03–06 |
-| RF-02 | Pintura, borracha, balde e Flood Fill | Alterar apenas o alvo selecionado e preservar a imagem ao reabrir. Nos métodos por clique, manter o balde ativo até desmarcar ou perder o alvo e permitir desfazer cada preenchimento | Etapas 07–08 e 14C |
+| RF-02 | Pintura, borracha, balde e Flood Fill | Alterar apenas o alvo selecionado e preservar a imagem ao reabrir. A borracha deve atuar também sobre máscaras de imagem e procedurais, com restauração por pincelada e fonte editável. Nos métodos por clique, manter o balde ativo até desmarcar ou perder o alvo e permitir desfazer cada preenchimento | Etapas 07–08 e 14C |
 | RF-03 | Decalques, textos, filtros e máscaras de efeitos | Ajustar projeção, aparência e canais sem perder a pilha | Etapas 09–11 |
 | RF-04 | Biblioteca local de presets editáveis | Salvar e aplicar presets de material, camada e máscara sem perder a pilha, organizar por categoria, duplicar, excluir e transferir entre bibliotecas | Etapas 12A–12D |
 | RF-05 | Importação PBR, bake, atlas e exportação | Exercitar pasta e ZIP, editar escala, projeção e força dos mapas importados pelos painéis, validar fidelidade e reimportar a saída conforme a especificação. Importar uma imagem em uma Fill Layer e copiar a máscara para uma Fill Layer editável no topo | Etapas 13–16, com ferramentas 14A–14B antecipadas |

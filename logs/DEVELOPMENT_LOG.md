@@ -370,3 +370,9 @@ que o Blender e o arquivo fornecem, respectivamente.
 ## 2026-12-12 — Etapa 14 · Pasta de saída no Bake PBR
 
 O serviço de Bake PBR exige a pasta antes de acessar a cena. A prévia de Base Color mantém o fluxo com imagem empacotada.
+
+## 2026-12-12 · Extensão da etapa 07 · Borracha em máscaras
+
+A execução antecipada foi autorizada com «aprovo e faça oque precisa ser feito», em resposta ao pedido de extensão da etapa 07. O botão **Enable Eraser** usa os controles compartilhados do Workspace e da barra N. A imagem editável pertence ao slot, é empacotada e não substitui a fonte. A cobertura do slot passa pelo recorte antes da combinação A/B. Duplicação e aplicação da máscara preservam uma cópia própria da imagem de recorte.
+
+Alterações em `masks.py`, `layers.py`, `operators.py`, `painting.py`, `bucket_tool.py` e `ui.py`. A versão 0.28.6 foi construída com `scripts/build.py`. Ver os [resultados](TEST_LOG.md).

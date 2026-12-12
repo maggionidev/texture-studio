@@ -83,6 +83,17 @@ def run(package, temp):
     mask.inputs["Invert A"].default_value = True
     high, low = sample_row(scene, temp)
     assert max(low) < 0.18 and min(high) > 0.85, (low, high)
+    eraser = masks.add_eraser(mask, "A", 32, plane.data.uv_layers.active.name).image
+    assert masks.source_type(mask, "A") == 'IMAGE'
+    assert masks.source_nodes(mask, "A")[1].image == image
+    assert sample_row(scene, temp) == [high, low]
+    eraser.pixels.foreach_set([1, 1, 1, 0] * (32 * 32))
+    eraser.update()
+    assert all(max(pixel) < 0.18 for pixel in sample_row(scene, temp))
+    eraser.pixels.foreach_set([1, 1, 1, 1] * (32 * 32))
+    eraser.update()
+    assert sample_row(scene, temp) == [high, low]
+
     mask.inputs["Invert A"].default_value = False
     assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(image_b)) == {'FINISHED'}
     exported = temp / "combined-mask.png"
@@ -103,6 +114,17 @@ def run(package, temp):
     assert bpy.ops.texture_studio.load_mask_image(slot='B', filepath=str(image_b)) == {'FINISHED'}
     multiply = sample_row(scene, temp)
     assert max(multiply[0]) < 0.18 and 0.43 < multiply[1][0] < 0.62, multiply
+    eraser_b = masks.add_eraser(mask, "B", 32, plane.data.uv_layers.active.name).image
+    masks.set_source(mask, "B", 'CAVITY')
+    effect = masks.effect_node(mask, "B", 'CAVITY')
+    assert effect is not None and api.paint_target(layer, "B").image == eraser_b
+    masks.set_source(mask, "B", 'IMAGE')
+    assert sample_row(scene, temp) == multiply
+    eraser_b.pixels.foreach_set([1, 1, 1, 0] * (32 * 32))
+    eraser_b.update()
+    assert all(max(pixel) < 0.18 for pixel in sample_row(scene, temp))
+    eraser_b.pixels.foreach_set([1, 1, 1, 1] * (32 * 32))
+    eraser_b.update()
     assert bpy.ops.texture_studio.edit_mask(action='COMBINE', operation='ADD') == {'FINISHED'}
     added = sample_row(scene, temp)
     assert 0.43 < added[0][0] < 0.62 and min(added[1]) > 0.85, added
@@ -125,6 +147,7 @@ def run(package, temp):
     copied_mask = masks.attached(copy, copy[api.LAYER_ID])
     assert copied_mask and copied_mask.node_tree != mask.node_tree
     assert masks.source_nodes(copied_mask, "A")[1].image == image
+    assert masks.eraser_node(copied_mask, "A").image != eraser
     copied_mask.inputs["Invert A"].default_value = True
     assert not mask.inputs["Invert A"].default_value
     copied_mask.inputs["Opacity"].default_value = 0.3125

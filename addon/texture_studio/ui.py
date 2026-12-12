@@ -240,6 +240,12 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         tools.operator("texture_studio.load_mask_image", text="Load Image", icon='FILE_IMAGE').slot = slot
         if not painted:
             tools.operator("texture_studio.add_paint_mask", text="", icon='BRUSH_DATA').slot = slot
+        eraser = masks.eraser_node(mask, slot)
+        if mode not in {'NONE', 'PAINT'} and eraser is None:
+            enable = tools.row(align=True)
+            enable.enabled = context.object.mode == 'OBJECT'
+            button = enable.operator("texture_studio.add_paint_mask", text="Enable Eraser")
+            button.slot, button.eraser = slot, True
         if mode == 'NOISE':
             column.prop(noise.inputs["Scale"], "default_value", text="Scale")
         elif mode == 'IMAGE':
@@ -254,6 +260,8 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
                         column.prop(socket, "default_value", text=socket.name)
                 if mode in masks.effect_masks.DISTANCE:
                     _draw_effect_capture(column, context, mask, slot, effect)
+        if mode not in {'NONE', 'PAINT'} and eraser:
+            _draw_paint(column, context, eraser.image, target=slot, eraser=True)
         if mode != 'NONE':
             column.prop(mask.inputs[f"Invert {slot}"], "default_value", text="Invert")
     if all(masks.source_type(mask, slot) != 'NONE' for slot in masks.SLOTS):
@@ -419,9 +427,10 @@ def _draw_projected_layer_actions(layout):
     layout.operator("texture_studio.add_filter", icon='FILTER')
 
 
-def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
+def _draw_paint(layout, context, image, *, target='COLOR', channel=None, eraser=False):
     size = f"{image.size[0]} × {image.size[1]} px"
-    layout.label(text=f"{channel} · {size}" if channel else size, icon='IMAGE_DATA')
+    label = "Eraser" if eraser else channel
+    layout.label(text=f"{label} · {size}" if label else size, icon='IMAGE_DATA')
     row = layout.row(align=True)
     button = row.operator("texture_studio.paint_layer", text="Paint in 3D", icon='BRUSH_DATA')
     button.action, button.target = 'PAINT', target
@@ -439,7 +448,7 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
         brush = paint.brush
         if brush is None:
             return
-        if target != 'COLOR':
+        if target != 'COLOR' and not eraser:
             colors = layout.row(align=True)
             for action, label in (('BLACK', "Black · Hide"), ('WHITE', "White · Reveal")):
                 button = colors.operator("texture_studio.paint_layer", text=label)
@@ -447,14 +456,18 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
         elif channel == "Normal":
             layout.operator("texture_studio.paint_layer", text="Flat Normal").action = 'FLAT_NORMAL'
         row = layout.row(align=True)
-        row.prop_enum(brush, "blend", 'MIX', text="Brush")
-        row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")
+        if eraser:
+            row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")
+            row.prop_enum(brush, "blend", 'ADD_ALPHA', text="Restore")
+        else:
+            row.prop_enum(brush, "blend", 'MIX', text="Brush")
+            row.prop_enum(brush, "blend", 'ERASE_ALPHA', text="Eraser")
         unified = paint.unified_paint_settings
-        for name in ("color", "size", "strength"):
+        for name in (("size", "strength") if eraser else ("color", "size", "strength")):
             settings = unified if getattr(brush, f"use_unified_{name}") else brush
             layout.prop(settings, name)
         layout.prop(brush, "curve_distance_falloff_preset", text="Falloff")
-    if context.object.mode == 'OBJECT':
+    if not eraser and context.object.mode == 'OBJECT':
         active_fill = bucket_tool.active_fill(context.window)
         active_here = active_fill is not None and active_fill.target == target
         layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA',
