@@ -110,4 +110,6 @@
 
 | 2026-12-12 | 13 · Preservação da pilha na importação PBR | 0.25.2 | “mas se eu importar outro pbr... ele exclui todas as camadas” nesta conversa | **AGUARDANDO APROVAÇÃO** | Correção do destino automático após a entrega `e3f8578`. |
 
+| 2026-12-12 | 13 · Importação PBR, controles e preservação da pilha | 0.25.2 · `d7e7e33` | “aprovado” nesta conversa, em resposta à entrega da correção | **APROVADA** | Conclui a etapa 13. O pedido inclui o registro e o resumo da etapa 14. |
+
 Os caminhos `prompts/...` nas manifestações anteriores são históricos. As especificações atuais mantêm o número da etapa em [agent/prompts](../prompts/).
