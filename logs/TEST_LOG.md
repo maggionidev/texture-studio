@@ -565,4 +565,4 @@ O Blender aberto carregava a cópia instalada sem a validação do commit 6c2423
 
 O exercício Atlas 07 foi executado no Blender 5.3.0 Windows, OpenGL, com o ZIP 0.28.8 instalado em perfil temporário. A cena de teste gerou e reimportou Base Color, Roughness, Metallic e Normal. O .blend foi reaberto e a imagem de Base Color exportada foi conferida empacotada no Editor de Imagens. As capturas do exercício e as referências do repositório são identificadas no manual.
 
-O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As páginas foram rasterizadas para revisão visual e os 25 destinos internos de navegação foram conferidos. [PDF](../output/pdf/manual-texture-studio.pdf) · [Cubo de exemplo](../output/pdf/cubo-atlas-07.blend).
+O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As páginas foram rasterizadas para revisão visual e os 25 destinos internos de navegação foram conferidos. [PDF em português](../docs/manual-texture-studio-pt-br.pdf) · [PDF em inglês](../docs/manual-texture-studio-en.pdf) · [Cubo de exemplo](../output/pdf/cubo-atlas-07.blend).
