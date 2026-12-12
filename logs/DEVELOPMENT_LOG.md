@@ -334,3 +334,9 @@
 - **Import Image** usa mapas nativos empacotados no Base Color da Fill Layer indicada pelo menu de contexto. Ligações de outras fontes em Base Color são protegidas.
 - **Mask to Fill Layer** cria uma camada branca no topo com a máscara copiada e editável. A imagem de Paint Mask é duplicada e os canais e Blend Modes da nova camada ficam disponíveis.
 - A entrega 0.28.0 foi construída e validada em perfil Blender isolado. A aprovação da 14B e a retomada das etapas seguintes dependem de instrução do usuário.
+
+## 2026-12-12 · Correção da etapa 14 · Relevo no bake PBR
+
+- A pilha composta usa o passe Normal tangente do Cycles após o Bump. A camada isolada conserva os canais independentes.
+- O arquivo `*_normal_with_height` identifica que o Normal contém o relevo. Ao reimportar o par com `*_height`, a força inicial do Height é zero e a imagem continua empacotada e editável. A identificação exige mesmo diretório, prefixo e extensão.
+- Testes e evidências no [log de testes](TEST_LOG.md). A correção integra a versão 0.28.1.

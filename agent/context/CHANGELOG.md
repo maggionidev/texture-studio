@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.1 · Relevo no bake PBR · 2026-12-12
+
+- No bake da pilha composta, o Normal tangente grava o relevo final, incluindo o Bump de Height.
+- Height continua disponível como mapa escalar. O material gerado e a reimportação do par de arquivos evitam somar o relevo duas vezes.
+
 ## 0.28.0 · Imagens e máscaras em Fill Layers · 2026-12-12
 
 - **Import Image** carrega uma imagem no Base Color da Fill Layer selecionada e mantém editáveis os Blend Modes.

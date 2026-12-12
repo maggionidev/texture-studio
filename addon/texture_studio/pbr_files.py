@@ -16,11 +16,12 @@ MAX_IMAGES = 512
 MAX_IMAGE_SIZE = 256 * 1024 * 1024
 MAX_SELECTED_SIZE = 1024 * 1024 * 1024
 CHANNELS = ("Base Color", "Roughness", "Metallic", "Normal", "Height", "AO", "Emission", "Alpha")
+NORMAL_WITH_HEIGHT = "normal_with_height"
 ALIASES = {
     "Base Color": "basecolor basecolour albedo albedomap diffuse diffusemap diff color colormap colour col basecol basecolormap",
     "Roughness": "roughness roughnessmap rough rgh",
     "Metallic": "metallic metallicmap metalness metalnessmap metal mtl",
-    "Normal": "normalgl norgl normalopengl noropengl normalogl ogl normal normalmap nor nrm normaldx nordx normaldirectx nordirectx",
+    "Normal": "normalwithheight normalgl norgl normalopengl noropengl normalogl ogl normal normalmap nor nrm normaldx nordx normaldirectx nordirectx",
     "Height": "height heightmap displacement displacementmap displace disp bump",
     "AO": "ambientocclusion ambientocclusionmap occlusion ao",
     "Emission": "emission emissive emit",
@@ -114,6 +115,16 @@ def _match(tokens):
         if channel := _ALIAS_TO_CHANNEL.get(alias):
             return channel, alias, "".join(stripped[count:])
     return None, "", "".join(stripped)
+
+
+def paired_baked_relief(normal, height):
+    normal = PurePosixPath(normal.name)
+    height = PurePosixPath(height.name)
+    marker = f"_{NORMAL_WITH_HEIGHT}"
+    stem = normal.stem.casefold()
+    return (stem.endswith(marker) and normal.parent == height.parent
+            and normal.suffix.casefold() == height.suffix.casefold()
+            and height.stem.casefold() == stem.removesuffix(marker) + "_height")
 
 
 def scan(path):

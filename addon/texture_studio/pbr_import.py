@@ -139,7 +139,10 @@ def _apply(obj, name, kind, choices, path):
         material = materials.new_managed_material(name)
         layer = layers.edit(material, 'ADD')
         layer.label = name
-        pbr_maps.add(layer, layer[layers.LAYER_ID], maps)
+        imported = pbr_maps.add(layer, layer[layers.LAYER_ID], maps)
+        if ("Normal" in choices and "Height" in choices
+                and pbr_files.paired_baked_relief(choices["Normal"][0], choices["Height"][0])):
+            imported.inputs[pbr_maps.strength_name("Height")].default_value = 0
         # The source owns only imported channels, so a partial set preserves the stack beneath it.
         for channel in layers.CHANNEL_NAMES:
             layer.inputs[f"Use {channel}"].default_value = channel in maps

@@ -2,6 +2,7 @@
 
 """Verify the packaged PBR bake with known colors, coverage and material persistence."""
 
+from math import cos, tau
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -29,7 +30,7 @@ def maps(material):
     return {node.label: node.image for node in material.node_tree.nodes if node.type == 'TEX_IMAGE'}
 
 
-def compare_renders(scene, obj, baked, directory):
+def compare_renders(scene, obj, baked, directory, evidence=None):
     source = obj.active_material
     for other in scene.objects:
         if other != obj:
@@ -51,9 +52,14 @@ def compare_renders(scene, obj, baked, directory):
     for engine in ('BLENDER_EEVEE', 'CYCLES'):
         scene.render.engine = engine
         original = sample(scene, directory)
+        if evidence is not None:
+            evidence.mkdir(parents=True, exist_ok=True)
+            (evidence / f"{engine}-original.png").write_bytes((directory / "layer_pixel.png").read_bytes())
         try:
             obj.active_material = baked
             result = sample(scene, directory)
+            if evidence is not None:
+                (evidence / f"{engine}-reimportado.png").write_bytes((directory / "layer_pixel.png").read_bytes())
         finally:
             obj.active_material = source
         assert max(original[:3]) > 0.1
@@ -96,7 +102,76 @@ def verify_paint_bake(addon):
     print("PBR_BAKE_ISOLATED_PAINT_AND_TANGENT_NORMAL_OK", flush=True)
 
 
-def verify(package):
+def verify_baked_relief(addon, evidence):
+    bpy.ops.mesh.primitive_plane_add()
+    obj = bpy.context.object
+    source = addon.materials.create_material(obj)
+    layer = addon.layers.edit(source, 'ADD')
+    height = bpy.data.images.new("Wave height", 512, 1, float_buffer=True, is_data=True)
+    row = [0.5 + 0.5 * cos(tau * 4 * (x + 0.5) / 512) for x in range(512)]
+    height.pixels[:] = [component for value in row for component in (value, value, value, 1)]
+    height.update()
+    addon.pbr_maps.add(layer, layer[addon.layers.LAYER_ID], {"Height": (height, 'NONE')})
+    addon.layers.set_channel_enabled(source, "Height", True)
+
+    with TemporaryDirectory() as directory:
+        assert bpy.ops.texture_studio.bake_pbr(
+            source='STACK', resolution='512', samples=1, directory=directory,
+            channels={"Base Color", "Normal", "Height"},
+        ) == {'FINISHED'}
+        baked = source[addon.bake_pbr.LAST_MATERIAL]
+        images = maps(baked)
+        xs = range(48, 464, 16)
+        heights = [pixel(images["Height"], x)[0] for x in xs]
+        normals = [pixel(images["Normal"], x)[0] for x in xs]
+        close(heights, [row[x] for x in xs])
+        assert max(normals) - min(normals) > 0.1, normals
+        baked_shader = next(node for node in baked.node_tree.nodes if node.type == 'GROUP')
+        bump = next(node for node in baked_shader.node_tree.nodes if node.type == 'BUMP')
+        assert bump.inputs["Strength"].default_value == 0
+        scan = addon.pbr_files.scan(Path(directory))
+        assert set(scan.channels) == {"Base Color", "Normal", "Height"} and not scan.review
+        assert bpy.ops.texture_studio.import_pbr(
+            filepath=directory, destination='MATERIAL', name="Relief round trip",
+        ) == {'FINISHED'}
+        imported = obj.active_material
+        _, stack, conflict = addon.layers.inspect(imported)
+        assert not conflict
+        layer = addon.layers.active(imported, stack.node_tree)
+        maps_node = addon.pbr_maps.attached(layer, layer[addon.layers.LAYER_ID])
+        assert maps_node.inputs["Height Strength"].default_value == 0
+        for name, values in (("Height", heights), ("Normal", normals)):
+            file_name = scan.channels[name].entry.name
+            reloaded = next(node.image for node in maps_node.node_tree.nodes
+                            if node.type == 'TEX_IMAGE' and node.image.name == file_name)
+            close([pixel(reloaded, x)[0] for x in xs], values)
+        obj.active_material = source
+        with TemporaryDirectory() as renders:
+            compare_renders(bpy.context.scene, obj, imported, Path(renders), evidence)
+        assert bpy.ops.texture_studio.import_pbr(
+            filepath=directory, destination='LAYER', name="Relief overlay",
+        ) == {'FINISHED'}
+        assert obj.active_material == source
+        _, stack, conflict = addon.layers.inspect(source)
+        assert not conflict and len(addon.layers.ordered(stack.node_tree)) == 2
+        layer = addon.layers.active(source, stack.node_tree)
+        maps_node = addon.pbr_maps.attached(layer, layer[addon.layers.LAYER_ID])
+        assert maps_node.inputs["Height Strength"].default_value == 0
+        saved = Path(directory) / "relief.blend"
+        assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+        assert bpy.ops.wm.open_mainfile(filepath=str(saved)) == {'FINISHED'}
+        reopened = bpy.context.object.active_material
+        _, stack, conflict = addon.layers.inspect(reopened)
+        assert not conflict
+        layer = addon.layers.active(reopened, stack.node_tree)
+        maps_node = addon.pbr_maps.attached(layer, layer[addon.layers.LAYER_ID])
+        assert maps_node.inputs["Height Strength"].default_value == 0
+        textures = [node.image for node in maps_node.node_tree.nodes if node.type == 'TEX_IMAGE']
+        assert len(textures) == 3 and all(image.packed_file for image in textures)
+        print("PBR_BAKE_RELIEF_ROUND_TRIP_OK", flush=True)
+
+
+def verify(package, evidence=None):
     addon = install(package)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
@@ -204,8 +279,10 @@ def verify(package):
         assert all(image.packed_file for image in maps(reopened).values())
         close(pixel(maps(reopened)["Base Color"])[:3], (0.75, 0, 0.25))
     verify_paint_bake(addon)
+    verify_baked_relief(addon, evidence)
     print("PBR_BAKE_OK", flush=True)
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[sys.argv.index("--") + 1]))
+    package, *evidence = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    verify(package, *evidence)

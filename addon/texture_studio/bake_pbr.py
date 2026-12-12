@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import bmesh
 import bpy
 
-from . import blends, decals, filters, layers, masks, materials, painting
+from . import blends, decals, filters, layers, masks, materials, painting, pbr_files
 
 
 CHANNELS = tuple(name for name in layers.CHANNEL_NAMES if name != "Emission Strength")
@@ -167,7 +167,7 @@ def _route(tree, shader, emission, channel):
         _feed(tree, shader.inputs["Emission Strength"], emission.inputs["Strength"])
 
 
-def _rebuild(name, images):
+def _rebuild(name, images, baked_relief):
     result = materials.new_managed_material(f"{name} · Baked")
     shader = materials.editable_group(result)
     try:
@@ -177,6 +177,9 @@ def _rebuild(name, images):
             texture.image = image
             texture.location = (-340, 220 - index * 290)
             result.node_tree.links.new(texture.outputs["Color"], shader.inputs[channel])
+        if baked_relief:
+            bump = next(node for node in shader.node_tree.nodes if node.type == 'BUMP')
+            bump.inputs["Strength"].default_value = 0
         del result[materials.ID_KEY]
         del result[materials.GROUP_KEY]
         del result[materials.SCHEMA_KEY]
@@ -216,6 +219,9 @@ def bake(context, settings, *, preview=False, mask_name=None):
     suffix = ".exr" if settings.format == 'OPEN_EXR' else ".png"
     depth = settings.exr_depth if settings.format == 'OPEN_EXR' else settings.png_depth
     names = {channel: f"{prefix}_{channel.lower().replace(' ', '_')}{suffix}" for channel in channels}
+    baked_relief = "Normal" in channels and settings.source == 'STACK'
+    if baked_relief:
+        names["Normal"] = f"{prefix}_{pbr_files.NORMAL_WITH_HEIGHT}{suffix}"
     if mask_name:
         names["Mask"] = f"{prefix}.png"
     if directory is not None:
@@ -297,10 +303,17 @@ def bake(context, settings, *, preview=False, mask_name=None):
                                                 is_data=channel not in COLOR_CHANNELS)
                     images[channel] = image
                     target.image = image
-                    if not mask_name:
-                        _route(scratch.node_tree, shader, emission, channel)
-                    if bpy.ops.object.bake(type='EMIT', target='IMAGE_TEXTURES', margin=settings.margin,
-                                           uv_layer=uv_name) != {'FINISHED'}:
+                    tree = scratch.node_tree
+                    surface = tree.get_output_node('CYCLES').inputs["Surface"]
+                    normal_pass = baked_relief and channel == "Normal"
+                    if normal_pass:
+                        tree.links.new(shader.outputs["Surface"], surface)
+                    elif not mask_name:
+                        tree.links.new(emission.outputs[0], surface)
+                        _route(tree, shader, emission, channel)
+                    if bpy.ops.object.bake(type='NORMAL' if normal_pass else 'EMIT',
+                                           normal_space='TANGENT', target='IMAGE_TEXTURES',
+                                           margin=settings.margin, uv_layer=uv_name) != {'FINISHED'}:
                         raise RuntimeError(f"Cycles could not bake {channel}.")
                     output = scene.render.image_settings
                     output.file_format = settings.format
@@ -335,7 +348,7 @@ def bake(context, settings, *, preview=False, mask_name=None):
             image[PREVIEW_IMAGE] = True
             success = True
             return image
-        material = _rebuild(original.name, images)
+        material = _rebuild(original.name, images, baked_relief)
         original[LAST_MATERIAL] = material
         success = True
         return material
