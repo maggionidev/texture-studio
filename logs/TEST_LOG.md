@@ -531,3 +531,7 @@ A função de descrição do operador registrado no Blender 5.3 retornou a nova 
 ## 2026-12-12 — Etapa 14 · Pasta de saída no Bake PBR
 
 Blender 5.3.0 em instância separada (--background --factory-startup --python-exit-code 1 --python-expr). O método do operador retornou CANCELLED com o aviso esperado ao receber a pasta vazia ou apenas espaços. Código de saída 0. Regressão dispensada pelo usuário. Interface e renderização fora da checagem pontual.
+
+## 2026-12-12 — Etapa 14 · Verificação do pacote da correção de Bake
+
+O Blender aberto carregava a cópia instalada sem a validação do commit 6c24239, e o último caminho do operador era vazio. A cena tinha alterações não salvas. O ZIP texture_studio-0.28.5-bake-fix.zip foi construído e validado pelo CLI do Blender. Em outra instância do Blender 5.3.0, o operador registrado a partir do ZIP rejeitou a propriedade omitida e a pasta com espaços em um cubo com material gerenciado. Código de saída 0. Regressão e teste visual não executados. SHA-256 1A11C1BF6D5050868FD4B11CF528007220C6876BEFEFC9B50A526898A4F1AE33.
