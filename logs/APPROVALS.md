@@ -68,3 +68,5 @@
 | 2026-12-11 | 12A · Correção da atualização da biblioteca | 0.18.1 · d03f6d357d2e719035b7fc8753cb05f1566025e4 | Usuário informou que o segundo preset foi salvo, mas ficou ausente na área inferior. | **AGUARDANDO APROVAÇÃO** | A correção substitui a entrega 0.18.0 para validação da 12A. |
 
 | 2026-12-11 | 12A · Biblioteca local de materiais | 0.18.1 · d03f6d357d2e719035b7fc8753cb05f1566025e4 | “Aprovo a 12A (v0.18.1). Pode registrar a aprovação e executar a 12B para que, ao arrastar um preset sobre o modelo, ele vire uma Fill Layer editável sem substituir o material nem as camadas existentes.” | **APROVADA** | A mesma instrução autoriza iniciar a 12B. |
+
+| 2026-12-11 | 12B · Presets como Fill Layer por arraste | 0.19.0 · 940bee7bd02e57c2803f1fa375af0e6325070f3f | A mensagem que aprovou a 12A autorizou explicitamente a 12B. | **AGUARDANDO APROVAÇÃO** | Entrega em validação pelo usuário. |

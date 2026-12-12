@@ -257,3 +257,9 @@
 ## 2026-12-11 · Aprovação da 12A
 
 - O usuário aprovou a 12A (0.18.1) e solicitou a execução da 12B.
+
+## 2026-12-11 · 12B · Presets como Fill Layer por arraste
+
+- A 12B foi autorizada após a aprovação explícita da 12A (0.18.1). Integrado o arraste da miniatura da biblioteca local com detecção da malha sob o cursor e aplicação no slot ativo. A atribuição existente, a pilha do material e a seleção são preservadas.
+- Implementação e capturas em 940bee7bd02e57c2803f1fa375af0e6325070f3f. ZIP dist/texture_studio-0.19.0.zip. SHA-256 bdff8ac8b8ca78ac39506442e7f0822855dfdfbb4d6b869fae88614e3bed5f49.
+- Build e regressão passaram. Estado **AGUARDANDO APROVAÇÃO** da 12B.

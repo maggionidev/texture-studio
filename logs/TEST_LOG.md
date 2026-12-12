@@ -339,3 +339,14 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 | Sessão ativa | MCP encontrou cinco arquivos .blend no diretório de presets. A atualização do Asset Browser exibiu cinco miniaturas, incluindo a verde. Nenhuma gravação de cena foi feita. |
 | Reteste 0.18.1 | O teste gráfico salvou Blue enamel e Green enamel em sequência. A área inferior enumerou ambos sem atualização manual. Inspecionada a captura em screenshots/12a_library/06-second-preset.png. |
 | Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12a-refresh encerrou com código 0. Vulkan ficou fora do ensaio. |
+
+## 2026-12-11 · 12B · Preset por arraste
+
+| Verificação | Resultado |
+| --- | --- |
+| Build | Blender 5.3.0 validou o manifesto e o ZIP 0.19.0. |
+| Arraste | O ensaio gráfico reabriu o arquivo de destino, arrastou a miniatura sobre uma esfera não selecionada, comprovou a mesma atribuição de material e a camada anterior, e mediu os valores de cor da camada adicionada. A seleção do cubo foi preservada. |
+| Cancelamento e histórico | Esc e soltar fora da malha conservaram a quantidade de camadas. Undo e Redo removeram e recuperaram o resultado. O arquivo do preset permaneceu idêntico após editar e reaplicar. |
+| Barra N e persistência | A barra N reaplicou o mesmo preset. Após reabertura, as três camadas da esfera e os valores distintos nas duas cópias foram verificados. Capturas em screenshots/12b_preset_drag. |
+| Sessão | MCP identificou Blender 5.3.0, Cycles disponível e cena ativa não salva. Os gestos, as capturas e a instalação foram executados em perfis isolados. Vulkan ficou fora da validação. |
+| Regressão completa | scripts/test.py --blender <Blender 5.3> --gpu-backend opengl --screenshots dist/regression-12b encerrou com código 0. Incluiu unidade, integração, interface do Workspace e regressões das ferramentas de pintura. |
