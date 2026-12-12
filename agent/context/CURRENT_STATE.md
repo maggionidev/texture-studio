@@ -1,5 +1,8 @@
 # Estado atual
 
+- **Correção da etapa 14D · Ajuda de Fix Effect in UV — aguardando aprovação em 2026-12-12 (0.28.5).** [Especificação](../prompts/14D-ETAPA.txt). Autorização literal «adicione uma descricao mais complexa ao passar o mouse encima» nesta conversa sobre Fix Effect in UV. Identificador indisponível. Branch codex/base-color-bake-test. Entrega em dist/texture_studio-0.28.5.zip. [Resultados](../../logs/TEST_LOG.md).
+
+
 - **Etapa 14 · Fixação UV de Edge Wear e Cavities — aprovada em 2026-12-12 (0.28.4, 612b4dc).** [Especificação](../prompts/14-ETAPA.txt), branch codex/base-color-bake-test. Autorização literal «isso» nesta conversa, em resposta à proposta de oferecer a fixação UV para Edge Wear e Cavities após o teste dos sete efeitos. Identificador indisponível. Aprovação literal «desisti da ideia acima de ser apdrao, inves disso, aceito as mudancas atuais» nesta conversa. O controle Fix Effect in UV é manual. Autorização encerrada. Validação focada no Blender aberto, incluindo Cavities em contato. Entrega em dist/texture_studio-0.28.4.zip. [Resultados](../../logs/TEST_LOG.md).
 
 

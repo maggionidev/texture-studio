@@ -411,7 +411,14 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
         ('SOURCE', "Mask Source", "Change the mask source"),
         ('COMBINE', "Combine Masks", "Change how masks A and B are combined"),
         ('PREVIEW', "Preview Mask", "Show the selected mask in grayscale on this material"),
-        ('FREEZE_EFFECT', "Fix Effect in UV", "Capture this effect in Eevee from multiple angles and pack a UV mask"),
+        (
+            'FREEZE_EFFECT',
+            "Fix Effect in UV",
+            "Capture Edge Wear or Cavities from multiple Eevee views and combine them into a UV mask "
+            "packed in this .blend file. The viewport and PBR bake use the same mask, so the effect "
+            "stays in place as you orbit the object. Hidden areas are estimated from nearby surfaces. "
+            "Choose Use Live Effect to restore the editable procedural mask",
+        ),
         ('LIVE_EFFECT', "Use Live Effect", "Return to the editable procedural effect"),
         ('RETURN', "Return to Material", "Turn off the isolated mask preview"),
     ]

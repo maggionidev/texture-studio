@@ -523,3 +523,7 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - Cavities foi capturado isoladamente e junto a um bloco em contato. O mapa mudou entre os casos (diferença absoluta média de 0,01363), preservou variação de cobertura e alimentou um bake PBR de Base Color de 1024 px empacotado. O teste usou cópias na instância aberta e preservou a malha e o material da Suzanne original.
 - Conferida a presença e disposição dos controles na barra N do Layout e no inspetor do Texture Studio Lab. [Layout](screenshots/effect-uv-capture/01-layout.png) e [Workspace](screenshots/effect-uv-capture/02-workspace.png). Operação exercitada por bpy.ops em vez de clique. A suíte completa e a suíte gráfica de retorno foram omitidas por solicitação.
 - Pacote 0.28.4 construído e validado pelo CLI de extensões do Blender 5.3.0. A execução dos operadores usou o código da branch carregado no Blender aberto. A instalação por interface do ZIP sobre a instalação do usuário não foi executada.
+
+## 2026-12-12 · Etapa 14D · Dica de Fix Effect in UV
+
+A função de descrição do operador registrado no Blender 5.3 retornou a nova ajuda em inglês para Fix Effect in UV, compartilhada pelos dois painéis. A ação Use Live Effect manteve sua descrição. A conferência foi pela API do Blender, sem captura de hover ou suíte completa. ZIP 0.28.5 construído e validado pelo CLI de extensões do Blender.
