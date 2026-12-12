@@ -1,6 +1,6 @@
 # Estado atual
 
-- **Etapa 14C · Bucket Fill persistente — 0.28.2 testada, aguardando aprovação (2026-12-12).** [Especificação](../prompts/14C-ETAPA.txt). Autorização literal nesta conversa «14B ok, agora faca a atualizacao do bucket fill». Identificador indisponível. Autorização encerrada na entrega. ZIP `dist/texture_studio-0.28.2.zip`. Evidências no [log de testes](../../logs/TEST_LOG.md).
+- **Etapa 14C · Bucket Fill persistente — 0.28.2 aprovada em 2026-12-12 (`274c2f4`), com a manifestação literal «aprovado.».** [Especificação](../prompts/14C-ETAPA.txt). Autorização literal nesta conversa «14B ok, agora faca a atualizacao do bucket fill». Identificador indisponível. Autorização encerrada na entrega. ZIP `dist/texture_studio-0.28.2.zip`. Evidências no [log de testes](../../logs/TEST_LOG.md).
 
 - **Correção da etapa 14 · Bake e reimportação de Height/Normal — 0.28.1 aprovada em 2026-12-12 (`331a407`). Aprovação literal «aprovei» nesta conversa, em resposta à entrega da correção.** Especificação em `agent/prompts/14-ETAPA.txt`. Autorização literal «sim» nesta conversa, em resposta à pergunta sobre antecipar a correção enquanto a 14B segue pendente. Identificador indisponível. ZIP `dist/texture_studio-0.28.1.zip`. O Normal da pilha composta inclui o Bump e a reimportação preserva o Height separado sem aplicar o relevo duas vezes. [Evidências](../../logs/TEST_LOG.md).
 
