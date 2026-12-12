@@ -76,6 +76,14 @@ def unregister_history():
     _history_editors.clear()
 
 
+def active_fill(window):
+    if window is None:
+        return None
+    return next((operator.properties for operator in window.modal_operators
+                 if operator.bl_idname == "TEXTURE_STUDIO_OT_bucket_fill"
+                 and operator.properties.picking), None)
+
+
 class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
     bl_idname = "texture_studio.bucket_fill"
     bl_label = "Bucket Fill"
@@ -100,12 +108,17 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
     face_index: bpy.props.IntProperty(default=-1, options={'HIDDEN', 'SKIP_SAVE'})
     pixel: bpy.props.IntVectorProperty(size=2, default=(-1, -1), options={'HIDDEN', 'SKIP_SAVE'})
 
+    picking: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
     @classmethod
     def poll(cls, context):
         obj = context.object
         return obj is not None and obj.type == 'MESH' and obj.mode == 'OBJECT' and obj.is_editable
 
     def invoke(self, context, _event):
+        if active := active_fill(context.window):
+            active.picking = False
+            return {'CANCELLED'}
         return context.window_manager.invoke_props_dialog(self)
 
     def draw(self, context):
@@ -247,7 +260,10 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
             self._object = context.object
             self._image = texture.image
             self._workspace = context.workspace
-            self._workspace.status_text_set(f"Bucket Fill · {instruction} · Esc to cancel")
+            self.picking = True
+            self._workspace.status_text_set(f"Bucket Fill · {instruction} · Esc to stop")
+            for area in context.screen.areas:
+                area.tag_redraw()
             context.window.cursor_modal_set('CROSSHAIR')
             context.window_manager.modal_handler_add(self)
             return {'RUNNING_MODAL'}
@@ -257,14 +273,22 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
 
     def cancel(self, context):
         context.window.cursor_modal_restore()
+        self.picking = False
         self._workspace.status_text_set(None)
+        if context.screen is not None:
+            for area in context.screen.areas:
+                area.tag_redraw()
 
     def modal(self, context, event):
+        if not self.picking:
+            self.cancel(context)
+            return {'CANCELLED', 'PASS_THROUGH'}
         if event.type in {'ESC', 'RIGHTMOUSE'} and event.value == 'PRESS':
             self.cancel(context)
             return {'CANCELLED'}
         if (context.workspace != self._workspace or context.object != self._object
-                or context.object.mode != 'OBJECT' or self._area not in context.screen.areas[:]
+                or context.object is None or context.object.mode != 'OBJECT'
+                or context.screen is None or self._area not in context.screen.areas[:]
                 or self._area.type != self._area_type):
             self.cancel(context)
             return {'CANCELLED'}
@@ -279,23 +303,37 @@ class TEXTURE_STUDIO_OT_bucket_fill(bpy.types.Operator):
                for region in self._area.regions):
             return {'PASS_THROUGH'}
         try:
-            if self._target(context.object)[0].image != self._image:
+            texture, _ = self._target(context.object)
+            if texture.image != self._image:
                 raise ValueError("The paint target changed. Start Bucket Fill again.")
-            if self.mode == 'FLOOD':
-                if self._area.spaces.active.image != self._image:
-                    raise ValueError("The editor image changed. Start Bucket Fill again.")
-                u, v = self._region.view2d.region_to_view(x, y)
-                width, height = self._image.size
-                return self._apply(context, (floor(u * width), floor(v * height)))
-            view = self._area.spaces.active.region_3d
-            origin = view3d_utils.region_2d_to_origin_3d(self._region, view, (x, y))
-            direction = view3d_utils.region_2d_to_vector_3d(self._region, view, (x, y))
-            hit, _, _, face, obj, _ = context.scene.ray_cast(context.evaluated_depsgraph_get(), origin, direction)
-            if not hit or obj != context.object or face < 0:
-                raise ValueError("Click a visible face of the active mesh with a valid original face.")
-            return self._apply(context, face)
+            if self.mode == 'FLOOD' and self._area.spaces.active.image != self._image:
+                raise ValueError("The editor image changed. Start Bucket Fill again.")
         except (ValueError, RuntimeError) as error:
             self.report({'WARNING'}, str(error))
-            return {'CANCELLED'}
-        finally:
             self.cancel(context)
+            return {'CANCELLED'}
+
+        try:
+            seed = self._seed(context, x, y)
+            if self._apply(context, seed) == {'FINISHED'}:
+                self._image = texture.image
+                # The picker stays modal, so commit undo for this click now.
+                if context.preferences.edit.use_global_undo:
+                    bpy.ops.ed.undo_push(message="Bucket Fill")
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+        return {'RUNNING_MODAL'}
+
+    def _seed(self, context, x, y):
+        if self.mode == 'FLOOD':
+            u, v = self._region.view2d.region_to_view(x, y)
+            width, height = self._image.size
+            return floor(u * width), floor(v * height)
+
+        view = self._area.spaces.active.region_3d
+        origin = view3d_utils.region_2d_to_origin_3d(self._region, view, (x, y))
+        direction = view3d_utils.region_2d_to_vector_3d(self._region, view, (x, y))
+        hit, _, _, face, obj, _ = context.scene.ray_cast(context.evaluated_depsgraph_get(), origin, direction)
+        if not hit or obj != context.object or face < 0:
+            raise ValueError("Click a visible face of the active mesh with a valid original face.")
+        return face

@@ -147,8 +147,24 @@ def gui(package, screenshots):
         yield
     assert red_probes(current(addon)) == (True,True,False,False)
     assert editor.spaces.active.image == current(addon)
+    assert addon.bucket_tool.active_fill(window).mode == 'FLOOD'
+    yield from editor_click(window, editor, .60, .40)
+    assert red_probes(current(addon)) == (True,True,True,False)
+    assert editor.spaces.active.image == current(addon)
+    window.event_simulate(type='ESC', value='PRESS')
+    yield
+    window.event_simulate(type='ESC', value='RELEASE')
+    yield
+    assert addon.bucket_tool.active_fill(window) is None
     capture(window, screenshots / "03-after-flood.png")
 
+    with bpy.context.temp_override(area=editor, region=region(editor)):
+        assert bpy.ops.ed.undo() == {'FINISHED'}
+    for _ in range(5):
+        yield
+    editor = next(area for area in window.screen.areas if area.type == 'IMAGE_EDITOR')
+    assert red_probes(current(addon)) == (True,True,False,False)
+    assert editor.spaces.active.image == current(addon)
     with bpy.context.temp_override(area=editor, region=region(editor)):
         assert bpy.ops.ed.undo() == {'FINISHED'}
     for _ in range(5):

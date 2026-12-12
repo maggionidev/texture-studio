@@ -340,3 +340,13 @@
 - A pilha composta usa o passe Normal tangente do Cycles após o Bump. A camada isolada conserva os canais independentes.
 - O arquivo `*_normal_with_height` identifica que o Normal contém o relevo. Ao reimportar o par com `*_height`, a força inicial do Height é zero e a imagem continua empacotada e editável. A identificação exige mesmo diretório, prefixo e extensão.
 - Testes e evidências no [log de testes](TEST_LOG.md). A correção integra a versão 0.28.1.
+
+
+## 2026-12-12 · Etapa 14C · Bucket Fill persistente
+
+O operador mantém o método e as configurações durante cliques sucessivos.
+O botão indica a seleção no inspetor e na barra N. Clicar novamente em
+Bucket Fill ou pressionar Esc sai do modo. O operador atualiza sua referência
+de imagem após cada preenchimento empacotado e registra um passo de desfazer
+por alteração. Full Image e Selected Faces continuam de execução imediata.
+A aprovação da 14B foi registrada em `3eac7b4`.

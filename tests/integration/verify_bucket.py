@@ -150,6 +150,18 @@ def background(package):
     print("BUCKET_SCOPE_MASK_MARGIN_OVERLAP_REOPEN_OK", flush=True)
 
 
+def viewport_click(window, view, surface, center):
+    loc = location_3d_to_region_2d(surface, view.spaces.active.region_3d, Vector((center, 0, 0)))
+    x, y = int(loc.x)+surface.x, int(loc.y)+surface.y
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
+    for _ in range(6):
+        yield
+
+
 def gui(package, screenshots):
     addon = install(package)
     window = bpy.context.window
@@ -183,18 +195,24 @@ def gui(package, screenshots):
     yield
     window.event_simulate(type='RET', value='RELEASE')
     yield
-    loc = location_3d_to_region_2d(surface, view.spaces.active.region_3d, Vector((-2.5,0,0)))
-    x, y = int(loc.x)+surface.x, int(loc.y)+surface.y
-    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
-    yield
-    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
-    yield
-    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
-    for _ in range(6):
-        yield
+    yield from viewport_click(window, view, surface, -2.5)
     assert pattern(current(addon)) == (1,0,0,0,0), pattern(current(addon))
+    assert addon.bucket_tool.active_fill(window).mode == 'POLYGON'
+    yield from viewport_click(window, view, surface, -1.5)
+    assert pattern(current(addon)) == (1,1,0,0,0)
     capture(window, screenshots / "03-polygon-filled.png")
 
+    with bpy.context.temp_override(area=inspector, region=region(inspector)):
+        assert bpy.ops.texture_studio.bucket_fill('INVOKE_DEFAULT') == {'CANCELLED'}
+    yield
+    assert addon.bucket_tool.active_fill(window) is None
+    assert pattern(current(addon)) == (1,1,0,0,0)
+
+    with bpy.context.temp_override(area=view, region=surface):
+        assert bpy.ops.ed.undo() == {'FINISHED'}
+    for _ in range(5):
+        yield
+    assert pattern(current(addon)) == (1,0,0,0,0)
     with bpy.context.temp_override(area=view, region=surface):
         assert bpy.ops.ed.undo() == {'FINISHED'}
     for _ in range(5):
@@ -205,6 +223,11 @@ def gui(package, screenshots):
         assert bpy.ops.ed.redo() == {'FINISHED'}
     for _ in range(5):
         yield
+    assert pattern(current(addon)) == (1,0,0,0,0)
+    # A regular viewport click can add its own selection undo step.
+    # Verify the inactive click after checking the fill history.
+    yield from viewport_click(window, view, surface, 1.5)
+    assert addon.bucket_tool.active_fill(window) is None
     assert pattern(current(addon)) == (1,0,0,0,0)
 
     window.workspace = conventional

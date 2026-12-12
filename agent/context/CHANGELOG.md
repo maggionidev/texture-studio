@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.28.2 · Bucket Fill persistente · 2026-12-12
+
+- Os métodos de preenchimento por clique permanecem ativos na viewport e no Editor de Imagem. Clique novamente em Bucket Fill ou pressione Esc para sair. Cada preenchimento com alteração de pixels tem seu próprio passo de desfazer.
+
 ## 0.28.1 · Relevo no bake PBR · 2026-12-12
 
 - No bake da pilha composta, o Normal tangente grava o relevo final, incluindo o Bump de Height.

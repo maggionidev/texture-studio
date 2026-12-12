@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_pbr, bake_proof, blends, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -400,7 +400,10 @@ def _draw_paint(layout, context, image, *, target='COLOR', channel=None):
             layout.prop(settings, name)
         layout.prop(brush, "curve_distance_falloff_preset", text="Falloff")
     if context.object.mode == 'OBJECT':
-        layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA').target = target
+        active_fill = bucket_tool.active_fill(context.window)
+        active_here = active_fill is not None and active_fill.target == target
+        layout.operator("texture_studio.bucket_fill", icon='BRUSH_DATA',
+                        depress=active_here).target = target
 
 
 def _draw_channels(layout, node, *, decal=False, text_layer=False):

@@ -464,3 +464,15 @@ O valor de 0,20 s indica que a mudança estava visível no primeiro quadro amost
 - **Interface.** O teste gráfico confirmou os controles PBR no Workspace e na barra N do Layout, ajustes nos dois sentidos e persistência após reabrir. O bake PBR em cubo exibiu o material gerado nos dois painéis, e o material empacotado persistiu após reabrir no Layout. [Workspace](screenshots/bake-relief/pbr-controls/04-workspace-mapping-strength.png) · [Barra N](screenshots/bake-relief/pbr-controls/05-sidebar-mapping-strength.png) · [Diálogo de bake](screenshots/bake-relief/workspace/08-pbr-bake-dialog.png) · [Bake nos dois painéis](screenshots/bake-relief/workspace/09-pbr-bake-sync.png).
 - **Regressão.** `scripts/test.py --zip dist/texture_studio-0.28.1.zip --screenshots logs/screenshots/bake-relief --gpu-backend opengl` terminou com código 0. A integração final também passou com a reimportação como Fill Layer e a verificação das três imagens empacotadas após reabrir.
 - **Limites.** Prova de fidelidade do relevo em cena separada. O material específico do usuário e a matriz de resoluções maiores e de outros sistemas operacionais ficaram fora da prova.
+
+
+## 2026-12-12 · Etapa 14C · Bucket Fill persistente
+
+- Blender 5.3.0, Windows, OpenGL. Perfis temporários, sem editar a cena aberta do usuário.
+- `scripts/build.py` validou o manifesto e o ZIP da versão 0.28.2. Os testes instalaram o ZIP em perfis limpos.
+- `verify_bucket.py` confirmou dois cliques Polygon com uma seleção, desativação pelo mesmo operador, cliques posteriores sem pintura, desfazer por clique, refazer e acesso pela barra N no Layout. [Antes](screenshots/bucket-persistent/bucket/01-before-fill.png) · [Dois preenchimentos e botão ativo](screenshots/bucket-persistent/bucket/03-polygon-filled.png).
+- `verify_flood_fill.py` confirmou dois cliques no Editor de Imagem, atualização da imagem exibida, desativação por Esc, desfazer por clique, refazer, persistência ao reabrir e acesso no Layout. [Antes](screenshots/bucket-persistent/flood_fill/02-before-flood.png) · [Depois](screenshots/bucket-persistent/flood_fill/03-after-flood.png).
+- A inspeção das capturas confirmou o alinhamento dos botões nos dois painéis e a indicação sincronizada de ferramenta ativa. Os cliques nas regiões foram simulados pela API do Blender. O diálogo e o botão foram acionados pelo operador nos contextos dos painéis.
+- A atualização isolada da extensão de 0.28.1 para 0.28.2 preservou a imagem pintada ao reabrir o arquivo e permitiu novo preenchimento.
+- Limite da validação desta etapa: execução gráfica no Windows com OpenGL. Vulkan e outras plataformas ficaram fora desta rodada.
+- A suíte `scripts/test.py --gpu-backend opengl --screenshots logs/screenshots/bucket-persistent` terminou com código 0, incluindo regressões de instalação, renderização Eevee/Cycles e interface.
