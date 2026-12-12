@@ -12,13 +12,15 @@ root = Path.cwd()
 script = root / "scripts/create_workspace_template.py"
 output = root / "addon/texture_studio/assets/workspace.blend"
 blender = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
-run_blender(blender, script, [str(output)], root / "dist",
+run_blender(blender, script, [str(output)], root / "dist" / "artifacts",
             background=False, gpu_backend="opengl")
 ```
 
 Na etapa 01, a referência é Blender 5.3.0 para Windows, build `02f0899d78e3`, com Python 3.13.13 integrado. As APIs devem ser validadas nessa instalação. Qualquer ampliação da matriz exige teste na versão e na plataforma de destino.
 
 O código está em `addon/texture_studio/`, com scripts de build e testes em `scripts/`. O build usa as ferramentas do Blender para validar o manifesto e o ZIP antes de publicar em `dist/`. [Comandos de extensões do Blender 5.3](https://docs.blender.org/manual/en/5.3/advanced/command_line/extension_arguments.html).
+
+A raiz de `dist/` é reservada aos instaladores. Salve perfis de teste, saídas de diagnóstico, ZIPs de depuração e arquivos temporários em `dist/artifacts/`. Os caminhos antigos citados nos logs podem apontar para artefatos que agora estão nessa subpasta.
 
 Na raiz, rode com Python 3.11 ou superior. O executável pode ser o Python incluído com o Blender.
 

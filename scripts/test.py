@@ -9,6 +9,7 @@ import tomllib
 
 
 def run_blender(blender, script, arguments, scratch, *, background, gpu_backend=None):
+    scratch.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="texture-studio-test-", dir=scratch) as profile:
         resources = Path(profile)
         temporary = resources / "tmp"
@@ -56,11 +57,11 @@ def main():
     root = Path(__file__).resolve().parents[1]
     source = root / "addon" / "texture_studio"
     manifest = tomllib.loads((source / "blender_manifest.toml").read_text(encoding="utf-8"))
-    scratch = root / "dist"
-    package = args.zip or scratch / f"{manifest['id']}-{manifest['version']}.zip"
+    dist = root / "dist"
+    scratch = dist / "artifacts"
+    package = args.zip or dist / f"{manifest['id']}-{manifest['version']}.zip"
     if not package.is_file():
         parser.error(f"Extension ZIP not found: {package}. Run scripts/build.py first.")
-    scratch.mkdir(exist_ok=True)
 
     run_blender(
         args.blender, root / "tests" / "unit" / "test_lifecycle.py",
