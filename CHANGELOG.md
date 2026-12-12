@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.21.0 · Mesclar camadas · 2026-12-11
+
+- **Merge Layers** captura a composição de um intervalo consecutivo de camadas do mesmo nível em uma **Merged Fill Layer** com visibilidade e opacidade próprias.
+- Mantém as originais editáveis e excluídas da composição enquanto o resultado está ativo. **Restore Original Layers** reaplica as originais e suas edições.
+
 ## 0.20.0 · Apply Mask · 2026-12-11
 
 - Aplica a máscara combinada da camada ou grupo ativo à cobertura, preservando a aparência e o controle de opacidade.

@@ -13,6 +13,9 @@ LAYER_ID = "texture_studio_layer_id"
 LAYER_ORDER = "texture_studio_order"
 LAYER_GROUP = "texture_studio_is_group"
 LAYER_PARENT = "texture_studio_parent_id"
+MERGED_INTO = "texture_studio_merged_into"
+MERGED_NORMAL = "texture_studio_merged_normal"
+MERGED_SCHEMA = 3
 ACTIVE_INDEX = "texture_studio_active_layer"
 TEMPLATE_KEY = "texture_studio_fill_schema"
 LEGACY_FILL_SCHEMA = 1
@@ -98,6 +101,14 @@ def is_group(node):
     return bool(node.get(LAYER_GROUP))
 
 
+def is_merged(node):
+    return bool(node and node.node_tree and node.node_tree.get(TEMPLATE_KEY) == MERGED_SCHEMA)
+
+
+def merge_locked(node):
+    return bool(node and (is_merged(node) or node.get(MERGED_INTO)))
+
+
 def parent_id(node):
     return node.get(LAYER_PARENT, "")
 
@@ -166,6 +177,14 @@ def siblings(tree, node):
     return [entry for entry in ordered(tree) if parent_id(entry) == parent_id(node)]
 
 
+def _normal_is_processed(node):
+    if node.type != 'GROUP':
+        return False
+    if is_merged(node):
+        return bool(node.node_tree.get(MERGED_NORMAL))
+    return node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
+
+
 def _contributes(node, channel, incoming):
     enabled = node.inputs[f"Use {channel}"]
     if enabled.default_value or enabled.is_linked:
@@ -173,8 +192,11 @@ def _contributes(node, channel, incoming):
     # Modern Normal mixers sanitize even a zero-opacity input. Keep that
     # conversion once when the incoming value did not pass through one yet.
     return (channel == "Normal" and node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
-            and (incoming.node.type != 'GROUP'
-                 or incoming.node.node_tree.get(TEMPLATE_KEY) != FILL_SCHEMA))
+            and not _normal_is_processed(incoming.node))
+
+
+def _routes(node, channel, incoming, selective):
+    return not node.get(MERGED_INTO) and (not selective or _contributes(node, channel, incoming))
 
 
 def _connections(tree, order):
@@ -193,10 +215,10 @@ def _connections(tree, order):
                 result = current
                 for child in children.get(node[LAYER_ID], ()):
                     yield result, child.inputs[f"Under {name}"]
-                    if not selective or _contributes(child, name, result):
+                    if _routes(child, name, result, selective):
                         result = child.outputs[name]
                 yield result, node.inputs[name]
-            if not selective or _contributes(node, name, current):
+            if _routes(node, name, current, selective):
                 current = node.outputs[name]
         yield current, output.inputs[name]
 
@@ -246,10 +268,19 @@ def inspect(material):
             if link is None or link.from_socket != stack.outputs[name]:
                 return shader, stack, "Managed layer stack connection changed."
         nodes = ordered(tree)
-        if nodes != _flatten(_hierarchy(nodes)):
+        children = _hierarchy(nodes)
+        if nodes != _flatten(children):
             return shader, stack, "Layer hierarchy order changed."
+        for entries in children.values():
+            merge_id = None
+            for node in reversed(entries):
+                if original := node.get(MERGED_INTO):
+                    if original != merge_id:
+                        return shader, stack, "A merged layer range changed."
+                else:
+                    merge_id = node[LAYER_ID] if is_merged(node) else None
         for node in nodes:
-            if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) not in {LEGACY_FILL_SCHEMA, FILL_SCHEMA}:
+            if not node.node_tree or node.node_tree.get(TEMPLATE_KEY) not in {LEGACY_FILL_SCHEMA, FILL_SCHEMA, MERGED_SCHEMA}:
                 return shader, stack, "A layer node group changed."
             if any(name not in node.inputs for name in _setting_names(node)):
                 return shader, stack, "Layer stack interface changed."
@@ -313,7 +344,7 @@ def _setting_names(node):
     if selected := filters.kind(node):
         return ("Visible", "Opacity", *(name for name, *_ in filters.CONTROLS.get(selected, ())))
     flags = tuple(f"Use {name}" for name in CHANNEL_NAMES)
-    if is_group(node):
+    if is_group(node) or is_merged(node):
         return ("Visible", "Opacity", *flags)
     settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
     return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
@@ -388,7 +419,7 @@ def replace_text_image(layer, image):
 def set_blend(material, channel, selected):
     _, stack, conflict = inspect(material)
     node = active(material, stack.node_tree) if stack is not None else None
-    if conflict or node is None or is_group(node) or filters.kind(node):
+    if conflict or node is None or is_group(node) or is_merged(node) or filters.kind(node):
         raise ValueError(conflict or "Select a layer with editable blend modes.")
     if channel not in CHANNEL_NAMES or selected not in {mode[0] for mode in blends.choices(channel)}:
         raise ValueError("This blend mode is unavailable for the selected channel.")
@@ -434,7 +465,7 @@ def needs_preview_optimization(tree):
 def set_channel_enabled(material, channel, enabled):
     _, stack, conflict = inspect(material)
     node = active(material, stack.node_tree) if stack is not None else None
-    if conflict or node is None or channel not in CHANNEL_NAMES:
+    if conflict or node is None or is_merged(node) or channel not in CHANNEL_NAMES:
         raise ValueError(conflict or "Select a layer and a valid channel.")
     if filters.kind(node):
         raise ValueError("Choose the filter channel when creating the layer.")
@@ -534,6 +565,17 @@ def _clone_branch(tree, source, source_children, destination_children, label, pa
     return clone
 
 
+def _validate_snapshot_source(node):
+    mask = masks.attached(node, node[LAYER_ID])
+    pattern = procedural.attached(node, node[LAYER_ID])
+    if pattern is not None and (error := procedural.inspect(pattern, node)):
+        raise ValueError(error)
+    if (any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket))
+            for socket in _settings(node))
+            or (mask and any(socket.is_linked for socket in mask.inputs))):
+        raise ValueError("Layer snapshots require unlinked settings or managed masks and patterns.")
+
+
 def copy_to_material(source_material, target_material):
     if target_material is None or target_material == source_material:
         raise ValueError("Choose another Texture Studio material.")
@@ -547,14 +589,9 @@ def copy_to_material(source_material, target_material):
     source_children = _hierarchy(ordered(source_tree))
     branch = [source, *source_children.get(source[LAYER_ID], ())]
     for node in branch:
-        mask = masks.attached(node, node[LAYER_ID])
-        pattern = procedural.attached(node, node[LAYER_ID])
-        if pattern is not None and (error := procedural.inspect(pattern, node)):
-            raise ValueError(error)
-        if (any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket))
-                for socket in _settings(node))
-                or (mask and any(socket.is_linked for socket in mask.inputs))):
-            raise ValueError("Copy requires layers with unlinked settings.")
+        if is_merged(node) or (is_group(source) and merge_locked(node)):
+            raise ValueError("Restore the original layers before copying this collection.")
+        _validate_snapshot_source(node)
 
     shader, target_stack, conflict = inspect(target_material)
     if conflict:
@@ -599,6 +636,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
     children = _hierarchy(ordered(tree))
     node = active(material, tree)
     if adding:
+        if node is not None and (merge_id := node.get(MERGED_INTO)):
+            node = next(entry for entry in children[parent_id(node)] if entry[LAYER_ID] == merge_id)
         group = action == 'ADD_GROUP'
         parent = ""
         if node is not None:
@@ -644,8 +683,12 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
         parent = parent_id(node)
         entries = children[parent]
         index = entries.index(node)
+        if merge_locked(node):
+            raise ValueError("Restore the original layers before changing their arrangement.")
         if action == 'DUPLICATE':
             for member in (node, *children.get(node[LAYER_ID], ())):
+                if merge_locked(member):
+                    raise ValueError("Restore the original layers before duplicating this group.")
                 source = procedural.attached(member, member[LAYER_ID])
                 if source is not None and (error := procedural.inspect(source, member)):
                     raise ValueError(error)
@@ -689,6 +732,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             target = index + (1 if action == 'UP' else -1)
             if not 0 <= target < len(entries):
                 raise ValueError("The layer is already at the edge of this group or stack.")
+            if merge_locked(entries[target]):
+                raise ValueError("Restore the original layers before moving across a merged range.")
             entries[index], entries[target] = entries[target], entries[index]
     _sync(tree, _flatten(children))
     _select(material, tree, node)

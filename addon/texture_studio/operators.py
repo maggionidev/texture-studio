@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from sys import intern
+
 import bpy
 from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, painting, preset_drag, procedural, text, workspace
+from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -84,6 +86,90 @@ class TEXTURE_STUDIO_OT_edit_layers(bpy.types.Operator):
         return {'FINISHED'}
 
 
+def _merge_context(context, anchor_id=""):
+    obj = context.object
+    if not materials.can_edit(obj):
+        return None, None
+    _, stack, conflict = layers.inspect(obj.active_material)
+    if conflict or stack is None:
+        return None, None
+    anchor = (next((node for node in layers.ordered(stack.node_tree) if node[layers.LAYER_ID] == anchor_id), None)
+              if anchor_id else layers.active(obj.active_material, stack.node_tree))
+    return stack, anchor
+
+
+# Blender's dynamic enum keeps pointers to the returned strings.
+_merge_enum_strings = set()
+
+
+def _merge_choices(operator, context):
+    stack, anchor = _merge_context(context, operator.anchor_id)
+    candidates = set(merge.endpoints(stack, anchor))
+    if not candidates:
+        return []
+    siblings = reversed(layers.siblings(stack.node_tree, anchor))
+    items = [(intern(node[layers.LAYER_ID]), intern(f"{index} · {node.label}"), "")
+             for index, node in enumerate(siblings, 1) if node in candidates]
+    for identifier, label, _ in items:
+        _merge_enum_strings.update((identifier, label))
+    return items
+
+
+class TEXTURE_STUDIO_OT_merge_layers(bpy.types.Operator):
+    bl_idname = "texture_studio.merge_layers"
+    bl_label = "Merge Layers"
+    bl_description = "Merge an adjacent range into one Fill Layer and keep the originals editable"
+    bl_options = {'UNDO'}
+
+    anchor_id: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    end: bpy.props.EnumProperty(name="Merge Through", items=_merge_choices, options={'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return bool(merge.endpoints(*_merge_context(context)))
+
+    def invoke(self, context, event):
+        _, anchor = _merge_context(context)
+        self.anchor_id = anchor[layers.LAYER_ID]
+        self.end = _merge_choices(self, context)[0][0]
+        return context.window_manager.invoke_props_dialog(self, width=330)
+
+    def draw(self, context):
+        _, anchor = _merge_context(context, self.anchor_id)
+        if anchor is not None:
+            self.layout.label(text=f"From {anchor.label}")
+        self.layout.prop(self, "end", text="Through")
+        self.layout.label(text="The originals stay editable.", icon='INFO')
+
+    def execute(self, context):
+        try:
+            merge.merge_range(context.object.active_material, self.end, self.anchor_id)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_restore_merged_layers(bpy.types.Operator):
+    bl_idname = "texture_studio.restore_merged_layers"
+    bl_label = "Restore Original Layers"
+    bl_description = "Restore the original layers and remove the merged result"
+    bl_options = {'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        _, anchor = _merge_context(context)
+        return layers.is_merged(anchor)
+
+    def execute(self, context):
+        try:
+            merge.restore_originals(context.object.active_material)
+        except (ValueError, RuntimeError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
 class TEXTURE_STUDIO_OT_add_filter(bpy.types.Operator):
     bl_idname = "texture_studio.add_filter"
     bl_label = "Add Filter"
@@ -148,8 +234,8 @@ def _mask_context(context):
     material = context.object.active_material
     _, stack, conflict = layers.inspect(material)
     layer = layers.active(material, stack.node_tree) if stack is not None else None
-    if conflict or layer is None:
-        raise ValueError(conflict or "Select a layer or group first.")
+    if conflict or layer is None or layers.is_merged(layer):
+        raise ValueError(conflict or "Select an original layer or group for mask editing.")
     mask = masks.attached(layer, layer[layers.LAYER_ID])
     if mask is not None and not masks.owns_opacity(mask, layer.inputs["Opacity"]):
         raise ValueError("Mask wiring changed.")
@@ -264,7 +350,7 @@ class TEXTURE_STUDIO_OT_set_layer_blend(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         node = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or node is None or layers.is_group(node):
+        if conflict or node is None or layers.is_group(node) or layers.is_merged(node):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         self.mode = blends.mode(node.node_tree, self.channel)
@@ -353,7 +439,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -880,6 +966,8 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
     TEXTURE_STUDIO_OT_edit_layers,
+    TEXTURE_STUDIO_OT_merge_layers,
+    TEXTURE_STUDIO_OT_restore_merged_layers,
     TEXTURE_STUDIO_OT_add_filter,
     TEXTURE_STUDIO_OT_copy_layer_to_material,
     TEXTURE_STUDIO_OT_edit_mask,

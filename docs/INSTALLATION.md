@@ -1,8 +1,8 @@
 # Instalação
 
-## Instalar a versão 0.20.0
+## Instalar a versão 0.21.0
 
-Use `dist/texture_studio-0.20.0.zip` com Blender 5.3.0. Esta versão foi validada no Windows.
+Use `dist/texture_studio-0.21.0.zip` com Blender 5.3.0. Esta versão foi validada no Windows.
 
 1. Abra **Edit > Preferences > Get Extensions**. No menu do canto superior direito, escolha **Install from Disk**.
 2. Selecione o ZIP, confirme a instalação e mantenha a opção de ativação marcada. Se necessário, ative **Texture Studio** em **Preferences > Add-ons**.

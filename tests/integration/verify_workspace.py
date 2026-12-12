@@ -369,6 +369,51 @@ def workflow(package, screenshots):
     asset_area.ui_type = 'ASSETS'
     print("WORKSPACE_BAKE_PROOF_OK", flush=True)
     print("WORKSPACE_LAYOUT_REUSE_AND_REOPEN_OK", flush=True)
+
+    view = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+    inspector = next(area for area in window.screen.areas if area.type == 'PROPERTIES')
+    inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
+    sidebar = next(region for region in view.regions if region.type == 'UI')
+    viewport_window = next(region for region in view.regions if region.type == 'WINDOW')
+    material = window.scene.objects["Cube"].active_material
+    stack, active = selection(addon, material)
+    assert not addon.layers.is_merged(active)
+    ids = [node[addon.layers.LAYER_ID] for node in addon.layers.ordered(stack.node_tree)]
+    yield from click(window, inspector_region, 50, 208)
+    yield from click(window, sidebar, 14, 12)
+    with bpy.context.temp_override(window=window, area=view, region=viewport_window):
+        assert bpy.ops.ed.undo_push(message="Before Merge Layers") == {'FINISHED'}
+    yield from click(window, inspector_region, 250, 395)
+    for _ in range(4):
+        yield
+    capture(window, screenshots / "merge-01-dialog.png")
+    window.event_simulate(type='RET', value='PRESS')
+    window.event_simulate(type='RET', value='RELEASE')
+    for _ in range(5):
+        yield
+    stack, merged = selection(addon, material)
+    assert addon.layers.is_merged(merged)
+    originals = addon.layers.ordered(stack.node_tree)[:-1]
+    assert [node[addon.layers.LAYER_ID] for node in originals] == ids
+    assert all(node.get(addon.layers.MERGED_INTO) == merged[addon.layers.LAYER_ID] for node in originals)
+    capture(window, screenshots / "merge-02-result.png")
+    with bpy.context.temp_override(window=window, area=view, region=viewport_window):
+        assert bpy.ops.ed.undo() == {'FINISHED'}
+    for _ in range(3):
+        yield
+    material = window.scene.objects["Cube"].active_material
+    assert not addon.layers.is_merged(selection(addon, material)[1])
+    with bpy.context.temp_override(window=window, area=view, region=viewport_window):
+        assert bpy.ops.ed.redo() == {'FINISHED'}
+    for _ in range(3):
+        yield
+    material = window.scene.objects["Cube"].active_material
+    assert addon.layers.is_merged(selection(addon, material)[1])
+    yield from click(window, sidebar, 125, 224)
+    stack, active = selection(addon, material)
+    assert [node[addon.layers.LAYER_ID] for node in addon.layers.ordered(stack.node_tree)] == ids
+    assert not active.get(addon.layers.MERGED_INTO)
+    print("MERGE_WORKSPACE_SIDEBAR_DIALOG_UNDO_REDO_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

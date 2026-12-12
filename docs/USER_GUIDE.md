@@ -186,3 +186,13 @@ Eevee e Cycles usam os mesmos nós de filtro. A aparência final também depende
 3. Use **Preview Mask** para conferir a cobertura em cinza e **Restore Mask** para voltar a editar os slots originais. Se você ajustou a opacidade após aplicar, esse valor é mantido ao restaurar.
 
 A cobertura aplicada usa o grafo nativo de máscara. Máscaras procedurais continuam sendo avaliadas sobre a malha. Máscaras pintadas usam uma cópia independente da imagem. Esse fluxo mantém o material funcional ao reabrir o arquivo e pode ser desfeito pelo histórico do Blender.
+
+## Mesclar camadas consecutivas
+
+1. No **Workspace Texture Studio** ou em **N → Texture Studio → Layers**, selecione uma das extremidades do intervalo.
+2. Clique em **Merge Layers** e escolha a outra extremidade em **Through**. O intervalo inclui todas as camadas entre as duas escolhas.
+3. Confira a **Merged Fill Layer**. A aparência deve permanecer igual com opacidade 1. A camada resultante tem controles próprios de visibilidade e opacidade, e seus canais continuam interagindo com as camadas abaixo.
+4. Selecione uma original indentada para editar seus parâmetros. Com a mesclagem ativa, ela fica fora da composição e suas edições ficam guardadas.
+5. Selecione **Merged Fill Layer** e use **Restore Original Layers** para reativar as originais com seus ajustes atuais. Para atualizar a mesclagem com as edições, restaure e mescle novamente.
+
+As extremidades precisam estar no mesmo nível da pilha ou dentro do mesmo grupo. Grupos inteiros, outras mesclagens, intervalos entre grupos e camadas com controles externos incompatíveis ficam fora das opções válidas. A composição usa nodes nativos e mantém a dependência dos canais em relação às camadas inferiores.

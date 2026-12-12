@@ -81,6 +81,10 @@ def main():
         [str(package.resolve())], scratch, background=True,
     )
     run_blender(
+        args.blender, integration.with_name("verify_layer_merge.py"),
+        [str(package.resolve())], scratch, background=True,
+    )
+    run_blender(
         args.blender, integration.with_name("verify_masks.py"),
         [str(package.resolve())], scratch, background=True,
     )

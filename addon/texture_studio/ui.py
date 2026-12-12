@@ -28,14 +28,19 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
         if not layers.is_layer(item):
             return
         row = layout.row(align=True)
-        if layers.parent_id(item):
+        if layers.parent_id(item) or item.get(layers.MERGED_INTO):
             row.label(text="", icon='BLANK1')
         socket = item.inputs["Visible"]
-        row.prop(socket, "default_value", text="", emboss=False,
-                 icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
+        if item.get(layers.MERGED_INTO):
+            row.label(text="", icon='HIDE_ON')
+        else:
+            row.prop(socket, "default_value", text="", emboss=False,
+                     icon='HIDE_OFF' if socket.default_value else 'HIDE_ON')
         icon = 'NONE'
         texture = decals.image_node(item)
-        if layers.is_group(item):
+        if layers.is_merged(item):
+            icon = 'NODETREE'
+        elif layers.is_group(item):
             icon = 'FILE_FOLDER'
         elif texture and text.settings(texture.image):
             icon = 'FONT_DATA'
@@ -200,24 +205,33 @@ def _draw_stack(layout, context, material, stack, compact):
     tools.operator("texture_studio.edit_layers", text="", icon='ADD').action = 'ADD'
     tools.operator("texture_studio.edit_layers", text="", icon='NEWFOLDER').action = 'ADD_GROUP'
     selection = tools.column(align=True)
-    selection.enabled = node is not None
+    selection.enabled = node is not None and not layers.merge_locked(node)
     selection.operator("texture_studio.edit_layers", text="", icon='REMOVE').action = 'REMOVE'
     selection.operator("texture_studio.edit_layers", text="", icon='DUPLICATE').action = 'DUPLICATE'
     selection.separator()
     order = layers.siblings(tree, node) if node is not None else []
     up = selection.row()
-    up.enabled = node is not None and node != order[-1]
+    up.enabled = node is not None and node != order[-1] and not layers.merge_locked(order[order.index(node) + 1])
     up.operator("texture_studio.edit_layers", text="", icon='TRIA_UP').action = 'UP'
     down = selection.row()
-    down.enabled = node is not None and node != order[0]
+    down.enabled = node is not None and node != order[0] and not layers.merge_locked(order[order.index(node) - 1])
     down.operator("texture_studio.edit_layers", text="", icon='TRIA_DOWN').action = 'DOWN'
 
+    if layers.is_merged(node):
+        layout.prop(node.inputs["Opacity"], "default_value", text="Opacity", slider=True)
+        layout.operator("texture_studio.restore_merged_layers", icon='LOOP_BACK')
+        return
     if node is not None:
         actions = layout.row(align=True)
         actions.operator_context = 'INVOKE_DEFAULT'
         actions.operator("texture_studio.copy_layer_to_material")
-        if not layers.is_group(node) and any(layers.is_group(entry) for entry in layers.ordered(tree)):
+        if not layers.merge_locked(node) and not layers.is_group(node) and any(
+                layers.is_group(entry) for entry in layers.ordered(tree)):
             actions.menu("TEXTURE_STUDIO_MT_move_to_group", text="", icon='FILE_FOLDER')
+        if node.get(layers.MERGED_INTO):
+            layout.label(text="Original excluded from the active merge", icon='INFO')
+        elif bpy.ops.texture_studio.merge_layers.poll():
+            actions.operator("texture_studio.merge_layers", text="Merge Layers", icon='NODETREE')
         mask = masks.attached(node, node[layers.LAYER_ID])
         opacity = mask.inputs["Opacity"] if masks.owns_opacity(mask, node.inputs["Opacity"]) else node.inputs["Opacity"]
         if not opacity.is_linked:
@@ -457,7 +471,7 @@ class ProceduralPanel:
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])
