@@ -164,6 +164,8 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
     action: bpy.props.EnumProperty(items=[
         ('ADD', "Add Mask", "Add a noise mask to the selected layer or group"),
         ('REMOVE', "Remove Mask", "Remove the mask and restore the layer's opacity control"),
+        ('APPLY', "Apply Mask", "Apply the combined mask to the layer coverage and keep the original"),
+        ('RESTORE', "Restore Mask", "Restore the original mask for editing"),
         ('SOURCE', "Mask Source", "Change the mask source"),
         ('COMBINE', "Combine Masks", "Change how masks A and B are combined"),
         ('PREVIEW', "Preview Mask", "Show the selected mask in grayscale on this material"),
@@ -193,15 +195,21 @@ class TEXTURE_STUDIO_OT_edit_mask(bpy.types.Operator):
                     masks.add(layer, layer[layers.LAYER_ID])
                 elif mask is None:
                     raise ValueError("Add a mask to this layer first.")
+                elif self.action == 'APPLY':
+                    masks.apply(material, layer, mask)
+                elif self.action == 'RESTORE':
+                    masks.restore(material, layer, mask)
                 elif self.action == 'REMOVE':
+                    masks.require_unapplied(mask)
                     masks.remove(material, layer, mask)
                 elif self.action == 'SOURCE':
                     masks.set_source(mask, self.slot, self.source)
                 elif self.action == 'COMBINE':
+                    masks.require_unapplied(mask)
                     masks.combination_node(mask).operation = self.operation
                 elif self.action == 'PREVIEW':
                     masks.show_preview(material, stack, mask)
-                if self.action in {'REMOVE', 'SOURCE'}:
+                if self.action in {'REMOVE', 'SOURCE', 'APPLY', 'RESTORE'}:
                     editors = tuple(painting.paint_editors(context.screen))
                     if editors:
                         painting.selection_changed(material, context, stack, layers.paint_targets(layer), editors)

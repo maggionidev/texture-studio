@@ -120,6 +120,41 @@ def run(package, temp):
     assert partial[1][2] > 0.25 and partial[1][0] > 0.65, partial
     mask.inputs["Opacity"].default_value = 1.0
 
+    before_apply = sample_row(scene, temp, range(8, 25))
+    assert bpy.ops.texture_studio.edit_mask(action='APPLY') == {'FINISHED'}
+    applied = masks.attached(layer, layer[api.LAYER_ID])
+    assert masks.is_applied(applied) and masks.archived(applied) == mask
+    assert masks.owns_opacity(applied, layer.inputs["Opacity"])
+    assert not masks.owns_opacity(mask, layer.inputs["Opacity"])
+    assert applied.node_tree != mask.node_tree
+    assert sample_row(scene, temp, range(8, 25)) == before_apply
+    assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='NOISE', slot='A') == {'CANCELLED'}
+
+    copied_layer = api.copy_to_material(material, target)
+    copied_applied = masks.attached(copied_layer, copied_layer[api.LAYER_ID])
+    copied_archive = masks.archived(copied_applied)
+    assert masks.is_applied(copied_applied) and copied_archive.node_tree != mask.node_tree
+    masks.restore(target, copied_layer, copied_applied)
+    assert masks.attached(copied_layer, copied_layer[api.LAYER_ID]) == copied_archive
+    assert masks.is_applied(applied) and masks.archived(applied) == mask
+
+    painted = masks.add_paint_source(copied_archive, "B", 64, cube.data.uv_layers.active.name)
+    painted.image.pixels[0:4] = (0.25, 0.25, 0.25, 1.0)
+    applied_paint = masks.apply(target, copied_layer, copied_archive)
+    snapshot = masks.paint_node(applied_paint, "B").image
+    assert snapshot != painted.image and snapshot.packed_file
+    assert abs(snapshot.pixels[0] - 0.25) < 1 / 255
+    painted.image.pixels[0] = 0.75
+    assert abs(snapshot.pixels[0] - 0.25) < 1 / 255
+    assert api.paint_target(copied_layer, "B") is None
+    masks.restore(target, copied_layer, applied_paint)
+    assert api.paint_target(copied_layer, "B").image == painted.image
+
+    assert bpy.ops.texture_studio.edit_mask(action='RESTORE') == {'FINISHED'}
+    assert masks.attached(layer, layer[api.LAYER_ID]) == mask
+    assert sample_row(scene, temp, range(8, 25)) == before_apply
+    assert bpy.ops.texture_studio.edit_mask(action='APPLY') == {'FINISHED'}
+
     plane_name = plane.name
     saved = temp / "masked.blend"
     assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
@@ -133,6 +168,8 @@ def run(package, temp):
     layer, = api.ordered(stack.node_tree)
     mask = masks.attached(layer, layer[api.LAYER_ID])
     assert masks.source_nodes(mask, "A")[1].image.packed_file
+    assert masks.is_applied(mask) and masks.archived(mask) is not None
+    assert sample_row(scene, temp, range(8, 25)) == before_apply
     addon_utils.disable(extension.__name__, default_set=True)
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'

@@ -8,6 +8,8 @@ from .materials import MASK_PREVIEW
 
 OWNER = "texture_studio_mask_owner"
 ROLE = "texture_studio_mask_role"
+ARCHIVED_OWNER = "texture_studio_archived_mask_owner"
+APPLIED = "texture_studio_applied_mask"
 SOURCE = "texture_studio_mask_source"
 STABLE_ROUTES = "texture_studio_stable_mask_routes"
 INSTANCE_GATES = 2
@@ -34,6 +36,21 @@ COMBINATIONS = (
 def attached(layer, owner):
     return next((node for node in layer.id_data.nodes if node.type == 'GROUP'
                  and node.get(OWNER) == owner), None)
+
+
+def archived(mask):
+    owner = mask.get(OWNER)
+    return next((node for node in mask.id_data.nodes if node.type == 'GROUP'
+                 and node.get(ARCHIVED_OWNER) == owner), None) if owner else None
+
+
+def is_applied(mask):
+    return bool(mask and mask.get(APPLIED))
+
+
+def require_unapplied(mask):
+    if is_applied(mask):
+        raise ValueError("Restore the applied mask before changing its sources.")
 
 
 def owns_opacity(mask, socket):
@@ -230,6 +247,7 @@ def add(layer, owner, source='NOISE'):
 
 
 def set_source(mask, slot, mode):
+    require_unapplied(mask)
     if slot not in SLOTS or mode not in SOURCE_IDS:
         raise ValueError("Unknown mask source.")
     nodes = _nodes(mask)
@@ -265,6 +283,7 @@ def set_source(mask, slot, mode):
 
 
 def add_paint_source(mask, slot, resolution, uv_name):
+    require_unapplied(mask)
     tree = mask.node_tree
     if not tree.is_editable or tree.users > 1:
         raise ValueError("The mask is shared or read-only.")
@@ -302,6 +321,7 @@ def add_paint_source(mask, slot, resolution, uv_name):
 
 
 def load_image(mask, slot, filepath):
+    require_unapplied(mask)
     image = bpy.data.images.load(filepath, check_existing=False)
     texture = source_nodes(mask, slot)[1]
     previous = texture.image
@@ -318,29 +338,105 @@ def load_image(mask, slot, filepath):
         raise
 
 
+def _copy_instance(mask, tree):
+    copy = tree.nodes.new('ShaderNodeGroup')
+    images = []
+    group = None
+    try:
+        group = mask.node_tree.copy()
+        copy.node_tree = group
+        for slot in SLOTS:
+            texture = paint_node(copy, slot)
+            if texture is not None:
+                image = painting.duplicate_image(texture.image)
+                images.append(image)
+                texture.image = image
+        copy.label = mask.label
+        copy.location = mask.location
+        copy.hide = mask.hide
+        for socket in mask.inputs:
+            copy.inputs[socket.name].default_value = socket.default_value
+            if socket.is_linked and mask.id_data == tree:
+                tree.links.new(socket.links[0].from_socket, copy.inputs[socket.name])
+    except Exception:
+        tree.nodes.remove(copy)
+        if group is not None:
+            bpy.data.node_groups.remove(group)
+        for image in images:
+            bpy.data.images.remove(image)
+        raise
+    return copy
+
+
 def clone(mask, layer, owner):
     tree = layer.id_data
-    copy = tree.nodes.new('ShaderNodeGroup')
-    copy.node_tree = mask.node_tree.copy()
-    for slot in SLOTS:
-        texture = paint_node(copy, slot)
-        if texture is not None:
-            texture.image = painting.duplicate_image(texture.image)
+    copy = _copy_instance(mask, tree)
     copy[OWNER] = owner
-    copy.label = mask.label
-    for socket in mask.inputs:
-        copy.inputs[socket.name].default_value = socket.default_value
-        if socket.is_linked and mask.id_data == tree:
-            tree.links.new(socket.links[0].from_socket, copy.inputs[socket.name])
+    if is_applied(mask):
+        source = archived(mask)
+        if source is None:
+            tree.nodes.remove(copy)
+            raise ValueError("The original applied mask is missing.")
+        try:
+            backup = _copy_instance(source, tree)
+        except Exception:
+            tree.nodes.remove(copy)
+            raise
+        backup[ARCHIVED_OWNER] = owner
+        copy[APPLIED] = True
     tree.links.new(copy.outputs["Weight"], layer.inputs["Opacity"])
     return copy
+
+
+def apply(material, layer, mask):
+    require_unapplied(mask)
+    opacity = layer.inputs["Opacity"]
+    if not owns_opacity(mask, opacity) or any(socket.is_linked for socket in mask.inputs):
+        raise ValueError("Apply Mask needs an intact mask with unlinked controls.")
+    if preview_owner(material) == mask[OWNER]:
+        clear_preview(material)
+
+    tree = layer.id_data
+    owner = mask[OWNER]
+    coverage = _copy_instance(mask, tree)
+    coverage[OWNER] = owner
+    coverage[APPLIED] = True
+    coverage.label = "Applied Mask"
+    tree.links.new(coverage.outputs["Weight"], opacity)
+    mask[ARCHIVED_OWNER] = owner
+    del mask[OWNER]
+    mask.location.y -= 200
+    return coverage
+
+
+def restore(material, layer, mask):
+    opacity = layer.inputs["Opacity"]
+    source = archived(mask) if is_applied(mask) else None
+    if source is None or not owns_opacity(mask, opacity):
+        raise ValueError("This layer has no restorable applied mask.")
+    if any(socket.is_linked for socket in mask.inputs) or any(socket.is_linked for socket in source.inputs):
+        raise ValueError("Restore Mask needs unlinked controls.")
+    if preview_owner(material) == mask[OWNER]:
+        clear_preview(material)
+
+    source.inputs["Opacity"].default_value = mask.inputs["Opacity"].default_value
+    source.location = mask.location
+    tree = layer.id_data
+    tree.links.new(source.outputs["Weight"], opacity)
+    source[OWNER] = mask[OWNER]
+    del source[ARCHIVED_OWNER]
+    tree.nodes.remove(mask)
+    return source
 
 
 def remove(material, layer, mask):
     if preview_owner(material) == mask.get(OWNER):
         clear_preview(material)
     layer.inputs["Opacity"].default_value = mask.inputs["Opacity"].default_value
-    layer.id_data.nodes.remove(mask)
+    tree = layer.id_data
+    if is_applied(mask) and (source := archived(mask)) is not None:
+        tree.nodes.remove(source)
+    tree.nodes.remove(mask)
 
 
 def _preview_router(material):

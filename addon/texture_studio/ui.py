@@ -134,6 +134,15 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     if not masks.owns_opacity(mask, node.inputs["Opacity"]):
         body.label(text="Mask wiring changed.", icon='ERROR')
         return
+    if masks.is_applied(mask):
+        body.label(text="Mask applied to layer coverage", icon='CHECKMARK')
+        row = body.row(align=True)
+        if masks.preview_owner(material) != node[layers.LAYER_ID]:
+            row.operator("texture_studio.edit_mask", text="Preview Mask", icon='HIDE_OFF').action = 'PREVIEW'
+        restore = row.row(align=True)
+        restore.enabled = context.object.mode == 'OBJECT'
+        restore.operator("texture_studio.edit_mask", text="Restore Mask", icon='LOOP_BACK').action = 'RESTORE'
+        return
     for slot in masks.SLOTS:
         column = body.column(align=True)
         noise, image = masks.source_nodes(mask, slot)
@@ -176,6 +185,9 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     remove = row.row(align=True)
     remove.enabled = context.object.mode == 'OBJECT'
     remove.operator("texture_studio.edit_mask", text="Remove Mask", icon='X').action = 'REMOVE'
+    row = body.row()
+    row.enabled = context.object.mode == 'OBJECT'
+    row.operator("texture_studio.edit_mask", text="Apply Mask", icon='CHECKMARK').action = 'APPLY'
 
 
 def _draw_stack(layout, context, material, stack, compact):

@@ -178,3 +178,11 @@ Cada camada aceita até 256 caracteres. A imagem tem até 1024 pixels no lado ma
 4. Combine os filtros em camadas separadas. Use a ordem, o olho, **Opacity** e as máscaras de Layers para controlar a contribuição de cada filtro. Saturação e rampa estão disponíveis em **Base Color** e **Emission**. Os demais filtros também aceitam **Roughness**, **Metallic**, **Height**, **AO** e **Alpha**.
 
 Eevee e Cycles usam os mesmos nós de filtro. A aparência final também depende da iluminação e da renderização do material. **Bake → Bake Base Color Proof** usa Cycles para verificar a cor composta em UV. A suavização desta entrega atua no intervalo de valores do limiar. O filtro não desfoca a textura.
+
+## Aplicar a máscara à camada
+
+1. Em **Object Mode**, selecione uma camada ou grupo com máscara e abra **Layers > Masks** no Workspace Texture Studio ou na barra N.
+2. Clique em **Apply Mask**. A cobertura combinada de A e B continua a produzir a mesma aparência, incluindo áreas parciais. A opacidade da camada continua editável.
+3. Use **Preview Mask** para conferir a cobertura em cinza e **Restore Mask** para voltar a editar os slots originais. Se você ajustou a opacidade após aplicar, esse valor é mantido ao restaurar.
+
+A cobertura aplicada usa o grafo nativo de máscara. Máscaras procedurais continuam sendo avaliadas sobre a malha. Máscaras pintadas usam uma cópia independente da imagem. Esse fluxo mantém o material funcional ao reabrir o arquivo e pode ser desfeito pelo histórico do Blender.

@@ -7,6 +7,11 @@
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](prompts/19_colecoes_de_presets.txt)
 
+## 0.20.0 · Apply Mask · 2026-12-11
+
+- Aplica a máscara combinada da camada ou grupo ativo à cobertura, preservando a aparência e o controle de opacidade.
+- Mantém a máscara original disponível por **Restore Mask**, no Workspace e na barra N.
+
 ## 0.19.1 · Correção da 12B · 2026-12-11
 
 - Captura o arraste da miniatura antes da atribuição nativa de material e aplica o preset pelo mesmo fluxo de **Apply Preset as Fill Layer**.

@@ -62,7 +62,7 @@ def ui_state(addon, material):
     if pattern and (node := pattern.node_tree.nodes.get("Second Pattern")):
         second = (node["pattern"], pattern.node_tree.nodes["Pattern Mix"]["mode"])
     return (key, layer.label, round(opacity.default_value, 3),
-            addon.masks.source_type(mask, "A") if mask else None,
+            ('APPLIED' if addon.masks.is_applied(mask) else addon.masks.source_type(mask, "A")) if mask else None,
             pattern.node_tree.nodes["Pattern"]["pattern"] if pattern else None, second,
             addon.procedural.projection(pattern.node_tree) if pattern else None)
 
@@ -202,6 +202,37 @@ def workflow(package, screenshots):
         raise AssertionError((label, expected, seen))
 
     yield from verify_live("both surfaces in the Workspace")
+    yield from click(window, inspector_region, 67, 444)
+    yield
+    capture(window, screenshots / "apply-mask-01-editable.png")
+    with bpy.context.temp_override(window=window, area=view, region=region):
+        assert bpy.ops.ed.undo_push(message="Before Apply Mask") == {'FINISHED'}
+    seen.clear()
+    yield from click(window, inspector_region, 187, 630)
+    applied = addon.masks.attached(layer, layer_key)
+    assert addon.masks.is_applied(applied)
+    yield from verify_live("applied mask in both surfaces")
+    capture(window, screenshots / "apply-mask-02-applied.png")
+    with bpy.context.temp_override(window=window, area=view, region=region):
+        assert bpy.ops.ed.undo() == {'FINISHED'}
+    for _ in range(3):
+        yield
+    material = bpy.context.object.active_material
+    _, layer = selection(addon, material)
+    assert not addon.masks.is_applied(addon.masks.attached(layer, layer_key))
+    with bpy.context.temp_override(window=window, area=view, region=region):
+        assert bpy.ops.ed.redo() == {'FINISHED'}
+    for _ in range(3):
+        yield
+    scene = window.scene
+    cube = bpy.context.object
+    material = cube.active_material
+    _, layer = selection(addon, material)
+    assert addon.masks.is_applied(addon.masks.attached(layer, layer_key))
+    yield from click(window, studio_sidebar, 193, 304)
+    assert not addon.masks.is_applied(addon.masks.attached(layer, layer_key))
+    yield from click(window, inspector_region, 67, 444)
+    print("APPLY_MASK_WORKSPACE_SIDEBAR_UNDO_REDO_OK", flush=True)
     seen.clear()
     with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
         assert bpy.ops.texture_studio.edit_mask(action='SOURCE', source='NONE', slot='A') == {'FINISHED'}

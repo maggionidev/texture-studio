@@ -119,7 +119,8 @@ def paint_target(layer, target):
     if target == 'COLOR':
         return painting.image_node(layer)
     mask = masks.attached(layer, layer[LAYER_ID])
-    if masks.owns_opacity(mask, layer.inputs["Opacity"]) and masks.source_type(mask, target) == 'PAINT':
+    if (masks.owns_opacity(mask, layer.inputs["Opacity"]) and not masks.is_applied(mask)
+            and masks.source_type(mask, target) == 'PAINT'):
         return masks.paint_node(mask, target)
     return None
 
