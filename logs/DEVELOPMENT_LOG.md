@@ -299,3 +299,5 @@
 - 2026-12-12 · O usuário aprovou a 0.22.2, que removeu as otimizações rejeitadas da etapa 17A. A investigação da latência do Eevee permanece pendente. A etapa 13 aguarda nova instrução.
 
 - 2026-12-12 · 12C · v0.22.4. A primeira abertura do Asset Browser em Current File passa a mostrar os presets locais. A exclusão usa o menu de contexto da miniatura e os painéis Library. Alterados library.py, preset_drag.py, __init__.py, manifesto, verify_library.py e verify_workspace.py. O pacote foi montado sobre a revisão aprovada, com os arquivos desta entrega. As alterações locais preexistentes na interface de texto e em verify_text.py ficaram na árvore de trabalho. O ZIP dist/texture_studio-0.22.4.zip tem SHA-256 3a7703c680e37e0c1803ca807bf30b3983feefd6b5c3a8733f7af10a755fc9ed.
+
+- 2026-12-12 · O usuário aprovou a v0.22.4 (commit 1450446) e pediu para encerrar nesta entrega. As tarefas seguintes aguardam nova instrução.

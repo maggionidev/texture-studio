@@ -90,3 +90,4 @@
 | 2026-12-12 | Etapa 17A · Remoção das otimizações | 0.22.2 · c73b7ac824dbe65dff9613b79658015ad5984e1b | "0.22.2 aprovo" | **APROVADA** | A latência do Eevee permanece pendente. |
 
 | 2026-12-12 | 12C · Abertura e exclusão de presets de material | 0.22.4 | O usuário solicitou mostrar as miniaturas antes de criar um material e permitir a exclusão pelo botão direito. | **AGUARDANDO APROVAÇÃO** | Entrega limitada aos dois fluxos solicitados. |
+| 2026-12-12 | 12C · Abertura e exclusão de presets de material | 0.22.4 · 1450446 | "aprove e nao avance" | **APROVADA** | Encerrar nesta entrega por instrução do usuário. |
