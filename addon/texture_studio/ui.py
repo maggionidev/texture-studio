@@ -2,7 +2,7 @@
 
 import bpy
 
-from . import bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, pbr_maps, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, decals, filters, layers, masks, materials, merge, painting, pbr_maps, procedural, text, workspace
 
 
 class TextureStudioSection:
@@ -741,6 +741,9 @@ class BakePanel:
             self.layout.label(text="Select a Texture Studio mesh.", icon='INFO')
             return
         self.layout.operator_context = 'INVOKE_DEFAULT'
+        self.layout.operator("texture_studio.bake_pbr", icon='RENDER_STILL')
+        if baked := obj.active_material.get(bake_pbr.LAST_MATERIAL):
+            self.layout.label(text=baked.name, icon='MATERIAL')
         self.layout.operator("texture_studio.bake_proof", icon='RENDER_STILL')
         if image := obj.active_material.get(bake_proof.LAST_PROOF):
             self.layout.label(text=image.name, icon='IMAGE_DATA')

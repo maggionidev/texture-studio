@@ -110,6 +110,7 @@ def workflow(package, screenshots):
 
     seen = {}
     baked = {}
+    baked_pbr = {}
 
     def observe(surface):
         def record(self, context):
@@ -123,6 +124,8 @@ def workflow(package, screenshots):
             active = context.object.active_material if context.object else None
             if active and (image := active.get(addon.bake_proof.LAST_PROOF)):
                 baked[surface] = (image.name, tuple(image.size))
+            if active and (result := active.get(addon.bake_pbr.LAST_MATERIAL)):
+                baked_pbr[surface] = result.name
         return record
 
     draw_hooks = [
@@ -332,6 +335,31 @@ def workflow(package, screenshots):
     capture(window, screenshots / "07-bake-sync.png")
     print("WORKSPACE_BAKE_RESOLUTION_SYNC_OK", flush=True)
 
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.bake_pbr('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+    for _ in range(3):
+        yield
+    capture(window, screenshots / "08-pbr-bake-dialog.png")
+    window.event_simulate(type='ESC', value='PRESS')
+    window.event_simulate(type='ESC', value='RELEASE')
+    for _ in range(2):
+        yield
+    assert material.get(addon.bake_pbr.LAST_MATERIAL) is None
+
+    settings = dict(resolution='512', samples=1, channels={"Base Color", "Alpha"})
+    for area, region, source in ((inspector, inspector_region, 'STACK'), (view, studio_sidebar, 'LAYER')):
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.bake_pbr(source=source, **settings) == {'FINISHED'}
+        result = material[addon.bake_pbr.LAST_MATERIAL]
+        for _ in range(12):
+            if baked_pbr == {"sidebar": result.name, "workspace": result.name}:
+                break
+            yield
+        else:
+            raise AssertionError(("PBR bake result in both panels", baked_pbr))
+    capture(window, screenshots / "09-pbr-bake-sync.png")
+    print("WORKSPACE_PBR_BAKE_SYNC_OK", flush=True)
+
     names = tuple(entry.name for entry in bpy.data.workspaces)
     browser.spaces.active.params.filter_search = "Cobalt"
     window.workspace = layout
@@ -361,6 +389,8 @@ def workflow(package, screenshots):
     assert {area.type for area in window.screen.areas} == {'VIEW_3D', 'PROPERTIES', 'FILE_BROWSER'}
     proof = window.scene.objects["Cube"].active_material[addon.bake_proof.LAST_PROOF]
     assert proof.packed_file
+    baked_result = window.scene.objects["Cube"].active_material[addon.bake_pbr.LAST_MATERIAL]
+    assert all(node.image.packed_file for node in baked_result.node_tree.nodes if node.type == 'TEX_IMAGE')
     asset_area = next(area for area in window.screen.areas if area.ui_type == 'ASSETS')
     asset_area.type = 'IMAGE_EDITOR'
     asset_area.spaces.active.image = proof

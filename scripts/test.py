@@ -123,6 +123,8 @@ def main():
     run_blender(args.blender, pbr_tests, [str(package.resolve())], scratch, background=True)
     pbr_controls = integration.with_name("verify_pbr_controls.py")
     run_blender(args.blender, pbr_controls, [str(package.resolve())], scratch, background=True)
+    run_blender(args.blender, integration.with_name("verify_pbr_bake.py"),
+                [str(package.resolve())], scratch, background=True)
     bake_arguments = [str(package.resolve())]
     if args.screenshots:
         bake_arguments.append(str(args.screenshots.resolve() / "bake-fidelity"))

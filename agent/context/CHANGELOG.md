@@ -11,6 +11,10 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.26.0 · Bake PBR unificado · 2026-12-12
+
+- Adiciona bake da pilha composta e de uma camada selecionada com Cycles no Workspace e na barra N. Gera mapas PNG ou OpenEXR e monta um material separado com imagens empacotadas. [Guia de bake](../../docs/BAKE.md)
+
 ## 0.25.2 · Preservação da pilha em novas importações · 2026-12-12
 
 - Com um material Texture Studio ativo, outra importação PBR automática acrescenta uma Fill Layer no topo da pilha. **New Material** continua disponível na revisão para uma troca explícita.

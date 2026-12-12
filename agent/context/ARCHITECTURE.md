@@ -107,6 +107,8 @@ O segundo padrão opcional combina os fatores em um Mix escalar com um nó Math 
 
 No modo triplanar, `triplanar.py` amostra cada padrão em três instâncias de um único grupo nativo. Os parâmetros do padrão são compartilhados pelos três eixos. A normal geométrica é convertida para o espaço do objeto e fornece os pesos normalizados. Trocar a projeção reaproveita os parâmetros e mantém a saída da Fill Layer e suas ligações na pilha. Duplicar a camada copia os grupos dos padrões.
 
+`bake_pbr.py` consolida os canais em Cycles numa cena temporária com a malha avaliada e uma cópia do material. Quando a origem é uma camada, cópias da pilha e do grupo da camada expõem os valores dos misturadores e a cobertura. O bake por emissão captura os canais sem iluminação e preserva a normal tangente codificada. Um material independente usa as imagens empacotadas e o grupo PBR nativo.
+
 `bake_proof.py` extrai a entrada Base Color composta para uma saída temporária de emissão. O Cycles renderiza a imagem a partir de uma cópia avaliada da malha e de uma cópia do material em uma cena temporária. A imagem empacotada fica acessível pelo material original. A seleção, a cena e as ligações originais são preservadas.
 
 ## Workspace

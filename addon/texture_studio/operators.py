@@ -7,7 +7,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -1101,6 +1101,7 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_add_paint_mask,
     TEXTURE_STUDIO_OT_paint_layer,
     workspace.TEXTURE_STUDIO_OT_open_workspace,
+    bake_pbr.TEXTURE_STUDIO_OT_bake_pbr,
     bake_proof.TEXTURE_STUDIO_OT_bake_proof,
     TEXTURE_STUDIO_OT_create_material,
     TEXTURE_STUDIO_OT_restore_material,
