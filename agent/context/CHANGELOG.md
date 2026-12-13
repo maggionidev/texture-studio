@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · 0.31.0 · Atalhos para Text Layer
+
+- G move o texto sobre a malha e R gira o texto no plano da projeção quando a Text Layer está ativa na Viewport 3D.
+
 ## 2026-12-12 · 0.30.0 · Mover texto na Viewport 3D
 
 - O botão Move Text move a Text Layer sobre a malha com prévia em tempo real, confirmação por clique e cancelamento por Esc.

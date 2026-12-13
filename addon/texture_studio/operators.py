@@ -1193,7 +1193,12 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
     bl_idname = "texture_studio.place_decal"
     bl_label = "Place on Surface"
     bl_description = "Click the mesh to position the decal and align its projection to the surface"
+    bl_options = {'UNDO'}
 
+    spin: bpy.props.BoolProperty(
+        name="Spin in Plane", description="Rotate the text within its projection plane",
+        options={'SKIP_SAVE'},
+    )
     preview: bpy.props.BoolProperty(
         name="Live Preview", description="Move the text along the visible mesh under the cursor",
         options={'SKIP_SAVE'},
@@ -1204,7 +1209,6 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         if properties.preview:
             return "Move the text over the mesh with the mouse, click to confirm, or press Esc to cancel"
         return cls.bl_description
-    bl_options = {'UNDO'}
 
     @classmethod
     def poll(cls, context):
@@ -1222,14 +1226,26 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         self._original_rotation = Euler(self._layer.inputs["Decal Rotation"].default_value, 'XYZ')
         self._original_position = tuple(self._layer.inputs["Decal Position"].default_value)
         self._preview_changed = False
-        instruction = ("Move Text · Move over the mesh · Click to confirm · Esc to cancel"
-                       if self.preview else "Place Decal · Click the mesh · Esc to cancel")
+        self._start_x = event.mouse_x
+        if self.spin:
+            instruction = "Rotate Text · Move the mouse horizontally · Click to confirm · Esc to cancel"
+        elif self.preview:
+            instruction = "Move Text · Move over the mesh · Click to confirm · Esc to cancel"
+        else:
+            instruction = "Place Decal · Click the mesh · Esc to cancel"
         self._workspace.status_text_set(instruction)
         context.window.cursor_modal_set('CROSSHAIR')
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
 
+    def _redraw(self, context):
+        if context.screen is not None:
+            for area in context.screen.areas:
+                if area.type in {'VIEW_3D', 'PROPERTIES'}:
+                    area.tag_redraw()
+
     def _finish(self, context):
+        self._redraw(context)
         context.window.cursor_modal_restore()
         self._workspace.status_text_set(None)
 
@@ -1251,7 +1267,7 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
             self.cancel(context)
             return {'CANCELLED'}
         confirm = event.type == 'LEFTMOUSE' and event.value == 'PRESS'
-        if not confirm and not (self.preview and event.type == 'MOUSEMOVE'):
+        if not confirm and not ((self.preview or self.spin) and event.type == 'MOUSEMOVE'):
             return {'PASS_THROUGH'}
         region = next((item for item in self._view.regions if item.type == 'WINDOW'), None)
         if region is None:
@@ -1264,6 +1280,17 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
                and item.y <= event.mouse_y < item.y + item.height
                for item in self._view.regions):
             return {'PASS_THROUGH'}
+
+        if self.spin:
+            angle = (event.mouse_x - self._start_x) * .01
+            spun = self._original_rotation.to_quaternion() @ Quaternion((0, 0, 1), angle)
+            self._layer.inputs["Decal Rotation"].default_value = spun.to_euler('XYZ', self._original_rotation)
+            if confirm:
+                self._finish(context)
+                return {'FINISHED'}
+            self._preview_changed = True
+            self._redraw(context)
+            return {'RUNNING_MODAL'}
 
         view = self._view.spaces.active.region_3d
         origin = view3d_utils.region_2d_to_origin_3d(region, view, (x, y))
@@ -1292,7 +1319,31 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
             self._finish(context)
             return {'FINISHED'}
         self._preview_changed = True
+        self._redraw(context)
         return {'RUNNING_MODAL'}
+
+
+class TEXTURE_STUDIO_OT_transform_text(bpy.types.Operator):
+    bl_idname = "texture_studio.transform_text"
+    bl_label = "Transform Text Layer"
+    bl_description = "Move or rotate the active text layer in the 3D Viewport"
+
+    spin: bpy.props.BoolProperty(
+        name="Rotate", description="Rotate the text within its projection plane",
+        options={'SKIP_SAVE'},
+    )
+
+    @classmethod
+    def poll(cls, context):
+        if (context.mode != 'OBJECT' or context.area is None or context.area.type != 'VIEW_3D'
+                or context.region is None or context.region.type != 'WINDOW'):
+            return False
+        layer = _active_decal(context)
+        return layer is not None and _text_settings(layer) is not None
+
+    def invoke(self, context, event):
+        result = bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT', preview=not self.spin, spin=self.spin)
+        return {'FINISHED'} if 'RUNNING_MODAL' in result else {'CANCELLED'}
 
 
 class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
@@ -1380,6 +1431,7 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_load_text_font,
     TEXTURE_STUDIO_OT_fix_decal_projection,
     TEXTURE_STUDIO_OT_place_decal,
+    TEXTURE_STUDIO_OT_transform_text,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,

@@ -407,3 +407,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 
 - `operators.py` reutiliza o raio do posicionamento de decalques para atualizar a projeção da Text Layer durante o movimento do cursor. O cancelamento restaura posição e rotação. `ui.py` expõe Move Text nos controles compartilhados do inspetor e da barra N.
 - `verify_text.py` cobre prévia, confirmação, cancelamento, desfazer/refazer e reabertura. O manifesto e a documentação foram atualizados para 0.30.0.
+
+## 2026-12-12 · Etapa 10 · Atalhos para Text Layer
+
+- `__init__.py` registra G e R na configuração de teclas da extensão em Object Mode. `operators.py` exige uma Text Layer ativa e o cursor na região de trabalho da Viewport 3D. G reutiliza o movimento de superfície. R usa o deslocamento horizontal do mouse para girar o texto no plano da projeção, em torno do próprio centro.
+- Atualizados o teste gráfico `verify_text.py`, o manifesto 0.31.0 e as instruções de uso.

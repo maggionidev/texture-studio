@@ -2,7 +2,7 @@
 
 Extensão offline para criar e editar materiais PBR por camadas no Blender. Ajuste a composição na Viewport 3D, pinte texturas e máscaras e gere mapas PBR quando o material estiver pronto. A pilha é editável e usa Principled BSDF e grupos de nós nativos do Blender.
 
-**Versão 0.30.0 · Blender 5.3.0 · ambiente de referência no Windows**
+**Versão 0.31.0 · Blender 5.3.0 · ambiente de referência no Windows**
 
 [Manual ilustrado em português](docs/manual-maggioni-texture-studio-pt-br.pdf) · [Illustrated manual in English](docs/manual-maggioni-texture-studio-en.pdf)
 
@@ -17,7 +17,7 @@ Extensão offline para criar e editar materiais PBR por camadas no Blender. Ajus
    Se a versão com ID `texture_studio` estiver instalada, desative-a antes de ativar o pacote com ID `maggioni_texture_studio`. O Blender lista os dois IDs como instalações distintas.
 2. Na Viewport 3D, pressione **N** e abra a aba **Maggioni Texture Studio**. Em **Layers**, clique em **Open Workspace** para abrir o **Maggioni Texture Studio Lab**. Os painéis **Layers**, **Procedural**, **Library** e **Bake** também ficam disponíveis pela barra N nos workspaces convencionais.
 
-**Posicionar texto.** Selecione uma Text Layer e clique em **Move Text** no painel Layers. Passe o mouse sobre a área visível da malha ativa para mover o texto. Clique para confirmar ou pressione **Esc** para restaurar a posição anterior.
+**Posicionar texto.** Selecione uma Text Layer e clique em **Move Text** no painel Layers. Passe o mouse sobre a área visível da malha ativa para mover o texto. Com o cursor sobre a Viewport 3D em Object Mode, pressione **G** para mover o texto sobre a malha ou **R** e mova o mouse na horizontal para girar o texto no plano da projeção. Clique para confirmar ou pressione **Esc** para cancelar.
 3. Selecione uma malha em **Object Mode**. Em **Layers**, clique em **Create PBR Material** para preparar o slot ativo. Adicione uma **Fill Layer** e selecione os canais que ela deve afetar.
 4. Para pintar ou fazer bake, use uma malha com UVs. No Lab, o atalho **2D** abre a imagem editável da camada selecionada. **Base Color Preview**, no cabeçalho do Editor de Imagem, gera uma prévia UV da cor composta do material.
 

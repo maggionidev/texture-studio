@@ -164,7 +164,7 @@ O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da
 
 A camada reutiliza a projeção de `decals.py`. O alfa dos glifos controla a mistura de canais, enquanto Base Color usa o valor da camada. Height usa a silhueta para alimentar o Bump do material. A edição troca a imagem e atualiza a proporção da projeção. Se o grupo é compartilhado, a edição cria uma cópia do grupo e conserva os sockets, canais, máscaras, posição e ID da camada original.
 
-Move Text reutiliza o operador de posicionamento de decalques com prévia contínua. O raio da viewport atualiza os sockets de posição e rotação da camada sobre a malha ativa. A rotação parte da orientação inicial a cada evento. Cancelar restaura os valores iniciais.
+Move Text reutiliza o operador de posicionamento de decalques com prévia contínua. O raio da viewport atualiza os sockets de posição e rotação da camada sobre a malha ativa. A rotação parte da orientação inicial a cada evento. Cancelar restaura os valores iniciais. Em Object Mode, os atalhos da extensão delegam ao mesmo operador quando há uma Text Layer ativa e o cursor está na região de trabalho da Viewport 3D. A rotação por R aplica um giro em torno do eixo Z local da projeção.
 
 ## Camadas de filtro
 

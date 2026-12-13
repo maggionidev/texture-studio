@@ -8,7 +8,7 @@ import traceback
 
 import bpy
 from bpy_extras.view3d_utils import location_3d_to_region_2d
-from mathutils import Vector
+from mathutils import Euler, Vector
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -259,8 +259,9 @@ def gui(package, screenshots):
     yield
     assert (tuple(position.default_value), tuple(rotation.default_value)) == original
 
-    with bpy.context.temp_override(area=view, region=sidebar):
-        assert bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT', preview=True) == {'RUNNING_MODAL'}
+    window.event_simulate(type='G', value='PRESS', x=x, y=y)
+    window.event_simulate(type='G', value='RELEASE', x=x, y=y)
+    yield
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
     yield
     window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
@@ -274,7 +275,28 @@ def gui(package, screenshots):
     assert tuple(layer.inputs["Decal Position"].default_value) == original[0]
     assert bpy.ops.ed.redo() == {'FINISHED'}
     yield
-    assert tuple(active_text(addon)[1].inputs["Decal Position"].default_value) == placed
+    _, layer, _, _ = active_text(addon)
+    assert tuple(layer.inputs["Decal Position"].default_value) == placed
+    rotation = layer.inputs["Decal Rotation"]
+    start = Euler(rotation.default_value).to_quaternion()
+    up = Vector((0, 0, 1))
+    object_matrix = bpy.context.object.matrix_world.copy()
+    window.event_simulate(type='R', value='PRESS', x=x, y=y)
+    window.event_simulate(type='R', value='RELEASE', x=x, y=y)
+    yield
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 60, y=y)
+    yield
+    spun = Euler(rotation.default_value).to_quaternion()
+    assert .55 < start.rotation_difference(spun).angle < .65
+    assert (start @ up - spun @ up).length < .001
+    assert tuple(layer.inputs["Decal Position"].default_value) == placed
+    assert bpy.context.object.matrix_world == object_matrix
+    capture(window, screenshots / "06-rotating-text.png")
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x + 60, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x + 60, y=y)
+    yield
+    assert Euler(rotation.default_value).to_quaternion().rotation_difference(spun).angle < .001
+    print("TEXT_VIEWPORT_G_AND_R_OK", flush=True)
 
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(6):

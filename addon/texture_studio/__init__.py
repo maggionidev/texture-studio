@@ -7,6 +7,26 @@ import bpy
 from . import bucket_tool, layers, library, operators, painting, preset_drag, ui, workspace
 
 
+_text_keymap_items = []
+
+
+def _register_text_shortcuts():
+    keyconfig = bpy.context.window_manager.keyconfigs.addon
+    if keyconfig is None or _text_keymap_items:
+        return
+    keymap = keyconfig.keymaps.new(name='Object Mode')
+    for key, spin in (('G', False), ('R', True)):
+        item = keymap.keymap_items.new("texture_studio.transform_text", key, 'PRESS', head=True)
+        _text_keymap_items.append((keymap, item))
+        item.properties.spin = spin
+
+
+def _unregister_text_shortcuts():
+    while _text_keymap_items:
+        keymap, item = _text_keymap_items.pop()
+        keymap.keymap_items.remove(item)
+
+
 def _active_layer_changed(material, context):
     obj = getattr(context, "object", None)
     if obj is None or obj.active_material != material:
@@ -48,7 +68,9 @@ def register():
             bpy.app.timers.register(workspace.rename_default_workspaces, first_interval=0)
         if workspace.rename_default_workspaces not in bpy.app.handlers.load_post:
             bpy.app.handlers.load_post.append(workspace.rename_default_workspaces)
+        _register_text_shortcuts()
     except Exception:
+        _unregister_text_shortcuts()
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
         if icons_loaded:
@@ -57,6 +79,7 @@ def register():
 
 
 def unregister():
+    _unregister_text_shortcuts()
     if workspace.rename_default_workspaces in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(workspace.rename_default_workspaces)
     bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
