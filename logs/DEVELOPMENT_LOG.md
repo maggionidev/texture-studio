@@ -412,3 +412,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 
 - `__init__.py` registra G e R na configuração de teclas da extensão em Object Mode. `operators.py` exige uma Text Layer ativa e o cursor na região de trabalho da Viewport 3D. G reutiliza o movimento de superfície. R usa o deslocamento horizontal do mouse para girar o texto no plano da projeção, em torno do próprio centro.
 - Atualizados o teste gráfico `verify_text.py`, o manifesto 0.31.0 e as instruções de uso.
+
+## 2026-12-12 · Etapas 09 e 10 · Transformação de texto e decal
+
+- `operators.py` compartilha o modo interativo entre textos e decals e adiciona a escala uniforme ao socket de tamanho. `__init__.py` registra G, S e R em Object Mode. `ui.py` apresenta a dica em inglês no lugar dos botões. Os campos numéricos continuam acessíveis para ajustes precisos.
+- Atualizados o manifesto para 0.32.0 e os testes gráficos de texto e decal.

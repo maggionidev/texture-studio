@@ -296,7 +296,23 @@ def gui(package, screenshots):
     window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x + 60, y=y)
     yield
     assert Euler(rotation.default_value).to_quaternion().rotation_difference(spun).angle < .001
-    print("TEXT_VIEWPORT_G_AND_R_OK", flush=True)
+    size = layer.inputs["Decal Size"]
+    initial_size = size.default_value
+    window.event_simulate(type='S', value='PRESS', x=x, y=y)
+    window.event_simulate(type='S', value='RELEASE', x=x, y=y)
+    yield
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 40, y=y)
+    yield
+    assert 1.45 < size.default_value / initial_size < 1.55
+    assert tuple(layer.inputs["Decal Position"].default_value) == placed
+    assert bpy.context.object.matrix_world == object_matrix
+    capture(window, screenshots / "07-scaling-text.png")
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x + 40, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x + 40, y=y)
+    yield
+    scaled = size.default_value
+    assert scaled > initial_size
+    print("TEXT_VIEWPORT_G_S_R_OK", flush=True)
 
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(6):
@@ -317,6 +333,7 @@ def gui(package, screenshots):
     assert active_text(addon)[3]["body"] == "SN-205"
     assert bpy.context.workspace.name == "Layout"
     assert tuple(active_text(addon)[1].inputs["Decal Position"].default_value) == placed
+    assert active_text(addon)[1].inputs["Decal Size"].default_value == scaled
     print("TEXT_MOVE_PREVIEW_CANCEL_CONFIRM_REOPEN_OK", flush=True)
     print("TEXT_DIALOG_BIDIRECTIONAL_DRAW_AND_REOPEN_OK", flush=True)
     bpy.ops.wm.quit_blender()

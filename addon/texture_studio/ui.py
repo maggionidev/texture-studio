@@ -405,13 +405,7 @@ def _draw_stack(layout, context, material, stack, compact):
                 edit.operator("texture_studio.edit_text").create = False
                 edit.operator("texture_studio.load_text_font", icon='FILE_FOLDER')
                 _draw_channel(layout, node, "Base Color", label="Text Color")
-            actions = layout.row(align=True)
-            actions.operator_context = 'INVOKE_DEFAULT'
-            if text_data is not None:
-                actions.operator("texture_studio.place_decal", text="Move Text", icon='MOUSE_MOVE').preview = True
-            else:
-                actions.operator("texture_studio.place_decal")
-            actions.operator("texture_studio.spin_decal")
+            layout.label(text="Use G to move, S to scale, R to rotate.")
             if decals.legacy_facing_gate(node) is not None:
                 layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
             controls = layout.column(align=True)

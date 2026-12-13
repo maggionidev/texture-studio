@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · 0.32.0 · Transformação de texto e decal
+
+- G, S e R movem, escalonam e giram Text Layers e Decal Layers na Viewport 3D. O painel Layers mostra a dica de teclado no lugar dos botões de transformação.
+
 ## 2026-12-12 · 0.31.0 · Atalhos para Text Layer
 
 - G move o texto sobre a malha e R gira o texto no plano da projeção quando a Text Layer está ativa na Viewport 3D.

@@ -600,3 +600,9 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 - `scripts/build.py` validou fonte e ZIP 0.31.0. SHA-256 `BE2C63F18E893A66E6AA03A1CC2606BE96955BF48FC20350C4154C4AFBAD9A79`.
 - `verify_text.py` em Blender 5.3.0/OpenGL e perfil separado instalou o ZIP final e enviou G e R como eventos de teclado no Lab. Verificou movimento, giro no plano sem mudar o eixo normal ou transformar o objeto e confirmação por clique (`TEXT_VIEWPORT_G_AND_R_OK)). Passaram também a movimentação pelo inspetor, o cancelamento, desfazer/refazer do movimento, troca para Layout e a reabertura da posição. [Capturas](screenshots/text-shortcuts/).
 - A suíte completa ficou fora do escopo por pedido do usuário. A verificação foi feita em uma cena de cubo com os atalhos padrão da instância de teste.
+
+## 2026-12-12 · Etapas 09 e 10 · Transformação de texto e decal
+
+- `scripts/build.py` validou e gerou o ZIP 0.32.0. SHA-256 `485D5F6DC82373933723FE9A3DB7B1CD2282A0547492CF6C13FD87F6F140B1E4`.
+- `verify_text.py` e `verify_decals.py` passaram via `run_blender` em duas instâncias de teste com Blender 5.3.0, Windows e OpenGL. Foram simulados G, S e R em texto sobre um cubo e decal sobre um cilindro. Confirmados o tamanho do texto ao reabrir e a restauração da escala inicial do decal por Esc. A dica em inglês foi inspecionada no Lab e na barra N. [Capturas](screenshots/projection-shortcuts/).
+- A suíte completa ficou fora do escopo conforme pedido.
