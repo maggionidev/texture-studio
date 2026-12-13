@@ -68,7 +68,7 @@ def check_panels(module, enabled):
     assert tuple(panel.bl_order for panel in panels) == tuple(range(len(PANEL_LABELS)))
     for panel in panels:
         assert (panel.bl_space_type, panel.bl_region_type, panel.bl_category) == (
-            'VIEW_3D', 'UI', "Texture Studio",
+            'VIEW_3D', 'UI', "Maggioni Texture Studio",
         )
         assert panel.is_registered == enabled
         assert (getattr(bpy.types, panel.__name__, None) is panel) == enabled
@@ -120,10 +120,10 @@ def run_graphical(package, screenshots, baseline):
         run_lifecycle(module, baseline)
         area.tag_redraw()
         yield
-        sidebar.active_panel_category = "Texture Studio"
+        sidebar.active_panel_category = "Maggioni Texture Studio"
         area.tag_redraw()
         yield
-        assert sidebar.active_panel_category == "Texture Studio"
+        assert sidebar.active_panel_category == "Maggioni Texture Studio"
         capture_viewport(window, area, screenshots / "02-after-reactivation.png")
         bpy.ops.object.select_all(action='DESELECT')
         for object_name, color, roughness, metallic in (

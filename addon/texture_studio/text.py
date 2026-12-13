@@ -43,14 +43,14 @@ def embed_font(filepath):
         payload = Path(folder) / "font.txt"
         payload.write_bytes(b"\n".join(encoded[offset:offset + 4096] for offset in range(0, len(encoded), 4096)))
         font = bpy.data.texts.load(str(payload), internal=True)
-    font.name = f"Texture Studio Font · {path.name}"
+    font.name = f"Maggioni Texture Studio Font · {path.name}"
     font["filename"] = path.name
     return font
 
 
 def _outlines(body, alignment, tracking, line_spacing, font):
-    curve = bpy.data.curves.new("Texture Studio Text Outline", 'FONT')
-    obj = bpy.data.objects.new("Texture Studio Text Outline", curve)
+    curve = bpy.data.curves.new("Maggioni Texture Studio Text Outline", 'FONT')
+    obj = bpy.data.objects.new("Maggioni Texture Studio Text Outline", curve)
     try:
         curve.body = body
         curve.align_x = alignment
@@ -132,7 +132,7 @@ def make_image(body, alignment, tracking, line_spacing, font=None):
     height, width = alpha.shape
     pixels = np.ones((height, width, 4), dtype=np.float32)
     pixels[:, :, 3] = alpha
-    image = bpy.data.images.new("Texture Studio Text", width=width, height=height, alpha=True)
+    image = bpy.data.images.new("Maggioni Texture Studio Text", width=width, height=height, alpha=True)
     try:
         image.pixels.foreach_set(pixels.ravel())
         image.update()

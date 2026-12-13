@@ -120,8 +120,8 @@ def _evaluate(tree, sampler):
 
 
 def create(tree, texture, output_name):
-    sampler = bpy.data.node_groups.new("Texture Studio Pattern Sample", 'ShaderNodeTree')
-    evaluator = bpy.data.node_groups.new("Texture Studio Triplanar Pattern", 'ShaderNodeTree')
+    sampler = bpy.data.node_groups.new("Maggioni Texture Studio Pattern Sample", 'ShaderNodeTree')
+    evaluator = bpy.data.node_groups.new("Maggioni Texture Studio Triplanar Pattern", 'ShaderNodeTree')
     projected = None
     try:
         _socket(sampler, "Vector", 'INPUT')

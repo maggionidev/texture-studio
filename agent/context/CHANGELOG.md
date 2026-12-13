@@ -11,6 +11,11 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
 
+## 0.29.0 · Maggioni Texture Studio · 2026-12-12
+
+- Adota Maggioni Texture Studio como nome oficial da extensão, dos Workspaces e da biblioteca de presets. Atualiza a documentação e os manuais ilustrados.
+- Preserva a identidade técnica da extensão, os dados gravados e os presets existentes. Os nomes padrão de Workspaces antigos marcados pela extensão são atualizados ao abrir o arquivo.
+
 ## 0.28.8 · Organização de Layers · 2026-12-12
 
 - Agrupa a pilha e seus botões, os ajustes da camada ativa e a criação de novas camadas em caixas nativas. Masks, Channels e Base Material continuam recolhíveis.

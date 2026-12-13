@@ -69,7 +69,7 @@ def endpoints(stack, anchor):
 
 
 def _template(members, selective):
-    tree = bpy.data.node_groups.new("Texture Studio Merged Fill", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Merged Fill", 'ShaderNodeTree')
     try:
         tree[layers.TEMPLATE_KEY] = layers.MERGED_SCHEMA
         interface = tree.interface

@@ -32,14 +32,14 @@
 ## Etapa 03 de materiais PBR
 
 1. [Instale ou atualize para o ZIP 0.2.0](INSTALLATION.md) e abra uma cena de teste com um cubo que já tenha material e uma esfera com UVs. Ative **Material Preview**.
-2. Em cada objeto, use **N > Texture Studio > Layers > Create PBR Material**. Espere ver os controles PBR e **Restore Previous Material**. Atribua cores diferentes e varie Roughness, Metallic, AO, Emission e Alpha para observar reflexo, escurecimento, emissão e transparência.
-3. Salve a cena e reabra o `.blend`. Espere as mesmas atribuições e valores. Para inspecionar o resultado, o Shader Editor mostra um grupo Texture Studio conectado a **Material Output**. Dentro do grupo estão o Principled, o Normal Map e o Bump.
+2. Em cada objeto, use **N > Maggioni Texture Studio > Layers > Create PBR Material**. Espere ver os controles PBR e **Restore Previous Material**. Atribua cores diferentes e varie Roughness, Metallic, AO, Emission e Alpha para observar reflexo, escurecimento, emissão e transparência.
+3. Salve a cena e reabra o `.blend`. Espere as mesmas atribuições e valores. Para inspecionar o resultado, o Shader Editor mostra um grupo Maggioni Texture Studio conectado a **Material Output**. Dentro do grupo estão o Principled, o Normal Map e o Bump.
 4. No cubo, use **Restore Previous Material**. Espere recuperar o material que estava no slot ativo. Repita em duas peças com a mesma malha e confirme a independência da atribuição.
 
 ## Etapa 02 de fundação
 
-1. [Instale a versão 0.1.0](INSTALLATION.md) e abra uma cena descartável. Espere ver **Texture Studio** ativado na lista de complementos.
-2. Na Viewport 3D, pressione **N** e selecione **Texture Studio**. Espere quatro painéis nesta ordem, **Layers**, **Procedural**, **Library** e **Bake**. Expanda e recolha cada cabeçalho para conferir os estados informativos.
+1. [Instale a versão 0.1.0](INSTALLATION.md) e abra uma cena descartável. Espere ver **Maggioni Texture Studio** ativado na lista de complementos.
+2. Na Viewport 3D, pressione **N** e selecione **Maggioni Texture Studio**. Espere quatro painéis nesta ordem, **Layers**, **Procedural**, **Library** e **Bake**. Expanda e recolha cada cabeçalho para conferir os estados informativos.
 3. Em **Preferences > Add-ons**, desative o complemento. Espere a aba desaparecer. Reative-o e espere a aba reaparecer com as mesmas seções.
 4. Repita em uma cena com malhas e materiais, ou use a cena criada pelos [scripts de teste](DEVELOPMENT.md). Espere que a ativação e a recarga preservem objetos, vínculos de materiais e UVs.
 
@@ -85,7 +85,7 @@ for backend in ("vulkan", "opengl"):
 
 ## Etapa 06A — Texturas procedurais
 
-1. Instale a versão 0.7.0. Em um cubo ou plano com UVs, crie um material Texture Studio e uma Fill Layer. Ative **Material Preview**.
+1. Instale a versão 0.7.0. Em um cubo ou plano com UVs, crie um material Maggioni Texture Studio e uma Fill Layer. Ative **Material Preview**.
 2. Abra **Procedural > Add Pattern**, escolha **Wave** e altere **Scale** e **Distortion**. As faixas devem mudar de tamanho e de forma na viewport.
 3. Abra **Color Ramp** e troque as cores das paradas. Em **Mapping**, alterne entre **Generated**, **UV** e **Object** e ajuste escala, rotação e deslocamento. A distribuição do padrão deve acompanhar a projeção.
 4. Ligue **Relief**, ajuste **Strength** e gire a vista para observar o relevo sob iluminação lateral. Desligue para recuperar o valor de altura anterior.
@@ -94,10 +94,10 @@ for backend in ("vulkan", "opengl"):
 
 `scripts/test.py` chama `verify_procedurals.py` para comparar amostras, ligações, cópias e persistência.
 
-## Workspace Texture Studio
+## Workspace Maggioni Texture Studio
 
-1. Em `Layout`, abra **N > Texture Studio > Layers > Open Workspace**. A nova aba deve mostrar a Viewport 3D, a barra de ferramentas, o inspetor e o Asset Browser. A cena selecionada deve continuar a mesma.
-2. Selecione uma Fill Layer com máscara e um padrão. Abra também **N > Texture Studio** na viewport do Workspace.
+1. Em `Layout`, abra **N > Maggioni Texture Studio > Layers > Open Workspace**. A nova aba deve mostrar a Viewport 3D, a barra de ferramentas, o inspetor e o Asset Browser. A cena selecionada deve continuar a mesma.
+2. Selecione uma Fill Layer com máscara e um padrão. Abra também **N > Maggioni Texture Studio** na viewport do Workspace.
 3. Selecione outra camada no inspetor. A lista da barra N deve destacar a mesma camada. Repita na barra N e confira o inspetor.
 4. Arraste **Opacity** com as duas interfaces abertas. Os dois valores devem acompanhar a alteração. Alterne uma fonte de máscara no inspetor e troque o padrão pela barra N. Os dois painéis devem mostrar a alteração quando a seção correspondente estiver aberta.
 5. Volte a **Layout**, confira a camada e seus valores e use **Open Workspace** de novo. O Blender deve reutilizar a aba e conservar o layout. Salve o `.blend` e reabra com **Load UI**. Confira a seleção, os valores e a disposição dos editores.
@@ -128,8 +128,8 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 1. Instale `dist/texture_studio-0.8.1.zip` e use um cubo com UV. Crie um material gerenciado e uma **Fill Layer** azul.
 2. Em **Layers** no Workspace, clique em **Add Paint Layer** e escolha 256 px. A camada deve começar transparente, mantendo o azul visível. Confirme que a viewport entrou em **Texture Paint** e tem a barra de ferramentas de pintura.
 3. Selecione **Brush**, ajuste cor, tamanho, força e **Falloff**, e pinte na viewport. Use **Eraser** sobre parte do traço. O azul deve reaparecer somente na região apagada.
-4. Abra **Texture Studio > Layers** na barra N. Crie outra Paint Layer e pinte com outra cor. Selecione as duas camadas alternadamente pelo inspetor e pela barra N. O alvo deve mudar nas duas interfaces, preservando os traços de cada imagem.
-5. Clique em **Paint in 2D** e pinte no Editor de Imagens. O traço deve aparecer no material da viewport. Alterne para **Layout**, volte a **Texture Studio**, salve o `.blend` e reabra. Confira se os traços, a seleção e o Editor de Imagens foram preservados.
+4. Abra **Maggioni Texture Studio > Layers** na barra N. Crie outra Paint Layer e pinte com outra cor. Selecione as duas camadas alternadamente pelo inspetor e pela barra N. O alvo deve mudar nas duas interfaces, preservando os traços de cada imagem.
+5. Clique em **Paint in 2D** e pinte no Editor de Imagens. O traço deve aparecer no material da viewport. Alterne para **Layout**, volte a **Maggioni Texture Studio**, salve o `.blend` e reabra. Confira se os traços, a seleção e o Editor de Imagens foram preservados.
 6. Clique em **Pack Image**, **Paint in 3D** e **Paint in 2D**. Confira a mensagem de confirmação e o nome da camada em cada ação.
 7. Em uma malha sem UV, a criação deve ser recusada. Em uma malha com faces em diferentes slots de material, use **Paint in 2D** para editar apenas a imagem escolhida.
 
@@ -143,7 +143,7 @@ Em um cubo com UVs sem sobreposição, mantenha **Triplanar** e **Scale = 5** no
 
 ## Etapa 07C · Pintura nos canais PBR
 
-1. Instale `dist/texture_studio-0.10.0.zip`. Em um cubo com UV e material Texture Studio, use **Add Paint Layer** e escolha **AO**. Pinte de preto. A região deve escurecer, e a borracha deve recuperar a aparência anterior.
+1. Instale `dist/texture_studio-0.10.0.zip`. Em um cubo com UV e material Maggioni Texture Studio, use **Add Paint Layer** e escolha **AO**. Pinte de preto. A região deve escurecer, e a borracha deve recuperar a aparência anterior.
 2. Adicione outra Paint Layer, agora em **Roughness**. Sob uma prévia com reflexos, pinte com preto e branco. A superfície deve ficar mais polida ou mais fosca conforme o valor pintado, preservando os traços da camada AO.
 3. Crie uma Paint Layer de **Normal**. Teste **Flat Normal**, depois pinte outro valor RGB e observe a iluminação. O mapa associado deve continuar como UV de renderização.
 4. Alterne o alvo entre o inspetor e a barra N e use **Paint in 2D**. Alterne para **Layout** e volte ao Workspace. Salve e reabra o `.blend` e confirme que cada imagem conserva seu canal e seus traços.
@@ -197,8 +197,8 @@ O ensaio gráfico verify_library.py abre o Workspace com um preset já salvo e s
 A 0.22.2 remove as otimizações da 17A que o usuário rejeitou. As medições anteriores ficam no [registro de testes](../logs/TEST_LOG.md).
 
 1. Em um perfil de teste, instale a 0.22.2 sobre a 0.22.1 e abra uma cópia do NEXO 07 em **Material Preview**.
-2. Confira que **Layers** no Workspace Texture Studio e na barra N oferece os controles de camada sem o ícone de pausa.
+2. Confira que **Layers** no Workspace Maggioni Texture Studio e na barra N oferece os controles de camada sem o ícone de pausa.
 3. Oculte, reexiba e crie uma Fill Layer, alternando entre o inspetor e a barra N. A mesma pilha deve aparecer nos dois painéis.
-4. Alterne para **Layout**, volte ao Workspace Texture Studio e reabra a cópia salva. Confira a composição e a disposição dos editores.
+4. Alterne para **Layout**, volte ao Workspace Maggioni Texture Studio e reabra a cópia salva. Confira a composição e a disposição dos editores.
 
 O Eevee ainda pode compilar o shader quando o material é atualizado.

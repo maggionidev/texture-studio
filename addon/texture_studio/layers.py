@@ -46,7 +46,7 @@ def _fill_template():
     if template is not None:
         return template
 
-    template = bpy.data.node_groups.new("Texture Studio Fill", 'ShaderNodeTree')
+    template = bpy.data.node_groups.new("Maggioni Texture Studio Fill", 'ShaderNodeTree')
     interface = template.interface
     interface.new_socket(
         "Visible", in_out='INPUT', socket_type='NodeSocketBool',
@@ -310,7 +310,7 @@ def inspect(material):
 
 
 def _create_stack(material, shader):
-    tree = bpy.data.node_groups.new("Texture Studio Layers", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Layers", 'ShaderNodeTree')
     stack = None
     try:
         tree[STACK_KEY] = uuid4().hex
@@ -327,7 +327,7 @@ def _create_stack(material, shader):
         _sync(tree, [])
         stack = material.node_tree.nodes.new('ShaderNodeGroup')
         stack.node_tree = tree
-        stack.label = "Texture Studio Layers"
+        stack.label = "Maggioni Texture Studio Layers"
         stack.location = (shader.location.x - 260, shader.location.y)
         stack.width = 210
         for name in CHANNEL_NAMES:
@@ -433,7 +433,7 @@ def replace_text_image(layer, image):
 def blend_layer(material, layer_id=""):
     _, stack, conflict = inspect(material)
     if conflict or stack is None:
-        raise ValueError(conflict or "Select a Texture Studio layer.")
+        raise ValueError(conflict or "Select a Maggioni Texture Studio layer.")
     tree = stack.node_tree
     node = (next((layer for layer in ordered(tree) if layer[LAYER_ID] == layer_id), None)
             if layer_id else active(material, tree))
@@ -467,7 +467,7 @@ def set_blend(material, channel, selected, *, layer_id=""):
         return
 
     variant = current.copy()
-    variant.name = f"Texture Studio Fill · {node.label}"
+    variant.name = f"Maggioni Texture Studio Fill · {node.label}"
     try:
         if schema == LEGACY_FILL_SCHEMA:
             blends.prepare(variant, materials.CHANNELS)
@@ -622,7 +622,7 @@ def merged_originals(tree, result):
 
 def copy_to_material(source_material, target_material):
     if target_material is None or target_material == source_material:
-        raise ValueError("Choose another Texture Studio material.")
+        raise ValueError("Choose another Maggioni Texture Studio material.")
     _, source_stack, conflict = inspect(source_material)
     if conflict or source_stack is None:
         raise ValueError(conflict or "Select a layer or group to copy.")

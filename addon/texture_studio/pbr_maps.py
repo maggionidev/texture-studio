@@ -250,7 +250,7 @@ def _attach(tree, layer, owner):
 
 
 def add(layer, owner, maps):
-    tree = bpy.data.node_groups.new("Texture Studio PBR Maps", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio PBR Maps", 'ShaderNodeTree')
     try:
         coordinates = tree.nodes.new('ShaderNodeTexCoord')
         coordinates.location = (-630, 160)

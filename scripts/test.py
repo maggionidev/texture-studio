@@ -1,4 +1,4 @@
-"""Run Texture Studio tests in Blender with temporary user profiles."""
+"""Run Maggioni Texture Studio tests in Blender with temporary user profiles."""
 
 import argparse
 import os

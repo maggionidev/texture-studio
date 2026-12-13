@@ -314,7 +314,7 @@ def _instance_gate(mask, controls, slot, enabled):
 
 
 def _make_mask():
-    tree = bpy.data.node_groups.new("Texture Studio Mask", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Mask", 'ShaderNodeTree')
     interface = tree.interface
     opacity = interface.new_socket(
         "Opacity", in_out='INPUT', socket_type='NodeSocketFloat',
@@ -372,7 +372,7 @@ def add(layer, owner, source='NOISE'):
     mask = tree.nodes.new('ShaderNodeGroup')
     mask.node_tree = mask_tree
     mask[OWNER] = owner
-    mask.label = "Texture Studio Mask"
+    mask.label = "Maggioni Texture Studio Mask"
     mask.location = (layer.location.x, layer.location.y - 420)
     mask.inputs["Opacity"].default_value = opacity.default_value
     set_source(mask, "A", source)

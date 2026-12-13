@@ -42,7 +42,7 @@ def _section_icon(name):
 class TextureStudioSection:
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Texture Studio"
+    bl_category = "Maggioni Texture Studio"
 
     def draw_header(self, context):
         self.layout.label(icon_value=_section_icon(self.section_name))
@@ -609,7 +609,7 @@ class LayersPanel:
             launchers = layout.column(align=True)
             icon = _section_icon("workspace")
             launchers.operator("texture_studio.open_workspace", text="Open Workspace", icon_value=icon)
-            launchers.operator("texture_studio.open_workspace", text="Open Texture Studio Lab",
+            launchers.operator("texture_studio.open_workspace", text="Open Maggioni Texture Studio Lab",
                                icon_value=icon).experimental = True
         obj = context.object
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
@@ -712,7 +712,7 @@ class ProceduralPanel:
         layout = self.layout
         obj = context.object
         if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
-            layout.label(text="Create a Texture Studio material in Layers.", icon='INFO')
+            layout.label(text="Create a Maggioni Texture Studio material in Layers.", icon='INFO')
             return
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
@@ -914,7 +914,7 @@ class BakePanel:
     def draw(self, context):
         obj = context.object
         if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
-            self.layout.label(text="Select a Texture Studio mesh.", icon='INFO')
+            self.layout.label(text="Select a Maggioni Texture Studio mesh.", icon='INFO')
             return
         self.layout.operator_context = 'INVOKE_DEFAULT'
         self.layout.operator("texture_studio.bake_pbr", icon='RENDER_STILL')

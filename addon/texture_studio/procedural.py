@@ -420,7 +420,7 @@ def _build(tree, pattern):
 
 def add(layer, owner, pattern):
     graph = layer.id_data
-    tree = bpy.data.node_groups.new("Texture Studio Procedural", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Procedural", 'ShaderNodeTree')
     node = None
     try:
         _build(tree, pattern)

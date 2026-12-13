@@ -246,7 +246,7 @@ def graphical(package, screenshots):
         addon = install(package)
         space.show_region_ui = True
         yield
-        sidebar.active_panel_category = "Texture Studio"
+        sidebar.active_panel_category = "Maggioni Texture Studio"
         scene = bpy.context.scene
         cube = scene.objects["Cube"]
         assert bpy.ops.texture_studio.create_material() == {'FINISHED'}

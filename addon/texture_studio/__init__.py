@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, library, operators, painting, preset_drag, ui
+from . import bucket_tool, layers, library, operators, painting, preset_drag, ui, workspace
 
 
 def _active_layer_changed(material, context):
@@ -44,6 +44,10 @@ def register():
         bpy.types.VIEW3D_HT_header.append(ui.draw_workspace_header)
         bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
         bpy.types.IMAGE_HT_header.prepend(ui.draw_workspace_image_header)
+        if not bpy.app.timers.is_registered(workspace.rename_default_workspaces):
+            bpy.app.timers.register(workspace.rename_default_workspaces, first_interval=0)
+        if workspace.rename_default_workspaces not in bpy.app.handlers.load_post:
+            bpy.app.handlers.load_post.append(workspace.rename_default_workspaces)
     except Exception:
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
@@ -53,6 +57,8 @@ def register():
 
 
 def unregister():
+    if workspace.rename_default_workspaces in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(workspace.rename_default_workspaces)
     bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
     bpy.types.VIEW3D_HT_header.remove(ui.draw_workspace_header)
     bpy.types.ASSETBROWSER_MT_context_menu.remove(library.draw_preset_context_menu)

@@ -2,9 +2,9 @@
 
 ## Identidade e propósito
 
-Texture Studio é uma extensão Blender para artistas que criam e editam materiais PBR e texturas por camadas. A versão atual é **0.28.8**, conforme o [manifesto](../../addon/texture_studio/blender_manifest.toml). O ambiente verificado é Blender 5.3.0 para Windows. A compatibilidade nas demais plataformas permanece pendente de validação.
+Maggioni Texture Studio é uma extensão Blender para artistas que criam e editam materiais PBR e texturas por camadas. A versão atual é **0.29.0**, conforme o [manifesto](../../addon/texture_studio/blender_manifest.toml). O ambiente verificado é Blender 5.3.0 para Windows. A compatibilidade nas demais plataformas permanece pendente de validação.
 
-O objetivo é permitir que o artista produza e revise materiais na Viewport 3D sem precisar abrir o Shader Editor. O Workspace Texture Studio reúne a viewport, o inspetor e a biblioteca local. A barra N oferece acesso às mesmas operações nos Workspaces convencionais.
+O objetivo é permitir que o artista produza e revise materiais na Viewport 3D sem precisar abrir o Shader Editor. O Workspace Maggioni Texture Studio reúne a viewport, o inspetor e a biblioteca local. A barra N oferece acesso às mesmas operações nos Workspaces convencionais.
 
 ## Objetivos e diferenciais
 

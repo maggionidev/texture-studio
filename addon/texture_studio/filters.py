@@ -103,7 +103,7 @@ def make_template(template, selected, channel):
     if not supports(selected, channel):
         raise ValueError("This filter is unavailable for the selected channel.")
     tree = template.copy()
-    tree.name = f"Texture Studio Filter · {label(selected)}"
+    tree.name = f"Maggioni Texture Studio Filter · {label(selected)}"
     tree[KIND], tree[TARGET] = selected, channel
     del tree[blends.DEFAULT_TEMPLATE]
     tree.interface.items_tree["Use Base Color"].default_value = channel == "Base Color"

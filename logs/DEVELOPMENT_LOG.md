@@ -388,3 +388,9 @@ O teste de ciclo de vida passou a conferir a coleção de ícones. [Resultados](
 O pedido autorizou agrupar os controles de Layers seguindo a aparência de Library. A rotina compartilhada de `ui.py` divide o painel em pilha, ações e opacidade da camada ativa, e criação de camadas. Máscaras, canais e material base continuam nos painéis existentes. Os atalhos e operadores continuam compartilhados entre o inspetor, a barra N e o menu do Lab. O cabeçalho do Lab usa o ícone fornecido pelo próprio painel popover.
 
 Entrega de teste na branch `codex/test-panel-styling`. [Resultados](TEST_LOG.md).
+
+## 2026-12-12 · Extensão da etapa 02 · Maggioni Texture Studio
+
+O nome oficial da versão 0.29.0 foi aplicado ao manifesto, à interface, aos modelos dos Workspaces e aos 13 presets de fábrica. A biblioteca com o nome padrão antigo é renomeada ao ser aberta, usando a mesma pasta e sem duplicar a entrada. Workspaces antigos com nomes padrão migram em memória, sem recriar seus editores.
+
+Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [em inglês](../docs/manual-maggioni-texture-studio-en.pdf) foram reemitidos com novas capturas do cubo e as referências históricas identificadas. A alteração fica na branch `codex/maggioni-texture-studio`. [Decisão de identidade](DECISIONS.md).

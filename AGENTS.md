@@ -1,6 +1,6 @@
 # AGENTS.md — Regras permanentes
 
-- Nome: Texture Studio
+- Nome: Maggioni Texture Studio
 - Objetivo: Extensão offline e não destrutiva para artistas editarem materiais PBR e texturas por camadas na Viewport 3D.
 
 ## 1. Autoridade e escopo
@@ -25,10 +25,10 @@ Antes de alterar: compreender arquitetura, dependências, impactos, regressões 
 
 Executar testes unitários, integração, funcionais, regressão, compatibilidade, instalação/atualização e inspeção visual quando aplicáveis. Validar resultados reais, não só ausência de exceções. Nunca enfraquecer testes nem declarar execução sem evidência. Registrar testes não executados e motivo. Não entregar com falhas críticas conhecidas; documentar as demais. Bloqueios: problema, causa conhecida, impacto, tentativas e intervenção necessária. Não inventar informações técnicas.
 
-### Restrições do Texture Studio
+### Restrições do Maggioni Texture Studio
 
 - Use bpy, Principled BSDF e grupos de nós nativos. Preserve materiais, nós e conexões externas, e sinalize conflitos de edição manual. Atualize parâmetros incrementalmente. Mantenha as imagens editáveis salvas ou empacotadas e materiais renderizáveis com a extensão desativada quando possível. Trate espaços de cor, canais escalares, normal e altura conforme os [requisitos](agent/context/REQUIREMENTS.md).
-- Entregue mudanças de interface no Workspace Texture Studio e mantenha o acesso pela barra N nos Workspaces convencionais (Layers, Procedural, Library e Bake). Compartilhe dados, operadores e controles. Preserve a disposição personalizada dos editores em arquivos existentes.
+- Entregue mudanças de interface no Workspace Maggioni Texture Studio e mantenha o acesso pela barra N nos Workspaces convencionais (Layers, Procedural, Library e Bake). Compartilhe dados, operadores e controles. Preserve a disposição personalizada dos editores em arquivos existentes.
 - Valide UI e aparência no Blender em cena separada. Confira posição, alinhamento e espaçamento dos controles, ícones e painéis. Exercite operadores pela interface quando possível, compare resultados e salve capturas antes e depois de alterações relevantes em `logs/screenshots/<funcionalidade>/`. Registre interações indisponíveis e use Blender em background quando viável.
 - Ao alterar controles, rode `scripts/test.py --screenshots <pasta>`. Verifique sincronização nos dois sentidos com os painéis abertos, troca para Workspace convencional e preservação do material ao reabrir o .blend. Use cubo, esfera, plano, cilindro, múltiplas peças, materiais e UVs conforme o fluxo.
 - Confirme versão, Eevee/Cycles, execução Python, captura e interação via MCP. Preserve cenas e arquivos do usuário. As raízes do produto são `addon/texture_studio/` e `tests/`.

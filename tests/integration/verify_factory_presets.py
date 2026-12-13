@@ -150,7 +150,7 @@ def graphical(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     dust = next(key for key, name, _ in addon.library._entries('MASK') if name == "Dust")
     with bpy.context.temp_override(area=view, region=sidebar):
         assert bpy.ops.texture_studio.apply_preset(kind='MASK', preset=dust) == {'FINISHED'}

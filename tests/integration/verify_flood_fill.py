@@ -127,7 +127,7 @@ def gui(package, screenshots):
         assert bpy.ops.view3d.view_selected(use_all_regions=False) == {'FINISHED'}
     yield
     sidebar = region(view, 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     with bpy.context.temp_override(area=inspector, region=region(inspector)):
         assert fill('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
     for _ in range(5):
@@ -205,7 +205,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = region(view, 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     with bpy.context.temp_override(area=view, region=sidebar):
         assert fill(tolerance=0) == {'RUNNING_MODAL'}
     for _ in range(5):

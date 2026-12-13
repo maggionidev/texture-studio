@@ -28,7 +28,7 @@ _TRANSFORMS = (
     ('BLUE', "Blue channel", ""),
 )
 _DESTINATIONS = (
-    ('AUTO', "Automatic", "Add a Fill Layer to an existing Texture Studio material or create a new material"),
+    ('AUTO', "Automatic", "Add a Fill Layer to an existing Maggioni Texture Studio material or create a new material"),
     ('MATERIAL', "New Material", "Assign a new material and keep the former slot recoverable"),
     ('LAYER', "Fill Layer", "Add an editable layer above the current stack"),
     ('MASK', "Mask", "Use an image as coverage on the active layer"),
@@ -207,7 +207,7 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
     )
     save_preset: bpy.props.BoolProperty(
         name="Save Local Preset",
-        description="Save a reusable copy in the local Texture Studio library.", options={'SKIP_SAVE'},
+        description="Save a reusable copy in the local Maggioni Texture Studio library.", options={'SKIP_SAVE'},
     )
 
     @classmethod
@@ -340,7 +340,7 @@ class TEXTURE_STUDIO_OT_import_pbr(bpy.types.Operator):
 
 class TEXTURE_STUDIO_FH_import_pbr(bpy.types.FileHandler):
     bl_idname = "TEXTURE_STUDIO_FH_import_pbr"
-    bl_label = "Texture Studio PBR Set"
+    bl_label = "Maggioni Texture Studio PBR Set"
     bl_import_operator = "texture_studio.import_pbr"
     bl_file_extensions = ";".join((".zip", *pbr_files.IMAGE_EXTENSIONS))
 

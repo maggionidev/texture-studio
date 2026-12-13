@@ -34,7 +34,7 @@ def proof(context, resolution):
     if not bpy.app.build_options.cycles:
         raise ValueError("Cycles is required for the bake proof.")
     if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
-        raise ValueError("Select a mesh with a Texture Studio material in Object Mode.")
+        raise ValueError("Select a mesh with a Maggioni Texture Studio material in Object Mode.")
     if not any(uv.active_render for uv in obj.data.uv_layers):
         raise ValueError("Mark a UV map for rendering before baking the proof.")
     material = obj.active_material
@@ -61,11 +61,11 @@ def proof(context, resolution):
         mesh.materials.append(scratch_material)
         for face in mesh.polygons:
             face.material_index = 0
-        scene = bpy.data.scenes.new("Texture Studio Bake")
+        scene = bpy.data.scenes.new("Maggioni Texture Studio Bake")
         scene.render.engine = 'CYCLES'
         scene.cycles.device = 'CPU'
         scene.cycles.samples = 1
-        sample = bpy.data.objects.new("Texture Studio Sample", mesh)
+        sample = bpy.data.objects.new("Maggioni Texture Studio Sample", mesh)
         sample.matrix_world = transform
         scene.collection.objects.link(sample)
         view_layer = scene.view_layers[0]

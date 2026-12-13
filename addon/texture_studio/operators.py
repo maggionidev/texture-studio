@@ -15,7 +15,7 @@ from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
     bl_idname = "texture_studio.create_material"
     bl_label = "Create PBR Material"
-    bl_description = "Create a Texture Studio material in the active slot and keep its previous assignment"
+    bl_description = "Create a Maggioni Texture Studio material in the active slot and keep its previous assignment"
     bl_options = {'REGISTER', 'UNDO'}
 
     @classmethod
@@ -358,12 +358,12 @@ class TEXTURE_STUDIO_OT_add_filter(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_copy_layer_to_material(bpy.types.Operator):
     bl_idname = "texture_studio.copy_layer_to_material"
     bl_label = "Copy to Material"
-    bl_description = "Copy the selected layer or group into another Texture Studio material"
+    bl_description = "Copy the selected layer or group into another Maggioni Texture Studio material"
     bl_options = {'REGISTER', 'UNDO'}
 
     target: bpy.props.StringProperty(
         name="Material",
-        description="Choose the destination Texture Studio material.", options={'SKIP_SAVE'},
+        description="Choose the destination Maggioni Texture Studio material.", options={'SKIP_SAVE'},
     )
 
     @classmethod

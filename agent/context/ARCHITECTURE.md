@@ -15,7 +15,7 @@ O [propósito](PROJECT_VISION.md) orienta as interfaces e a composição nativa.
 
 A pilha é persistida por material. Os operadores da interface editam os mesmos datablocks. Consulte [decisões](../../logs/DECISIONS.md) e [testes](../../logs/TEST_LOG.md) por etapa ou módulo.
 
-O destino automático da importação PBR acrescenta uma Fill Layer ao material Texture Studio ativo. A criação de outro material nesse slot exige o destino explícito **New Material**. O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
+O destino automático da importação PBR acrescenta uma Fill Layer ao material Maggioni Texture Studio ativo. A criação de outro material nesse slot exige o destino explícito **New Material**. O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
 
 ## Fundação implementada
 
@@ -81,7 +81,7 @@ Referência [Shader Value no código do Blender](https://projects.blender.org/bl
 | --- | --- |
 | `core/`, `properties/`, `utils/` | Modelo de dados, ciclo de vida, versionamento e utilitários de bpy |
 | `ui.py`, `operators.py` | Controles compartilhados entre Workspace e barra N. Operadores validam o contexto e delegam a edição |
-| `workspace.py`, `assets/workspace.blend` | Abertura e reutilização do layout nativo do Texture Studio |
+| `workspace.py`, `assets/workspace.blend` | Abertura e reutilização do layout nativo do Maggioni Texture Studio |
 | `materials/`, `layers/`, `masks/`, `procedural/` | Integração com material, composição de canais, máscaras e fontes procedurais |
 | `painting/`, `tools/`, `decals/`, `text/` | Imagens editáveis, ferramentas de pintura e fontes projetadas |
 | `library/`, `assets/`, `baking/` | Presets e recursos locais, consolidação e saída de mapas |
@@ -92,7 +92,7 @@ As etapas criam os módulos à medida que suas funcionalidades entram no escopo.
 
 - Persistir a pilha vinculada ao material no `.blend`, com versão de esquema e identificadores estáveis para camadas e grupos. Usar referências aos datablocks do Blender e definir migrações quando o esquema mudar.
 - Registrar classes e propriedades de forma reversível, e conectar undo/redo às operações de edição compatíveis. Manter imagens pintadas salvas ou empacotadas com o projeto.
-- Compor os canais com grupos de nós nativos e alimentar o Principled BSDF. Alterações de valores atualizam o grupo existente. Mudanças estruturais da pilha ficam restritas às conexões gerenciadas pelo Texture Studio.
+- Compor os canais com grupos de nós nativos e alimentar o Principled BSDF. Alterações de valores atualizam o grupo existente. Mudanças estruturais da pilha ficam restritas às conexões gerenciadas pelo Maggioni Texture Studio.
 - Preservar nós, conexões externas e materiais existentes. Operações que encontrem conflito com edição manual devem informar o usuário antes de substituir conexões. O material deve continuar renderizável com o addon desativado sempre que os recursos nativos permitirem.
 
 ## Canais e saída
@@ -121,7 +121,7 @@ A exportação de máscara reutiliza a cena temporária do bake PBR. A cópia da
 
 ## Workspace
 
-A extensão oferece um segundo Workspace, **Texture Studio Lab**, importado de `assets/workspace_lab.blend` e identificado por um marcador próprio. Ele usa a Viewport 3D, o Editor de Imagem, o Asset Browser e o mesmo inspetor, com comandos no cabeçalho 3D. O Workspace clássico continua usando o seu próprio arquivo e marcador. A troca de layout reutiliza a cena, o material, os operadores de pintura e a seleção de camada. A prévia de Base Color reutiliza o bake da pilha em 512 px, entrega somente a imagem empacotada ao Editor de Imagem e permite retornar à pintura com os operadores existentes.
+A extensão oferece um segundo Workspace, **Maggioni Texture Studio Lab**, importado de `assets/workspace_lab.blend` e identificado por um marcador próprio. Ele usa a Viewport 3D, o Editor de Imagem, o Asset Browser e o mesmo inspetor, com comandos no cabeçalho 3D. O Workspace clássico continua usando o seu próprio arquivo e marcador. A troca de layout reutiliza a cena, o material, os operadores de pintura e a seleção de camada. A prévia de Base Color reutiliza o bake da pilha em 512 px, entrega somente a imagem empacotada ao Editor de Imagem e permite retornar à pintura com os operadores existentes.
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
 

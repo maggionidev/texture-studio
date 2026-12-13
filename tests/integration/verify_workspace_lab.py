@@ -132,7 +132,7 @@ def workflow(package, screenshots):
     viewport.spaces.active.show_region_ui = True
     yield
     sidebar = next(region for region in viewport.regions if region.type == 'UI')
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     for _ in range(3):
         yield
     assert bpy.ops.texture_studio.open_workspace() == {'FINISHED'}
@@ -142,12 +142,17 @@ def workflow(package, screenshots):
     yield
     assert window.workspace == lab and assets.spaces.active.params.filter_search == "Copper"
 
+    # Simulate the default tab names saved by older releases.
+    classic.name = "Texture Studio"
+    lab.name = "Texture Studio Lab"
     path = Path(os.environ["TMP"]) / "workspace-lab.blend"
     assert bpy.ops.wm.save_as_mainfile(filepath=str(path)) == {'FINISHED'}
     assert bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=True) == {'FINISHED'}
     yield
     assert addon.workspace.is_experimental(bpy.context.workspace)
-    assert bpy.context.object.active_material.name == "Cube · Texture Studio"
+    assert bpy.context.workspace.name == addon.workspace.EXPERIMENTAL_NAME
+    assert addon.workspace.NAME in bpy.data.workspaces
+    assert bpy.context.object.active_material.name == "Cube · Maggioni Texture Studio"
     image = next(area.spaces.active for area in bpy.context.screen.areas if area.type == 'IMAGE_EDITOR')
     assert image.image and image.image.packed_file
     assert sum(addon.workspace.is_experimental(entry) for entry in bpy.data.workspaces) == 1

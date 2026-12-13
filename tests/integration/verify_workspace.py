@@ -1,4 +1,4 @@
-"""Exercise the Texture Studio workspace in a disposable graphical Blender."""
+"""Exercise the Maggioni Texture Studio workspace in a disposable graphical Blender."""
 
 import os
 from pathlib import Path
@@ -148,7 +148,7 @@ def workflow(package, screenshots):
     with ZipFile(package) as archive:
         assert "assets/workspace.blend" in archive.namelist()
     with bpy.data.libraries.load(str(Path(addon.__file__).parent / "assets" / "workspace.blend")) as (source, _):
-        assert source.workspaces == ["Texture Studio"]
+        assert source.workspaces == ["Maggioni Texture Studio"]
         assert not (source.scenes or source.objects or source.materials)
 
     viewport = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
@@ -156,7 +156,7 @@ def workflow(package, screenshots):
     viewport.spaces.active.show_region_ui = True
     viewport.spaces.active.shading.type = 'MATERIAL'
     yield
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     for _ in range(10):
         yield
     capture(window, screenshots / "01-sidebar-before-workspace.png")
@@ -196,7 +196,7 @@ def workflow(package, screenshots):
     studio_sidebar = next(region for region in view.regions if region.type == 'UI')
     view.spaces.active.show_region_ui = True
     yield
-    studio_sidebar.active_panel_category = "Texture Studio"
+    studio_sidebar.active_panel_category = "Maggioni Texture Studio"
     inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
 
     def verify_live(label, surfaces=("sidebar", "workspace", "procedural")):

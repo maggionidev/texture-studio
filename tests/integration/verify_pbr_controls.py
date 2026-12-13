@@ -166,7 +166,7 @@ def graphical(package, screenshots, older, texture_zip):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     assert _settings(addon) == updated
     with bpy.context.temp_override(area=view, region=sidebar):
         assert bpy.ops.texture_studio.set_pbr_projection(projection='UV') == {'FINISHED'}
@@ -175,7 +175,7 @@ def graphical(package, screenshots, older, texture_zip):
     for _ in range(12):
         yield
     capture(window, screenshots / "05-sidebar-mapping-strength.png")
-    window.workspace = bpy.data.workspaces["Texture Studio"]
+    window.workspace = bpy.data.workspaces["Maggioni Texture Studio"]
     for _ in range(10):
         yield
     assert _settings(addon) == updated
@@ -185,7 +185,7 @@ def graphical(package, screenshots, older, texture_zip):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     panels = (addon.ui.TEXTURE_STUDIO_PT_workspace_procedural, addon.ui.TEXTURE_STUDIO_PT_procedural)
     observed = {}
 

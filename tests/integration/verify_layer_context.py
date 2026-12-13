@@ -55,7 +55,7 @@ def workflow(package, screenshots):
     for _ in range(6):
         yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     inspector = next(area for area in window.screen.areas if area.type == 'PROPERTIES')
     inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
     for _ in range(8):
@@ -139,7 +139,7 @@ def workflow(package, screenshots):
     for _ in range(6):
         yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(6):
         yield
     x, y = coordinates(sidebar, 115, 143)

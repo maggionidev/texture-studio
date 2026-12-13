@@ -247,7 +247,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for area, region, size in ((inspector, region, 1.25), (view, sidebar, 1.75)):
         drawn.clear()
         with bpy.context.temp_override(area=area, region=region):
@@ -278,7 +278,7 @@ def gui(package, screenshots):
     view.spaces.active.region_3d.view_perspective = 'ORTHO'
     yield
     region = next(region for region in view.regions if region.type == 'UI')
-    region.active_panel_category = 'Texture Studio'
+    region.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(8):
         yield
     capture(window, screenshots / "04-layout.png")

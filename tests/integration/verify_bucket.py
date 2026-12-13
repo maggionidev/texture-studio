@@ -181,7 +181,7 @@ def gui(package, screenshots):
         assert bpy.ops.view3d.view_axis(type='TOP') == {'FINISHED'}
         assert bpy.ops.view3d.view_selected(use_all_regions=False) == {'FINISHED'}
     yield
-    region(view, 'UI').active_panel_category = 'Texture Studio'
+    region(view, 'UI').active_panel_category = 'Maggioni Texture Studio'
     for _ in range(7):
         yield
     capture(window, screenshots / "01-before-fill.png")
@@ -237,7 +237,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = region(view, 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     with bpy.context.temp_override(area=view, region=sidebar):
         assert bpy.ops.texture_studio.bucket_fill('EXEC_DEFAULT', mode='ISLAND',
                                                    action='REMOVE', margin=0, face_index=0) == {'FINISHED'}

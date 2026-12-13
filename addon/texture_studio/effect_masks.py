@@ -33,7 +33,7 @@ def _socket(tree, name, default, minimum, maximum):
 
 def build(kind):
     label = next(label for identifier, label, _ in SOURCES if identifier == kind)
-    tree = bpy.data.node_groups.new(f"Texture Studio {label}", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new(f"Maggioni Texture Studio {label}", 'ShaderNodeTree')
     try:
         _build(tree, kind)
     except Exception:
