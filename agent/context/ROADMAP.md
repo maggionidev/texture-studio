@@ -89,7 +89,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] Revisão da extensão da etapa 09 — Path sólido, arraste de pontos e do traçado, e prévia gráfica durante a edição — aprovada em 2026-12-13 (0.35.1 · `2f245c9`). A revisão posterior de bordas e curvas foi cancelada após a confirmação de que o traçado fica correto ao pressionar Enter.
   - [ ] Extensão da etapa 09 — Formas prontas no Path e edição livre no menu Edit Path. A entrega 0.36.0 foi reaberta a pedido do usuário.
     - [ ] Revisão 0.36.1 — Movimento com G, escala com S e histórico de edição do Path. Validada no Blender 5.3.0 e reaberta a pedido do usuário.
-    - [ ] Revisão 0.36.2 — Continuação pelo ponto selecionado, seletor na criação, dicas e gizmo de navegação. Validada no Blender 5.3.0. Aguardando aprovação.
+    - [x] Revisão 0.36.2 — Continuação pelo ponto selecionado, seletor na criação, dicas e gizmo de navegação. Aprovada em 2026-12-13 (`dc2d314`).
 
   - [x] 09A — Decal Layer de Base Color com projeção localizada — aprovada em 2026-12-11 (0.13.2), com revisão do recorte adiada
   - [x] 09B — Demais canais PBR, relevo e avaliação de gizmos — aprovada em 2026-12-11 (0.14.0)
