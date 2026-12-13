@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 · 0.33.0 · Couro e pele procedurais
+
+- As Fill Layers oferecem os padrões Leather e Skin no painel Procedural. Leather cria grão celular com vincos, e Skin cria poros finos. Ambos reutilizam a rampa de cor, o relevo opcional e a projeção do painel.
+
 ## 2026-12-12 · 0.32.1 · Controles de transformação recolhidos
 
 - Text Layer e Decal Layer agrupam posição, inclinação, tamanho e profundidade na seção Transform, fechada por padrão.

@@ -15,6 +15,8 @@ PATTERNS = {
     'WHITE_NOISE': ("White Noise", 'ShaderNodeTexWhiteNoise', "Value", ()),
     'CHECKER': ("Checker", 'ShaderNodeTexChecker', "Fac", ("Scale",)),
     'MAGIC': ("Magic", 'ShaderNodeTexMagic', "Fac", ("Scale", "Distortion")),
+    'LEATHER': ("Leather", 'ShaderNodeTexVoronoi', "Distance", ("Scale", "Detail", "Roughness", "Randomness")),
+    'SKIN': ("Skin", 'ShaderNodeTexVoronoi', "Distance", ("Scale", "Detail", "Roughness", "Randomness")),
 }
 PROJECTIONS = ("Generated", "UV", "Object", "Triplanar")
 PATTERN_DESCRIPTIONS = {
@@ -26,6 +28,8 @@ PATTERN_DESCRIPTIONS = {
     'WHITE_NOISE': "Generate an independent random value for each coordinate or cell.",
     'CHECKER': "Create an alternating checkerboard pattern.",
     'MAGIC': "Create a repeating three-dimensional turbulence pattern.",
+    'LEATHER': "Create raised leather grain with fine creases between irregular cells.",
+    'SKIN': "Create fine recessed pores for skin; use Relief to apply them to bump height.",
 }
 PROJECTION_DESCRIPTIONS = {
     "Generated": "Map the pattern across the object's bounding box.",
@@ -217,6 +221,14 @@ def _new_pattern(tree, pattern, *, second=False, projected=False, previous=None)
         node["pattern"] = pattern
         if previous is not None:
             triplanar.copy_settings(triplanar.native(previous), node)
+        elif pattern == 'LEATHER':
+            node.feature = 'DISTANCE_TO_EDGE'
+            node.inputs["Scale"].default_value = 65
+            node.inputs["Detail"].default_value = 1
+        elif pattern == 'SKIN':
+            node.feature = 'F1'
+            node.inputs["Scale"].default_value = 125
+            node.inputs["Detail"].default_value = 0
         if projected:
             wrapper = triplanar.create(tree, node, output)
             tree.nodes.remove(node)

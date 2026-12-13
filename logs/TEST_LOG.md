@@ -612,3 +612,10 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 - `scripts/build.py` validou o ZIP 0.32.1. SHA-256 `90483FE0056E31E36A75852D1EB555252AFEAA3035B2F08E0367A3E77D9ABE4E`.
 - `verify_text.py` e `verify_decals.py` passaram em perfis isolados no Blender 5.3.0 com OpenGL. As capturas mostram Transform fechado e a dica G/S/R visível em [texto no Lab](screenshots/collapsed-transform/text/03-workspace.png) e [decal na barra N](screenshots/collapsed-transform/decals/04-layout.png). Os três atalhos passaram em ambas as camadas.
 - A suíte completa e o clique de expansão ficaram fora da validação breve.
+
+## 2026-12-13 · Extensão da etapa 06 · Leather e Skin (0.33.0)
+
+- Blender 5.3.0 no Windows, com perfis e cenas de teste separados. `scripts/build.py` validou o manifesto e o ZIP. `verify_procedurals.py` passou em background e em OpenGL. A integração confirmou saídas renderizadas distintas para Leather e Skin, combinação dos dois como padrões primário e secundário e preservação da escala e do tipo de Voronoi na projeção triplanar. O roteiro existente também cobriu relevo, cópia, reabertura e renderização da pilha com a extensão desativada.
+- A execução gráfica da integração confirmou o clique em Relief e mostrou Leather e Skin na barra N com os controles esperados. As capturas em `logs/screenshots/leather-skin/procedural/` usam a mesma rampa de teste para comparar o grão e os poros.
+- `scripts/test.py --screenshots logs/screenshots/leather-skin` passou pelos testes iniciais e parou na falha já registrada de `verify_pbr_bake.py`, que chama Bake PBR sem pasta de saída. As etapas seguintes desse comando, incluindo o teste de sincronização gráfica do Workspace, ficaram pendentes. O bake específico de couro e pele também ficou sem validação.
+- O MCP confirmou Blender 5.3.0, Eevee na sessão aberta e execução Python. A API de captura existe nessa sessão e a simulação de eventos foi executada no Blender de teste iniciado com `--enable-event-simulate`.

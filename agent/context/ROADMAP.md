@@ -64,6 +64,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [x] 06B — Combinação de padrões e projeção triplanar no Procedural, com bake de prova — aprovada em 2026-12-10 (0.7.4)
     - [x] 06B1 — Combinação de padrões na mesma Fill Layer — aprovada em 2026-12-10 (0.7.2)
     - [x] 06B2 — Projeção triplanar e bake de prova — revisão de fidelidade aprovada em 2026-12-10 (0.7.4)
+  - [ ] Extensão da etapa 06 — padrões Leather e Skin para Fill Layers — aguardando aprovação da entrega (0.33.0).
 
 - [x] Workspace Texture Studio — layout dedicado para as funcionalidades da 0.7.0, aprovado em 2026-12-10 (0.7.1). Entrega autorizada à parte.
 - [x] Texture Studio Lab aprovado em 2026-12-12 para a `main` na versão 0.26.1, a partir da revisão testada `98b6419`. Workspace opcional com Editor de Imagem, prévia de Base Color e atalhos na Viewport 3D.

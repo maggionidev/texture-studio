@@ -421,3 +421,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 ## 2026-12-12 · Etapas 09 e 10 · Painel Transform recolhido
 
 - `ui.py` reúne os controles numéricos de projeção no painel Transform, recolhido por padrão na interface compartilhada. Manifesto, README e visão sincronizados na versão 0.32.1.
+
+## 2026-12-13 · Extensão da etapa 06 · Leather e Skin
+
+- Adicionados dois padrões ao registro compartilhado de Procedural. Leather usa a distância até as bordas do Voronoi com detalhe em duas escalas. Skin usa a distância ao ponto mais próximo para produzir poros menores. A cor e o relevo usam o fluxo existente da Fill Layer. A conversão triplanar já preserva os parâmetros do nó Voronoi.
+- Alterações em `procedural.py`, no manifesto e em `tests/integration/verify_procedurals.py`. Build e validação do ZIP com `scripts/build.py`, usando Blender 5.3.0 no Windows.
