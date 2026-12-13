@@ -16,7 +16,7 @@ PATTERNS = {
     'CHECKER': ("Checker", 'ShaderNodeTexChecker', "Fac", ("Scale",)),
     'MAGIC': ("Magic", 'ShaderNodeTexMagic', "Fac", ("Scale", "Distortion")),
     'LEATHER': ("Leather", 'ShaderNodeTexVoronoi', "Distance", ("Scale", "Detail", "Roughness", "Randomness")),
-    'SKIN': ("Skin", 'ShaderNodeTexVoronoi', "Distance", ("Scale", "Detail", "Roughness", "Randomness")),
+    'SKIN': ("Skin", 'ShaderNodeGroup', "Distance", ("Scale", "Crease Width", "Micro Detail")),
 }
 PROJECTIONS = ("Generated", "UV", "Object", "Triplanar")
 PATTERN_DESCRIPTIONS = {
@@ -29,7 +29,7 @@ PATTERN_DESCRIPTIONS = {
     'CHECKER': "Create an alternating checkerboard pattern.",
     'MAGIC': "Create a repeating three-dimensional turbulence pattern.",
     'LEATHER': "Create raised leather grain with fine creases between irregular cells.",
-    'SKIN': "Create fine recessed pores for skin; use Relief to apply them to bump height.",
+    'SKIN': "Create intersecting skin creases with fine surface grain; enable Relief to show their depth.",
 }
 PROJECTION_DESCRIPTIONS = {
     "Generated": "Map the pattern across the object's bounding box.",
@@ -127,8 +127,16 @@ def _managed_nodes(tree):
 def _valid_pattern(node):
     pattern = PATTERNS.get(node.get("pattern")) if node else None
     try:
-        return (pattern is not None and triplanar.native(node).bl_idname == pattern[1]
-                and (not triplanar.is_projected(node) or triplanar.intact(node)))
+        if pattern is None or (triplanar.is_projected(node) and not triplanar.intact(node)):
+            return False
+        native = triplanar.native(node)
+        if node["pattern"] == 'SKIN':
+            if native.type == 'TEX_VORONOI':  # Skin saved by 0.33.0
+                return True
+            group = native.node_tree
+            return bool(group.get(triplanar.SKIN_PATTERN) and
+                        group.get(triplanar.WIRING) == triplanar._wiring(group))
+        return native.bl_idname == pattern[1]
     except (AttributeError, KeyError):
         return False
 
@@ -210,8 +218,69 @@ def _pattern_vector(tree, pattern, *, second=False):
     return tree.nodes["Mapping"].outputs["Vector"]
 
 
+def _skin_tree():
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Skin", 'ShaderNodeTree')
+    tree[triplanar.SKIN_PATTERN] = True
+    tree.interface.new_socket("Vector", in_out='INPUT', socket_type='NodeSocketVector')
+    for name, default, minimum, maximum, description in (
+        ("Scale", 55, 0.01, 1000, "Set the size of the skin creases and fine grain"),
+        ("Crease Width", 0.15, 0.01, 0.45, "Adjust the width of the recessed skin lines"),
+        ("Micro Detail", 0.14, 0, 1, "Adjust the fine grain between the creases"),
+    ):
+        socket = tree.interface.new_socket(name, in_out='INPUT', socket_type='NodeSocketFloat')
+        socket.default_value, socket.min_value, socket.max_value = default, minimum, maximum
+        socket.description = description
+    tree.interface.new_socket("Distance", in_out='OUTPUT', socket_type='NodeSocketFloat')
+    source = _node(tree, 'NodeGroupInput', "Input", -940)
+    output = _node(tree, 'NodeGroupOutput', "Output", 800)
+    frequency = _node(tree, 'ShaderNodeVectorMath', "Frequency", -730)
+    frequency.operation = 'SCALE'
+    stretch = _node(tree, 'ShaderNodeVectorMath', "Elongate", -520)
+    stretch.operation = 'MULTIPLY'
+    stretch.inputs[1].default_value = (1.65, 0.72, 1.28)
+    warp = _node(tree, 'ShaderNodeTexNoise', "Bend Creases", -520, -230)
+    warp.inputs["Scale"].default_value = 0.72
+    warp.inputs["Detail"].default_value = 2
+    bend = _node(tree, 'ShaderNodeVectorMath', "Bend Amount", -300, -230)
+    bend.operation = 'SCALE'
+    bend.inputs["Scale"].default_value = 0.65
+    warped = _node(tree, 'ShaderNodeVectorMath', "Warped Coordinates", -85)
+    warped.operation = 'ADD'
+    creases = _node(tree, 'ShaderNodeTexVoronoi', "Skin Creases", 100)
+    creases.feature = 'DISTANCE_TO_EDGE'
+    creases.inputs["Scale"].default_value = 1
+    profile = _node(tree, 'ShaderNodeMapRange', "Crease Profile", 330)
+    profile.interpolation_type = 'SMOOTHSTEP'
+    profile.inputs["To Max"].default_value = 0.67
+    grain = _node(tree, 'ShaderNodeTexNoise', "Fine Grain", -85, -270)
+    grain.inputs["Scale"].default_value = 8
+    grain.inputs["Detail"].default_value = 2
+    finish = _math(tree, "Surface Height", 'MULTIPLY_ADD', 570)
+    link = tree.links.new
+    link(source.outputs["Vector"], frequency.inputs[0])
+    link(source.outputs["Scale"], frequency.inputs["Scale"])
+    link(frequency.outputs[0], stretch.inputs[0])
+    link(stretch.outputs[0], warp.inputs["Vector"])
+    link(warp.outputs["Color"], bend.inputs[0])
+    link(stretch.outputs[0], warped.inputs[0])
+    link(bend.outputs[0], warped.inputs[1])
+    link(warped.outputs[0], creases.inputs["Vector"])
+    link(creases.outputs["Distance"], profile.inputs["Value"])
+    link(source.outputs["Crease Width"], profile.inputs["From Max"])
+    link(frequency.outputs[0], grain.inputs["Vector"])
+    link(grain.outputs["Fac"], finish.inputs[0])
+    link(source.outputs["Micro Detail"], finish.inputs[1])
+    link(profile.outputs["Result"], finish.inputs[2])
+    link(finish.outputs[0], output.inputs["Distance"])
+    tree[triplanar.WIRING] = triplanar._wiring(tree)
+    return tree
+
+
 def _new_pattern(tree, pattern, *, second=False, projected=False, previous=None):
     label, node_type, output, _ = PATTERNS[pattern]
+    original = triplanar.native(previous) if previous is not None else None
+    if original is not None:
+        node_type = original.bl_idname
     node = _node(tree, node_type, label, -350, -440 if second else 0)
     try:
         if pattern == 'BRICK':
@@ -220,18 +289,16 @@ def _new_pattern(tree, pattern, *, second=False, projected=False, previous=None)
             node.inputs["Mortar"].default_value = (0, 0, 0, 1)
         node["pattern"] = pattern
         if previous is not None:
-            triplanar.copy_settings(triplanar.native(previous), node)
+            triplanar.copy_settings(original, node)
         elif pattern == 'LEATHER':
             node.feature = 'DISTANCE_TO_EDGE'
             node.inputs["Scale"].default_value = 65
             node.inputs["Detail"].default_value = 1
         elif pattern == 'SKIN':
-            node.feature = 'F1'
-            node.inputs["Scale"].default_value = 125
-            node.inputs["Detail"].default_value = 0
+            node.node_tree = _skin_tree()
         if projected:
             wrapper = triplanar.create(tree, node, output)
-            tree.nodes.remove(node)
+            _remove_pattern(tree, node)
             node = wrapper
             tree.links.new(tree.nodes[triplanar.WEIGHTS].outputs["Vector"], node.inputs["Weights"])
         tree.links.new(_pattern_vector(tree, pattern, second=second), node.inputs["Vector"])
@@ -242,7 +309,7 @@ def _new_pattern(tree, pattern, *, second=False, projected=False, previous=None)
 
 
 def _remove_pattern(tree, node):
-    group = node.node_tree if triplanar.is_projected(node) else None
+    group = node.node_tree if node.type == 'GROUP' else None
     tree.nodes.remove(node)
     triplanar.discard(group)
 
@@ -307,7 +374,8 @@ def set_pattern(tree, pattern, *, second=False):
     name = SECOND_PATTERN if second else "Pattern"
     old = tree.nodes.get(name)
     if old is not None and old.get("pattern") == pattern:
-        return
+        if pattern != 'SKIN' or triplanar.native(old).type == 'GROUP':
+            return
     if second and old is None:
         _add_second_pattern(tree, pattern)
         return
@@ -455,6 +523,8 @@ def clone(source, original, layer, owner):
     for pattern in node.node_tree.nodes:
         if triplanar.is_projected(pattern):
             triplanar.duplicate(pattern)
+        else:
+            triplanar.duplicate_skin(pattern)
     node[OWNER] = owner
     if source.get(AUTO_HEIGHT):
         node[AUTO_HEIGHT] = True
@@ -467,7 +537,7 @@ def remove(source):
     tree = source.node_tree
     source.id_data.nodes.remove(source)
     if tree is not None and not tree.users:
-        groups = {node.node_tree for node in tree.nodes if triplanar.is_projected(node)}
+        groups = {node.node_tree for node in tree.nodes if node.type == 'GROUP'}
         bpy.data.node_groups.remove(tree)
         for group in groups:
             triplanar.discard(group)

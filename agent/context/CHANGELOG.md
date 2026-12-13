@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 · 0.33.1 · Revisão do Skin procedural
+
+- Skin passa a gerar sulcos entrecruzados e grão fino, com controles de largura dos sulcos e microtextura. Selecionar Skin novamente atualiza o padrão em uma Fill Layer que usa o Skin da 0.33.0.
+
 ## 2026-12-13 · 0.33.0 · Couro e pele procedurais
 
 - As Fill Layers oferecem os padrões Leather e Skin no painel Procedural. Leather cria grão celular com vincos, e Skin cria poros finos. Ambos reutilizam a rampa de cor, o relevo opcional e a projeção do painel.

@@ -97,7 +97,8 @@ def run(package, temp):
     leather = native(tree.nodes["Pattern"])
     skin = native(tree.nodes[addon.procedural.SECOND_PATTERN])
     assert leather.feature == 'DISTANCE_TO_EDGE' and leather.inputs["Scale"].default_value == 48
-    assert skin.feature == 'F1' and skin.inputs["Scale"].default_value == 125
+    assert skin.type == 'GROUP' and skin.inputs["Scale"].default_value == 55
+    assert abs(skin.inputs["Micro Detail"].default_value - 0.14) < 0.001
     assert edit(action='PROJECTION', projection='Generated') == {'FINISHED'}
     assert tree.nodes["Pattern"].inputs["Scale"].default_value == 48
     assert edit(action='REMOVE_SECOND') == {'FINISHED'}
@@ -304,6 +305,10 @@ def graphical(package, screenshots):
         capture_viewport(window, area, screenshots / "03-mapping-and-ramp.png")
         for key in ('LEATHER', 'SKIN'):
             assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern=key) == {'FINISHED'}
+            if key == 'SKIN':
+                ramp.elements[0].color = (0.38, 0.19, 0.12, 1)
+                ramp.elements[1].color = (0.52, 0.28, 0.19, 1)
+                tree.nodes["Relief"].inputs[1].default_value = 0.025
             for _ in range(12):
                 yield
             capture_viewport(window, area, screenshots / f"{key.lower()}-relief.png")

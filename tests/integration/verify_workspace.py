@@ -252,6 +252,18 @@ def workflow(package, screenshots):
     yield from verify_live("procedural edited in the N sidebar")
 
     seen.clear()
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='SKIN') == {'FINISHED'}
+    assert ui_state(addon, material)[4] == 'SKIN'
+    yield from verify_live("Skin selected in the inspector")
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='CHECKER') == {'FINISHED'}
+    assert ui_state(addon, material)[4] == 'CHECKER'
+    yield from verify_live("Skin replaced in the N sidebar")
+    print("WORKSPACE_SKIN_SYNC_OK", flush=True)
+
+    seen.clear()
     yield from click(window, inspector_region, 124, 295)
     assert ui_state(addon, material)[1] == "Base Coat", ui_state(addon, material)
     yield from verify_live("layer selected in the inspector")

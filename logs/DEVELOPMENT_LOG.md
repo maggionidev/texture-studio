@@ -426,3 +426,10 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 
 - Adicionados dois padrões ao registro compartilhado de Procedural. Leather usa a distância até as bordas do Voronoi com detalhe em duas escalas. Skin usa a distância ao ponto mais próximo para produzir poros menores. A cor e o relevo usam o fluxo existente da Fill Layer. A conversão triplanar já preserva os parâmetros do nó Voronoi.
 - Alterações em `procedural.py`, no manifesto e em `tests/integration/verify_procedurals.py`. Build e validação do ZIP com `scripts/build.py`, usando Blender 5.3.0 no Windows.
+
+## 2026-12-13 · Revisão da extensão da etapa 06 · Skin
+
+- Rejeição parcial da 0.33.0. O usuário considerou Leather bom e enviou três referências para revisar a aparência de Skin.
+- Skin usa um grupo nativo com coordenadas alongadas e deformadas, perfil suave dos sulcos e ruído fino. Os controles ficam no mesmo painel Procedural. A projeção triplanar copia os parâmetros e a duplicação da Fill Layer mantém uma cópia independente do grupo.
+- Skin da 0.33.0 mantém o aspecto salvo até que o artista escolha Skin novamente. A ação reutiliza a cor e o relevo da pilha e inicia o novo padrão com seus valores padrão.
+- Build e validação do ZIP 0.33.1 com `scripts/build.py` no Blender 5.3.0.

@@ -656,7 +656,10 @@ class LayersPanel:
 def _draw_pattern_controls(controls, tree, pattern):
     key = pattern["pattern"]
     native = procedural.triplanar.native(pattern)
-    for name in procedural.PATTERNS[key][3]:
+    names = procedural.PATTERNS[key][3]
+    if key == 'SKIN' and native.type == 'TEX_VORONOI':
+        names = ("Scale", "Detail", "Roughness", "Randomness")
+    for name in names:
         socket = native.inputs.get(name)
         if socket is not None and socket.enabled:
             controls.prop(socket, "default_value", text=name)
