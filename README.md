@@ -13,6 +13,8 @@ Extensão offline para criar e editar materiais PBR por camadas no Blender. Ajus
 ## Instalação e primeiro material
 
 1. Com o ZIP da extensão em mãos, abra **Edit → Preferences → Get Extensions** e escolha **Install from Disk** no menu do canto superior direito. Selecione o ZIP e ative **Maggioni Texture Studio**.
+
+   Se a versão com ID `texture_studio` estiver instalada, desative-a antes de ativar o pacote com ID `maggioni_texture_studio`. O Blender lista os dois IDs como instalações distintas.
 2. Na Viewport 3D, pressione **N** e abra a aba **Maggioni Texture Studio**. Em **Layers**, clique em **Open Workspace** para abrir o **Maggioni Texture Studio Lab**. Os painéis **Layers**, **Procedural**, **Library** e **Bake** também ficam disponíveis pela barra N nos workspaces convencionais.
 3. Selecione uma malha em **Object Mode**. Em **Layers**, clique em **Create PBR Material** para preparar o slot ativo. Adicione uma **Fill Layer** e selecione os canais que ela deve afetar.
 4. Para pintar ou fazer bake, use uma malha com UVs. No Lab, o atalho **2D** abre a imagem editável da camada selecionada. **Base Color Preview**, no cabeçalho do Editor de Imagem, gera uma prévia UV da cor composta do material.

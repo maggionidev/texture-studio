@@ -7,6 +7,7 @@ A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 20
 | 00 | Preparação do modelo V5 | [Registro](../prompts/00-ETAPA.txt) | — | Preparação real concluída na 01 | Inaplicável |
 | 01 | Preparação do projeto | [Especificação](../prompts/01-ETAPA.txt) | — | Ver especificação | Aprovada em 2026-12-09 |
 | 02 | Fundação e interface | [Especificação](../prompts/02-ETAPA.txt) | 01 | Ver especificação | Aprovada em 2026-12-09 (0.1.0) |
+| 02 · Ajuste do ID | ID `maggioni_texture_studio` no ZIP 0.29.0 | [Especificação-base](../prompts/02-ETAPA.txt) | 02 | Instalar o ZIP e reabrir material criado com a versão anterior | Aguardando aprovação |
 | 03 | Materiais PBR | [Especificação](../prompts/03-ETAPA.txt) | 02 | Ver especificação | Aprovada em 2026-12-09 (0.2.0) |
 | 04 | Sistema de camadas | [Especificação](../prompts/04-ETAPA.txt) | 03 | Ver especificação | Aprovada em 2026-12-09 (0.4.0) |
 | 05 | Máscaras e mesclagem | [Especificação](../prompts/05-ETAPA.txt) | 04 | Ver especificação | Aprovada em 2026-12-10 (0.6.2) |

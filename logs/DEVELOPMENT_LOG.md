@@ -394,3 +394,7 @@ Entrega de teste na branch `codex/test-panel-styling`. [Resultados](TEST_LOG.md)
 O nome oficial da versão 0.29.0 foi aplicado ao manifesto, à interface, aos modelos dos Workspaces e aos 13 presets de fábrica. A biblioteca com o nome padrão antigo é renomeada ao ser aberta, usando a mesma pasta e sem duplicar a entrada. Workspaces antigos com nomes padrão migram em memória, sem recriar seus editores.
 
 Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [em inglês](../docs/manual-maggioni-texture-studio-en.pdf) foram reemitidos com novas capturas do cubo e as referências históricas identificadas. A alteração fica na branch `codex/maggioni-texture-studio`. [Decisão de identidade](DECISIONS.md).
+
+## 2026-12-12 · Etapa 02 · ID da extensão
+
+- O manifesto usa `maggioni_texture_studio`. O build nomeia o ZIP a partir do manifesto e o teste de instalação resolve o módulo a partir do manifesto do ZIP. O README orienta a desativar a instalação anterior antes de ativar a nova. A versão permanece 0.29.0 para atualizar o release solicitado.

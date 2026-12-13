@@ -13,6 +13,8 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 
 ## 0.29.0 · Maggioni Texture Studio · 2026-12-12
 
+- O pacote passa a usar o ID `maggioni_texture_studio`. O Blender o instala separadamente do pacote com o ID anterior.
+
 - Adota Maggioni Texture Studio como nome oficial da extensão, dos Workspaces e da biblioteca de presets. Atualiza a documentação e os manuais ilustrados.
 - Preserva a identidade técnica da extensão, os dados gravados e os presets existentes. Os nomes padrão de Workspaces antigos marcados pela extensão são atualizados ao abrir o arquivo.
 

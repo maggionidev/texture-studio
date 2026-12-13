@@ -575,3 +575,8 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 - Recapturado o exercício Atlas 07 com o pacote 0.29.0. O cubo foi salvo e reaberto, e exportação e reimportação de Base Color, Roughness, Metallic e Normal foram exercitadas. Os dois PDFs de 26 páginas foram rasterizados e revisados, com 25 destinos internos cada. Capturas de referência históricas mantêm a interface da versão registrada.
 - `scripts/test.py --screenshots logs/screenshots/maggioni-brand/suite` parou no teste preexistente `verify_pbr_bake.py` que invoca o Bake PBR sem pasta de saída. Os testes posteriores da suíte não foram executados nessa chamada. As instalações e gravações não usaram o perfil aberto do usuário.
 - SHA-256 do ZIP `35FDA8F3522264A868BBE38D492D2A6C684E01F354B18737F4FD0F3C1555795C`.
+
+## 2026-12-12 · Etapa 02 · ID da extensão
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py` instalou o novo ID, verificou desativação, reativação e registro dos painéis e passou pelos testes de materiais em Eevee e Cycles. A suíte parou na falha preexistente de pasta de saída obrigatória em `verify_pbr_bake.py`. As verificações posteriores e a inspeção gráfica não foram executadas. Saída local em `dist/artifacts/maggioni-extension-id-tests.log`.
+- Em dois perfis temporários, foi salvo um material gerenciado criado pelo ZIP com ID `texture_studio` e reaberto com o ZIP `maggioni_texture_studio`. O nome do material, as ligações e a disponibilidade do operador de restauração foram confirmados (`LEGACY_ID_BLEND_REOPEN_OK`).
