@@ -125,16 +125,18 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         self._dragging = False
         self._stroke_drag = None
         self._transform = None
+        self._extruding = False
         self._preview_batch = None
         self._preview_width = None
         try:
             paths.validate(self._layer)
             self._points = paths.points(self._layer)
-            self._original_points = self._snapshot()
-            self._history = [self._original_points]
+            self._chains = paths.chains(self._layer, self._points)
+            self._original = self._snapshot()
+            self._history = [self._original]
             self._history_index = 0
             self._surface = BVHTree.FromObject(self._object, context.evaluated_depsgraph_get())
-            self._samples = paths.sample(self._points, self._surface)
+            self._samples = paths.sample_chains(self._points, self._chains, self._surface)
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
@@ -154,8 +156,11 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 "Path · Drag to place a shape on the mesh · Esc to cancel"
             )
             return
+        if self._extruding:
+            self._workspace.status_text_set("Path · Extrude · Click the mesh to place a branch point · Esc to cancel")
+            return
         self._workspace.status_text_set(
-            "Path · Click/add or drag point · Shift-click insert · C curve · Del delete · G move · S scale"
+            "Path · Click/add or drag point · Shift-click insert · E extrude · C curve · Del delete · G move · S scale"
             " · Ctrl-Z undo · Ctrl-Shift-Z redo · Enter apply · Esc cancel"
         )
 
@@ -165,12 +170,13 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         )
 
     def _draw_surface(self):
-        if bpy.context.region != self._region or len(self._samples) < 2:
+        if bpy.context.region != self._region or not any(self._samples):
             return
         width = self._layer.inputs["Width"].default_value
         shader = gpu.shader.from_builtin('UNIFORM_COLOR')
         if self._preview_batch is None or self._preview_width != width:
-            triangles = paths.preview_triangles(self._samples, self._surface, width)
+            triangles = [vertex for run in self._samples
+                         for vertex in paths.preview_triangles(run, self._surface, width)]
             self._preview_batch = batch_for_shader(shader, 'TRIS', {"pos": triangles})
             self._preview_width = width
         color = self._layer.inputs["Base Color"].default_value[:3]
@@ -194,9 +200,11 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if bpy.context.region != self._region or not self._points:
             return
         shader = gpu.shader.from_builtin('UNIFORM_COLOR')
-        samples = [self._screen_point(position) for position, _ in self._samples]
-        lines = [point for a, b in zip(samples, samples[1:]) if a is not None and b is not None
-                 for point in (a, b)]
+        lines = []
+        for run in self._samples:
+            screen = [self._screen_point(position) for position, _ in run]
+            lines.extend(point for a, b in zip(screen, screen[1:]) if a is not None and b is not None
+                         for point in (a, b))
         shader.bind()
         if lines:
             shader.uniform_float("color", (0.1, 0.76, 1.0, 1))
@@ -229,26 +237,64 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 closest = (distance, index)
         return closest[1]
 
-    def _insertion_index(self, mouse):
-        closest = (float('inf'), len(self._points))
+    def _insertion_slot(self, mouse):
+        closest = (float('inf'), self._chains[0], len(self._chains[0]))
         screen = [self._screen_point(point) for point in self._points]
-        for index, (start, end) in enumerate(zip(screen, screen[1:]), start=1):
-            if start is None or end is None:
-                continue
-            delta = end - start
-            length_squared = delta.length_squared
-            fraction = min(1.0, max(0.0, (mouse - start).dot(delta) / length_squared)) if length_squared else 0
-            distance = (mouse - (start + fraction * delta)).length_squared
-            if distance < closest[0]:
-                closest = (distance, index)
-        return closest[1]
+        for chain in self._chains:
+            for position, (a, b) in enumerate(zip(chain, chain[1:]), start=1):
+                start, end = screen[a], screen[b]
+                if start is None or end is None:
+                    continue
+                delta = end - start
+                length_squared = delta.length_squared
+                fraction = min(1.0, max(0.0, (mouse - start).dot(delta) / length_squared)) if length_squared else 0
+                distance = (mouse - (start + fraction * delta)).length_squared
+                if distance < closest[0]:
+                    closest = (distance, chain, position)
+        return closest[1:]
 
-    def _continuation_index(self):
+    def _closed(self, chain):
+        return len(chain) > 2 and self._points[chain[0]][:3] == self._points[chain[-1]][:3]
+
+    def _point_slot(self, index):
+        chain = next(chain for chain in self._chains if index in chain)
+        return chain, chain.index(index)
+
+    def _continuation_slot(self):
         if self._selected is None:
-            return len(self._points)
-        if self._selected == 0 and len(self._points) > 1 and self._points[0][:3] != self._points[-1][:3]:
-            return 0
-        return self._selected + 1
+            return self._chains[0], len(self._chains[0])
+        chain, position = self._point_slot(self._selected)
+        if position == 0 and chain is self._chains[0] and len(chain) > 1 and not self._closed(chain):
+            return chain, 0
+        return chain, position + 1
+
+    def _insert_point(self, chain, position, point):
+        if 0 < position < len(chain):
+            point[6] = self._points[chain[position - 1]][6]
+        index = position if self._chains == [list(range(len(self._points)))] else len(self._points)
+        if index == len(self._points):
+            self._points.append(point)
+        else:
+            self._points.insert(index, point)
+            chain[:] = [i + (i >= index) for i in chain]
+        chain.insert(position, index)
+        self._selected = index
+        self._dragging = True
+        self._drag_offset = Vector((0, 0))
+        self._refresh()
+
+    def _delete_point(self, index):
+        self._points.pop(index)
+        for chain in self._chains:
+            chain[:] = [i - (i > index) for i in chain if i != index]
+        used = {i for chain in self._chains if len(chain) > 1 for i in chain}
+        remaining = []
+        for chain in self._chains:
+            if len(chain) > 1 or (chain and chain[0] not in used):
+                remaining.append(chain)
+                used.update(chain)
+        self._chains = remaining or [[]]
+        self._selected = None
 
     def _over_navigation_gizmo(self, context, mouse):
         space = self._area.spaces.active
@@ -284,22 +330,25 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         )
 
     def _refresh(self):
-        self._samples = paths.sample(self._points, self._surface)
+        self._samples = paths.sample_chains(self._points, self._chains, self._surface)
         self._preview_batch = None
         self._area.tag_redraw()
 
     def _snapshot(self):
-        return [point.copy() for point in self._points]
+        return [point.copy() for point in self._points], [chain.copy() for chain in self._chains]
 
     def _checkpoint(self):
-        if self._points == self._history[self._history_index]:
+        state = self._snapshot()
+        if state == self._history[self._history_index]:
             return
         del self._history[self._history_index + 1:]
-        self._history.append(self._snapshot())
+        self._history.append(state)
         self._history_index += 1
 
-    def _restore_points(self, points):
+    def _restore(self, state):
+        points, chains = state
         self._points = [point.copy() for point in points]
+        self._chains = [chain.copy() for chain in chains]
         self._selected = None
         self._refresh()
 
@@ -307,7 +356,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         index = self._history_index + (1 if redo else -1)
         if 0 <= index < len(self._history):
             self._history_index = index
-            self._restore_points(self._history[index])
+            self._restore(self._history[index])
 
     def _reproject(self, positions):
         moved = [self._hit(position) for position in positions]
@@ -333,7 +382,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
     def _transform_path(self, event, mouse, inside):
         if event.value == 'PRESS':
             if event.type in {'ESC', 'RIGHTMOUSE'}:
-                self._restore_points(self._history[self._history_index])
+                self._restore(self._history[self._history_index])
                 self._transform = None
                 self._set_status()
             elif event.type in {'RET', 'NUMPAD_ENTER'} or (event.type == 'LEFTMOUSE' and inside):
@@ -344,7 +393,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             key, origin, screen, pivot = self._transform
             delta = mouse - origin
             if not delta.length_squared:
-                self._restore_points(self._history[self._history_index])
+                self._restore(self._history[self._history_index])
             elif key == 'G':
                 self._reproject([point + delta for point in screen])
             else:
@@ -358,7 +407,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         working = original.copy()
         try:
             layers._rebind_fill(self._layer, working)
-            paths.update(self._layer, self._points, self._samples)
+            paths.update(self._layer, self._points, self._samples[0], chains_data=self._chains,
+                         branch_samples=self._samples[1:])
         except Exception:
             if self._layer.node_tree == working:
                 layers._rebind_fill(self._layer, original)
@@ -402,17 +452,21 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if self._transform is not None:
             return self._transform_path(event, mouse, inside)
         if event.ctrl and event.type == 'Z':
-            if (event.value == 'PRESS' and not self._placing_shape
+            if (event.value == 'PRESS' and not self._placing_shape and not self._extruding
                     and not self._dragging and self._stroke_drag is None):
                 self._step_history(event.shift)
+            return {'RUNNING_MODAL'}
+        if self._extruding and event.value == 'PRESS' and event.type in {'ESC', 'RIGHTMOUSE'}:
+            self._extruding = False
+            self._set_status()
             return {'RUNNING_MODAL'}
         if event.type == 'ESC' and event.value == 'PRESS':
             self._finish()
             return {'CANCELLED'}
         if event.type in {'RET', 'NUMPAD_ENTER'} and event.value == 'PRESS':
-            if self._placing_shape:
+            if self._placing_shape or self._extruding:
                 return {'RUNNING_MODAL'}
-            changed = self._points != self._original_points or len(self._points) > 1
+            changed = (self._points, self._chains) != self._original or len(self._points) > 1
             if changed:
                 self._commit()
             self._finish()
@@ -426,7 +480,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if not inside:
             if self._shape_origin is not None and event.type == 'LEFTMOUSE' and event.value == 'RELEASE':
                 self._shape_origin = None
-                self._restore_points(self._original_points)
+                self._restore(self._original)
                 return {'RUNNING_MODAL'}
             return {'PASS_THROUGH'}
         if (event.type == 'LEFTMOUSE' and self._shape_origin is None
@@ -446,10 +500,15 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         outline = _shape_outline(self.shape, self._shape_origin, mouse)
         projected = [self._hit(point) for point in outline]
         valid = bool(projected) and all(point is not None for point in projected)
-        points = [*projected, projected[0].copy()] if valid else [point.copy() for point in self._original_points]
-        if points != self._points:
-            self._points = points
-            self._refresh()
+        if valid:
+            points = [*projected, projected[0].copy()]
+            chains = [list(range(len(points)))]
+            if (points, chains) != (self._points, self._chains):
+                self._points = points
+                self._chains = chains
+                self._refresh()
+        elif (self._points, self._chains) != self._original:
+            self._restore(self._original)
         if event.type == 'LEFTMOUSE' and event.value == 'RELEASE':
             self._shape_origin = None
             if valid:
@@ -461,6 +520,26 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         return {'RUNNING_MODAL'}
 
     def _edit(self, context, event, mouse):
+        if self._extruding:
+            if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
+                point = self._hit(mouse)
+                if point is not None and (Vector(point[:3]) - Vector(self._points[self._selected][:3])).length > 1e-7:
+                    chain = [self._selected]
+                    self._chains.append(chain)
+                    self._extruding = False
+                    self._insert_point(chain, 1, point)
+                    self._set_status()
+                return {'RUNNING_MODAL'}
+            return {'PASS_THROUGH'} if event.type in {'MOUSEMOVE', 'MIDDLEMOUSE', 'WHEELUPMOUSE', 'WHEELDOWNMOUSE'} else {'RUNNING_MODAL'}
+        if (event.type == 'E' and event.value == 'PRESS'
+                and not (event.ctrl or event.alt or event.shift or event.oskey)):
+            if self._selected is not None and not self._dragging and self._stroke_drag is None:
+                if len(self._points) >= paths.MAX_POINTS:
+                    self.report({'WARNING'}, f"A path supports up to {paths.MAX_POINTS} control points.")
+                else:
+                    self._extruding = True
+                    self._set_status()
+            return {'RUNNING_MODAL'}
         if (event.type in {'G', 'S'} and event.value == 'PRESS'
                 and not (event.ctrl or event.alt or event.shift or event.oskey)):
             if not self._dragging and self._stroke_drag is None:
@@ -483,14 +562,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 if len(self._points) >= paths.MAX_POINTS:
                     self.report({'WARNING'}, f"A path supports up to {paths.MAX_POINTS} control points.")
                     return {'RUNNING_MODAL'}
-                index = self._insertion_index(mouse) if event.shift else self._continuation_index()
-                if 0 < index < len(self._points):
-                    point[6] = self._points[index - 1][6]
-                self._points.insert(index, point)
-                self._selected = index
-                self._dragging = True
-                self._drag_offset = Vector((0, 0))
-                self._refresh()
+                chain, position = self._insertion_slot(mouse) if event.shift else self._continuation_slot()
+                self._insert_point(chain, position, point)
             return {'RUNNING_MODAL'}
         if event.type == 'MOUSEMOVE' and self._stroke_drag:
             origin, screen = self._stroke_drag
@@ -498,31 +571,33 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             if delta.length_squared:
                 self._reproject([position + delta for position in screen])
             else:
-                self._restore_points(self._history[self._history_index])
+                self._restore(self._history[self._history_index])
             return {'RUNNING_MODAL'}
         if event.type == 'MOUSEMOVE' and self._dragging:
             if (point := self._hit(mouse + self._drag_offset)) is not None:
                 point[6] = self._points[self._selected][6]
-                if (len(self._points) > 2 and self._points[0][:3] == self._points[-1][:3]
-                        and self._selected in (0, len(self._points) - 1)):
-                    other_end = -1 if self._selected == 0 else 0
-                    self._points[other_end][:6] = point[:6]
+                for chain in self._chains:
+                    if self._closed(chain) and self._selected in (chain[0], chain[-1]):
+                        other_end = chain[-1] if self._selected == chain[0] else chain[0]
+                        self._points[other_end][:6] = point[:6]
                 self._points[self._selected] = point
                 self._refresh()
             return {'RUNNING_MODAL'}
         if event.value == 'PRESS' and event.type in {'DEL', 'X', 'C'}:
+            if self._dragging or self._stroke_drag is not None:
+                return {'RUNNING_MODAL'}
             index = self._nearest_point(mouse, context.preferences.system.ui_scale)
             if index is None:
                 index = self._selected
             if index is not None:
                 if event.type == 'C':
-                    index = min(index, len(self._points) - 2)
-                    if index < 0:
+                    chain, position = self._point_slot(index)
+                    if len(chain) < 2:
                         return {'RUNNING_MODAL'}
-                    self._points[index][6] = not self._points[index][6]
+                    source = chain[min(position, len(chain) - 2)]
+                    self._points[source][6] = not self._points[source][6]
                 else:
-                    self._points.pop(index)
-                    self._selected = None
+                    self._delete_point(index)
                 self._refresh()
                 self._checkpoint()
             return {'RUNNING_MODAL'}

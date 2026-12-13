@@ -100,6 +100,34 @@ def run(package, temporary):
     assert not conflict and paths.points(layer) == controls
     assert layer.node_tree.nodes["Decal Image"].image.packed_file
 
+    original = [point.copy() for point in controls]
+    branch_points = [*original, [0, .55, 0, 0, 0, 1, False]]
+    routes = [[0, 1], [0, 2]]
+    surface = BVHTree.FromObject(plane, bpy.context.evaluated_depsgraph_get())
+    primary, branch = paths.sample_chains(branch_points, routes, surface)
+    assert primary == paths.sample(original, surface)
+    paths.update(layer, branch_points, primary, chains_data=routes, branch_samples=[branch])
+    ribbon = layer.node_tree.nodes[paths.RIBBON].node_tree
+    nodes = list(paths._segment_nodes(ribbon))
+    primary_segments = paths.segments(primary)
+    branch_start = len(primary_segments)
+    assert len(nodes) == branch_start + len(paths.segments(branch))
+    primary_length = sum(part[-1] for part in primary_segments)
+    assert abs(nodes[0].inputs["U Rate"].default_value - 1 / primary_length) < 1e-6
+    assert nodes[branch_start].inputs["U Start"].default_value == 0
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved), load_ui=False) == {'FINISHED'}
+    material = bpy.context.scene.objects["Plane"].active_material
+    _, stack, conflict = extension.layers.inspect(material)
+    layer = extension.layers.active(material, stack.node_tree)
+    assert not conflict and paths.points(layer) == branch_points and paths.chains(layer, branch_points) == routes
+    branch_copy = extension.layers.edit(material, 'DUPLICATE')
+    assert paths.chains(branch_copy, paths.points(branch_copy)) == routes
+    extension.layers.edit(material, 'REMOVE')
+    surface = BVHTree.FromObject(bpy.context.scene.objects["Plane"], bpy.context.evaluated_depsgraph_get())
+    paths.update(layer, original, paths.sample(original, surface))
+    print("PATH_NATIVE_BRANCH_ROUTES_UV_DUPLICATE_REOPEN_OK", flush=True)
+
     scene = bpy.context.scene
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
     sphere = bpy.context.object
@@ -401,6 +429,47 @@ def graphical(package, screenshots):
         for point, target in zip(continued, expected, strict=True):
             assert (Vector(point[:2]) - Vector(target)).length < .04, continued
         print("PATH_CREATE_PRESET_CONTINUE_SELECTED_AND_NATIVE_GIZMO_OK", flush=True)
+
+        layer = active()
+        for node in stack.node_tree.nodes:
+            if node != layer and node.type == 'GROUP' and extension.paths.is_path(node):
+                node.inputs["Visible"].default_value = False
+        layer.inputs["Width"].default_value = .06
+        for _ in range(8):
+            yield
+        capture_viewport(window, area, screenshots / "10-extrude-before.png")
+        edit_points()
+        yield
+        yield from click((0, 0))
+        mouse('E', 'PRESS', (0, 0))
+        yield
+        mouse('ESC', 'PRESS', (0, 0))
+        yield
+        mouse('E', 'PRESS', (0, 0))
+        yield
+        yield from click((0, -.49))
+        yield from click((.40, -.49))
+        mouse('Z', 'PRESS', (.40, -.49), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (.40, -.49), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (.40, -.49), ctrl=True, shift=True)
+        yield
+        mouse('Z', 'PRESS', (.40, -.49), ctrl=True, shift=True)
+        yield
+        assert extension.paths.points(active()) == continued
+        capture_viewport(window, area, screenshots / "11-extrude-preview.png")
+        mouse('RET', 'PRESS', (.40, -.49))
+        for _ in range(12):
+            yield
+        branched = extension.paths.points(active())
+        assert branched[:len(continued)] == continued
+        routes = extension.paths.chains(active(), branched)
+        assert routes == [[0, 1, 2, 3, 4], [2, 5, 6]], routes
+        for point, target in zip(branched[5:], ((0, -.49), (.40, -.49)), strict=True):
+            assert (Vector(point[:2]) - Vector(target)).length < .04, branched
+        capture_viewport(window, area, screenshots / "12-extrude-confirmed.png")
+        print("PATH_EXTRUDE_FROM_JUNCTION_CONTINUE_UNDO_REDO_OK", flush=True)
 
         area.spaces.active.overlay.show_overlays = False
         area.spaces.active.shading.type = 'MATERIAL'

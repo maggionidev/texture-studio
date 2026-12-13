@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.37.0 · Ramificações no Path
+
+- **E** extruda do ponto selecionado um ramo editável que compartilha a junção com o traçado original.
+- O histórico modal inclui as ramificações, e o material usa a projeção nativa para todos os trechos.
+
 ## 2026-12-13 · 0.36.2 · Criação e edição do Path
 
 - **Add Path** abre a escolha entre desenho livre e formas prontas.

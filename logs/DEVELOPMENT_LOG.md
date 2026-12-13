@@ -470,3 +470,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - `path_tool.py` conserva a seleção para inserir a partir do ponto ativo. Na primeira ponta de um traçado aberto, os novos pontos entram pelo início. Shift + clique mantém a seleção de segmento mais próximo para subdivisão. A criação encaminha a forma diretamente ao editor modal.
 - O problema de navegação ocorria porque cliques do gizmo eram consumidos pelo editor modal. O clique agora é encaminhado ao Blender na área dos controles de navegação, considerando a sobreposição do cabeçalho e da barra N. [Implementação do gizmo no Blender](https://github.com/blender/blender/blob/main/source/blender/editors/space_view3d/view3d_gizmo_navigate.cc).
 - O painel compartilhado em `ui.py` oferece o seletor em Add Path e mostra os atalhos ao selecionar a camada. A versão foi empacotada em `dist/maggioni_texture_studio-0.36.2.zip`. SHA-256 `9EEC91D60F32756AB92679048DA8FCD687517E455825C971ACC712AD9DB4A4D6`.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Extrude no Path (0.37.0)
+
+- A aprovação da 0.36.2 foi registrada em APPROVALS antes da revisão. A instrução da 0.37.0 autorizou iniciar ramos por um ponto selecionado.
+- `path_tool.py` oferece E, posicionamento na malha e edição do ramo na sessão existente. O histórico preserva os pontos e a topologia. `paths.py` persiste a junção e converte trechos separados em um único material nativo. A parametrização UV do traçado original continua independente da extensão do ramo.
+- O Blender validou `dist/maggioni_texture_studio-0.37.0.zip`, SHA-256 `1C6A8B857C8C50E4D6F23959A8B68E4B24377EA01179EBCC6A95FAEFDF041631`. Entrega aguardando aprovação.

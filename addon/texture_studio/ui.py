@@ -444,6 +444,7 @@ def _draw_stack(layout, context, material, stack, compact):
             hints = layout.box().column(align=True)
             hints.label(text="Click: Continue from selection")
             hints.label(text="Shift-click: Subdivide")
+            hints.label(text="E: Extrude from selected point")
             hints.label(text="G: Move   S: Scale   C: Curve")
             hints.label(text="Ctrl+Z: Undo   Ctrl+Shift+Z: Redo")
             hints.label(text="Enter: Apply   Esc: Cancel")

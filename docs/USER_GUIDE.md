@@ -149,6 +149,8 @@ Em **Layers**, abra **Add Path** no Lab ou na barra N e escolha **Free Draw / Ed
 
 Para continuar um traçado, selecione um ponto e clique na malha para adicionar o próximo. Em um ponto interno, o novo ponto entra logo depois do selecionado. Ao selecionar a primeira ponta de um traçado aberto, a extensão acontece por essa ponta. Use **Shift + clique** para subdividir o segmento mais próximo. O gizmo de navegação da viewport continua disponível durante a edição.
 
+Para ramificar, selecione um ponto, pressione **E** e clique na malha para posicionar a ponta do novo ramo. Continue clicando para prolongar o ramo. Para extrudar a partir de um segmento, crie primeiro um ponto com **Shift + clique**. Mover o ponto de junção move a origem dos ramos conectados. **Esc** cancela uma extrusão que ainda aguarda clique. **Ctrl+Z** e **Ctrl+Shift+Z** desfazem e refazem a criação do ramo dentro da sessão.
+
 Para usar uma forma pronta, clique e arraste sobre a malha para definir seu tamanho. Solte para editar a forma como um traçado comum. Arraste um ponto para ajustá-lo ou use **Alt + arrastar** para mover o traçado. Mantenha o contorno sobre a superfície visível do objeto. **Enter** aplica o novo traçado à camada e **Esc** preserva o anterior. A forma usa a cor, a espessura, a textura e os canais da camada ativa.
 
 Durante a edição, pressione **G** para mover o traçado inteiro ou **S** para redimensioná-lo a partir do centro. Mova o mouse e clique ou pressione **Enter** para confirmar a transformação. **Esc** durante a transformação devolve o traçado à posição e ao tamanho anteriores. Use **Ctrl+Z** para desfazer e **Ctrl+Shift+Z** para refazer edições nesta sessão. Pressione **Enter** no modo de edição para aplicar ao material.

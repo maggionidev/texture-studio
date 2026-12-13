@@ -11,6 +11,7 @@ from . import blends, decals, triplanar
 
 KEY = "texture_studio_path"
 POINTS = "texture_studio_path_points"
+CHAINS = "texture_studio_path_chains"
 RIBBON = "Path Ribbon"
 SEGMENT_COUNT = "texture_studio_path_segments"
 WIRING = "texture_studio_path_wiring"
@@ -44,6 +45,20 @@ def points(layer):
                    or any(type(value) not in (float, int) or not math.isfinite(value) for value in point[:6])
                    for point in data)):
         raise ValueError("The saved path control points are invalid.")
+    return data
+
+
+def chains(layer, points_data):
+    if CHAINS not in layer.node_tree:
+        return [list(range(len(points_data)))]
+    data = json.loads(layer.node_tree[CHAINS])
+    if (not isinstance(data, list) or not 1 <= len(data) <= MAX_POINTS
+            or any(not isinstance(chain, list) or not 1 <= len(chain) <= MAX_POINTS
+                   or any(type(index) is not int or not 0 <= index < len(points_data) for index in chain)
+                   or len(set(chain)) != len(chain) for chain in data)
+            or sum(map(len, data)) > MAX_POINTS * 2
+            or {index for chain in data for index in chain} != set(range(len(points_data)))):
+        raise ValueError("The saved path branches are invalid.")
     return data
 
 
@@ -226,7 +241,7 @@ def _curve(a, b, c, d, t):
                   + (-a + 3 * b - 3 * c + d) * t ** 3)
 
 
-def sample(points_data, surface):
+def sample(points_data, surface, *, subdivisions=None):
     if len(points_data) < 2:
         return []
     coordinates, normals = [], []
@@ -234,7 +249,8 @@ def sample(points_data, surface):
         location, normal, _, _ = surface.find_nearest(Vector(point[:3]))
         coordinates.append(location if location is not None else Vector(point[:3]))
         normals.append(normal if normal is not None else Vector(point[3:6]))
-    subdivisions = min(16, 128 // (len(coordinates) - 1))
+    if subdivisions is None:
+        subdivisions = min(16, 128 // (len(coordinates) - 1))
     samples = [(coordinates[0], normals[0])]
     for index, (start, end) in enumerate(zip(coordinates, coordinates[1:])):
         for step in range(1, subdivisions + 1):
@@ -254,6 +270,14 @@ def sample(points_data, surface):
             if location is not None:
                 samples.append((location, normal))
     return samples
+
+
+def sample_chains(points_data, chains_data, surface):
+    branch_edges = sum(len(chain) - 1 for chain in chains_data[1:])
+    branch_subdivisions = min(16, 128 // max(1, branch_edges))
+    return [sample([points_data[index] for index in chain], surface,
+                   subdivisions=branch_subdivisions if order else None)
+            for order, chain in enumerate(chains_data)]
 
 
 def segments(samples):
@@ -329,22 +353,30 @@ def validate(layer):
         raise ValueError("Path segment wiring changed.")
 
 
-def update(layer, points_data, sampled):
+def update(layer, points_data, sampled, *, chains_data=None, branch_samples=()):
     tree = layer.node_tree
     ribbon = tree.nodes[RIBBON]
-    values = segments(sampled)
+    runs = [segments(run) for run in (sampled, *branch_samples)]
+    count = sum(map(len, runs))
     previous = ribbon.node_tree
-    if previous[SEGMENT_COUNT] != len(values):
-        ribbon.node_tree = _ribbon_tree(len(values))
+    if previous[SEGMENT_COUNT] != count:
+        ribbon.node_tree = _ribbon_tree(count)
         _discard_ribbon(previous)
     elif previous.users > 1:
         ribbon.node_tree = previous.copy()
 
-    total = sum(segment[-1] for segment in values)
-    traveled = 0.0
-    for node, (start, tangent, normal, side, length) in zip(_segment_nodes(ribbon.node_tree), values, strict=True):
-        for name, value in (("Start", start), ("Tangent", tangent), ("Normal", normal), ("Side", side),
-                            ("Length", length), ("U Start", traveled / total), ("U Rate", 1.0 / total)):
-            node.inputs[name].default_value = value
-        traveled += length
+    nodes = iter(_segment_nodes(ribbon.node_tree))
+    for run in runs:
+        total = sum(segment[-1] for segment in run)
+        traveled = 0.0
+        for start, tangent, normal, side, length in run:
+            node = next(nodes)
+            for name, value in (("Start", start), ("Tangent", tangent), ("Normal", normal), ("Side", side),
+                                ("Length", length), ("U Start", traveled / total), ("U Rate", 1.0 / total)):
+                node.inputs[name].default_value = value
+            traveled += length
     tree[POINTS] = json.dumps(points_data, separators=(",", ":"))
+    if chains_data is not None and chains_data != [list(range(len(points_data)))]:
+        tree[CHAINS] = json.dumps(chains_data, separators=(",", ":"))
+    elif CHAINS in tree:
+        del tree[CHAINS]
