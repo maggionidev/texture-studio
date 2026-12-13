@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, decals, filters, masks, materials, painting, pbr_maps, procedural, text
+from . import blends, decals, filters, masks, materials, painting, pbr_maps, paths, procedural, text
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -361,6 +361,8 @@ def _setting_names(node):
     if is_group(node) or is_merged(node):
         return ("Visible", "Opacity", *flags)
     settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
+    if paths.is_path(node):
+        return (*settings, *(name for name, *_ in paths.SETTINGS))
     return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
 
 
@@ -609,11 +611,11 @@ def _validate_snapshot_source(node):
     pbr_maps.validate(imported, node)
     if pattern is not None and (error := procedural.inspect(pattern, node)):
         raise ValueError(error)
-    if (any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket)
-                                      or pbr_maps.owns_input(imported, socket))
-            for socket in _settings(node))
-            or (mask and any(socket.is_linked for socket in mask.inputs))):
+    if any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket)
+                                    or pbr_maps.owns_input(imported, socket)) for socket in _settings(node)):
         raise ValueError("Layer snapshots require unlinked settings or managed masks, patterns and texture maps.")
+    if mask:
+        masks.validate_controls(mask)
 
 
 def merged_originals(tree, result):
@@ -667,21 +669,22 @@ def copy_to_material(source_material, target_material):
 
 
 def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None, filter_kind="", top=False):
-    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP'}
     if action == 'ADD_PAINT':
         if channel not in CHANNEL_NAMES:
             raise ValueError("Choose a supported paint channel.")
         if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
             raise ValueError("Choose a UV map and a supported image resolution.")
-    if action in {'ADD_DECAL', 'ADD_TEXT'}:
+    if action in {'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT'}:
         if image is None or not all(image.size):
             raise ValueError("Choose a readable decal image.")
-        template = decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT')
+        template = (paths.make_template(_fill_template(), image) if action == 'ADD_PATH'
+                    else decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT'))
     elif action == 'ADD_FILTER':
         template = filters.make_template(_fill_template(), filter_kind, channel)
     elif adding:
@@ -721,6 +724,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
                 number += 1
         elif action == 'ADD_DECAL':
             label = f"Decal · {image.name}"
+        elif action == 'ADD_PATH':
+            label = f"Path · {image.name}"
         elif action == 'ADD_TEXT':
             label = text.label(image)
         elif action == 'ADD_FILTER':

@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, library, operators, painting, preset_drag, ui, workspace
+from . import bucket_tool, layers, library, operators, painting, path_tool, preset_drag, ui, workspace
 
 
 _projection_keymap_items = []
@@ -79,6 +79,7 @@ def register():
 
 
 def unregister():
+    path_tool.clear_draw_handlers()
     _unregister_projection_shortcuts()
     if workspace.rename_default_workspaces in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(workspace.rename_default_workspaces)

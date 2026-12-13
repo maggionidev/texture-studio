@@ -1,0 +1,269 @@
+"""Exercise Path material projection, persistence, and viewport control points."""
+
+import os
+from pathlib import Path
+import sys
+import traceback
+
+import addon_utils
+import bpy
+from bpy_extras.view3d_utils import location_3d_to_region_2d
+from mathutils import Quaternion, Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_blends import diagnostic
+from verify_extension import capture_viewport, install
+from verify_layer_groups import create_group_scene
+from verify_masks import write_gray_png
+
+
+def add_path(extension, obj, temporary):
+    material = extension.materials.create_material(obj)
+    image = temporary / "path-texture.png"
+    write_gray_png(image, [255, 255, 255, 255, 32, 32, 32, 32])
+    assert bpy.ops.texture_studio.add_path(filepath=str(image)) == {'FINISHED'}
+    _, stack, conflict = extension.layers.inspect(material)
+    assert not conflict
+    layer = extension.layers.active(material, stack.node_tree)
+    assert extension.paths.is_path(layer)
+    return material, stack, layer
+
+
+def run(package, temporary):
+    extension = install(package)
+    scene, _, plane = create_group_scene()
+    bpy.context.view_layer.objects.active = plane
+    scene.render.image_settings.file_format = 'OPEN_EXR'
+    scene.render.image_settings.color_depth = '32'
+    material, stack, layer = add_path(extension, plane, temporary)
+    paths = extension.paths
+    stack.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    stack.inputs["Roughness"].default_value = 0.1
+    extension.layers.set_channel_enabled(material, "Roughness", True)
+    layer.inputs["Roughness"].default_value = 0.8
+    layer.inputs["Width"].default_value = 0.25
+    surface = BVHTree.FromObject(plane, bpy.context.evaluated_depsgraph_get())
+    controls = [[-.63, 0, 0, 0, 0, 1, False], [.63, 0, 0, 0, 0, 1, False]]
+    graph = material.node_tree
+    output = graph.get_output_node('ALL').inputs["Surface"]
+
+    def render(channel, columns):
+        return [pixel[0] for pixel in diagnostic(scene, graph, output, stack.outputs[channel],
+                                                temporary, columns=columns)]
+
+    paths.update(layer, controls, paths.sample(controls, surface))
+    sample = render("Base Color", (6, 13, 19, 25))
+    assert sample[0] < 0.03 and sample[1] > 0.7 and sample[2] < 0.3 and sample[3] < 0.03, sample
+    rough = render("Roughness", (6, 13, 19, 25))
+    assert abs(rough[0] - .1) < .03 and abs(rough[2] - .8) < .05, rough
+    layer.inputs["Repeat"].default_value = 2
+    repeated = render("Base Color", (13, 18))
+    assert repeated[0] < .35 and repeated[1] > .6, repeated
+    layer.inputs["Texture Scale"].default_value = 2
+    assert abs(render("Base Color", (13, 19))[0] - sample[1]) < .06
+    layer.inputs["Texture Angle"].default_value = 3.14159
+    assert abs(render("Base Color", (13, 19))[0] - sample[1]) > .35
+
+    controls[0][6] = True
+    assert max(location.y for location, _ in paths.sample(controls, surface)) > .18
+    paths.update(layer, controls, paths.sample(controls, surface))
+    assert paths.points(layer) == controls
+    assert bpy.ops.texture_studio.bake_proof(resolution='128') == {'FINISHED'}
+    proof = material[extension.bake_proof.LAST_PROOF]
+    assert proof.packed_file and max(proof.pixels[::4]) > .8
+    clone = extension.layers.edit(material, 'DUPLICATE')
+    assert paths.is_path(clone) and paths.points(clone) == controls
+    assert clone.inputs["Width"].default_value == layer.inputs["Width"].default_value
+    extension.layers.edit(material, 'REMOVE')
+    assert layer.node_tree.nodes["Decal Image"].image.packed_file
+    layer.inputs["Width"].default_value = 0.7
+    saved = temporary / "path.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved), load_ui=False) == {'FINISHED'}
+    plane = bpy.context.scene.objects["Plane"]
+    material = plane.active_material
+    _, stack, conflict = extension.layers.inspect(material)
+    layer = extension.layers.active(material, stack.node_tree)
+    assert not conflict and paths.points(layer) == controls
+    assert layer.node_tree.nodes["Decal Image"].image.packed_file
+
+    scene = bpy.context.scene
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
+    sphere = bpy.context.object
+    sphere.hide_render = True
+    surface = BVHTree.FromObject(sphere, bpy.context.evaluated_depsgraph_get())
+    curved_surface = [[-.8, 0, .6, -.8, 0, .6, False], [.8, 0, .6, .8, 0, .6, False]]
+    samples = paths.sample(curved_surface, surface)
+    assert max(point.z for point, _ in samples) > .97
+    assert all(point.length > .96 for point, _ in samples)
+
+    graph = material.node_tree
+    output = graph.get_output_node('ALL').inputs["Surface"]
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 4
+    addon_utils.disable(extension.__name__, default_set=True)
+    rough = render("Roughness", (6, 13, 19, 25))
+    assert max(rough) > .65, rough
+    print("PATH_NATIVE_PBR_TEXTURE_SURFACE_PERSISTENCE_OK", flush=True)
+
+
+def graphical(package, screenshots):
+    window = bpy.context.window
+    area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+    region = next(region for region in area.regions if region.type == 'WINDOW')
+    view = area.spaces.active.region_3d
+    sidebar = next(region for region in area.regions if region.type == 'UI')
+
+    def coords(x, y):
+        point = location_3d_to_region_2d(region, view, Vector((x, y, 0)))
+        assert point is not None
+        return round(region.x + point.x), round(region.y + point.y)
+
+    def mouse(type_, value, point, **modifiers):
+        x, y = coords(*point)
+        window.event_simulate(type=type_, value=value, x=x, y=y, **modifiers)
+
+    def click(point, *, shift=False):
+        mouse('MOUSEMOVE', 'NOTHING', point)
+        yield
+        mouse('LEFTMOUSE', 'PRESS', point, shift=shift)
+        mouse('LEFTMOUSE', 'RELEASE', point, shift=shift)
+        yield
+
+    def workflow():
+        nonlocal area, region, view, sidebar
+        extension = install(package)
+        bpy.context.object.hide_set(True)
+        bpy.ops.mesh.primitive_plane_add(size=2)
+        obj = bpy.context.object
+        material, stack, layer = add_path(extension, obj, Path(os.environ["TMP"]))
+        active = lambda: extension.layers.active(material, stack.node_tree)
+        layer.inputs["Width"].default_value = 0.22
+        stack.inputs["Base Color"].default_value = (.1, .17, .25, 1.0)
+        area.spaces.active.show_region_ui = True
+        area.spaces.active.shading.type = 'MATERIAL'
+        area.spaces.active.overlay.show_overlays = False
+        view.view_location = (0, 0, 0)
+        view.view_rotation = Quaternion((1, 0, 0, 0))
+        view.view_perspective = 'ORTHO'
+        view.view_distance = 3.4
+        yield
+        sidebar.active_panel_category = "Maggioni Texture Studio"
+        capture_viewport(window, area, screenshots / "01-empty-path.png")
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+        yield
+        for point in ((-.65, -.4), (0, .15), (.58, -.28)):
+            yield from click(point)
+        assert len(extension.paths.points(active())) == 3
+        yield from click((-.35, .02), shift=True)
+        assert len(extension.paths.points(active())) == 4
+        mouse('LEFTMOUSE', 'PRESS', (0, .15))
+        yield
+        mouse('MOUSEMOVE', 'NOTHING', (.05, .48))
+        yield
+        mouse('LEFTMOUSE', 'RELEASE', (.05, .48))
+        yield
+        assert abs(extension.paths.points(active())[2][1] - .48) < .03
+        mouse('C', 'PRESS', (.05, .48))
+        yield
+        assert extension.paths.points(active())[2][6]
+        mouse('DEL', 'PRESS', (-.35, .02))
+        yield
+        assert len(extension.paths.points(active())) == 3
+        for _ in range(8):
+            yield
+        capture_viewport(window, area, screenshots / "02-editing-path.png")
+        mouse('RET', 'PRESS', (.05, .48))
+        yield
+        rollback = extension.paths.points(active())
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+        yield
+        yield from click((.65, .54))
+        assert len(extension.paths.points(active())) == 4
+        mouse('ESC', 'PRESS', (.65, .54))
+        yield
+        assert extension.paths.points(active()) == rollback
+        capture_viewport(window, area, screenshots / "03-confirmed-path.png")
+        print("PATH_VIEWPORT_ADD_DRAG_INSERT_CURVE_DELETE_CANCEL_OK", flush=True)
+
+        original_workspace = window.workspace
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.open_workspace() == {'FINISHED'}
+        for _ in range(5):
+            yield
+        assert window.workspace != original_workspace
+        area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+        region = next(region for region in area.regions if region.type == 'WINDOW')
+        view = area.spaces.active.region_3d
+        view.view_rotation = Quaternion((1, 0, 0, 0))
+        view.view_location = (0, 0, 0)
+        view.view_perspective = 'ORTHO'
+        view.view_distance = 3.4
+        properties = next(area for area in window.screen.areas if area.type == 'PROPERTIES')
+        inspector = next(region for region in properties.regions if region.type == 'WINDOW')
+        with bpy.context.temp_override(window=window, area=properties, region=inspector):
+            assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+        yield
+        yield from click((.6, .55))
+        mouse('RET', 'PRESS', (.6, .55))
+        for _ in range(4):
+            yield
+        assert len(extension.paths.points(active())) == 4
+        assert bpy.ops.screen.screenshot(filepath=str(screenshots / "04-workspace-path.png")) == {'FINISHED'}
+        window.workspace = original_workspace
+        for _ in range(5):
+            yield
+        assert window.workspace == original_workspace and len(extension.paths.points(active())) == 4
+        print("PATH_WORKSPACE_INSPECTOR_EDIT_AND_RETURN_OK", flush=True)
+
+        area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+        area.spaces.active.overlay.show_overlays = False
+        area.spaces.active.shading.type = 'MATERIAL'
+        obj.hide_set(True)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
+        sphere = bpy.context.object
+        _, sphere_stack, sphere_layer = add_path(extension, sphere, Path(os.environ["TMP"]))
+        sphere_stack.inputs["Base Color"].default_value = (.06, .13, .2, 1.0)
+        sphere_layer.inputs["Repeat"].default_value = 3
+        sphere_layer.inputs["Width"].default_value = 0.19
+        surface = BVHTree.FromObject(sphere, bpy.context.evaluated_depsgraph_get())
+        coordinates = ((-.76, -.36), (-.26, .42), (.35, -.27), (.72, .38))
+        controls = []
+        for x, y in coordinates:
+            point, normal, _, _ = surface.ray_cast(Vector((x, y, 2)), Vector((0, 0, -1)))
+            controls.append([*point, *normal, True])
+        extension.paths.update(sphere_layer, controls, extension.paths.sample(controls, surface))
+        for _ in range(12):
+            yield
+        capture_viewport(window, area, screenshots / "05-path-on-sphere.png")
+        print("PATH_CURVED_MESH_PREVIEW_OK", flush=True)
+        bpy.ops.wm.quit_blender()
+
+    steps = workflow()
+
+    def advance():
+        try:
+            area.tag_redraw()
+            next(steps)
+        except StopIteration:
+            return None
+        except Exception:
+            traceback.print_exc()
+            sys.stderr.flush()
+            os._exit(1)
+        return .35
+
+    bpy.app.timers.register(advance, first_interval=.35)
+
+
+if __name__ == "__main__":
+    arguments = [Path(value) for value in sys.argv[sys.argv.index("--") + 1:]]
+    if bpy.app.background:
+        run(arguments[0], Path(os.environ["TMP"]))
+    else:
+        arguments[1].mkdir(parents=True, exist_ok=True)
+        graphical(*arguments)

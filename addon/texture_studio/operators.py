@@ -10,7 +10,7 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_files, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, path_tool, paths, pbr_files, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
@@ -178,7 +178,7 @@ class TEXTURE_STUDIO_OT_rename_layer(bpy.types.Operator):
 
 def can_import_layer_image(layer):
     return not (layers.is_group(layer) or layers.is_merged(layer) or layers.merge_locked(layer)
-                or filters.kind(layer) or painting.image_node(layer) or decals.image_node(layer))
+                or filters.kind(layer) or painting.image_node(layer) or decals.image_node(layer) or paths.is_path(layer))
 
 
 class TEXTURE_STUDIO_OT_import_layer_image(bpy.types.Operator, ImportHelper):
@@ -727,7 +727,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or paths.is_path(layer) or filters.kind(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -988,12 +988,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
 
 
 
-class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
-    bl_idname = "texture_studio.add_decal"
-    bl_label = "Add Decal"
-    bl_description = "Import and pack an image as a projected Base Color layer"
-    bl_options = {'REGISTER', 'UNDO'}
-
+class _ProjectionImageImport:
     filter_glob: bpy.props.StringProperty(
         default="*.png;*.tga;*.tif;*.tiff;*.jpg;*.jpeg;*.webp;*.exr", options={'HIDDEN'},
     )
@@ -1010,13 +1005,34 @@ class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
             if image.source != 'FILE' or not all(image.size):
                 raise ValueError("Choose a readable still image.")
             image.pack()
-            layers.edit(context.object.active_material, 'ADD_DECAL', image=image)
-        except (RuntimeError, ValueError) as error:
+            obj = context.object
+            layer = layers.edit(obj.active_material, self.layer_action, image=image)
+            if self.layer_action == 'ADD_PATH':
+                bounds = [Vector(corner) for corner in obj.bound_box]
+                layer.inputs["Width"].default_value = max(0.0001, (bounds[6] - bounds[0]).length * 0.045)
+        except (RuntimeError, ValueError, OSError) as error:
             if image is not None and image.users == 0:
                 bpy.data.images.remove(image)
             self.report({'ERROR'}, str(error))
             return {'CANCELLED'}
         return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_add_decal(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_decal"
+    bl_label = "Add Decal"
+    bl_description = "Import and pack an image as a projected Base Color layer"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    layer_action = 'ADD_DECAL'
+
+
+class TEXTURE_STUDIO_OT_add_path(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_path"
+    bl_label = "Add Path"
+    bl_description = "Import and pack an image for a surface stroke"
+    bl_options = {'REGISTER', 'UNDO'}
+    layer_action = 'ADD_PATH'
 
 
 def _active_decal(context):
@@ -1452,6 +1468,8 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_transform_projection,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
+    TEXTURE_STUDIO_OT_add_path,
+    path_tool.TEXTURE_STUDIO_OT_edit_path,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,
     TEXTURE_STUDIO_OT_add_paint_mask,

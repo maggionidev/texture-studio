@@ -1,5 +1,7 @@
 # Estado atual
 
+- **Extensão da etapa 09 · Path — Aguardando aprovação da entrega (0.35.0).** Especificação-base em `agent/prompts/09-ETAPA.txt`, complementada pelo pedido de Path com pontos sobre a superfície, segmentos retos/curvos, edição na viewport, espessura, escala, repetição, orientação, prévia e PBR. Antecipação da extensão autorizada em 2026-12-13 nesta conversa (identificador indisponível): «APROVE AS MODIFICACOES E FACA IMEDIATAMENTE». ZIP em `dist/maggioni_texture_studio-0.35.0.zip`. A autorização operacional foi encerrada na entrega. [Testes](../../logs/TEST_LOG.md).
+
 - **Extensão da etapa 14 · Pilha de máscaras — Aguardando aprovação da entrega (0.34.0).** Especificação-base em `agent/prompts/14-ETAPA.txt`. Em 2026-12-13 nesta conversa (identificador indisponível), o usuário confirmou preservar a cobertura aplicada ao adicionar uma nova máscara e autorizou «sim, e quero que seja possivel empilhar mais de duas masks». ZIP em `dist/maggioni_texture_studio-0.34.0.zip`. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).
 
 - **Revisão da extensão da etapa 06 · Skin — Aguardando aprovação da entrega (0.33.1).** Especificação-base em `agent/prompts/06-ETAPA.txt`. Correção solicitada em 2026-12-13 nesta conversa (identificador indisponível): «o couro ficou bom,. o skin nao. vou te mandar referencias de pele humana». As três fotos anexadas servem de referência visual. ZIP em `dist/maggioni_texture_studio-0.33.1.zip`. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).

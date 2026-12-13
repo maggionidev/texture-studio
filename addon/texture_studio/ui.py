@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 import bpy.utils.previews
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, paths, procedural, text, workspace
 
 
 _section_icons = None
@@ -79,6 +79,8 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
             icon = 'FILE_FOLDER'
         elif texture and text.settings(texture.image):
             icon = 'FONT_DATA'
+        elif paths.is_path(item):
+            icon = 'CURVE_DATA'
         elif filters.kind(item):
             icon = 'FILTER'
         elif texture or painting.image_node(item):
@@ -435,6 +437,20 @@ def _draw_stack(layout, context, material, stack, compact):
             header.label(text="Channels")
             if content is not None:
                 _draw_channels(content, node, decal=True, text_layer=text_data is not None)
+        elif paths.is_path(node):
+            edit = layout.row()
+            edit.operator_context = 'INVOKE_DEFAULT'
+            edit.operator("texture_studio.edit_path", icon='CURVE_DATA')
+            controls = layout.column(align=True)
+            controls.use_property_split = True
+            controls.use_property_decorate = False
+            for name, *_ in paths.SETTINGS:
+                if not node.inputs[name].is_linked:
+                    controls.prop(node.inputs[name], "default_value", text=name)
+            header, content = layout.panel("texture_studio_path_channels", default_closed=True)
+            header.label(text="Channels")
+            if content is not None:
+                _draw_channels(content, node, decal=True)
         elif selected_filter := filters.kind(node):
             _draw_filter(layout, node, selected_filter)
         elif not layers.is_group(node):
@@ -473,6 +489,9 @@ def _draw_add_layer_actions(layout):
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.add_decal", icon='IMAGE_DATA')
     row.operator("texture_studio.edit_text", text="Add Text", icon='FONT_DATA').create = True
+    row = layout.row(align=True)
+    row.operator_context = 'INVOKE_DEFAULT'
+    row.operator("texture_studio.add_path", icon='CURVE_DATA')
     layout.operator("texture_studio.add_filter", icon='FILTER')
 
 
@@ -569,7 +588,7 @@ def _draw_channel(layout, node, name, *, decal=False, label=None):
         value.label(text=label, icon='LINKED')
     else:
         if decal and name == "Base Color":
-            value.label(text="Decal Image")
+            value.label(text="Path Image" if paths.is_path(node) else "Decal Image")
         else:
             has_image_height = decal and name == "Height" and any(
                 entry.get(blends.SCALAR_SOURCE) == "Height" for entry in node.node_tree.nodes
@@ -733,7 +752,7 @@ class ProceduralPanel:
         if not conflict and layers.is_merged(layer):
             layout.label(text="Merged procedural settings", icon='INFO')
             return
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or paths.is_path(layer) or filters.kind(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])

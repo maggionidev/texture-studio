@@ -154,6 +154,10 @@ A imagem da camada registra seu canal. Arquivos com Paint Layers de Base Color d
 ## Flood Fill 2D por tolerância
 
 O balde converte a posição do cursor no Editor de Imagens para o texel da imagem. O Flood Fill visita sequências horizontais de pixels com quatro vizinhos e compara o alfa e os componentes RGB ponderados pelo alfa em relação ao ponto clicado. Essa ponderação evita barreiras de cor invisíveis em texels totalmente transparentes. O operador compartilha a escrita e o empacotamento dos modos geométricos. Os callbacks de desfazer e refazer reencontram o alvo apresentado no editor pelo material, camada e slot.
+## Path Layers
+
+`path_tool.py` usa o BVH da malha avaliada para receber os pontos e reprojetar as amostras na superfície. O operador modal trabalha em uma cópia do grupo para permitir cancelamento sem alterar a camada original. `paths.py` guarda os pontos em coordenadas locais e gera um grupo de shader nativo. Os segmentos associam a coordenada da textura à distância acumulada e à posição lateral. A cobertura combina largura, proximidade e orientação da superfície, e alimenta os mesmos controles PBR e de máscara usados pelas outras camadas. A imagem fica empacotada no arquivo.
+
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.

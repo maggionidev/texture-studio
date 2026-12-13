@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 · 0.35.0 · Path
+
+- Nova camada Path, com edição direta na viewport, segmentos retos ou curvos, projeção de uma imagem ao longo do traçado e canais PBR. Os pontos continuam editáveis depois de salvar o arquivo.
+
 ## 2026-12-13 · 0.34.0 · Pilha de máscaras na mesma camada
 
 - Depois de Apply Mask, a camada oferece Add Mask e Add Paint Mask. A cobertura das máscaras aplicadas é multiplicada pela máscara editável e o ciclo pode ser repetido na mesma camada.

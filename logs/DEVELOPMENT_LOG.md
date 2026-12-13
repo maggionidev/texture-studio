@@ -439,3 +439,10 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - A camada recebe outra máscara ou Paint Mask após Apply Mask. A nova máscara usa a cobertura anterior como entrada multiplicativa. Os modos A/B continuam disponíveis na máscara ativa. Uma aplicação armazena a versão editável e a camada identifica o início da pilha por seu UUID.
 - Restaurar abre a aplicação mais recente. Remover a máscara ativa volta à cobertura anterior. Duplicação, exportação, biblioteca e mesclagem passam a processar a pilha. Máscaras aplicadas em versões anteriores são aceitas como a primeira cobertura.
 - Mudanças em `masks.py`, nos operadores e no painel compartilhado, e na integração com Layers, Library e Merge. Build, instalação e testes no Blender 5.3.0.
+
+## 2026-12-13 · Extensão da etapa 09 · Path
+
+- Adicionados o grupo nativo de projeção `paths.py`, o operador modal `path_tool.py`, Add Path e os controles compartilhados de camadas. O traçado usa amostras da malha avaliada e mantém os pontos no grupo do material.
+- A coordenada longitudinal segue o comprimento acumulado do traçado. A coordenada transversal usa a largura da camada. A camada combina a cobertura e o alfa da imagem com a opacidade e os canais PBR do misturador da pilha.
+- O editor suporta até 48 pontos por traçado. O material segue as transformações do objeto. Após mudanças na geometria, Edit Path seguido de Enter reprojeta o traçado na malha atual.
+- O roteiro `verify_paths.py` foi integrado ao runner para testes de render, bake, reabertura e viewport. A validação de snapshots da camada também passou a aceitar os links internos das máscaras empilhadas, para copiar ou mesclar um Path mascarado.
