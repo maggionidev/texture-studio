@@ -1006,9 +1006,7 @@ class _ProjectionImageImport:
                 raise ValueError("Choose a readable still image.")
             image.pack()
             obj = context.object
-            layer = layers.edit(obj.active_material, self.layer_action, image=image)
-            if self.layer_action == 'ADD_PATH':
-                layer.inputs["Width"].default_value = paths.default_width(obj)
+            layers.edit(obj.active_material, self.layer_action, image=image)
         except (RuntimeError, ValueError, OSError) as error:
             if image is not None and image.users == 0:
                 bpy.data.images.remove(image)

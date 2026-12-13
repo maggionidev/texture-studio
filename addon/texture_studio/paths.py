@@ -20,7 +20,7 @@ CACHE_SOURCE = "Path Cache Source"
 CACHE_IMAGE = "Path Cache Image"
 MAX_POINTS = 48
 SETTINGS = (
-    ("Width", 0.1, 0.0001, 100000, "Set the full width of the stroke in object space"),
+    ("Width", 0.02, 0.0001, 100000, "Set the full width of the stroke in object space"),
     ("Texture Scale", 1.0, 0.01, 100, "Resize the texture across and along the stroke"),
     ("Repeat", 1.0, 0.01, 100, "Set the number of repeats along the stroke at unit texture scale"),
     ("Texture Angle", 0.0, -math.tau, math.tau, "Rotate the texture around the stroke UV origin"),
@@ -34,11 +34,6 @@ def is_path(layer):
 
 def image_node(layer):
     return layer.node_tree.nodes.get(decals.IMAGE_NODE) if is_path(layer) else None
-
-
-def default_width(obj):
-    bounds = obj.bound_box
-    return max(0.0001, (Vector(bounds[6]) - Vector(bounds[0])).length * 0.045)
 
 
 def points(layer):

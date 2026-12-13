@@ -510,3 +510,7 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - A cena aberta confirmou a versão 0.39.1, o uso do Lab e o cache inferior ativo. O usuário relatou que precisava clicar na camada nova para ver os controles.
 - layers.py guarda o identificador persistente da camada ativa. O índice exibido passa a ser calculado da coleção atual, e Blender lê o índice original ao abrir arquivos sem o identificador. A lista destaca a camada ativa sem modificar a seleção de mesclagem.
 - stack_cache.py usa a seleção estável durante a retirada do nó temporário. Uma disputa de arquivo temporário do worker no Windows, observada ao testar cliques sucessivos, passou a ser tratada sem encerrar o timer.
+
+## 2026-12-13 · Largura padrão de Path da etapa 09 · 0.39.3
+
+- paths.py define 0,02 na interface de Width. Os operadores de Paths sólidos e texturizados usam esse padrão, sem sobrescrever a largura conforme o tamanho do objeto. Nenhuma migração de camadas existentes.

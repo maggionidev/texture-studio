@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 · 0.39.3 · Largura inicial do Path
+
+- Novos Paths sólidos e texturizados começam com Width de 0,02 em coordenadas locais. Paths existentes conservam seu valor.
+
 ## 2026-12-13 · 0.39.2 · Seleção estável de camadas
 
 - A camada ativa usa seu identificador persistente. Remover nós temporários ou auxiliares preserva a seleção e os controles exibidos.

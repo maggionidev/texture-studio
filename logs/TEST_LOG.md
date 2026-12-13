@@ -724,3 +724,9 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 - A regressão gráfica da barra N confirmou seleção imediata ao adicionar Fill Layer com cache inferior ativo. Os testes dirigidos de cache permaneceram válidos. [Captura na barra N](screenshots/layer-selection-0.39.2/sidebar/02-stack-cached.png).
 - scripts/test.py --screenshots logs/screenshots/layer-selection-0.39.2/suite passou por seleção, cache de pilha, Paths e atualização legada. Parou no verify_pbr_bake.py com «Choose an existing output folder», falha preexistente. As verificações posteriores do orquestrador ficaram pendentes. A validação cobriu Blender 5.3.0 no Windows e usou perfis separados da instalação ativa.
 - verify_paths.py passou na instância gráfica isolada com o ZIP final, incluindo geração automática de cache, confirmação e cancelamento no editor, alternância de Workspace, presets, extrusão e prévia em malha curva.
+
+## 2026-12-13 · Largura padrão de Path da etapa 09 · 0.39.3
+
+- Blender 5.3.0 no Windows, ZIP instalado em perfil isolado. Os operadores Add Path e Add Textured Path criaram camadas com Width 0,02, e um valor existente de 0,1639 foi preservado. O cenário texturizado usou um objeto com escala diferente da inicial.
+- scripts/build.py validou fonte e ZIP. SHA-256: 01AED682A4968C2B8FF33BE83826F137D95B6264FD0E755F9E2C98F53AEC9C71.
+- A suíte completa e as capturas gráficas foram omitidas conforme o pedido de teste reduzido para a mudança de valor padrão.

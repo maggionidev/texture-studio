@@ -155,7 +155,6 @@ class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
         obj = context.object
         try:
             layer = layers.edit(obj.active_material, 'ADD_PATH')
-            layer.inputs["Width"].default_value = paths.default_width(obj)
             layer.inputs["Base Color"].default_value = (0.8, 0.12, 0.025, 1.0)
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
