@@ -38,6 +38,6 @@ python scripts/build.py --blender 'C:\Program Files\Blender Foundation\Blender 5
 
 ## Desenvolvimento
 
-O código da extensão está em `addon/texture_studio/` e os testes em `tests/`. O manifesto declara a licença GPL-3.0-or-later.
+O código da extensão está em `addon/texture_studio/` e os testes em `tests/`. O projeto é distribuído sob a licença [GPL-3.0-or-later](LICENSE).
 
 [Ambiente de desenvolvimento](docs/DEVELOPMENT.md) · [Arquitetura](agent/context/ARCHITECTURE.md) · [Roadmap](agent/context/ROADMAP.md) · [Limitações conhecidas](docs/KNOWN_ISSUES.md)
