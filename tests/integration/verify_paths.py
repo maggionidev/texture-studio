@@ -56,8 +56,20 @@ def run(package, temporary):
     sample = render("Base Color", (6, 13, 19, 25))
     assert sample[0] < 0.03 and sample[1] > 0.7 and sample[2] < 0.3 and sample[3] < 0.03, sample
     cache = extension.path_cache
+    essentials = Path(bpy.utils.system_resource('DATAFILES')) / "assets/nodes/geometry_nodes_essentials.blend"
+    with bpy.data.libraries.load(str(essentials)) as (_, requested):
+        requested.node_groups = ["Smooth by Angle"]
+    smooth_group, = requested.node_groups
+    smooth = plane.modifiers.new("Smooth by Angle", 'NODES')
+    smooth.node_group = smooth_group
     assert bpy.ops.texture_studio.cache_path() == {'FINISHED'}
     assert cache.cached(layer)
+    stored = cache.ribbon_group(layer)
+    for visible in (False, True):
+        smooth.show_viewport = visible
+        bpy.context.view_layer.update()
+        cache.reconcile()
+        assert cache.ribbon_group(layer) == stored
     assert max(abs(a - b) for a, b in zip(render("Base Color", (6, 13, 19, 25)), sample)) < .02
     assert bpy.ops.texture_studio.cached_path_width(width=.35) == {'FINISHED'}
     assert cache.cached(layer) and paths.points(layer) == controls
@@ -65,6 +77,13 @@ def run(package, temporary):
     assert cache.cached(layer) and paths.points(layer) == controls
     assert bpy.ops.texture_studio.cache_path(remove=True) == {'FINISHED'}
     assert not cache.cached(layer)
+    assert layer.get(cache.LIVE)
+    plane.modifiers.remove(smooth)
+    bpy.data.node_groups.remove(smooth_group)
+    subdivision = plane.modifiers.new("Subdivide for cache rejection", 'SUBSURF')
+    assert bpy.ops.texture_studio.cache_path() == {'CANCELLED'}
+    assert layer.get(cache.LIVE) and not cache.cached(layer)
+    plane.modifiers.remove(subdivision)
     rough = render("Roughness", (6, 13, 19, 25))
     assert abs(rough[0] - .1) < .03 and abs(rough[2] - .8) < .05, rough
     layer.inputs["Repeat"].default_value = 2
@@ -114,6 +133,7 @@ def run(package, temporary):
     assert proof.packed_file and max(proof.pixels[::4]) > .8
     clone = extension.layers.edit(material, 'DUPLICATE')
     assert paths.is_path(clone) and paths.points(clone) == controls
+    assert clone.get(cache.LIVE)
     assert clone.inputs["Width"].default_value == layer.inputs["Width"].default_value
     extension.layers.edit(material, 'REMOVE')
     assert layer.node_tree.nodes["Decal Image"].image.packed_file
@@ -126,6 +146,7 @@ def run(package, temporary):
     _, stack, conflict = extension.layers.inspect(material)
     layer = extension.layers.active(material, stack.node_tree)
     assert not conflict and paths.points(layer) == controls
+    assert layer.get(cache.LIVE) and not cache.cached(layer)
     assert layer.node_tree.nodes["Decal Image"].image.packed_file
 
     original = [point.copy() for point in controls]
@@ -288,10 +309,8 @@ def graphical(package, screenshots):
         assert abs(rollback[0][1] - (-.28)) < .04
         assert abs(rollback[1][0] - .13) < .04 and abs(rollback[1][1] - .6) < .04
         assert rollback[1][6]
-        with bpy.context.temp_override(window=window, area=area, region=region):
-            assert bpy.ops.texture_studio.cache_path() == {'FINISHED'}
         cache = extension.path_cache
-        assert cache.cached(active())
+        assert cache.cached(active()), "Confirming a Path should build its cache automatically"
         stored_cache = cache.ribbon_group(active())
         yield
         with bpy.context.temp_override(window=window, area=area, region=region):
@@ -344,6 +363,9 @@ def graphical(package, screenshots):
         assert not cache.cached(active()) and len(extension.paths.points(active())) == 4
         point.co.x += .1
         obj.data.update()
+        with bpy.context.temp_override(window=window):
+            assert bpy.ops.texture_studio.cache_path(remove=True) == {'FINISHED'}
+        assert active().get(cache.LIVE)
         print("PATH_WORKSPACE_CACHED_EDIT_AND_GEOMETRY_INVALIDATION_OK", flush=True)
 
         area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
@@ -351,6 +373,7 @@ def graphical(package, screenshots):
         view = area.spaces.active.region_3d
         for shape, count in (('RECTANGLE', 5), ('TRIANGLE', 4), ('CIRCLE', 33), ('STAR', 11)):
             before = extension.paths.points(active())
+            assert active().get(cache.LIVE) and not cache.cached(active())
             shader = active().node_tree
             width = active().inputs["Width"].default_value
             with bpy.context.temp_override(window=window, area=area, region=region):

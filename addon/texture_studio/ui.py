@@ -444,7 +444,7 @@ def _draw_stack(layout, context, material, stack, compact):
             is_cached = path_cache.cached(node)
             cache_row = layout.row(align=True)
             cache_row.operator("texture_studio.cache_path", icon='FILE_REFRESH').remove = False
-            if is_cached:
+            if not node.get(path_cache.LIVE):
                 cache_row.operator("texture_studio.cache_path", text="Use Live Path", icon='LOOP_BACK').remove = True
             hints = layout.box().column(align=True)
             hints.label(text="Click: Continue from selection")

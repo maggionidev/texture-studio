@@ -93,6 +93,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
     - [x] Revisão 0.37.0 — Extrude a partir de um ponto do Path. Validada no Blender 5.3.0 e aprovada em 2026-12-13.
     - [ ] Revisão 0.37.1 — Desempenho de Paths sólidos e atualização de materiais existentes por Optimize Preview. Testada no Blender 5.3.0. A lentidão persistiu com pilhas maiores.
     - [x] Revisão 0.38.0 — Cache de projeção UV para Paths sólidos e texturizados, com edição preservada. Testada no Blender 5.3.0 e aprovada em 2026-12-13 (50dd92a) na branch codex/path-image-cache. Mesclagem pendente de confirmação explícita.
+    - [ ] Revisão 0.38.1 — Cache automático ao confirmar Paths, opção persistente de projeção ao vivo e compatibilidade com Smooth by Angle. Validada no Blender 5.3.0. Aguardando aprovação.
 
   - [x] 09A — Decal Layer de Base Color com projeção localizada — aprovada em 2026-12-11 (0.13.2), com revisão do recorte adiada
   - [x] 09B — Demais canais PBR, relevo e avaliação de gizmos — aprovada em 2026-12-11 (0.14.0)

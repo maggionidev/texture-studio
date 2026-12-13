@@ -581,6 +581,8 @@ def _clone_node(tree, original, label, parent=""):
     elif filters.kind(original) == 'RAMP':
         template = template.copy()
     node = _add_node(tree, template, label)
+    if original.get(path_cache.LIVE):
+        node[path_cache.LIVE] = True
     if original.get(APPLIED_MERGE):
         node[APPLIED_MERGE] = True
     mask = masks.attached(original, original[LAYER_ID])

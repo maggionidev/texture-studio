@@ -81,6 +81,7 @@ class TEXTURE_STUDIO_OT_cache_path(bpy.types.Operator):
         if self.remove:
             if path_cache.cached(layer):
                 path_cache.bind(layer, path_cache.uncached_template(layer))
+            layer[path_cache.LIVE] = True
             return {'FINISHED'}
         obj = context.object
         candidates = {}
@@ -89,11 +90,14 @@ class TEXTURE_STUDIO_OT_cache_path(bpy.types.Operator):
             for node in layers.ordered(layer.id_data):
                 group = path_cache.ribbon_group(node)
                 if (group and group.get(paths.SEGMENT_COUNT) and not path_cache.cached(node)
-                        and not layers.merge_locked(node) and not node.inputs["Width"].is_linked):
+                        and not layers.merge_locked(node) and not node.inputs["Width"].is_linked
+                        and (node == layer or not node.get(path_cache.LIVE))):
                     candidates[node] = path_cache.build(node, obj, sample_data)
             while candidates:
                 node = next(iter(candidates))
                 path_cache.bind(node, candidates.pop(node))
+                if path_cache.LIVE in node:
+                    del node[path_cache.LIVE]
         except (RuntimeError, ValueError) as error:
             for candidate in candidates.values():
                 paths.discard(candidate)
@@ -484,7 +488,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             paths.discard(working)
             raise
         paths.discard(original)
-        if was_cached:
+        if not self._layer.get(path_cache.LIVE) and path_cache.ribbon_group(self._layer)[paths.SEGMENT_COUNT]:
             try:
                 path_cache.bind(self._layer, path_cache.build(self._layer, self._object))
             except (RuntimeError, ValueError) as error:

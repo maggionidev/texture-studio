@@ -487,3 +487,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - Na branch codex/path-image-cache, path_cache.py rasteriza as coordenadas do traçado e a cobertura calculada por segmento. O shader usa uma amostragem da imagem Non-Color empacotada, com filtragem Closest para evitar misturar coordenadas de ramos adjacentes.
 - Cache Paths está disponível em Layers ao selecionar um Path. A operação compartilha a rasterização das UVs entre as camadas cacheadas do material. Use Live Path remove o cache da camada selecionada. Path e largura podem ser editados, com atualização ao aplicar.
 - Malhas com modificadores, shape keys, materiais compartilhados, UV ausente ou inválida ficam com a projeção ao vivo. Uma assinatura da superfície invalida caches quando a geometria ou UV muda com a extensão ativa. Cópia de camada para outro material usa a projeção ao vivo.
+
+## 2026-12-13 · Revisão de cache automático de Paths da etapa 09 · 0.38.1
+
+- path_tool.py gera o cache no Enter da edição de Paths válidos. Use Live Path persiste na camada ao salvar, reabrir ou duplicar. Cache Paths retoma o cache da camada solicitada e respeita a escolha das demais.
+- path_cache.py distingue o Smooth by Angle por operações de nós permitidas. Outros grupos e modificadores geométricos mantêm a projeção ao vivo.
+- O cache das camadas abaixo da ativa permanece pendente para a revisão vinculada ao prompt 14. A análise identificou que o bake atual produz material/arquivos completos e precisa de uma origem nova que capture as entradas Under da camada ativa por canal, preserve a composição de normal e altura e invalide somente a faixa afetada.

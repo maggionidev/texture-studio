@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 · 0.38.1 · Cache automático ao confirmar um Path
+
+- Confirmar um Path gera sua imagem de cache quando a malha é compatível.
+- **Use Live Path** mantém a projeção ao vivo para a camada até reativar o cache com **Cache Paths**.
+- Smooth by Angle pode permanecer ativo. Modificadores que alteram a malha e shape keys continuam usando projeção ao vivo.
+
 ## 2026-12-13 · 0.38.0 · Cache de projeção dos Paths
 
 - **Cache Paths** guarda a projeção dos Paths sólidos e texturizados do material em imagens de dados empacotadas.

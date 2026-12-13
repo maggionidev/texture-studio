@@ -16,6 +16,14 @@ WIDTH = "texture_studio_cache_width"
 UV_MAP = "texture_studio_cache_uv"
 MATERIAL = "texture_studio_cache_material"
 SIGNATURE = "texture_studio_cache_signature"
+LIVE = "texture_studio_path_live"
+
+_SMOOTH_NODES = {
+    'NodeGroupInput', 'NodeGroupOutput', 'NodeReroute', 'NodeFrame',
+    'FunctionNodeBooleanMath', 'FunctionNodeCompare',
+    'GeometryNodeInputEdgeSmooth', 'GeometryNodeInputMeshEdgeAngle',
+    'GeometryNodeInputShadeSmooth', 'GeometryNodeSetShadeSmooth',
+}
 
 _cache_names = set()
 
@@ -33,10 +41,18 @@ def cached(layer):
     return ribbon is not None and paths.cache_source(ribbon) is not None
 
 
+def _smooth_only(modifier):
+    group = modifier.node_group if modifier.type == 'NODES' else None
+    if group is None or group.bl_idname != 'GeometryNodeTree':
+        return False
+    kinds = {node.bl_idname for node in group.nodes}
+    return 'GeometryNodeSetShadeSmooth' in kinds and kinds <= _SMOOTH_NODES
+
+
 def _surface(obj, material):
     mesh = obj.data
-    if obj.modifiers or mesh.shape_keys:
-        raise ValueError("Path caching requires a mesh without modifiers or shape keys.")
+    if mesh.shape_keys or any(not _smooth_only(modifier) for modifier in obj.modifiers):
+        raise ValueError("Path caching supports static meshes and Smooth by Angle.")
     owners = [candidate for candidate in bpy.data.objects
               if any(slot.material == material for slot in candidate.material_slots)]
     if len(owners) != 1 or owners[0] != obj:
