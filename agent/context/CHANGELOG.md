@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · 0.30.0 · Mover texto na Viewport 3D
+
+- O botão Move Text move a Text Layer sobre a malha com prévia em tempo real, confirmação por clique e cancelamento por Esc.
+
 ## 2026-12-12 · 0.29.1 · Botão único do Workspace
 
 - O ZIP inclui o ajuste aprovado que exibe somente Open Workspace em Layers e abre o Maggioni Texture Studio Lab.

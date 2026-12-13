@@ -164,6 +164,8 @@ O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da
 
 A camada reutiliza a projeção de `decals.py`. O alfa dos glifos controla a mistura de canais, enquanto Base Color usa o valor da camada. Height usa a silhueta para alimentar o Bump do material. A edição troca a imagem e atualiza a proporção da projeção. Se o grupo é compartilhado, a edição cria uma cópia do grupo e conserva os sockets, canais, máscaras, posição e ID da camada original.
 
+Move Text reutiliza o operador de posicionamento de decalques com prévia contínua. O raio da viewport atualiza os sockets de posição e rotação da camada sobre a malha ativa. A rotação parte da orientação inicial a cada evento. Cancelar restaura os valores iniciais.
+
 ## Camadas de filtro
 
 `filters.py` recebe o canal já composto pelo socket Under correspondente, passa-o pelos nós nativos do filtro e liga o resultado ao misturador da Fill Layer. Os demais canais seguem pelo roteamento já existente. O misturador usa os mesmos sinais de visibilidade, opacidade e máscara das demais camadas. Os parâmetros numéricos vivem nos sockets de cada instância. Na duplicação e na cópia entre materiais, a Color Ramp recebe um grupo próprio para que seus pontos possam ser editados independentemente.

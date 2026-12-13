@@ -402,3 +402,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 ## 2026-12-12 · 0.29.1 · Botão único do Workspace
 
 - A branch já continha o ajuste de interface de `7e916cb`. O manifesto, o README e a visão foram sincronizados em 0.29.1. O build manteve o ID `maggioni_texture_studio` para atualização da instalação.
+
+## 2026-12-12 · Etapa 10 · Mover texto na Viewport 3D
+
+- `operators.py` reutiliza o raio do posicionamento de decalques para atualizar a projeção da Text Layer durante o movimento do cursor. O cancelamento restaura posição e rotação. `ui.py` expõe Move Text nos controles compartilhados do inspetor e da barra N.
+- `verify_text.py` cobre prévia, confirmação, cancelamento, desfazer/refazer e reabertura. O manifesto e a documentação foram atualizados para 0.30.0.

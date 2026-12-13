@@ -1193,6 +1193,17 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
     bl_idname = "texture_studio.place_decal"
     bl_label = "Place on Surface"
     bl_description = "Click the mesh to position the decal and align its projection to the surface"
+
+    preview: bpy.props.BoolProperty(
+        name="Live Preview", description="Move the text along the visible mesh under the cursor",
+        options={'SKIP_SAVE'},
+    )
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.preview:
+            return "Move the text over the mesh with the mouse, click to confirm, or press Esc to cancel"
+        return cls.bl_description
     bl_options = {'UNDO'}
 
     @classmethod
@@ -1208,25 +1219,43 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         self._workspace = context.workspace
         self._object = context.object
         self._layer = _active_decal(context)
-        self._workspace.status_text_set("Place Decal · Click the mesh · Esc to cancel")
+        self._original_rotation = Euler(self._layer.inputs["Decal Rotation"].default_value, 'XYZ')
+        self._original_position = tuple(self._layer.inputs["Decal Position"].default_value)
+        self._preview_changed = False
+        instruction = ("Move Text · Move over the mesh · Click to confirm · Esc to cancel"
+                       if self.preview else "Place Decal · Click the mesh · Esc to cancel")
+        self._workspace.status_text_set(instruction)
         context.window.cursor_modal_set('CROSSHAIR')
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
 
-    def cancel(self, context):
+    def _finish(self, context):
         context.window.cursor_modal_restore()
         self._workspace.status_text_set(None)
 
+    def cancel(self, context):
+        if self._preview_changed:
+            try:
+                self._layer.inputs["Decal Rotation"].default_value = self._original_rotation
+                self._layer.inputs["Decal Position"].default_value = self._original_position
+            except ReferenceError:
+                pass  # The preview target was deleted.
+        self._finish(context)
+
     def modal(self, context, event):
         if (context.workspace != self._workspace or context.object != self._object
-                or _active_decal(context) != self._layer or self._view not in context.screen.areas[:]
+                or _active_decal(context) != self._layer or context.screen is None
+                or self._view not in context.screen.areas[:]
                 or self._view.type != 'VIEW_3D'
                 or (event.type in {'ESC', 'RIGHTMOUSE'} and event.value == 'PRESS')):
             self.cancel(context)
             return {'CANCELLED'}
-        if event.type != 'LEFTMOUSE' or event.value != 'PRESS':
+        confirm = event.type == 'LEFTMOUSE' and event.value == 'PRESS'
+        if not confirm and not (self.preview and event.type == 'MOUSEMOVE'):
             return {'PASS_THROUGH'}
-        region = next(item for item in self._view.regions if item.type == 'WINDOW')
+        region = next((item for item in self._view.regions if item.type == 'WINDOW'), None)
+        if region is None:
+            return {'PASS_THROUGH'}
         x, y = event.mouse_x - region.x, event.mouse_y - region.y
         if not (0 <= x < region.width and 0 <= y < region.height):
             return {'PASS_THROUGH'}
@@ -1243,23 +1272,27 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
             context.evaluated_depsgraph_get(), origin, direction,
         )
         if not hit or obj != self._object:
-            self.report({'WARNING'}, "Click a visible face of the active mesh.")
+            if confirm:
+                self.report({'WARNING'}, "Click a visible face of the active mesh.")
             return {'RUNNING_MODAL'}
 
         local_point = matrix.inverted_safe() @ point
         local_normal = (matrix.to_3x3().transposed() @ normal).normalized()
         if not local_normal.length_squared:
-            self.report({'WARNING'}, "The projection direction is undefined on this face.")
+            if confirm:
+                self.report({'WARNING'}, "The projection direction is undefined on this face.")
             return {'RUNNING_MODAL'}
         rotation = self._layer.inputs["Decal Rotation"]
-        angles = Euler(rotation.default_value, 'XYZ')
-        current = angles.to_quaternion()
+        current = self._original_rotation.to_quaternion()
         forward = current @ Vector((0, 0, 1))
         aligned = forward.rotation_difference(local_normal) @ current
-        rotation.default_value = aligned.to_euler('XYZ', angles)
+        rotation.default_value = aligned.to_euler('XYZ', self._original_rotation)
         self._layer.inputs["Decal Position"].default_value = local_point
-        self.cancel(context)
-        return {'FINISHED'}
+        if confirm:
+            self._finish(context)
+            return {'FINISHED'}
+        self._preview_changed = True
+        return {'RUNNING_MODAL'}
 
 
 class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):

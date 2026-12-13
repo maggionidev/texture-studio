@@ -7,6 +7,7 @@ import sys
 import traceback
 
 import bpy
+from bpy_extras.view3d_utils import location_3d_to_region_2d
 from mathutils import Vector
 import numpy as np
 
@@ -185,7 +186,7 @@ def gui(package, screenshots):
     addon = install(package)
     window = bpy.context.window
     assert bpy.ops.texture_studio.create_material() == {'FINISHED'}
-    assert bpy.ops.texture_studio.open_workspace() == {'FINISHED'}
+    assert bpy.ops.texture_studio.open_workspace(experimental=True) == {'FINISHED'}
     for _ in range(8):
         yield
     view = configure_view(window)
@@ -238,6 +239,43 @@ def gui(package, screenshots):
         yield
     capture(window, screenshots / "03-workspace.png")
 
+    _, layer, _, _ = active_text(addon)
+    position = layer.inputs["Decal Position"]
+    rotation = layer.inputs["Decal Rotation"]
+    original = tuple(position.default_value), tuple(rotation.default_value)
+    viewport = next(item for item in view.regions if item.type == 'WINDOW')
+    target = Vector((-.45, -1, .4))
+    pixel = location_3d_to_region_2d(viewport, view.spaces.active.region_3d, target)
+    x, y = round(pixel.x + viewport.x), round(pixel.y + viewport.y)
+    with bpy.context.temp_override(area=inspector, region=region):
+        assert bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT', preview=True) == {'RUNNING_MODAL'}
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    for _ in range(6):
+        yield
+    assert (Vector(position.default_value) - target).length < .025, tuple(position.default_value)
+    capture(window, screenshots / "05-moving-text.png")
+    window.event_simulate(type='ESC', value='PRESS', x=x, y=y)
+    window.event_simulate(type='ESC', value='RELEASE', x=x, y=y)
+    yield
+    assert (tuple(position.default_value), tuple(rotation.default_value)) == original
+
+    with bpy.context.temp_override(area=view, region=sidebar):
+        assert bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT', preview=True) == {'RUNNING_MODAL'}
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
+    yield
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x, y=y)
+    yield
+    assert (Vector(position.default_value) - target).length < .025
+    placed = tuple(position.default_value)
+    assert bpy.ops.ed.undo() == {'FINISHED'}
+    yield
+    _, layer, _, _ = active_text(addon)
+    assert tuple(layer.inputs["Decal Position"].default_value) == original[0]
+    assert bpy.ops.ed.redo() == {'FINISHED'}
+    yield
+    assert tuple(active_text(addon)[1].inputs["Decal Position"].default_value) == placed
+
     window.workspace = bpy.data.workspaces["Layout"]
     for _ in range(6):
         yield
@@ -256,6 +294,8 @@ def gui(package, screenshots):
         yield
     assert active_text(addon)[3]["body"] == "SN-205"
     assert bpy.context.workspace.name == "Layout"
+    assert tuple(active_text(addon)[1].inputs["Decal Position"].default_value) == placed
+    print("TEXT_MOVE_PREVIEW_CANCEL_CONFIRM_REOPEN_OK", flush=True)
     print("TEXT_DIALOG_BIDIRECTIONAL_DRAW_AND_REOPEN_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
