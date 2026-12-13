@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 · 0.38.0 · Cache de projeção dos Paths
+
+- **Cache Paths** guarda a projeção dos Paths sólidos e texturizados do material em imagens de dados empacotadas.
+- O editor preserva os pontos e as ramificações e refaz o cache ao aplicar uma edição do traçado ou da largura.
+- **Use Live Path** recupera a projeção analítica. Malhas incompatíveis conservam essa projeção.
+
 ## 2026-12-13 · 0.37.1 · Desempenho de Paths sólidos
 
 - Paths sólidos usam um shader nativo menor para calcular a cobertura.

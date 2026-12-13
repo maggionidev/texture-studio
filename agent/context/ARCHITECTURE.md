@@ -168,6 +168,8 @@ As ramificações guardam listas ordenadas de índices em uma tabela de pontos d
 
 Paths sólidos calculam a união da cobertura dos segmentos com uma árvore balanceada de máximos. Paths texturizados usam a distância para selecionar a UV do segmento. **Optimize Preview** pode reconstruir a cobertura de um Path sólido legado a partir dos segmentos existentes. A troca preserva as conexões e os parâmetros da instância da camada.
 
+path_cache.py rasteriza a projeção no UV de renderização de uma malha estática com material exclusivo. A imagem float Non-Color guarda U e V nos canais vermelho e verde e a cobertura no azul. A textura artística, seus ajustes e os canais PBR continuam no grafo da camada. A projeção analítica fica guardada no grupo nativo para recuperar o material ao sair do cache ou quando mudarem a malha, as UVs ou o uso do material. O editor modal atualiza a projeção ao confirmar o traçado, e a largura de um Path cacheado recompõe sua imagem ao aplicar.
+
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.

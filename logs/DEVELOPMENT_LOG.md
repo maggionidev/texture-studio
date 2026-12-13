@@ -481,3 +481,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 
 - Simplificada a cobertura dos Paths sólidos em paths.py. Os traçados texturizados mantêm a seleção da UV pelo segmento mais próximo.
 - O operador Optimize Preview foi conectado à atualização de Paths sólidos salvos via layers.py. A atualização lê a geometria dos segmentos existentes e preserva conexões e configurações da camada. Confirmar uma edição de um Path sólido também adota o grupo novo.
+
+## 2026-12-13 · Revisão de cache da etapa 09 · 0.38.0
+
+- Na branch codex/path-image-cache, path_cache.py rasteriza as coordenadas do traçado e a cobertura calculada por segmento. O shader usa uma amostragem da imagem Non-Color empacotada, com filtragem Closest para evitar misturar coordenadas de ramos adjacentes.
+- Cache Paths está disponível em Layers ao selecionar um Path. A operação compartilha a rasterização das UVs entre as camadas cacheadas do material. Use Live Path remove o cache da camada selecionada. Path e largura podem ser editados, com atualização ao aplicar.
+- Malhas com modificadores, shape keys, materiais compartilhados, UV ausente ou inválida ficam com a projeção ao vivo. Uma assinatura da superfície invalida caches quando a geometria ou UV muda com a extensão ativa. Cópia de camada para outro material usa a projeção ao vivo.

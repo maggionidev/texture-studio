@@ -10,7 +10,7 @@ from gpu_extras.batch import batch_for_shader
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from . import layers, materials, paths
+from . import layers, materials, path_cache, paths
 
 
 _draw_handles = set()
@@ -61,6 +61,74 @@ def _active(context):
     _, stack, conflict = layers.inspect(material)
     layer = layers.active(material, stack.node_tree) if stack is not None and not conflict else None
     return layer if paths.is_path(layer) and not layers.merge_locked(layer) else None
+
+
+
+class TEXTURE_STUDIO_OT_cache_path(bpy.types.Operator):
+    bl_idname = "texture_studio.cache_path"
+    bl_label = "Cache Paths"
+    bl_description = "Build packed projection data for Paths on a static mesh with unique UVs"
+    bl_options = {'UNDO'}
+
+    remove: bpy.props.BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return not _draw_handles and _active(context) is not None
+
+    def execute(self, context):
+        layer = _active(context)
+        if self.remove:
+            if path_cache.cached(layer):
+                path_cache.bind(layer, path_cache.uncached_template(layer))
+            return {'FINISHED'}
+        obj = context.object
+        candidates = {}
+        try:
+            sample_data = path_cache.samples(obj)
+            for node in layers.ordered(layer.id_data):
+                group = path_cache.ribbon_group(node)
+                if (group and group.get(paths.SEGMENT_COUNT) and not path_cache.cached(node)
+                        and not layers.merge_locked(node) and not node.inputs["Width"].is_linked):
+                    candidates[node] = path_cache.build(node, obj, sample_data)
+            while candidates:
+                node = next(iter(candidates))
+                path_cache.bind(node, candidates.pop(node))
+        except (RuntimeError, ValueError) as error:
+            for candidate in candidates.values():
+                paths.discard(candidate)
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_cached_path_width(bpy.types.Operator):
+    bl_idname = "texture_studio.cached_path_width"
+    bl_label = "Path Width"
+    bl_description = "Set the Path width and rebuild its cached projection"
+    bl_options = {'UNDO'}
+
+    width: bpy.props.FloatProperty(name="Width", min=.0001, max=100000, precision=4)
+
+    @classmethod
+    def poll(cls, context):
+        return not _draw_handles and path_cache.cached(_active(context))
+
+    def invoke(self, context, event):
+        self.width = _active(context).inputs["Width"].default_value
+        return context.window_manager.invoke_props_dialog(self)
+
+    def execute(self, context):
+        node = _active(context)
+        if node.inputs["Width"].default_value == self.width:
+            return {'FINISHED'}
+        path_cache.bind(node, path_cache.uncached_template(node))
+        node.inputs["Width"].default_value = self.width
+        try:
+            path_cache.bind(node, path_cache.build(node, context.object))
+        except (RuntimeError, ValueError) as error:
+            self.report({'WARNING'}, f"Width applied with live projection. {error}")
+        return {'FINISHED'}
 
 
 class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
@@ -404,7 +472,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
 
     def _commit(self):
         original = self._layer.node_tree
-        working = original.copy()
+        was_cached = path_cache.cached(self._layer)
+        working = path_cache.uncached_template(self._layer) if was_cached else original.copy()
         try:
             layers._rebind_fill(self._layer, working)
             paths.update(self._layer, self._points, self._samples[0], chains_data=self._chains,
@@ -415,6 +484,11 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             paths.discard(working)
             raise
         paths.discard(original)
+        if was_cached:
+            try:
+                path_cache.bind(self._layer, path_cache.build(self._layer, self._object))
+            except (RuntimeError, ValueError) as error:
+                self.report({'WARNING'}, f"Path saved with live projection. {error}")
 
     def _finish(self):
         for handle in self._handles:

@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, decals, filters, masks, materials, painting, pbr_maps, paths, procedural, text
+from . import path_cache, blends, decals, filters, masks, materials, painting, pbr_maps, paths, procedural, text
 
 
 STACK_KEY = "texture_studio_stack_id"
@@ -576,6 +576,8 @@ def _clone_node(tree, original, label, parent=""):
     template = original.node_tree
     if painting.image_node(original):
         template = painting.duplicate(template)
+    elif path_cache.cached(original) and original.id_data != tree:
+        template = path_cache.uncached_template(original)
     elif filters.kind(original) == 'RAMP':
         template = template.copy()
     node = _add_node(tree, template, label)
@@ -802,7 +804,10 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
                     del member[LAYER_PARENT]
                 entries[index:index] = former_members
             parent_group = next((entry for entry in children[""] if entry[LAYER_ID] == parent), None)
+            cached_template = node.node_tree if path_cache.cached(node) else None
             tree.nodes.remove(node)
+            if cached_template is not None:
+                paths.discard(cached_template)
             node = entries[min(index, len(entries) - 1)] if entries else parent_group
         elif action == 'REPARENT':
             target = next((entry for entry in children[""]

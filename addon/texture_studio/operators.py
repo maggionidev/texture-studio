@@ -1470,6 +1470,8 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_add_textured_path,
     path_tool.TEXTURE_STUDIO_OT_add_path,
     path_tool.TEXTURE_STUDIO_OT_edit_path,
+    path_tool.TEXTURE_STUDIO_OT_cache_path,
+    path_tool.TEXTURE_STUDIO_OT_cached_path_width,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,
     TEXTURE_STUDIO_OT_add_paint_mask,

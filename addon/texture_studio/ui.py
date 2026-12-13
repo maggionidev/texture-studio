@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 import bpy.utils.previews
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, paths, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, path_cache, paths, procedural, text, workspace
 
 
 _section_icons = None
@@ -441,6 +441,11 @@ def _draw_stack(layout, context, material, stack, compact):
             edit = layout.row()
             edit.operator_context = 'INVOKE_DEFAULT'
             edit.operator_menu_enum("texture_studio.edit_path", "shape", text="Edit Path", icon='CURVE_DATA')
+            is_cached = path_cache.cached(node)
+            cache_row = layout.row(align=True)
+            cache_row.operator("texture_studio.cache_path", icon='FILE_REFRESH').remove = False
+            if is_cached:
+                cache_row.operator("texture_studio.cache_path", text="Use Live Path", icon='LOOP_BACK').remove = True
             hints = layout.box().column(align=True)
             hints.label(text="Click: Continue from selection")
             hints.label(text="Shift-click: Subdivide")
@@ -457,7 +462,11 @@ def _draw_stack(layout, context, material, stack, compact):
             for name, *_ in paths.SETTINGS:
                 socket = node.inputs.get(name)
                 if socket is not None and not socket.is_linked:
-                    controls.prop(socket, "default_value", text=name)
+                    if name == "Width" and is_cached:
+                        controls.operator("texture_studio.cached_path_width",
+                                          text=f"Width  {socket.default_value:.4g}")
+                    else:
+                        controls.prop(socket, "default_value", text=name)
             header, content = layout.panel("texture_studio_path_channels", default_closed=True)
             header.label(text="Channels")
             if content is not None:

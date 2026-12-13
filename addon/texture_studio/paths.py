@@ -16,6 +16,8 @@ RIBBON = "Path Ribbon"
 SEGMENT_COUNT = "texture_studio_path_segments"
 WIRING = "texture_studio_path_wiring"
 SOLID_COVERAGE = "texture_studio_path_solid_coverage"
+CACHE_SOURCE = "Path Cache Source"
+CACHE_IMAGE = "Path Cache Image"
 MAX_POINTS = 48
 SETTINGS = (
     ("Width", 0.1, 0.0001, 100000, "Set the full width of the stroke in object space"),
@@ -343,8 +345,22 @@ def preview_triangles(samples, surface, width):
             for vertex in (left, right, next_left, next_left, right, next_right)]
 
 
+def cache_source(ribbon):
+    source = ribbon.nodes.get(CACHE_SOURCE)
+    return source.node_tree if source and source.type == 'GROUP' else None
+
+
 def _discard_ribbon(tree):
     if tree.users:
+        return
+    source = cache_source(tree)
+    if source is not None:
+        texture = tree.nodes.get(CACHE_IMAGE)
+        image = texture.image if texture and texture.type == 'TEX_IMAGE' else None
+        bpy.data.node_groups.remove(tree)
+        if image and not image.users:
+            bpy.data.images.remove(image)
+        _discard_ribbon(source)
         return
     subgroups = {node.node_tree for node in _segment_nodes(tree)}
     bpy.data.node_groups.remove(tree)
@@ -368,7 +384,10 @@ def validate(layer):
     group = ribbon.node_tree if ribbon and ribbon.type == 'GROUP' else None
     if group is None or group.get(WIRING) != triplanar._wiring(group):
         raise ValueError("Path projection wiring changed.")
-    subgroups = {node.node_tree for node in _segment_nodes(group)}
+    analytic = cache_source(group) or group
+    if analytic.get(WIRING) != triplanar._wiring(analytic):
+        raise ValueError("Path projection wiring changed.")
+    subgroups = {node.node_tree for node in _segment_nodes(analytic)}
     if any(subgroup is None or subgroup.get(WIRING) != triplanar._wiring(subgroup) for subgroup in subgroups):
         raise ValueError("Path segment wiring changed.")
 
@@ -377,9 +396,12 @@ def needs_optimization(layer):
     if not is_path(layer) or image_node(layer) is not None:
         return False
     ribbon = layer.node_tree.nodes.get(RIBBON)
-    return bool(ribbon and ribbon.type == 'GROUP' and ribbon.node_tree
-                and SEGMENT_COUNT in ribbon.node_tree and not ribbon.node_tree.get(SOLID_COVERAGE)
-                and not ribbon.outputs["UV"].is_linked)
+    if not ribbon or ribbon.type != 'GROUP' or not ribbon.node_tree:
+        return False
+    uv = ribbon.outputs.get("UV")
+    group = ribbon.node_tree
+    return (uv is not None and not uv.is_linked and SEGMENT_COUNT in group
+            and cache_source(group) is None and not group.get(SOLID_COVERAGE))
 
 
 def optimized_template(layer):
@@ -409,6 +431,10 @@ def update(layer, points_data, sampled, *, chains_data=None, branch_samples=()):
     runs = [segments(run) for run in (sampled, *branch_samples)]
     count = sum(map(len, runs))
     previous = ribbon.node_tree
+    if source := cache_source(previous):
+        ribbon.node_tree = source
+        _discard_ribbon(previous)
+        previous = source
     textured = image_node(layer) is not None or ribbon.outputs["UV"].is_linked
     if previous[SEGMENT_COUNT] != count or (not textured and not previous.get(SOLID_COVERAGE)):
         ribbon.node_tree = _ribbon_tree(count, textured=textured)

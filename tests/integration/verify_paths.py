@@ -55,6 +55,16 @@ def run(package, temporary):
     paths.update(layer, controls, paths.sample(controls, surface))
     sample = render("Base Color", (6, 13, 19, 25))
     assert sample[0] < 0.03 and sample[1] > 0.7 and sample[2] < 0.3 and sample[3] < 0.03, sample
+    cache = extension.path_cache
+    assert bpy.ops.texture_studio.cache_path() == {'FINISHED'}
+    assert cache.cached(layer)
+    assert max(abs(a - b) for a, b in zip(render("Base Color", (6, 13, 19, 25)), sample)) < .02
+    assert bpy.ops.texture_studio.cached_path_width(width=.35) == {'FINISHED'}
+    assert cache.cached(layer) and paths.points(layer) == controls
+    assert bpy.ops.texture_studio.cached_path_width(width=.25) == {'FINISHED'}
+    assert cache.cached(layer) and paths.points(layer) == controls
+    assert bpy.ops.texture_studio.cache_path(remove=True) == {'FINISHED'}
+    assert not cache.cached(layer)
     rough = render("Roughness", (6, 13, 19, 25))
     assert abs(rough[0] - .1) < .03 and abs(rough[2] - .8) < .05, rough
     layer.inputs["Repeat"].default_value = 2
@@ -133,18 +143,24 @@ def run(package, temporary):
     primary_length = sum(part[-1] for part in primary_segments)
     assert abs(nodes[0].inputs["U Rate"].default_value - 1 / primary_length) < 1e-6
     assert nodes[branch_start].inputs["U Start"].default_value == 0
+    assert bpy.ops.texture_studio.cache_path() == {"FINISHED"}
+    assert cache.cached(layer)
     assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
     assert bpy.ops.wm.open_mainfile(filepath=str(saved), load_ui=False) == {'FINISHED'}
     material = bpy.context.scene.objects["Plane"].active_material
     _, stack, conflict = extension.layers.inspect(material)
     layer = extension.layers.active(material, stack.node_tree)
     assert not conflict and paths.points(layer) == branch_points and paths.chains(layer, branch_points) == routes
+    assert cache.cached(layer)
+    assert cache.ribbon_group(layer).nodes[paths.CACHE_IMAGE].image.packed_file
     branch_copy = extension.layers.edit(material, 'DUPLICATE')
     assert paths.chains(branch_copy, paths.points(branch_copy)) == routes
     extension.layers.edit(material, 'REMOVE')
     surface = BVHTree.FromObject(bpy.context.scene.objects["Plane"], bpy.context.evaluated_depsgraph_get())
     paths.update(layer, original, paths.sample(original, surface))
     print("PATH_NATIVE_BRANCH_ROUTES_UV_DUPLICATE_REOPEN_OK", flush=True)
+    assert bpy.ops.texture_studio.cache_path() == {"FINISHED"}
+    assert cache.cached(layer)
 
     scene = bpy.context.scene
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
@@ -273,6 +289,12 @@ def graphical(package, screenshots):
         assert abs(rollback[1][0] - .13) < .04 and abs(rollback[1][1] - .6) < .04
         assert rollback[1][6]
         with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.cache_path() == {'FINISHED'}
+        cache = extension.path_cache
+        assert cache.cached(active())
+        stored_cache = cache.ribbon_group(active())
+        yield
+        with bpy.context.temp_override(window=window, area=area, region=region):
             assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
         yield
         yield from click((.65, .54))
@@ -280,6 +302,7 @@ def graphical(package, screenshots):
         mouse('ESC', 'PRESS', (.65, .54))
         yield
         assert extension.paths.points(active()) == rollback
+        assert cache.ribbon_group(active()) == stored_cache
         capture_viewport(window, area, screenshots / "03-confirmed-path.png")
         print("PATH_VIEWPORT_ADD_DRAG_INSERT_CURVE_DELETE_CANCEL_OK", flush=True)
 
@@ -306,12 +329,22 @@ def graphical(package, screenshots):
         for _ in range(4):
             yield
         assert len(extension.paths.points(active())) == 4
+        assert cache.cached(active())
         assert bpy.ops.screen.screenshot(filepath=str(screenshots / "04-workspace-path.png")) == {'FINISHED'}
         window.workspace = original_workspace
         for _ in range(5):
             yield
         assert window.workspace == original_workspace and len(extension.paths.points(active())) == 4
-        print("PATH_WORKSPACE_INSPECTOR_EDIT_AND_RETURN_OK", flush=True)
+        assert cache.cached(active())
+        # Editing geometry invalidates the projection image while preserving Path controls.
+        point = obj.data.vertices[0]
+        point.co.x -= .1
+        obj.data.update()
+        cache.reconcile()
+        assert not cache.cached(active()) and len(extension.paths.points(active())) == 4
+        point.co.x += .1
+        obj.data.update()
+        print("PATH_WORKSPACE_CACHED_EDIT_AND_GEOMETRY_INVALIDATION_OK", flush=True)
 
         area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
         region = next(region for region in area.regions if region.type == 'WINDOW')
