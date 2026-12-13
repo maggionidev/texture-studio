@@ -1,6 +1,6 @@
 # Estado atual
 
-- **Revisão de desempenho da etapa 09 — Em andamento em 2026-12-13.** Especificação-base: agent/prompts/09-ETAPA.txt. Autorização nesta conversa (identificador indisponível): «AAPROVADO. AGORA DOQUE NA OTIMIZACAO E ENTREGUE UMA VERSAO MAIS RAPIDA E ESTAVEL», reiterada por «AGORA TRABALHE». Base aprovada: 0.37.0, commit 0f70e8e.
+- **Revisão de desempenho da etapa 09 — Aguardando aprovação em 2026-12-13 (0.37.1).** Especificação-base: agent/prompts/09-ETAPA.txt. Autorização nesta conversa (identificador indisponível): «AAPROVADO. AGORA DOQUE NA OTIMIZACAO E ENTREGUE UMA VERSAO MAIS RAPIDA E ESTAVEL», reiterada por «AGORA TRABALHE». Base aprovada: 0.37.0, commit 0f70e8e. O ZIP dist/maggioni_texture_studio-0.37.1.zip acelera Paths sólidos; materiais legados podem ser atualizados com Optimize Preview. Autorização operacional encerrada na entrega. Evidências em logs/TEST_LOG.md.
 
 - **Revisão da extensão da etapa 09 · Extrude no Path — Aprovada em 2026-12-13 (0.37.0, commit 0f70e8e).** Especificação-base `agent/prompts/09-ETAPA.txt`, complementada nesta conversa pelo pedido de ramificar a partir do ponto selecionado e pela autorização literal «APROVADO E ADICIONE EXTRUDE» (identificador indisponível). Base aprovada 0.36.2 (`dc2d314`). ZIP em `dist/maggioni_texture_studio-0.37.0.zip`. Ramificação, histórico e persistência testados no Blender 5.3.0. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).
 

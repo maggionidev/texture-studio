@@ -15,6 +15,7 @@ CHAINS = "texture_studio_path_chains"
 RIBBON = "Path Ribbon"
 SEGMENT_COUNT = "texture_studio_path_segments"
 WIRING = "texture_studio_path_wiring"
+SOLID_COVERAGE = "texture_studio_path_solid_coverage"
 MAX_POINTS = 48
 SETTINGS = (
     ("Width", 0.1, 0.0001, 100000, "Set the full width of the stroke in object space"),
@@ -92,14 +93,17 @@ def _vector(tree, operation, a, b=None):
     return node.outputs["Value" if operation in {'DOT_PRODUCT', 'LENGTH'} else "Vector"]
 
 
-def _segment_tree():
+def _segment_tree(*, textured):
     tree = bpy.data.node_groups.new("Maggioni Texture Studio Path Segment", 'ShaderNodeTree')
     for name in ("Position", "Surface Normal", "Start", "Tangent", "Normal", "Side"):
         _interface(tree, name, 'Vector')
     for name in ("Width", "Length", "U Start", "U Rate"):
         _interface(tree, name)
-    _interface(tree, "UV", 'Vector', output=True)
-    _interface(tree, "Score", output=True)
+    if textured:
+        _interface(tree, "UV", 'Vector', output=True)
+        _interface(tree, "Score", output=True)
+    else:
+        _interface(tree, "Coverage", output=True)
     source = tree.nodes.new('NodeGroupInput').outputs
     output = tree.nodes.new('NodeGroupOutput').inputs
 
@@ -116,6 +120,9 @@ def _segment_tree():
     same_side = _math(tree, 'GREATER_THAN', facing, 0.25)
     near_surface = _math(tree, 'LESS_THAN', depth, _math(tree, 'MULTIPLY', half_width, 0.65))
     valid = _math(tree, 'MULTIPLY', inside, _math(tree, 'MULTIPLY', same_side, near_surface))
+    if not textured:
+        _input(tree, output["Coverage"], valid)
+        return tree
     penalty = _math(tree, 'MULTIPLY', _math(tree, 'SUBTRACT', 1.0, valid), EMPTY_SCORE)
     lateral = _vector(tree, 'DOT_PRODUCT', delta, source["Side"])
     uv = tree.nodes.new('ShaderNodeCombineXYZ')
@@ -132,9 +139,11 @@ def _segment_nodes(tree):
     return (tree.nodes[f"Segment {i}"] for i in range(tree[SEGMENT_COUNT]))
 
 
-def _ribbon_tree(count):
+def _ribbon_tree(count, *, textured):
     tree = bpy.data.node_groups.new("Maggioni Texture Studio Path Ribbon", 'ShaderNodeTree')
     tree[SEGMENT_COUNT] = count
+    if not textured:
+        tree[SOLID_COVERAGE] = True
     _interface(tree, "Width")
     _interface(tree, "UV", 'Vector', output=True)
     _interface(tree, "Coverage", output=True)
@@ -151,7 +160,8 @@ def _ribbon_tree(count):
     normal.convert_from = 'WORLD'
     normal.convert_to = 'OBJECT'
     _input(tree, normal.inputs["Vector"], geometry.outputs["True Normal"])
-    segment_tree = _segment_tree()
+    segment_tree = _segment_tree(textured=textured)
+    coverage = []
     uv, score = (0, 0, 0), EMPTY_SCORE
     for index in range(count):
         node = tree.nodes.new('ShaderNodeGroup')
@@ -160,6 +170,9 @@ def _ribbon_tree(count):
         node.location = (0, -index * 220)
         for name, value in (("Position", position), ("Surface Normal", normal.outputs[0]), ("Width", width)):
             _input(tree, node.inputs[name], value)
+        if not textured:
+            coverage.append(node.outputs["Coverage"])
+            continue
         take = _math(tree, 'LESS_THAN', node.outputs["Score"], score)
         mix = tree.nodes.new('ShaderNodeMix')
         mix.data_type = 'VECTOR'
@@ -172,9 +185,16 @@ def _ribbon_tree(count):
         mix.location = (430, -index * 220)
         score.node.location = (220, -index * 220 - 100)
     front = _math(tree, 'SUBTRACT', 1.0, geometry.outputs["Backfacing"])
-    _input(tree, output["Coverage"], _math(tree, 'MULTIPLY', front,
-                                          _math(tree, 'LESS_THAN', score, EMPTY_SCORE)))
-    _input(tree, output["UV"], uv)
+    if textured:
+        mask = _math(tree, 'LESS_THAN', score, EMPTY_SCORE)
+        _input(tree, output["UV"], uv)
+    else:
+        while len(coverage) > 1:
+            coverage = [_math(tree, 'MAXIMUM', left, right)
+                        for left, right in zip(coverage[::2], coverage[1::2])] + (
+                            coverage[-1:] if len(coverage) % 2 else [])
+        mask = coverage[0]
+    _input(tree, output["Coverage"], _math(tree, 'MULTIPLY', front, mask))
     tree[WIRING] = triplanar._wiring(tree)
     segment_tree[WIRING] = triplanar._wiring(segment_tree)
     return tree
@@ -198,7 +218,7 @@ def make_template(template, image=None):
                       and node.inputs[0].links[0].from_socket.name == "Visible")
     ribbon = tree.nodes.new('ShaderNodeGroup')
     ribbon.name = RIBBON
-    ribbon.node_tree = _ribbon_tree(0)
+    ribbon.node_tree = _ribbon_tree(0, textured=image is not None)
     _input(tree, ribbon.inputs["Width"], source["Width"])
     if image is None:
         opacity = _math(tree, 'MULTIPLY', ribbon.outputs["Coverage"], source["Opacity"])
@@ -353,14 +373,45 @@ def validate(layer):
         raise ValueError("Path segment wiring changed.")
 
 
+def needs_optimization(layer):
+    if not is_path(layer) or image_node(layer) is not None:
+        return False
+    ribbon = layer.node_tree.nodes.get(RIBBON)
+    return bool(ribbon and ribbon.type == 'GROUP' and ribbon.node_tree
+                and SEGMENT_COUNT in ribbon.node_tree and not ribbon.node_tree.get(SOLID_COVERAGE)
+                and not ribbon.outputs["UV"].is_linked)
+
+
+def optimized_template(layer):
+    """Keep the exact saved segment geometry when upgrading a solid Path."""
+    validate(layer)
+    original = layer.node_tree.nodes[RIBBON].node_tree
+    candidate = layer.node_tree.copy()
+    replacement = None
+    try:
+        replacement = _ribbon_tree(original[SEGMENT_COUNT], textured=False)
+        for old, new in zip(_segment_nodes(original), _segment_nodes(replacement), strict=True):
+            for target in new.inputs:
+                if not target.is_linked:
+                    target.default_value = old.inputs[target.name].default_value
+        candidate.nodes[RIBBON].node_tree = replacement
+        return candidate
+    except Exception:
+        bpy.data.node_groups.remove(candidate)
+        if replacement is not None:
+            _discard_ribbon(replacement)
+        raise
+
+
 def update(layer, points_data, sampled, *, chains_data=None, branch_samples=()):
     tree = layer.node_tree
     ribbon = tree.nodes[RIBBON]
     runs = [segments(run) for run in (sampled, *branch_samples)]
     count = sum(map(len, runs))
     previous = ribbon.node_tree
-    if previous[SEGMENT_COUNT] != count:
-        ribbon.node_tree = _ribbon_tree(count)
+    textured = image_node(layer) is not None or ribbon.outputs["UV"].is_linked
+    if previous[SEGMENT_COUNT] != count or (not textured and not previous.get(SOLID_COVERAGE)):
+        ribbon.node_tree = _ribbon_tree(count, textured=textured)
         _discard_ribbon(previous)
     elif previous.users > 1:
         ribbon.node_tree = previous.copy()

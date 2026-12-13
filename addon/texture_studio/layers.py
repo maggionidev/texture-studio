@@ -487,6 +487,8 @@ def needs_preview_optimization(tree):
     if not tree.get(CHANNEL_ROUTING):
         return True
     for node in ordered(tree):
+        if paths.needs_optimization(node):
+            return True
         if node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA and not node.node_tree.get(blends.LAZY_NORMAL):
             return True
         mask = masks.attached(node, node[LAYER_ID])
@@ -531,6 +533,16 @@ def optimize_preview(material):
     count = 0
     for node in ordered(stack.node_tree):
         current = node.node_tree
+        if paths.needs_optimization(node):
+            candidate = paths.optimized_template(node)
+            try:
+                _rebind_fill(node, candidate)
+            except Exception:
+                paths.discard(candidate)
+                raise
+            paths.discard(current)
+            count += 1
+            current = candidate
         if current.get(TEMPLATE_KEY) == FILL_SCHEMA and not current.get(blends.LAZY_NORMAL):
             if current not in replacements:
                 candidate = current.copy()

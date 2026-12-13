@@ -74,6 +74,24 @@ def run(package, temporary):
     paths.update(solid, controls, paths.sample(controls, surface))
     center, = diagnostic(scene, graph, output, stack.outputs["Base Color"], temporary, columns=(16,))
     assert max(abs(value - expected) for value, expected in zip(center, (.64, .18, .06))) < .04, center
+    # Model a saved 0.37.0 solid Path, which used the textured ribbon topology.
+    ribbon = solid.node_tree.nodes[paths.RIBBON]
+    previous = ribbon.node_tree
+    legacy = paths._ribbon_tree(previous[paths.SEGMENT_COUNT], textured=True)
+    for current, old in zip(paths._segment_nodes(previous), paths._segment_nodes(legacy), strict=True):
+        for target in old.inputs:
+            if not target.is_linked:
+                target.default_value = current.inputs[target.name].default_value
+    ribbon.node_tree = legacy
+    paths._discard_ribbon(previous)
+    assert extension.layers.needs_preview_optimization(stack.node_tree)
+    before = diagnostic(scene, graph, output, stack.outputs["Base Color"], temporary)
+    assert bpy.ops.texture_studio.optimize_preview() == {'FINISHED'}
+    assert not paths.needs_optimization(solid)
+    assert paths.points(solid) == controls
+    assert solid.node_tree.nodes[paths.RIBBON].node_tree[paths.SOLID_COVERAGE]
+    paths.validate(solid)
+    assert diagnostic(scene, graph, output, stack.outputs["Base Color"], temporary) == before
     extension.layers.edit(material, 'REMOVE')
     layer.inputs["Visible"].default_value = True
 

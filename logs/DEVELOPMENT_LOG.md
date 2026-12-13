@@ -476,3 +476,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - A aprovação da 0.36.2 foi registrada em APPROVALS antes da revisão. A instrução da 0.37.0 autorizou iniciar ramos por um ponto selecionado.
 - `path_tool.py` oferece E, posicionamento na malha e edição do ramo na sessão existente. O histórico preserva os pontos e a topologia. `paths.py` persiste a junção e converte trechos separados em um único material nativo. A parametrização UV do traçado original continua independente da extensão do ramo.
 - O Blender validou `dist/maggioni_texture_studio-0.37.0.zip`, SHA-256 `1C6A8B857C8C50E4D6F23959A8B68E4B24377EA01179EBCC6A95FAEFDF041631`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão de desempenho da etapa 09 · 0.37.1
+
+- Simplificada a cobertura dos Paths sólidos em paths.py. Os traçados texturizados mantêm a seleção da UV pelo segmento mais próximo.
+- O operador Optimize Preview foi conectado à atualização de Paths sólidos salvos via layers.py. A atualização lê a geometria dos segmentos existentes e preserva conexões e configurações da camada. Confirmar uma edição de um Path sólido também adota o grupo novo.
