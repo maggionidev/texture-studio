@@ -514,3 +514,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 ## 2026-12-13 · Largura padrão de Path da etapa 09 · 0.39.3
 
 - paths.py define 0,02 na interface de Width. Os operadores de Paths sólidos e texturizados usam esse padrão, sem sobrescrever a largura conforme o tamanho do objeto. Nenhuma migração de camadas existentes.
+
+## 2026-12-13 · Integração e publicação da versão 0.39.3
+
+- Integração de codex/path-image-cache na main pelo merge commit 4ae5a07. O histórico publicado já estava contido na branch aprovada. A main foi publicada no GitHub, mantendo a branch padrão existente.
+- O release mais recente foi atualizado para v0.39.3 e recebeu maggioni_texture_studio-0.39.3.zip. A tag v0.39.3 aponta para 4ae5a07. Os ZIPs anteriores permaneceram no release.
+- O SHA-256 do arquivo publicado corresponde ao pacote aprovado: 01aed682a4968c2b8ff33be83826f137d95b6264fd0e755f9e2c98f53aec9c71. Não foram executados novos testes, conforme solicitado.
