@@ -134,3 +134,4 @@ Os caminhos `prompts/...` nas manifestações anteriores são históricos. As es
 | 2026-12-12 | Etapa 02 · Botão único do Workspace | 0.29.0 · 7e916cb | «aprovado» nesta conversa | **APROVADO** | Open Workspace abre o Maggioni Texture Studio Lab. Cópia instalada atualizada e painel recarregado. Testes dispensados pelo usuário. |
 | 2026-12-12 | Etapa 02 · Nome Maggioni Texture Studio | 0.29.0 · fd51297 | «aprovo todas as mudancas» nesta conversa | **APROVADA** | Aprovação da versão completa e autorização para publicar a release. |
 | 2026-12-12 | Etapa 02 · ID da extensão | 0.29.0 · `ff03072` | «aprovo» nesta conversa, em resposta à entrega | **APROVADA** | ID `maggioni_texture_studio` publicado no ZIP do release v0.29.0. |
+| 2026-12-12 | Etapa 02 · ZIP com botão único do Workspace | 0.29.1 · `b57e315` | «aprovado.» nesta conversa, em resposta à entrega | **APROVADA** | Open Workspace abre o Maggioni Texture Studio Lab. |
