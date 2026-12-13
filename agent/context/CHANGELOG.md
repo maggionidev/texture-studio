@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · 0.32.1 · Controles de transformação recolhidos
+
+- Text Layer e Decal Layer agrupam posição, inclinação, tamanho e profundidade na seção Transform, fechada por padrão.
+
 ## 2026-12-12 · 0.32.0 · Transformação de texto e decal
 
 - G, S e R movem, escalonam e giram Text Layers e Decal Layers na Viewport 3D. O painel Layers mostra a dica de teclado no lugar dos botões de transformação.

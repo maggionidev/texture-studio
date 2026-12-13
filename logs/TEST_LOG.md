@@ -606,3 +606,9 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 - `scripts/build.py` validou e gerou o ZIP 0.32.0. SHA-256 `485D5F6DC82373933723FE9A3DB7B1CD2282A0547492CF6C13FD87F6F140B1E4`.
 - `verify_text.py` e `verify_decals.py` passaram via `run_blender` em duas instâncias de teste com Blender 5.3.0, Windows e OpenGL. Foram simulados G, S e R em texto sobre um cubo e decal sobre um cilindro. Confirmados o tamanho do texto ao reabrir e a restauração da escala inicial do decal por Esc. A dica em inglês foi inspecionada no Lab e na barra N. [Capturas](screenshots/projection-shortcuts/).
 - A suíte completa ficou fora do escopo conforme pedido.
+
+## 2026-12-12 · Etapas 09 e 10 · Painel Transform recolhido
+
+- `scripts/build.py` validou o ZIP 0.32.1. SHA-256 `90483FE0056E31E36A75852D1EB555252AFEAA3035B2F08E0367A3E77D9ABE4E`.
+- `verify_text.py` e `verify_decals.py` passaram em perfis isolados no Blender 5.3.0 com OpenGL. As capturas mostram Transform fechado e a dica G/S/R visível em [texto no Lab](screenshots/collapsed-transform/text/03-workspace.png) e [decal na barra N](screenshots/collapsed-transform/decals/04-layout.png). Os três atalhos passaram em ambas as camadas.
+- A suíte completa e o clique de expansão ficaram fora da validação breve.

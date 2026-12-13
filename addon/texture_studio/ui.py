@@ -408,14 +408,17 @@ def _draw_stack(layout, context, material, stack, compact):
             layout.label(text="Use G to move, S to scale, R to rotate.")
             if decals.legacy_facing_gate(node) is not None:
                 layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
-            controls = layout.column(align=True)
-            controls.use_property_split = True
-            controls.use_property_decorate = False
-            position = node.inputs["Decal Position"]
-            for index, axis in enumerate("XYZ"):
-                controls.prop(position, "default_value", index=index, text=f"Position {axis}")
-            for name in decals.SETTINGS[1:]:
-                controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
+            header, content = layout.panel("texture_studio_decal_transform", default_closed=True)
+            header.label(text="Transform")
+            if content is not None:
+                controls = content.column(align=True)
+                controls.use_property_split = True
+                controls.use_property_decorate = False
+                position = node.inputs["Decal Position"]
+                for index, axis in enumerate("XYZ"):
+                    controls.prop(position, "default_value", index=index, text=f"Position {axis}")
+                for name in decals.SETTINGS[1:]:
+                    controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
             header, content = layout.panel("texture_studio_decal_channels", default_closed=True)
             header.label(text="Channels")
             if content is not None:
