@@ -2,7 +2,7 @@
 
 Extensão offline para criar e editar materiais PBR por camadas no Blender. Ajuste a composição na Viewport 3D, pinte texturas e máscaras e gere mapas PBR quando o material estiver pronto. A pilha é editável e usa Principled BSDF e grupos de nós nativos do Blender.
 
-**Versão 0.35.0 · Blender 5.3.0 · ambiente de referência no Windows**
+**Versão 0.35.1 · Blender 5.3.0 · ambiente de referência no Windows**
 
 [Manual ilustrado em português](docs/manual-maggioni-texture-studio-pt-br.pdf) · [Illustrated manual in English](docs/manual-maggioni-texture-studio-en.pdf)
 
@@ -31,9 +31,9 @@ python scripts/build.py --blender 'C:\Program Files\Blender Foundation\Blender 5
 
 ## Traçado sobre a malha
 
-Em **Layers**, use **Add Path** para escolher uma imagem e **Edit Path** para editar o traçado na Viewport 3D. Clique na malha para posicionar pontos, arraste para mover e use **Shift + clique** para inserir no segmento mais próximo. **C** alterna o segmento entre reto e curvo. **Delete** remove o ponto e **Enter** confirma a edição. **Esc** restaura o traçado anterior.
+Em **Layers**, clique em **Add Path** para desenhar uma linha sólida na Viewport 3D. Ajuste **Color** e **Width** na camada. Para editar um traçado existente, clique em **Edit Path**. Arraste um ponto com o botão esquerdo ou use **Alt + arraste** para mover o traçado inteiro pela superfície. **Shift + clique** insere um ponto, **C** alterna o segmento entre reto e curvo, e **Delete** remove o ponto. **Enter** aplica o traçado ao material, e **Esc** descarta a edição.
 
-Use **Width**, **Texture Scale**, **Repeat** e **Texture Angle** para controlar a projeção. A seção **Channels** oferece os canais PBR da camada. Depois de alterar a geometria da malha, abra **Edit Path** e confirme para reprojetar os pontos na superfície atual.
+O botão com ícone de imagem ao lado de **Add Path** cria um **Textured Path** com controles de escala, repetição e ângulo da textura. A seção **Channels** oferece os canais PBR. Após mudanças na geometria da malha, abra **Edit Path** e confirme para reprojetar os pontos na superfície atual.
 
 ## Recursos
 

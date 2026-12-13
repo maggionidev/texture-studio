@@ -85,7 +85,8 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 ### 09 · Decalques
 
-  - [ ] Extensão da etapa 09 — Path com edição de traçado na viewport, projeção de imagem e canais PBR — aguardando aprovação da entrega (0.35.0).
+  - [ ] Extensão da etapa 09 — Path com edição de traçado na viewport, projeção de imagem e canais PBR. O usuário confirmou o funcionamento da 0.35.0 e solicitou ajustes no desenho e no arraste.
+  - [ ] Revisão da extensão da etapa 09 — Path sólido, arraste de pontos e do traçado, e prévia gráfica durante a edição — aguardando aprovação da entrega (0.35.1).
 
   - [x] 09A — Decal Layer de Base Color com projeção localizada — aprovada em 2026-12-11 (0.13.2), com revisão do recorte adiada
   - [x] 09B — Demais canais PBR, relevo e avaliação de gizmos — aprovada em 2026-12-11 (0.14.0)

@@ -446,3 +446,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - A coordenada longitudinal segue o comprimento acumulado do traçado. A coordenada transversal usa a largura da camada. A camada combina a cobertura e o alfa da imagem com a opacidade e os canais PBR do misturador da pilha.
 - O editor suporta até 48 pontos por traçado. O material segue as transformações do objeto. Após mudanças na geometria, Edit Path seguido de Enter reprojeta o traçado na malha atual.
 - O roteiro `verify_paths.py` foi integrado ao runner para testes de render, bake, reabertura e viewport. A validação de snapshots da camada também passou a aceitar os links internos das máscaras empilhadas, para copiar ou mesclar um Path mascarado.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Path sólido
+
+- Add Path cria uma camada sólida em cor ajustável e abre o editor, sem seletor de arquivos. Add Textured Path mantém a criação de traçados com imagem.
+- Arrastar um ponto conserva o deslocamento inicial do cursor. Alt + arraste reprojeta todos os pontos juntos. A área de seleção e os marcadores dos pontos foram ampliados.
+- A prévia de largura e cor usa triângulos desenhados na viewport, sem reconstruir os nós do material a cada evento. Enter atualiza o grupo nativo e Esc descarta o rascunho.

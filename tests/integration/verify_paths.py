@@ -22,7 +22,7 @@ def add_path(extension, obj, temporary):
     material = extension.materials.create_material(obj)
     image = temporary / "path-texture.png"
     write_gray_png(image, [255, 255, 255, 255, 32, 32, 32, 32])
-    assert bpy.ops.texture_studio.add_path(filepath=str(image)) == {'FINISHED'}
+    assert bpy.ops.texture_studio.add_textured_path(filepath=str(image)) == {'FINISHED'}
     _, stack, conflict = extension.layers.inspect(material)
     assert not conflict
     layer = extension.layers.active(material, stack.node_tree)
@@ -64,6 +64,18 @@ def run(package, temporary):
     assert abs(render("Base Color", (13, 19))[0] - sample[1]) < .06
     layer.inputs["Texture Angle"].default_value = 3.14159
     assert abs(render("Base Color", (13, 19))[0] - sample[1]) > .35
+
+    layer.inputs["Visible"].default_value = False
+    assert bpy.ops.texture_studio.add_path() == {'FINISHED'}
+    solid = extension.layers.active(material, stack.node_tree)
+    assert paths.image_node(solid) is None and "Texture Scale" not in solid.inputs
+    solid.inputs["Width"].default_value = 0.25
+    solid.inputs["Base Color"].default_value = (.64, .18, .06, 1)
+    paths.update(solid, controls, paths.sample(controls, surface))
+    center, = diagnostic(scene, graph, output, stack.outputs["Base Color"], temporary, columns=(16,))
+    assert max(abs(value - expected) for value, expected in zip(center, (.64, .18, .06))) < .04, center
+    extension.layers.edit(material, 'REMOVE')
+    layer.inputs["Visible"].default_value = True
 
     controls[0][6] = True
     assert max(location.y for location, _ in paths.sample(controls, surface)) > .18
@@ -138,10 +150,7 @@ def graphical(package, screenshots):
         bpy.context.object.hide_set(True)
         bpy.ops.mesh.primitive_plane_add(size=2)
         obj = bpy.context.object
-        material, stack, layer = add_path(extension, obj, Path(os.environ["TMP"]))
-        active = lambda: extension.layers.active(material, stack.node_tree)
-        layer.inputs["Width"].default_value = 0.22
-        stack.inputs["Base Color"].default_value = (.1, .17, .25, 1.0)
+        material = extension.materials.create_material(obj)
         area.spaces.active.show_region_ui = True
         area.spaces.active.shading.type = 'MATERIAL'
         area.spaces.active.overlay.show_overlays = False
@@ -153,37 +162,53 @@ def graphical(package, screenshots):
         sidebar.active_panel_category = "Maggioni Texture Studio"
         capture_viewport(window, area, screenshots / "01-empty-path.png")
         with bpy.context.temp_override(window=window, area=area, region=region):
-            assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
+            assert bpy.ops.texture_studio.add_path('INVOKE_DEFAULT') == {'FINISHED'}
+        _, stack, conflict = extension.layers.inspect(material)
+        assert not conflict
+        active = lambda: extension.layers.active(material, stack.node_tree)
+        layer = active()
+        assert extension.paths.image_node(layer) is None
+        stack.inputs["Base Color"].default_value = (.1, .17, .25, 1.0)
+        layer.inputs["Width"].default_value = 0.22
+        original_shader = layer.node_tree
         yield
         for point in ((-.65, -.4), (0, .15), (.58, -.28)):
             yield from click(point)
-        assert len(extension.paths.points(active())) == 3
         yield from click((-.35, .02), shift=True)
-        assert len(extension.paths.points(active())) == 4
+        assert active().node_tree == original_shader and not extension.paths.points(active())
         mouse('LEFTMOUSE', 'PRESS', (0, .15))
         yield
         mouse('MOUSEMOVE', 'NOTHING', (.05, .48))
         yield
         mouse('LEFTMOUSE', 'RELEASE', (.05, .48))
         yield
-        assert abs(extension.paths.points(active())[2][1] - .48) < .03
         mouse('C', 'PRESS', (.05, .48))
         yield
-        assert extension.paths.points(active())[2][6]
         mouse('DEL', 'PRESS', (-.35, .02))
         yield
-        assert len(extension.paths.points(active())) == 3
+        mouse('LEFTMOUSE', 'PRESS', (0, 0), alt=True)
+        yield
+        mouse('MOUSEMOVE', 'NOTHING', (.08, .12), alt=True)
+        yield
+        mouse('LEFTMOUSE', 'RELEASE', (.08, .12), alt=True)
+        yield
+        assert active().node_tree == original_shader and not extension.paths.points(active())
         for _ in range(8):
             yield
         capture_viewport(window, area, screenshots / "02-editing-path.png")
-        mouse('RET', 'PRESS', (.05, .48))
+        mouse('RET', 'PRESS', (.13, .6))
         yield
         rollback = extension.paths.points(active())
+        assert len(rollback) == 3
+        assert abs(rollback[0][0] - (-.57)) < .04
+        assert abs(rollback[0][1] - (-.28)) < .04
+        assert abs(rollback[1][0] - .13) < .04 and abs(rollback[1][1] - .6) < .04
+        assert rollback[1][6]
         with bpy.context.temp_override(window=window, area=area, region=region):
             assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
         yield
         yield from click((.65, .54))
-        assert len(extension.paths.points(active())) == 4
+        assert extension.paths.points(active()) == rollback
         mouse('ESC', 'PRESS', (.65, .54))
         yield
         assert extension.paths.points(active()) == rollback

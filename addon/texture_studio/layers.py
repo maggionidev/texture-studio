@@ -362,7 +362,7 @@ def _setting_names(node):
         return ("Visible", "Opacity", *flags)
     settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
     if paths.is_path(node):
-        return (*settings, *(name for name, *_ in paths.SETTINGS))
+        return (*settings, *(name for name, *_ in paths.SETTINGS if name in node.inputs))
     return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
 
 
@@ -680,11 +680,14 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             raise ValueError("Choose a supported paint channel.")
         if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
             raise ValueError("Choose a UV map and a supported image resolution.")
-    if action in {'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT'}:
+    if action == 'ADD_PATH':
+        if image is not None and not all(image.size):
+            raise ValueError("Choose a readable path image.")
+        template = paths.make_template(_fill_template(), image)
+    elif action in {'ADD_DECAL', 'ADD_TEXT'}:
         if image is None or not all(image.size):
             raise ValueError("Choose a readable decal image.")
-        template = (paths.make_template(_fill_template(), image) if action == 'ADD_PATH'
-                    else decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT'))
+        template = decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT')
     elif action == 'ADD_FILTER':
         template = filters.make_template(_fill_template(), filter_kind, channel)
     elif adding:
@@ -725,7 +728,7 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
         elif action == 'ADD_DECAL':
             label = f"Decal · {image.name}"
         elif action == 'ADD_PATH':
-            label = f"Path · {image.name}"
+            label = f"Path · {image.name}" if image else "Path"
         elif action == 'ADD_TEXT':
             label = text.label(image)
         elif action == 'ADD_FILTER':

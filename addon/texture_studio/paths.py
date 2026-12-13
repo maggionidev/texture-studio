@@ -28,6 +28,15 @@ def is_path(layer):
     return bool(layer and layer.node_tree and layer.node_tree.get(KEY))
 
 
+def image_node(layer):
+    return layer.node_tree.nodes.get(decals.IMAGE_NODE) if is_path(layer) else None
+
+
+def default_width(obj):
+    bounds = obj.bound_box
+    return max(0.0001, (Vector(bounds[6]) - Vector(bounds[0])).length * 0.045)
+
+
 def points(layer):
     data = json.loads(layer.node_tree.get(POINTS, "[]"))
     if (not isinstance(data, list) or len(data) > MAX_POINTS
@@ -156,12 +165,12 @@ def _ribbon_tree(count):
     return tree
 
 
-def make_template(template, image):
+def make_template(template, image=None):
     tree = template.copy()
     tree.name = "Maggioni Texture Studio Path"
     del tree[blends.DEFAULT_TEMPLATE]
     tree[KEY] = True
-    for name, default, minimum, maximum, description in SETTINGS:
+    for name, default, minimum, maximum, description in SETTINGS if image else SETTINGS[:1]:
         socket = _interface(tree, name)
         socket.default_value, socket.min_value, socket.max_value = default, minimum, maximum
         socket.description = description
@@ -176,6 +185,10 @@ def make_template(template, image):
     ribbon.name = RIBBON
     ribbon.node_tree = _ribbon_tree(0)
     _input(tree, ribbon.inputs["Width"], source["Width"])
+    if image is None:
+        opacity = _math(tree, 'MULTIPLY', ribbon.outputs["Coverage"], source["Opacity"])
+        _input(tree, visibility.inputs[1], opacity)
+        return tree
 
     repeated = tree.nodes.new('ShaderNodeCombineXYZ')
     _input(tree, repeated.inputs["X"], source["Repeat"])
@@ -256,6 +269,26 @@ def segments(samples):
             continue
         result.append((start, tangent, normal, side, length))
     return result
+
+
+def preview_triangles(samples, surface, width):
+    sides = []
+    for index, (point, normal) in enumerate(samples):
+        before = samples[max(index - 1, 0)][0]
+        after = samples[min(index + 1, len(samples) - 1)][0]
+        side = normal.cross(after - before).normalized() * (width * 0.5)
+        pair = []
+        for edge in (point + side, point - side):
+            hit, facing, _, _ = surface.find_nearest(edge, width * 0.6)
+            if hit is not None and normal.dot(facing) > 0.25:
+                edge = hit
+                offset = facing
+            else:
+                offset = normal
+            pair.append(edge + offset * (width * 0.012))
+        sides.append(pair)
+    return [vertex for (left, right), (next_left, next_right) in zip(sides, sides[1:])
+            for vertex in (left, right, next_left, next_left, right, next_right)]
 
 
 def _discard_ribbon(tree):

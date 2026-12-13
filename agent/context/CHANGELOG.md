@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.35.1 · Path sólido e edição na viewport
+
+- Add Path abre o editor para desenhar uma linha sólida com cor e largura ajustáveis. O Path texturizado fica disponível pelo botão de imagem.
+- O botão esquerdo arrasta pontos e Alt + arraste desloca o traçado inteiro sobre a malha. O desenho aparece como prévia gráfica durante a edição, e Enter aplica a nova projeção ao shader.
+
 ## 2026-12-13 · 0.35.0 · Path
 
 - Nova camada Path, com edição direta na viewport, segmentos retos ou curvos, projeção de uma imagem ao longo do traçado e canais PBR. Os pontos continuam editáveis depois de salvar o arquivo.

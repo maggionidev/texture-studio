@@ -441,16 +441,20 @@ def _draw_stack(layout, context, material, stack, compact):
             edit = layout.row()
             edit.operator_context = 'INVOKE_DEFAULT'
             edit.operator("texture_studio.edit_path", icon='CURVE_DATA')
+            textured = paths.image_node(node) is not None
+            if not textured:
+                _draw_channel(layout, node, "Base Color", label="Color")
             controls = layout.column(align=True)
             controls.use_property_split = True
             controls.use_property_decorate = False
             for name, *_ in paths.SETTINGS:
-                if not node.inputs[name].is_linked:
-                    controls.prop(node.inputs[name], "default_value", text=name)
+                socket = node.inputs.get(name)
+                if socket is not None and not socket.is_linked:
+                    controls.prop(socket, "default_value", text=name)
             header, content = layout.panel("texture_studio_path_channels", default_closed=True)
             header.label(text="Channels")
             if content is not None:
-                _draw_channels(content, node, decal=True)
+                _draw_channels(content, node, decal=textured, text_layer=not textured)
         elif selected_filter := filters.kind(node):
             _draw_filter(layout, node, selected_filter)
         elif not layers.is_group(node):
@@ -492,6 +496,7 @@ def _draw_add_layer_actions(layout):
     row = layout.row(align=True)
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.add_path", icon='CURVE_DATA')
+    row.operator("texture_studio.add_textured_path", text="", icon='IMAGE_DATA')
     layout.operator("texture_studio.add_filter", icon='FILTER')
 
 

@@ -1008,8 +1008,7 @@ class _ProjectionImageImport:
             obj = context.object
             layer = layers.edit(obj.active_material, self.layer_action, image=image)
             if self.layer_action == 'ADD_PATH':
-                bounds = [Vector(corner) for corner in obj.bound_box]
-                layer.inputs["Width"].default_value = max(0.0001, (bounds[6] - bounds[0]).length * 0.045)
+                layer.inputs["Width"].default_value = paths.default_width(obj)
         except (RuntimeError, ValueError, OSError) as error:
             if image is not None and image.users == 0:
                 bpy.data.images.remove(image)
@@ -1027,9 +1026,9 @@ class TEXTURE_STUDIO_OT_add_decal(_ProjectionImageImport, bpy.types.Operator, Im
     layer_action = 'ADD_DECAL'
 
 
-class TEXTURE_STUDIO_OT_add_path(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
-    bl_idname = "texture_studio.add_path"
-    bl_label = "Add Path"
+class TEXTURE_STUDIO_OT_add_textured_path(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_textured_path"
+    bl_label = "Add Textured Path"
     bl_description = "Import and pack an image for a surface stroke"
     bl_options = {'REGISTER', 'UNDO'}
     layer_action = 'ADD_PATH'
@@ -1468,7 +1467,8 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_transform_projection,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
-    TEXTURE_STUDIO_OT_add_path,
+    TEXTURE_STUDIO_OT_add_textured_path,
+    path_tool.TEXTURE_STUDIO_OT_add_path,
     path_tool.TEXTURE_STUDIO_OT_edit_path,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,

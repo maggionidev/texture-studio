@@ -29,6 +29,39 @@ def _active(context):
     return layer if paths.is_path(layer) and not layers.merge_locked(layer) else None
 
 
+class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
+    bl_idname = "texture_studio.add_path"
+    bl_label = "Add Path"
+    bl_description = "Draw a solid stroke on the active mesh using a color and width"
+    bl_options = {'UNDO'}
+
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        obj = context.object
+        return materials.can_edit(obj) and materials.is_managed(obj.active_material)
+
+    def execute(self, context):
+        if self.filepath:
+            return bpy.ops.texture_studio.add_textured_path(filepath=self.filepath)
+        obj = context.object
+        try:
+            layer = layers.edit(obj.active_material, 'ADD_PATH')
+            layer.inputs["Width"].default_value = paths.default_width(obj)
+            layer.inputs["Base Color"].default_value = (0.8, 0.12, 0.025, 1.0)
+        except (RuntimeError, ValueError) as error:
+            self.report({'WARNING'}, str(error))
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+    def invoke(self, context, event):
+        result = self.execute(context)
+        if result == {'FINISHED'} and bpy.ops.texture_studio.edit_path.poll():
+            bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT')
+        return result
+
+
 class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
     bl_idname = "texture_studio.edit_path"
     bl_label = "Edit Path"
@@ -37,7 +70,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
 
     @classmethod
     def poll(cls, context):
-        return (_active(context) is not None and context.screen is not None
+        return (not _draw_handles and _active(context) is not None and context.screen is not None
                 and any(area.type == 'VIEW_3D' for area in context.screen.areas))
 
     def invoke(self, context, event):
@@ -49,22 +82,27 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         self._workspace = context.workspace
         self._object = context.object
         self._layer = _active(context)
-        self._original = self._layer.node_tree
-        self._working = None
         self._selected = None
         self._dragging = False
+        self._stroke_drag = None
+        self._preview_batch = None
+        self._preview_width = None
         try:
             paths.validate(self._layer)
             self._points = paths.points(self._layer)
+            self._original_points = paths.points(self._layer)
             self._surface = BVHTree.FromObject(self._object, context.evaluated_depsgraph_get())
             self._samples = paths.sample(self._points, self._surface)
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
             return {'CANCELLED'}
-        self._draw_handle = bpy.types.SpaceView3D.draw_handler_add(self._draw, (), 'WINDOW', 'POST_PIXEL')
-        _draw_handles.add(self._draw_handle)
+        self._handles = (
+            bpy.types.SpaceView3D.draw_handler_add(self._draw_surface, (), 'WINDOW', 'POST_VIEW'),
+            bpy.types.SpaceView3D.draw_handler_add(self._draw, (), 'WINDOW', 'POST_PIXEL'),
+        )
+        _draw_handles.update(self._handles)
         self._workspace.status_text_set(
-            "Path · Click to add · Drag to move · Shift-click to insert · C to curve · Delete to remove · Enter to finish · Esc to cancel"
+            "Path · Click to add · Drag point · Alt-drag stroke · Shift-click to insert · C to curve · Delete point · Enter to apply · Esc to cancel"
         )
         context.window_manager.modal_handler_add(self)
         self._area.tag_redraw()
@@ -74,6 +112,32 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         return view3d_utils.location_3d_to_region_2d(
             self._region, self._view, self._object.matrix_world @ Vector(point[:3]),
         )
+
+    def _draw_surface(self):
+        if bpy.context.region != self._region or len(self._samples) < 2:
+            return
+        width = self._layer.inputs["Width"].default_value
+        shader = gpu.shader.from_builtin('UNIFORM_COLOR')
+        if self._preview_batch is None or self._preview_width != width:
+            triangles = paths.preview_triangles(self._samples, self._surface, width)
+            self._preview_batch = batch_for_shader(shader, 'TRIS', {"pos": triangles})
+            self._preview_width = width
+        color = self._layer.inputs["Base Color"].default_value[:3]
+        if paths.image_node(self._layer) is not None:
+            color = (0.15, 0.64, 0.95)
+        depth = gpu.state.depth_test_get()
+        blend = gpu.state.blend_get()
+        try:
+            gpu.state.depth_test_set('LESS_EQUAL')
+            gpu.state.blend_set('ALPHA')
+            with gpu.matrix.push_pop():
+                gpu.matrix.multiply_matrix(self._object.matrix_world)
+                shader.bind()
+                shader.uniform_float("color", (*color, 0.82))
+                self._preview_batch.draw(shader)
+        finally:
+            gpu.state.blend_set(blend)
+            gpu.state.depth_test_set(depth)
 
     def _draw(self):
         if bpy.context.region != self._region or not self._points:
@@ -87,7 +151,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             shader.uniform_float("color", (0.1, 0.76, 1.0, 1))
             batch_for_shader(shader, 'LINES', {"pos": lines}).draw(shader)
         try:
-            gpu.state.point_size_set(8.0)
+            gpu.state.point_size_set(11.0)
             for index, point in enumerate(self._points):
                 position = self._screen_point(point)
                 if position is not None:
@@ -107,7 +171,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         return [*location, *normal, False] if location is not None else None
 
     def _nearest_point(self, mouse, ui_scale):
-        closest = (14 * ui_scale, None)
+        closest = (20 * ui_scale, None)
         for index, point in enumerate(self._points):
             position = self._screen_point(point)
             if position is not None and (distance := (mouse - position).length) < closest[0]:
@@ -130,45 +194,52 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
 
     def _refresh(self):
         self._samples = paths.sample(self._points, self._surface)
-        if self._working is None:
-            self._working = self._original.copy()
-            layers._rebind_fill(self._layer, self._working)
-        paths.update(self._layer, self._points, self._samples)
+        self._preview_batch = None
         self._area.tag_redraw()
 
-    def _finish(self, *, restore=False):
-        if self._draw_handle in _draw_handles:
-            _draw_handles.remove(self._draw_handle)
-            bpy.types.SpaceView3D.draw_handler_remove(self._draw_handle, 'WINDOW')
+    def _commit(self):
+        original = self._layer.node_tree
+        working = original.copy()
+        try:
+            layers._rebind_fill(self._layer, working)
+            paths.update(self._layer, self._points, self._samples)
+        except Exception:
+            if self._layer.node_tree == working:
+                layers._rebind_fill(self._layer, original)
+            paths.discard(working)
+            raise
+        paths.discard(original)
+
+    def _finish(self):
+        for handle in self._handles:
+            if handle in _draw_handles:
+                _draw_handles.remove(handle)
+                bpy.types.SpaceView3D.draw_handler_remove(handle, 'WINDOW')
         self._workspace.status_text_set(None)
         try:
-            if self._working is not None:
-                if restore and self._layer.node_tree == self._working:
-                    layers._rebind_fill(self._layer, self._original)
-                paths.discard(self._working if restore else self._original)
             self._area.tag_redraw()
         except ReferenceError:
             pass
 
     def cancel(self, context):
-        self._finish(restore=True)
+        self._finish()
 
     def modal(self, context, event):
         if context.workspace != self._workspace or context.object != self._object or _active(context) != self._layer:
-            self._finish(restore=True)
+            self._finish()
             return {'CANCELLED'}
         if event.type == 'ESC' and event.value == 'PRESS':
-            self._finish(restore=True)
+            self._finish()
             return {'CANCELLED'}
         if event.type in {'RET', 'NUMPAD_ENTER'} and event.value == 'PRESS':
-            if self._working is None and len(self._points) > 1:
+            changed = self._points != self._original_points or len(self._points) > 1
+            if changed:
                 try:
-                    self._refresh()
+                    self._commit()
                 except (RuntimeError, ValueError) as error:
                     self.report({'WARNING'}, str(error))
-                    self._finish(restore=True)
+                    self._finish()
                     return {'CANCELLED'}
-            changed = self._working is not None
             self._finish()
             return {'FINISHED'} if changed else {'CANCELLED'}
 
@@ -178,8 +249,9 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                   and not any(region.type in {'UI', 'TOOLS'} and region.width > 1
                               and region.x <= x < region.x + region.width
                               and region.y <= y < region.y + region.height for region in self._area.regions))
-        if event.type == 'LEFTMOUSE' and event.value == 'RELEASE' and self._dragging:
+        if event.type == 'LEFTMOUSE' and event.value == 'RELEASE' and (self._dragging or self._stroke_drag):
             self._dragging = False
+            self._stroke_drag = None
             return {'RUNNING_MODAL'}
         if not inside:
             return {'PASS_THROUGH'}
@@ -187,14 +259,20 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             return self._edit(context, event, mouse)
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
-            self._finish(restore=True)
+            self._finish()
             return {'CANCELLED'}
 
     def _edit(self, context, event, mouse):
         if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
+            if event.alt and self._points:
+                screen = [self._screen_point(point) for point in self._points]
+                if all(position is not None for position in screen):
+                    self._stroke_drag = (mouse, screen)
+                return {'RUNNING_MODAL'}
             self._selected = self._nearest_point(mouse, context.preferences.system.ui_scale)
             if self._selected is not None and not event.shift:
                 self._dragging = True
+                self._drag_offset = self._screen_point(self._points[self._selected]) - mouse
                 self._area.tag_redraw()
                 return {'RUNNING_MODAL'}
             if (point := self._hit(mouse)) is not None:
@@ -207,10 +285,21 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 self._points.insert(index, point)
                 self._selected = index
                 self._dragging = True
+                self._drag_offset = Vector((0, 0))
+                self._refresh()
+            return {'RUNNING_MODAL'}
+        if event.type == 'MOUSEMOVE' and self._stroke_drag:
+            origin, screen = self._stroke_drag
+            delta = mouse - origin
+            moved = [self._hit(position + delta) for position in screen]
+            if all(point is not None for point in moved):
+                for point, previous in zip(moved, self._points, strict=True):
+                    point[6] = previous[6]
+                self._points = moved
                 self._refresh()
             return {'RUNNING_MODAL'}
         if event.type == 'MOUSEMOVE' and self._dragging:
-            if (point := self._hit(mouse)) is not None:
+            if (point := self._hit(mouse + self._drag_offset)) is not None:
                 point[6] = self._points[self._selected][6]
                 self._points[self._selected] = point
                 self._refresh()
