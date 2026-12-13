@@ -149,6 +149,8 @@ Em **Layers**, use **Add Path** para começar a desenhar por pontos. Em uma cama
 
 Para usar uma forma pronta, clique e arraste sobre a malha para definir seu tamanho. Solte para editar a forma como um traçado comum. Arraste um ponto para ajustá-lo ou use **Alt + arrastar** para mover o traçado. Mantenha o contorno sobre a superfície visível do objeto. **Enter** aplica o novo traçado à camada e **Esc** preserva o anterior. A forma usa a cor, a espessura, a textura e os canais da camada ativa.
 
+Durante a edição, pressione **G** para mover o traçado inteiro ou **S** para redimensioná-lo a partir do centro. Mova o mouse e clique ou pressione **Enter** para confirmar a transformação. **Esc** durante a transformação devolve o traçado à posição e ao tamanho anteriores. Use **Ctrl+Z** para desfazer e **Ctrl+Shift+Z** para refazer edições nesta sessão. Pressione **Enter** no modo de edição para aplicar ao material.
+
 ## Decalques
 
 1. Em **Object Mode**, selecione a malha e use **Create PBR Material** se ela ainda não tiver um material do Maggioni Texture Studio.

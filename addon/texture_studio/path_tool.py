@@ -123,12 +123,15 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         self._placing_shape = self.shape != 'FREE'
         self._dragging = False
         self._stroke_drag = None
+        self._transform = None
         self._preview_batch = None
         self._preview_width = None
         try:
             paths.validate(self._layer)
             self._points = paths.points(self._layer)
-            self._original_points = paths.points(self._layer)
+            self._original_points = self._snapshot()
+            self._history = [self._original_points]
+            self._history_index = 0
             self._surface = BVHTree.FromObject(self._object, context.evaluated_depsgraph_get())
             self._samples = paths.sample(self._points, self._surface)
         except (RuntimeError, ValueError) as error:
@@ -151,7 +154,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             )
             return
         self._workspace.status_text_set(
-            "Path · Click to add · Drag point · Alt-drag stroke · Shift-click to insert · C to curve · Delete point · Enter to apply · Esc to cancel"
+            "Path · Click/add or drag point · Shift-click insert · C curve · Del delete · G move · S scale"
+            " · Ctrl-Z undo · Ctrl-Shift-Z redo · Enter apply · Esc cancel"
         )
 
     def _screen_point(self, point):
@@ -243,6 +247,71 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         self._preview_batch = None
         self._area.tag_redraw()
 
+    def _snapshot(self):
+        return [point.copy() for point in self._points]
+
+    def _checkpoint(self):
+        if self._points == self._history[self._history_index]:
+            return
+        del self._history[self._history_index + 1:]
+        self._history.append(self._snapshot())
+        self._history_index += 1
+
+    def _restore_points(self, points):
+        self._points = [point.copy() for point in points]
+        self._selected = None
+        self._refresh()
+
+    def _step_history(self, redo):
+        index = self._history_index + (1 if redo else -1)
+        if 0 <= index < len(self._history):
+            self._history_index = index
+            self._restore_points(self._history[index])
+
+    def _reproject(self, positions):
+        moved = [self._hit(position) for position in positions]
+        if all(point is not None for point in moved):
+            for point, previous in zip(moved, self._points, strict=True):
+                point[6] = previous[6]
+            if moved != self._points:
+                self._points = moved
+                self._refresh()
+
+    def _start_transform(self, key, mouse):
+        screen = [self._screen_point(point) for point in self._points]
+        if not screen or (key == 'S' and len(screen) < 2) or any(point is None for point in screen):
+            return
+        if key == 'S' and all(point == screen[0] for point in screen):
+            return
+        pivot = Vector(tuple((min(point[axis] for point in screen) +
+                              max(point[axis] for point in screen)) / 2 for axis in range(2)))
+        self._transform = (key, mouse, screen, pivot)
+        label = "Scale" if key == 'S' else "Move"
+        self._workspace.status_text_set(f"Path · {label} · Click or Enter to confirm · Esc to cancel")
+
+    def _transform_path(self, event, mouse, inside):
+        if event.value == 'PRESS':
+            if event.type in {'ESC', 'RIGHTMOUSE'}:
+                self._restore_points(self._history[self._history_index])
+                self._transform = None
+                self._set_status()
+            elif event.type in {'RET', 'NUMPAD_ENTER'} or (event.type == 'LEFTMOUSE' and inside):
+                self._checkpoint()
+                self._transform = None
+                self._set_status()
+        elif event.type == 'MOUSEMOVE' and inside:
+            key, origin, screen, pivot = self._transform
+            delta = mouse - origin
+            if not delta.length_squared:
+                self._restore_points(self._history[self._history_index])
+            elif key == 'G':
+                self._reproject([point + delta for point in screen])
+            else:
+                radius = (origin - pivot).length
+                scale = (mouse - pivot).length / radius if radius >= 8 else 1 + delta.x / 64
+                self._reproject([pivot + (point - pivot) * max(0.01, scale) for point in screen])
+        return {'RUNNING_MODAL'}
+
     def _commit(self):
         original = self._layer.node_tree
         working = original.copy()
@@ -274,6 +343,27 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if context.workspace != self._workspace or context.object != self._object or _active(context) != self._layer:
             self._finish()
             return {'CANCELLED'}
+        x, y = event.mouse_x, event.mouse_y
+        mouse = Vector((x - self._region.x, y - self._region.y))
+        inside = (0 <= mouse.x < self._region.width and 0 <= mouse.y < self._region.height
+                  and not any(region.type in {'UI', 'TOOLS'} and region.width > 1
+                              and region.x <= x < region.x + region.width
+                              and region.y <= y < region.y + region.height for region in self._area.regions))
+        try:
+            return self._handle_event(context, event, mouse, inside)
+        except (RuntimeError, ValueError) as error:
+            self.report({'WARNING'}, str(error))
+            self._finish()
+            return {'CANCELLED'}
+
+    def _handle_event(self, context, event, mouse, inside):
+        if self._transform is not None:
+            return self._transform_path(event, mouse, inside)
+        if event.ctrl and event.type == 'Z':
+            if (event.value == 'PRESS' and not self._placing_shape
+                    and not self._dragging and self._stroke_drag is None):
+                self._step_history(event.shift)
+            return {'RUNNING_MODAL'}
         if event.type == 'ESC' and event.value == 'PRESS':
             self._finish()
             return {'CANCELLED'}
@@ -282,44 +372,26 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 return {'RUNNING_MODAL'}
             changed = self._points != self._original_points or len(self._points) > 1
             if changed:
-                try:
-                    self._commit()
-                except (RuntimeError, ValueError) as error:
-                    self.report({'WARNING'}, str(error))
-                    self._finish()
-                    return {'CANCELLED'}
+                self._commit()
             self._finish()
             return {'FINISHED'} if changed else {'CANCELLED'}
 
-        x, y = event.mouse_x, event.mouse_y
-        mouse = Vector((x - self._region.x, y - self._region.y))
-        inside = (0 <= mouse.x < self._region.width and 0 <= mouse.y < self._region.height
-                  and not any(region.type in {'UI', 'TOOLS'} and region.width > 1
-                              and region.x <= x < region.x + region.width
-                              and region.y <= y < region.y + region.height for region in self._area.regions))
         if event.type == 'LEFTMOUSE' and event.value == 'RELEASE' and (self._dragging or self._stroke_drag):
             self._dragging = False
             self._stroke_drag = None
+            self._checkpoint()
             return {'RUNNING_MODAL'}
         if not inside:
             if self._shape_origin is not None and event.type == 'LEFTMOUSE' and event.value == 'RELEASE':
                 self._shape_origin = None
-                self._points = self._original_points
-                self._refresh()
+                self._restore_points(self._original_points)
                 return {'RUNNING_MODAL'}
             return {'PASS_THROUGH'}
-        try:
-            if self._placing_shape:
-                return self._place_shape(event, mouse)
-            return self._edit(context, event, mouse)
-        except (RuntimeError, ValueError) as error:
-            self.report({'WARNING'}, str(error))
-            self._finish()
-            return {'CANCELLED'}
+        if self._placing_shape:
+            return self._place_shape(event, mouse)
+        return self._edit(context, event, mouse)
 
     def _place_shape(self, event, mouse):
-        if event.ctrl and event.type == 'Z':
-            return {'RUNNING_MODAL'}
         if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
             if self._hit(mouse) is not None:
                 self._shape_origin = mouse
@@ -329,7 +401,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         outline = _shape_outline(self.shape, self._shape_origin, mouse)
         projected = [self._hit(point) for point in outline]
         valid = bool(projected) and all(point is not None for point in projected)
-        points = [*projected, projected[0].copy()] if valid else self._original_points
+        points = [*projected, projected[0].copy()] if valid else [point.copy() for point in self._original_points]
         if points != self._points:
             self._points = points
             self._refresh()
@@ -337,12 +409,18 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             self._shape_origin = None
             if valid:
                 self._placing_shape = False
+                self._checkpoint()
                 self._set_status()
             else:
                 self.report({'WARNING'}, "Drag a shape whose outline fits on the active mesh.")
         return {'RUNNING_MODAL'}
 
     def _edit(self, context, event, mouse):
+        if (event.type in {'G', 'S'} and event.value == 'PRESS'
+                and not (event.ctrl or event.alt or event.shift or event.oskey)):
+            if not self._dragging and self._stroke_drag is None:
+                self._start_transform(event.type, mouse)
+            return {'RUNNING_MODAL'}
         if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
             if event.alt and self._points:
                 screen = [self._screen_point(point) for point in self._points]
@@ -371,12 +449,10 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if event.type == 'MOUSEMOVE' and self._stroke_drag:
             origin, screen = self._stroke_drag
             delta = mouse - origin
-            moved = [self._hit(position + delta) for position in screen]
-            if all(point is not None for point in moved):
-                for point, previous in zip(moved, self._points, strict=True):
-                    point[6] = previous[6]
-                self._points = moved
-                self._refresh()
+            if delta.length_squared:
+                self._reproject([position + delta for position in screen])
+            else:
+                self._restore_points(self._history[self._history_index])
             return {'RUNNING_MODAL'}
         if event.type == 'MOUSEMOVE' and self._dragging:
             if (point := self._hit(mouse + self._drag_offset)) is not None:
@@ -402,7 +478,6 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                     self._points.pop(index)
                     self._selected = None
                 self._refresh()
-            return {'RUNNING_MODAL'}
-        if event.ctrl and event.type == 'Z':
+                self._checkpoint()
             return {'RUNNING_MODAL'}
         return {'PASS_THROUGH'}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.36.1 · Transformação e histórico do Path
+
+- **G** move o traçado e **S** altera a escala na Viewport 3D.
+- **Ctrl+Z** e **Ctrl+Shift+Z** percorrem o histórico da sessão de edição do Path.
+
 ## 2026-12-13 · 0.36.0 · Formas prontas no Path
 
 - O menu **Edit Path** oferece retângulo, triângulo, estrela, círculo e edição livre por pontos.

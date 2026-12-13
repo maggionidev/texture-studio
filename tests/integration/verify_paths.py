@@ -193,6 +193,14 @@ def graphical(package, screenshots):
         mouse('LEFTMOUSE', 'RELEASE', (.08, .12), alt=True)
         yield
         assert active().node_tree == original_shader and not extension.paths.points(active())
+        mouse('Z', 'PRESS', (.08, .12), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (.08, .12), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (.08, .12), ctrl=True, shift=True)
+        yield
+        mouse('Z', 'PRESS', (.08, .12), ctrl=True, shift=True)
+        yield
         for _ in range(8):
             yield
         capture_viewport(window, area, screenshots / "02-editing-path.png")
@@ -295,6 +303,62 @@ def graphical(package, screenshots):
             yield
         capture_viewport(window, area, screenshots / "07-star-confirmed.png")
         print("PATH_PRESETS_DRAG_CLOSE_EDIT_CANCEL_OK", flush=True)
+
+        original = extension.paths.points(active())
+
+        def edit_points():
+            with bpy.context.temp_override(window=window, area=area, region=region):
+                assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape='FREE') == {'RUNNING_MODAL'}
+
+        def transform(key, start, end, finish='RET'):
+            mouse(key, 'PRESS', start)
+            yield
+            mouse('MOUSEMOVE', 'NOTHING', end)
+            yield
+            mouse(finish, 'PRESS', end)
+            if finish == 'LEFTMOUSE':
+                mouse(finish, 'RELEASE', end)
+            yield
+
+        def assert_position(points, delta, scale=1):
+            start = [Vector(point[:2]) for point in original]
+            center = Vector(tuple((min(point[axis] for point in start) +
+                                   max(point[axis] for point in start)) / 2 for axis in range(2)))
+            for point, previous in zip(points, start, strict=True):
+                expected = center + (previous - center) * scale + Vector(delta)
+                assert (Vector(point[:2]) - expected).length < .025, (point, expected[:])
+            assert points[0][:3] == points[-1][:3]
+
+        edit_points()
+        yield
+        yield from transform('G', (0, 0), (.15, .1), finish='LEFTMOUSE')
+        yield from transform('S', (.45, .1), (.57, .1))
+        mouse('Z', 'PRESS', (.57, .1), ctrl=True)
+        yield
+        mouse('RET', 'PRESS', (.57, .1))
+        yield
+        assert_position(extension.paths.points(active()), (.15, .1))
+
+        edit_points()
+        yield
+        yield from transform('G', (0, 0), (-.15, -.1))
+        yield from transform('G', (0, 0), (.15, .1), finish='ESC')
+        mouse('Z', 'PRESS', (0, 0), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (0, 0), ctrl=True, shift=True)
+        yield
+        yield from transform('S', (.3, 0), (.42, 0))
+        mouse('Z', 'PRESS', (0, 0), ctrl=True)
+        yield
+        mouse('Z', 'PRESS', (0, 0), ctrl=True, shift=True)
+        yield
+        assert_position(extension.paths.points(active()), (.15, .1))
+        mouse('RET', 'PRESS', (.42, 0))
+        for _ in range(12):
+            yield
+        assert_position(extension.paths.points(active()), (0, 0), scale=1.4)
+        capture_viewport(window, area, screenshots / "08-star-scaled-with-s.png")
+        print("PATH_MODAL_G_S_UNDO_REDO_AND_CANCEL_OK", flush=True)
 
         area.spaces.active.overlay.show_overlays = False
         area.spaces.active.shading.type = 'MATERIAL'

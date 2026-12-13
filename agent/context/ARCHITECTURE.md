@@ -160,6 +160,8 @@ O balde converte a posição do cursor no Editor de Imagens para o texel da imag
 
 Os presets são contornos em coordenadas da viewport. O operador reprojeta seus pontos na malha e os edita durante a sessão modal. O formato de persistência continua sendo a sequência de pontos locais, com o primeiro ponto repetido no final para fechar a forma.
 
+O modo de edição mantém um histórico de pontos em memória. Um arraste, uma colocação de forma ou uma transformação confirmada ocupa uma entrada. G e S reprojetam a posição dos pontos em relação à viewport; o material recebe a edição ao confirmar a sessão.
+
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.

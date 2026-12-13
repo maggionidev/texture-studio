@@ -458,3 +458,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - A autorização para adicionar formas prontas mantendo o desenho livre foi registrada em CURRENT_STATE antes da alteração.
 - `path_tool.py` usa o arraste na viewport para projetar os pontos das formas sobre a malha. Enter aplica o contorno à camada ativa e Esc descarta a edição. `ui.py` compartilha o menu Edit Path entre Lab e barra N. `paths.py` reúne subdivisões contíguas, colineares e coplanares na projeção nativa para reduzir a compilação desnecessária em superfícies planas.
 - ZIP validado pelo Blender em `dist/maggioni_texture_studio-0.36.0.zip`. SHA-256 `367BB28A220A04BF2D015789ED69421F0D81DE10BE3801EE0B9E8E2E119CDE44`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Transformação e histórico do Path (0.36.1)
+
+- Em `path_tool.py`, G traduz e S redimensiona os pontos pela viewport. Cada transformação confirmada, arraste ou edição pontual é um passo no histórico modal. Esc pode cancelar uma transformação sem sair do modo de edição.
+- A prévia continua separada da atualização do grupo de nós. O grupo e os pontos locais são gravados ao aplicar a sessão.
+- O Blender validou `dist/maggioni_texture_studio-0.36.1.zip`, SHA-256 `3A6AFD65C17966B78BD1CCFED11DF43934835ED5B32EA0B9DE29214C4E4C5611`. Entrega aguardando aprovação.

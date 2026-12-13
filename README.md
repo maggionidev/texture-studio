@@ -2,7 +2,7 @@
 
 Extensão offline para criar e editar materiais PBR por camadas no Blender. Ajuste a composição na Viewport 3D, pinte texturas e máscaras e gere mapas PBR quando o material estiver pronto. A pilha é editável e usa Principled BSDF e grupos de nós nativos do Blender.
 
-**Versão 0.36.0 · Blender 5.3.0 · ambiente de referência no Windows**
+**Versão 0.36.1 · Blender 5.3.0 · ambiente de referência no Windows**
 
 [Manual ilustrado em português](docs/manual-maggioni-texture-studio-pt-br.pdf) · [Illustrated manual in English](docs/manual-maggioni-texture-studio-en.pdf)
 
