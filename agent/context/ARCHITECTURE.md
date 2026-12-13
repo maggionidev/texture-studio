@@ -158,6 +158,8 @@ O balde converte a posição do cursor no Editor de Imagens para o texel da imag
 
 `path_tool.py` usa o BVH da malha avaliada para receber os pontos e reprojetar as amostras na superfície. O operador modal edita pontos e desenha a largura do traçado com um lote GPU sobre a superfície. Ao confirmar, copia o grupo e atualiza a projeção nativa uma vez. Cancelar descarta os pontos e a prévia. `paths.py` guarda os pontos em coordenadas locais e gera um grupo de shader nativo. Os segmentos associam a coordenada da textura à distância acumulada e à posição lateral. A cobertura combina largura, proximidade e orientação da superfície, e alimenta os mesmos controles PBR e de máscara usados pelas outras camadas. A imagem fica empacotada no arquivo.
 
+Os presets são contornos em coordenadas da viewport. O operador reprojeta seus pontos na malha e os edita durante a sessão modal. O formato de persistência continua sendo a sequência de pontos locais, com o primeiro ponto repetido no final para fechar a forma.
+
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.

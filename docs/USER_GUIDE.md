@@ -143,6 +143,12 @@ Em **Object Mode**, selecione uma Paint Layer ou uma Paint Mask e abra **Bucket 
 
 A ferramenta compara cada pixel à cor e à transparência do ponto clicado. Com 0%, a região exige igualdade. Aumente a tolerância para incluir pixels próximos ao tom inicial. A seleção segue pelos lados dos pixels. Regiões separadas por uma barreira fora da tolerância permanecem intactas. Use **Ctrl+Z** e **Ctrl+Shift+Z** para desfazer e refazer. O preenchimento acompanha a imagem empacotada quando você salva.
 
+## Traçados na superfície
+
+Em **Layers**, use **Add Path** para começar a desenhar por pontos. Em uma camada Path selecionada, abra **Edit Path** no Lab ou na barra N. Escolha **Free Draw / Edit Points**, **Rectangle**, **Triangle**, **Star** ou **Circle**.
+
+Para usar uma forma pronta, clique e arraste sobre a malha para definir seu tamanho. Solte para editar a forma como um traçado comum. Arraste um ponto para ajustá-lo ou use **Alt + arrastar** para mover o traçado. Mantenha o contorno sobre a superfície visível do objeto. **Enter** aplica o novo traçado à camada e **Esc** preserva o anterior. A forma usa a cor, a espessura, a textura e os canais da camada ativa.
+
 ## Decalques
 
 1. Em **Object Mode**, selecione a malha e use **Create PBR Material** se ela ainda não tiver um material do Maggioni Texture Studio.

@@ -246,6 +246,56 @@ def graphical(package, screenshots):
         print("PATH_WORKSPACE_INSPECTOR_EDIT_AND_RETURN_OK", flush=True)
 
         area = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
+        region = next(region for region in area.regions if region.type == 'WINDOW')
+        view = area.spaces.active.region_3d
+        for shape, count in (('RECTANGLE', 5), ('TRIANGLE', 4), ('CIRCLE', 33), ('STAR', 11)):
+            before = extension.paths.points(active())
+            shader = active().node_tree
+            width = active().inputs["Width"].default_value
+            with bpy.context.temp_override(window=window, area=area, region=region):
+                assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape=shape) == {'RUNNING_MODAL'}
+            yield
+            start, end = (-.55, -.45), (.55, .45)
+            mouse('LEFTMOUSE', 'PRESS', start)
+            yield
+            mouse('MOUSEMOVE', 'NOTHING', end)
+            yield
+            mouse('LEFTMOUSE', 'RELEASE', end)
+            yield
+            assert active().node_tree == shader and extension.paths.points(active()) == before
+            if shape == 'RECTANGLE':
+                mouse('ESC', 'PRESS', end)
+                yield
+                assert extension.paths.points(active()) == before
+                with bpy.context.temp_override(window=window, area=area, region=region):
+                    assert bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape=shape) == {'RUNNING_MODAL'}
+                yield
+                mouse('LEFTMOUSE', 'PRESS', start)
+                yield
+                mouse('LEFTMOUSE', 'RELEASE', end)
+                yield
+                mouse('LEFTMOUSE', 'PRESS', start)
+                yield
+                mouse('MOUSEMOVE', 'NOTHING', (-.68, -.55))
+                yield
+                mouse('LEFTMOUSE', 'RELEASE', (-.68, -.55))
+                yield
+            if shape == 'STAR':
+                capture_viewport(window, area, screenshots / "06-star-preview.png")
+            mouse('RET', 'PRESS', end)
+            yield
+            points = extension.paths.points(active())
+            assert len(points) == count and points[0][:3] == points[-1][:3], shape
+            ribbon = active().node_tree.nodes[extension.paths.RIBBON].node_tree
+            assert ribbon[extension.paths.SEGMENT_COUNT] == count - 1, shape
+            assert active().inputs["Width"].default_value == width
+            if shape == 'RECTANGLE':
+                assert abs(points[0][0] + .68) < .04
+        for _ in range(8):
+            yield
+        capture_viewport(window, area, screenshots / "07-star-confirmed.png")
+        print("PATH_PRESETS_DRAG_CLOSE_EDIT_CANCEL_OK", flush=True)
+
         area.spaces.active.overlay.show_overlays = False
         area.spaces.active.shading.type = 'MATERIAL'
         obj.hide_set(True)

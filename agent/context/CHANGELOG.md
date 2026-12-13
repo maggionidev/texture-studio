@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.36.0 · Formas prontas no Path
+
+- O menu **Edit Path** oferece retângulo, triângulo, estrela, círculo e edição livre por pontos.
+- As formas fechadas são posicionadas por arraste na viewport e usam os controles existentes da camada Path.
+
 ## 2026-12-13 · 0.35.1 · Path sólido e edição na viewport
 
 - Add Path abre o editor para desenhar uma linha sólida com cor e largura ajustáveis. O Path texturizado fica disponível pelo botão de imagem.

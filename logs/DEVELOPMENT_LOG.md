@@ -452,3 +452,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - Add Path cria uma camada sólida em cor ajustável e abre o editor, sem seletor de arquivos. Add Textured Path mantém a criação de traçados com imagem.
 - Arrastar um ponto conserva o deslocamento inicial do cursor. Alt + arraste reprojeta todos os pontos juntos. A área de seleção e os marcadores dos pontos foram ampliados.
 - A prévia de largura e cor usa triângulos desenhados na viewport, sem reconstruir os nós do material a cada evento. Enter atualiza o grupo nativo e Esc descarta o rascunho.
+
+## 2026-12-13 · Extensão da etapa 09 · Formas prontas no Path (0.36.0)
+
+- A autorização para adicionar formas prontas mantendo o desenho livre foi registrada em CURRENT_STATE antes da alteração.
+- `path_tool.py` usa o arraste na viewport para projetar os pontos das formas sobre a malha. Enter aplica o contorno à camada ativa e Esc descarta a edição. `ui.py` compartilha o menu Edit Path entre Lab e barra N. `paths.py` reúne subdivisões contíguas, colineares e coplanares na projeção nativa para reduzir a compilação desnecessária em superfícies planas.
+- ZIP validado pelo Blender em `dist/maggioni_texture_studio-0.36.0.zip`. SHA-256 `367BB28A220A04BF2D015789ED69421F0D81DE10BE3801EE0B9E8E2E119CDE44`. Entrega aguardando aprovação.

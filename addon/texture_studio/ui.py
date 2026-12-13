@@ -440,7 +440,7 @@ def _draw_stack(layout, context, material, stack, compact):
         elif paths.is_path(node):
             edit = layout.row()
             edit.operator_context = 'INVOKE_DEFAULT'
-            edit.operator("texture_studio.edit_path", icon='CURVE_DATA')
+            edit.operator_menu_enum("texture_studio.edit_path", "shape", text="Edit Path", icon='CURVE_DATA')
             textured = paths.image_node(node) is not None
             if not textured:
                 _draw_channel(layout, node, "Base Color", label="Color")

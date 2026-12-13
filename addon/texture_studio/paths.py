@@ -267,6 +267,14 @@ def segments(samples):
         side = normal.cross(tangent).normalized()
         if not side.length_squared:
             continue
+        if result:
+            previous_start, previous_tangent, previous_normal, previous_side, previous_length = result[-1]
+            if ((previous_tangent - tangent).length_squared < 1e-10
+                    and (previous_normal - normal).length_squared < 1e-10
+                    and (previous_start + previous_tangent * previous_length - start).length_squared < 1e-12):
+                result[-1] = (previous_start, previous_tangent, previous_normal,
+                              previous_side, previous_length + length)
+                continue
         result.append((start, tangent, normal, side, length))
     return result
 

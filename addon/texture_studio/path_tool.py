@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Modal controls for editing a Path Layer on the active mesh."""
 
+from math import cos, pi, sin
+
 import bpy
 import gpu
 from bpy_extras import view3d_utils
@@ -12,6 +14,38 @@ from . import layers, materials, paths
 
 
 _draw_handles = set()
+
+
+_SHAPES = (
+    ('FREE', "Free Draw / Edit Points", "Draw or edit the path point by point"),
+    ('RECTANGLE', "Rectangle", "Drag opposite corners of a closed rectangular stroke"),
+    ('TRIANGLE', "Triangle", "Drag to size a closed triangular stroke"),
+    ('STAR', "Star", "Drag to size a closed five-point star stroke"),
+    ('CIRCLE', "Circle", "Drag to size a closed circular stroke"),
+)
+
+
+def _shape_outline(shape, start, end):
+    left, right = sorted((start.x, end.x))
+    bottom, top = sorted((start.y, end.y))
+    half_width, half_height = (right - left) / 2, (top - bottom) / 2
+    if min(half_width, half_height) < 2:
+        return ()
+    if shape == 'RECTANGLE':
+        return ((left, bottom), (right, bottom), (right, top), (left, top))
+    center = Vector((left + half_width, bottom + half_height))
+    if shape == 'TRIANGLE':
+        return ((center.x, top), (left, bottom), (right, bottom))
+    count = 10 if shape == 'STAR' else 32
+    if shape == 'CIRCLE':
+        half_width = half_height = min(half_width, half_height)
+    outline = []
+    for index in range(count):
+        angle = pi / 2 + 2 * pi * index / count
+        radius = 0.42 if shape == 'STAR' and index % 2 else 1
+        outline.append((center.x + cos(angle) * half_width * radius,
+                        center.y + sin(angle) * half_height * radius))
+    return outline
 
 
 def clear_draw_handlers():
@@ -58,15 +92,17 @@ class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
     def invoke(self, context, event):
         result = self.execute(context)
         if result == {'FINISHED'} and bpy.ops.texture_studio.edit_path.poll():
-            bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT')
+            bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape='FREE')
         return result
 
 
 class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
     bl_idname = "texture_studio.edit_path"
     bl_label = "Edit Path"
-    bl_description = "Place, drag, insert, and remove stroke points on the active mesh"
+    bl_description = "Draw a free path or place a preset on the active mesh"
     bl_options = {'UNDO'}
+
+    shape: bpy.props.EnumProperty(name="Shape", items=_SHAPES, default='FREE', options={'SKIP_SAVE'})
 
     @classmethod
     def poll(cls, context):
@@ -83,6 +119,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         self._object = context.object
         self._layer = _active(context)
         self._selected = None
+        self._shape_origin = None
+        self._placing_shape = self.shape != 'FREE'
         self._dragging = False
         self._stroke_drag = None
         self._preview_batch = None
@@ -101,12 +139,20 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             bpy.types.SpaceView3D.draw_handler_add(self._draw, (), 'WINDOW', 'POST_PIXEL'),
         )
         _draw_handles.update(self._handles)
-        self._workspace.status_text_set(
-            "Path · Click to add · Drag point · Alt-drag stroke · Shift-click to insert · C to curve · Delete point · Enter to apply · Esc to cancel"
-        )
+        self._set_status()
         context.window_manager.modal_handler_add(self)
         self._area.tag_redraw()
         return {'RUNNING_MODAL'}
+
+    def _set_status(self):
+        if self._placing_shape:
+            self._workspace.status_text_set(
+                "Path · Drag to place a shape on the mesh · Esc to cancel"
+            )
+            return
+        self._workspace.status_text_set(
+            "Path · Click to add · Drag point · Alt-drag stroke · Shift-click to insert · C to curve · Delete point · Enter to apply · Esc to cancel"
+        )
 
     def _screen_point(self, point):
         return view3d_utils.location_3d_to_region_2d(
@@ -232,6 +278,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             self._finish()
             return {'CANCELLED'}
         if event.type in {'RET', 'NUMPAD_ENTER'} and event.value == 'PRESS':
+            if self._placing_shape:
+                return {'RUNNING_MODAL'}
             changed = self._points != self._original_points or len(self._points) > 1
             if changed:
                 try:
@@ -254,13 +302,45 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
             self._stroke_drag = None
             return {'RUNNING_MODAL'}
         if not inside:
+            if self._shape_origin is not None and event.type == 'LEFTMOUSE' and event.value == 'RELEASE':
+                self._shape_origin = None
+                self._points = self._original_points
+                self._refresh()
+                return {'RUNNING_MODAL'}
             return {'PASS_THROUGH'}
         try:
+            if self._placing_shape:
+                return self._place_shape(event, mouse)
             return self._edit(context, event, mouse)
         except (RuntimeError, ValueError) as error:
             self.report({'WARNING'}, str(error))
             self._finish()
             return {'CANCELLED'}
+
+    def _place_shape(self, event, mouse):
+        if event.ctrl and event.type == 'Z':
+            return {'RUNNING_MODAL'}
+        if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
+            if self._hit(mouse) is not None:
+                self._shape_origin = mouse
+            return {'RUNNING_MODAL'}
+        if self._shape_origin is None or event.type not in {'MOUSEMOVE', 'LEFTMOUSE'}:
+            return {'PASS_THROUGH'}
+        outline = _shape_outline(self.shape, self._shape_origin, mouse)
+        projected = [self._hit(point) for point in outline]
+        valid = bool(projected) and all(point is not None for point in projected)
+        points = [*projected, projected[0].copy()] if valid else self._original_points
+        if points != self._points:
+            self._points = points
+            self._refresh()
+        if event.type == 'LEFTMOUSE' and event.value == 'RELEASE':
+            self._shape_origin = None
+            if valid:
+                self._placing_shape = False
+                self._set_status()
+            else:
+                self.report({'WARNING'}, "Drag a shape whose outline fits on the active mesh.")
+        return {'RUNNING_MODAL'}
 
     def _edit(self, context, event, mouse):
         if event.type == 'LEFTMOUSE' and event.value == 'PRESS':
@@ -301,6 +381,10 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         if event.type == 'MOUSEMOVE' and self._dragging:
             if (point := self._hit(mouse + self._drag_offset)) is not None:
                 point[6] = self._points[self._selected][6]
+                if (len(self._points) > 2 and self._points[0][:3] == self._points[-1][:3]
+                        and self._selected in (0, len(self._points) - 1)):
+                    other_end = -1 if self._selected == 0 else 0
+                    self._points[other_end][:6] = point[:6]
                 self._points[self._selected] = point
                 self._refresh()
             return {'RUNNING_MODAL'}
