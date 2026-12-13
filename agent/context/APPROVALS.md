@@ -138,3 +138,4 @@ Os caminhos `prompts/...` nas manifestações anteriores são históricos. As es
 | 2026-12-12 | 10 · Mover texto na viewport | 0.30.0 · `4ad1fa2` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
 | 2026-12-12 | 10 · Atalhos para Text Layer | 0.31.0 · `35fc1d7` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
 | 2026-12-12 | 09 e 10 · Atalhos de transformação | 0.32.0 · `9dca2d9` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
+| 2026-12-12 | Etapas 09 e 10 · Painel Transform recolhido | 0.32.1 · `71af8d7` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Seção fechada por padrão para texto e decal. |
