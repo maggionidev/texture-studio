@@ -85,7 +85,8 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
             icon = 'FILTER'
         elif texture or painting.image_node(item):
             icon = 'IMAGE_DATA'
-        selected = item[layers.LAYER_ID] in merge.selection(active_data)
+        selected = (index == getattr(active_data, active_propname)
+                    or item[layers.LAYER_ID] in merge.selection(active_data))
         row.operator_context = 'INVOKE_DEFAULT'
         row.operator("texture_studio.select_layer_row", text=item.label, icon=icon,
                      emboss=selected, depress=selected).layer_id = item[layers.LAYER_ID]

@@ -116,7 +116,8 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
   - [ ] Extensão da etapa 14 — pilha de máscaras na mesma camada após Apply Mask — aguardando aprovação da entrega (0.34.0).
   - [x] Mesclar camadas consecutivas — aprovada em 2026-12-11 (0.21.2)
   - [ ] Revisão 0.39.0 — Cache automático de prévia para as camadas abaixo da ativa. Testada no Blender 5.3.0. Reaberta para corrigir seleção e cache da pintura.
-  - [ ] Revisão 0.39.1 — Seleção após adicionar camada e cache compatível com buffers de pintura editados. Aguardando aprovação na branch codex/path-image-cache.
+  - [ ] Revisão 0.39.1 — Cache compatível com buffers de pintura editados. Seleção após adicionar camada reaberta por recorrência na sessão do usuário.
+  - [ ] Revisão 0.39.2 — Seleção por identificador estável, mantendo os caches automáticos. Aguardando aprovação na branch codex/path-image-cache.
 
 ### 17 · Estabilidade
 

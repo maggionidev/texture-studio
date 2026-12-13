@@ -504,3 +504,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 
 - O índice da camada recém-adicionada podia mudar quando a troca de seleção removia o nó de cache que estava antes dela. stack_cache.py preserva o nó selecionado e repõe seu índice depois da remoção.
 - Na Suzanne da sessão do usuário, os quatro Paths estavam cacheados. O cache inferior rejeitava uma imagem gerada de Paint Layer com edições pendentes. O preparo do bake duplica e empacota o buffer atual de imagens estáticas modificadas para o processo isolado, sem salvar a imagem original.
+
+## 2026-12-13 · Segunda correção de seleção da etapa 14 · 0.39.2
+
+- A cena aberta confirmou a versão 0.39.1, o uso do Lab e o cache inferior ativo. O usuário relatou que precisava clicar na camada nova para ver os controles.
+- layers.py guarda o identificador persistente da camada ativa. O índice exibido passa a ser calculado da coleção atual, e Blender lê o índice original ao abrir arquivos sem o identificador. A lista destaca a camada ativa sem modificar a seleção de mesclagem.
+- stack_cache.py usa a seleção estável durante a retirada do nó temporário. Uma disputa de arquivo temporário do worker no Windows, observada ao testar cliques sucessivos, passou a ser tratada sem encerrar o timer.

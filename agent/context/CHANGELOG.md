@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.39.2 · Seleção estável de camadas
+
+- A camada ativa usa seu identificador persistente. Remover nós temporários ou auxiliares preserva a seleção e os controles exibidos.
+- A lista mostra explicitamente a camada ativa e mantém a leitura da seleção de arquivos antigos.
+
 ## 2026-12-13 · 0.39.1 · Seleção de camadas e cache de pintura
 
 - A camada recém-criada permanece selecionada ao trocar o cache da pilha inferior.

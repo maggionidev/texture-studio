@@ -275,7 +275,7 @@ def _start(prefix):
     mesh = prefix.obj.data
     effect_capture._uv_samples(mesh, mesh.uv_layers[prefix.uv], Matrix.Identity(4), prefix.slot,
                                size=RESOLUTION, face_normals=True)
-    folder = TemporaryDirectory(prefix="maggioni-stack-cache-")
+    folder = TemporaryDirectory(prefix="maggioni-stack-cache-", ignore_cleanup_errors=True)
     try:
         directory = Path(folder.name)
         scene = _write_input(prefix, directory / "input.blend")
@@ -355,15 +355,12 @@ def _detach():
     global _attached
     if _attached is None:
         return
-    tree, name, _, _, material = _attached
+    tree, name, _, _ = _attached
     _attached = None
     try:
         node = tree.nodes.get(name)
         if node is not None:
-            active = layers.active(material, tree)
             _remove_node(tree, node)
-            if active is not None and tree.nodes.find(active.name) != getattr(material, layers.ACTIVE_INDEX):
-                layers._select(material, tree, active)
     except ReferenceError:
         pass
 
@@ -372,7 +369,7 @@ def _attach(prefix, group):
     global _attached
     anchor = prefix.anchor[layers.LAYER_ID]
     tree = prefix.stack.node_tree
-    if _attached is not None and _attached[2:4] == (prefix.key, anchor):
+    if _attached is not None and _attached[2:] == (prefix.key, anchor):
         node = tree.nodes.get(_attached[1])
         if node is not None and node.node_tree == group:
             return
@@ -384,7 +381,7 @@ def _attach(prefix, group):
     node[layers.PREVIEW_PREFIX] = prefix.ids
     node[layers.PREVIEW_ANCHOR] = anchor
     node[layers.PREVIEW_NORMAL] = group[layers.PREVIEW_NORMAL]
-    _attached = tree, node.name, prefix.key, anchor, prefix.material
+    _attached = tree, node.name, prefix.key, anchor
     layers._sync(tree, layers.ordered(tree))
 
 

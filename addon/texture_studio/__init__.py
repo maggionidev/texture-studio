@@ -49,7 +49,8 @@ def register():
                 registered.append(cls)
         if not hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
             setattr(bpy.types.Material, layers.ACTIVE_INDEX,
-                    bpy.props.IntProperty(min=0, update=_active_layer_changed))
+                    bpy.props.IntProperty(min=0, get_transform=layers.active_index,
+                                          set_transform=layers.set_active_index, update=_active_layer_changed))
         if painting.pack_on_save not in bpy.app.handlers.save_pre:
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
         bucket_tool.register_history()

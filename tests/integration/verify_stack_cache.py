@@ -120,7 +120,23 @@ def background(package, temporary):
     _, stack, conflict = api.inspect(material)
     assert not conflict and len(api.ordered(stack.node_tree)) == 5
     assert not any(api.PREVIEW_PREFIX in node for node in stack.node_tree.nodes)
+    tree = stack.node_tree
+    selected = api.active(material, tree)
+    assert selected is not None
+    previous_id = selected[api.LAYER_ID]
+    del material[api.ACTIVE_ID]
+    assert api.active(material, tree)[api.LAYER_ID] == previous_id
+    auxiliary = tree.nodes.new('ShaderNodeValue')
+    new_layer = api.edit(material, 'ADD')
+    index_before = getattr(material, api.ACTIVE_INDEX)
+    assert api.active(material, tree) == new_layer
+    tree.nodes.remove(auxiliary)
+    assert getattr(material, api.ACTIVE_INDEX) == index_before - 1
+    assert api.active(material, tree) == new_layer
+    api._select(material, tree, api.ordered(tree)[0])
+    assert api.active(material, tree) == api.ordered(tree)[0]
     print("STACK_CACHE_CHANNELS_INVALIDATION_AND_NATIVE_SAVE_OK", flush=True)
+    print("LAYER_ID_SELECTION_SURVIVES_NODE_INDEX_SHIFT_OK", flush=True)
 
 
 def graphical(package, screens):

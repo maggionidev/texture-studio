@@ -21,6 +21,7 @@ APPLIED_MERGE = "texture_studio_applied_merge"
 MERGED_NORMAL = "texture_studio_merged_normal"
 MERGED_SCHEMA = 3
 ACTIVE_INDEX = "texture_studio_active_layer"
+ACTIVE_ID = "texture_studio_active_layer_id"
 TEMPLATE_KEY = "texture_studio_fill_schema"
 LEGACY_FILL_SCHEMA = 1
 FILL_SCHEMA = 2
@@ -131,11 +132,41 @@ def ordered(tree):
     return sorted((node for node in tree.nodes if is_layer(node)), key=lambda node: node[LAYER_ORDER])
 
 
+def _selection_tree(material):
+    graph = material.node_tree
+    stack_id = material.get(STACK_KEY)
+    if graph is not None and stack_id:
+        for node in graph.nodes:
+            if node.type == 'GROUP' and node.node_tree and node.node_tree.get(STACK_KEY) == stack_id:
+                return node.node_tree
+    return None
+
+
 def active(material, tree):
+    if ACTIVE_ID in material:
+        layer_id = material[ACTIVE_ID]
+        return next((node for node in tree.nodes if node.get(LAYER_ID) == layer_id), None) if layer_id else None
     index = getattr(material, ACTIVE_INDEX)
-    if index < len(tree.nodes) and is_layer(tree.nodes[index]):
+    if 0 <= index < len(tree.nodes) and is_layer(tree.nodes[index]):
         return tree.nodes[index]
     return None
+
+
+def active_index(material, stored, _is_set):
+    if ACTIVE_ID not in material:
+        return stored
+    tree = _selection_tree(material)
+    node = active(material, tree) if tree is not None else None
+    return tree.nodes.find(node.name) if node is not None else 0
+
+
+def set_active_index(material, index, _stored, _is_set):
+    tree = _selection_tree(material)
+    if tree is not None and 0 <= index < len(tree.nodes):
+        node = tree.nodes[index]
+        if is_layer(node):
+            material[ACTIVE_ID] = node[LAYER_ID]
+    return index
 
 
 def paint_target(layer, target):
@@ -161,6 +192,7 @@ def paint_targets(layer):
 
 
 def _select(material, tree, node):
+    material[ACTIVE_ID] = node[LAYER_ID] if node is not None else ""
     setattr(material, ACTIVE_INDEX, tree.nodes.find(node.name) if node is not None else 0)
 
 
