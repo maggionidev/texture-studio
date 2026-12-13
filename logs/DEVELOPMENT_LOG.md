@@ -398,3 +398,7 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 ## 2026-12-12 · Etapa 02 · ID da extensão
 
 - O manifesto usa `maggioni_texture_studio`. O build nomeia o ZIP a partir do manifesto e o teste de instalação resolve o módulo a partir do manifesto do ZIP. O README orienta a desativar a instalação anterior antes de ativar a nova. A versão permanece 0.29.0 para atualizar o release solicitado.
+
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- A branch já continha o ajuste de interface de `7e916cb`. O manifesto, o README e a visão foram sincronizados em 0.29.1. O build manteve o ID `maggioni_texture_studio` para atualização da instalação.

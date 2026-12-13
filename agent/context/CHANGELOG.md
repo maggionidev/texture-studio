@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- O ZIP inclui o ajuste aprovado que exibe somente Open Workspace em Layers e abre o Maggioni Texture Studio Lab.
+
 ## 2026-12-12 · Migração documental V5
 
 Política de contexto e especificações consolidadas em `agent/`, com histórico preservado. A versão do produto permanece 0.22.4.

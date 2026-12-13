@@ -580,3 +580,10 @@ O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As
 
 - Blender 5.3.0 no Windows. `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py` instalou o novo ID, verificou desativação, reativação e registro dos painéis e passou pelos testes de materiais em Eevee e Cycles. A suíte parou na falha preexistente de pasta de saída obrigatória em `verify_pbr_bake.py`. As verificações posteriores e a inspeção gráfica não foram executadas. Saída local em `dist/artifacts/maggioni-extension-id-tests.log`.
 - Em dois perfis temporários, foi salvo um material gerenciado criado pelo ZIP com ID `texture_studio` e reaberto com o ZIP `maggioni_texture_studio`. O nome do material, as ligações e a disponibilidade do operador de restauração foram confirmados (`LEGACY_ID_BLEND_REOPEN_OK`).
+
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou o manifesto e o ZIP. SHA-256: `6447CD2609843A9141533D2ECA1D64A20AEE5481DD5F4F91D3700CA6D44BDCC5`.
+- Em perfil temporário, o Blender instalou e ativou o ZIP. A chamada ao desenho de Layers com UILayout simulado confirmou uma única chamada de operador com o rótulo Open Workspace e `experimental=True` (`SINGLE_LAB_LAUNCHER_OK`).
+- `verify_workspace_lab.py`, executado via `run_blender` em OpenGL, confirmou a abertura do Lab, troca e reutilização de Workspace e reabertura do material e da imagem empacotada (`WORKSPACE_LAB_LAYOUT_PAINT_REUSE_REOPEN_OK`). [Capturas](screenshots/open-workspace-0.29.1/).
+- O botão foi verificado pelo desenho do painel e o Lab foi aberto pelo operador no teste gráfico. O clique direto fica para a validação manual. A suíte completa, incluindo `scripts/test.py --screenshots`, ficou fora do escopo de testes breves solicitado.

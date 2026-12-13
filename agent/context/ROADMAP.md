@@ -38,6 +38,8 @@ A revisão de identidade da etapa 02 adota Maggioni Texture Studio na 0.29.0 e f
 
 O ajuste da etapa 02 para o botão único Open Workspace, que abre o Maggioni Texture Studio Lab, foi aprovado em 2026-12-12 na versão 0.29.0, commit 7e916cb.
 
+A distribuição desse ajuste no ZIP 0.29.1 foi testada no Blender 5.3.0 e aguarda aprovação do usuário.
+
 A extensão da etapa 02 para estilização dos painéis aguarda aprovação da revisão 0.28.8 na branch de teste `codex/test-panel-styling`. A revisão agrupa a pilha, ajustes da camada e criação em Layers.
 
 O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de interface entram na mesma entrega no Workspace e mantêm um ponto de acesso pela barra N. A validação confere a sincronização em tempo real dos controles compartilhados, a troca de Workspace e a persistência do material no `.blend`.
