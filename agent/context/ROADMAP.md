@@ -33,7 +33,7 @@ A migração documental V5 (commit `80108fa`, produto 0.22.4) foi aprovada em 20
 
 Cada etapa após a primeira exige aprovação explícita da anterior e nova instrução do usuário. As antecipações abaixo foram autorizadas separadamente.
 
-A revisão de identidade da etapa 02 adota Maggioni Texture Studio na 0.29.0 e aguarda aprovação na branch `codex/maggioni-texture-studio`.
+A revisão de identidade da etapa 02 adota Maggioni Texture Studio na 0.29.0 e foi aprovada em 2026-12-12 na branch `codex/maggioni-texture-studio`.
 
 O ajuste da etapa 02 para o botão único Open Workspace, que abre o Maggioni Texture Studio Lab, foi aprovado em 2026-12-12 na versão 0.29.0, commit 7e916cb.
 
