@@ -606,11 +606,9 @@ class LayersPanel:
     def draw(self, context):
         layout = self.layout
         if not workspace.is_texture_studio(context.workspace):
-            launchers = layout.column(align=True)
             icon = _section_icon("workspace")
-            launchers.operator("texture_studio.open_workspace", text="Open Workspace", icon_value=icon)
-            launchers.operator("texture_studio.open_workspace", text="Open Maggioni Texture Studio Lab",
-                               icon_value=icon).experimental = True
+            layout.operator("texture_studio.open_workspace", text="Open Workspace",
+                            icon_value=icon).experimental = True
         obj = context.object
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
