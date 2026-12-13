@@ -122,7 +122,7 @@ def new_managed_material(name):
     try:
         material[ID_KEY] = uuid4().hex
         material[SCHEMA_KEY] = SCHEMA
-        group = bpy.data.node_groups.new("Texture Studio PBR", 'ShaderNodeTree')
+        group = bpy.data.node_groups.new("Maggioni Texture Studio PBR", 'ShaderNodeTree')
         group[ID_KEY] = uuid4().hex
         material[GROUP_KEY] = group[ID_KEY]
         _build_shader(group)
@@ -132,7 +132,7 @@ def new_managed_material(name):
         tree.nodes.remove(next(node for node in tree.nodes if node.type == 'BSDF_PRINCIPLED'))
         node = tree.nodes.new('ShaderNodeGroup')
         node.node_tree = group
-        node.label = "Texture Studio PBR"
+        node.label = "Maggioni Texture Studio PBR"
         node.location = (0, 220)
         node.width = 220
         output.location = (310, 220)
@@ -150,7 +150,7 @@ def create_material(obj):
     if not can_edit(obj) or is_managed(obj.active_material):
         raise ValueError("Select a local mesh with an unmanaged material slot in Object Mode.")
 
-    material = new_managed_material(f"{obj.name} · Texture Studio")
+    material = new_managed_material(f"{obj.name} · Maggioni Texture Studio")
     group = editable_group(material).node_tree
     try:
         assign_material(obj, material)

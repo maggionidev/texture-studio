@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from math import exp
 from pathlib import Path
 from sys import intern
 from types import SimpleNamespace
@@ -9,13 +10,13 @@ from bpy_extras import view3d_utils
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 from mathutils import Euler, Quaternion, Vector
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, pbr_files, pbr_import, pbr_maps, preset_drag, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, library, masks, materials, merge, painting, path_tool, paths, pbr_files, pbr_import, pbr_maps, preset_drag, procedural, stack_cache, text, workspace
 
 
 class TEXTURE_STUDIO_OT_create_material(bpy.types.Operator):
     bl_idname = "texture_studio.create_material"
     bl_label = "Create PBR Material"
-    bl_description = "Create a Texture Studio material in the active slot and keep its previous assignment"
+    bl_description = "Create a Maggioni Texture Studio material in the active slot and keep its previous assignment"
     bl_options = {'REGISTER', 'UNDO'}
 
     @classmethod
@@ -177,7 +178,7 @@ class TEXTURE_STUDIO_OT_rename_layer(bpy.types.Operator):
 
 def can_import_layer_image(layer):
     return not (layers.is_group(layer) or layers.is_merged(layer) or layers.merge_locked(layer)
-                or filters.kind(layer) or painting.image_node(layer) or decals.image_node(layer))
+                or filters.kind(layer) or painting.image_node(layer) or decals.image_node(layer) or paths.is_path(layer))
 
 
 class TEXTURE_STUDIO_OT_import_layer_image(bpy.types.Operator, ImportHelper):
@@ -358,12 +359,12 @@ class TEXTURE_STUDIO_OT_add_filter(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_copy_layer_to_material(bpy.types.Operator):
     bl_idname = "texture_studio.copy_layer_to_material"
     bl_label = "Copy to Material"
-    bl_description = "Copy the selected layer or group into another Texture Studio material"
+    bl_description = "Copy the selected layer or group into another Maggioni Texture Studio material"
     bl_options = {'REGISTER', 'UNDO'}
 
     target: bpy.props.StringProperty(
         name="Material",
-        description="Choose the destination Texture Studio material.", options={'SKIP_SAVE'},
+        description="Choose the destination Maggioni Texture Studio material.", options={'SKIP_SAVE'},
     )
 
     @classmethod
@@ -726,7 +727,7 @@ class TEXTURE_STUDIO_OT_edit_procedural(bpy.types.Operator):
         material = context.object.active_material
         _, stack, conflict = layers.inspect(material)
         layer = layers.active(material, stack.node_tree) if stack is not None else None
-        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or layers.is_merged(layer) or painting.image_node(layer) or decals.is_decal(layer) or paths.is_path(layer) or filters.kind(layer):
             self.report({'WARNING'}, conflict or "Select a Fill Layer.")
             return {'CANCELLED'}
         owner = layer[layers.LAYER_ID]
@@ -857,7 +858,7 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
             return {'CANCELLED'}
         try:
             material, _, layer, mask = _mask_context(context)
-            created = mask is None
+            created = mask is None or masks.is_applied(mask)
             if self.eraser and (created or obj.mode != 'OBJECT'):
                 raise ValueError("Select an active mask in Object Mode.")
             if created:
@@ -987,12 +988,7 @@ class TEXTURE_STUDIO_OT_paint_layer(bpy.types.Operator):
 
 
 
-class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
-    bl_idname = "texture_studio.add_decal"
-    bl_label = "Add Decal"
-    bl_description = "Import and pack an image as a projected Base Color layer"
-    bl_options = {'REGISTER', 'UNDO'}
-
+class _ProjectionImageImport:
     filter_glob: bpy.props.StringProperty(
         default="*.png;*.tga;*.tif;*.tiff;*.jpg;*.jpeg;*.webp;*.exr", options={'HIDDEN'},
     )
@@ -1009,13 +1005,31 @@ class TEXTURE_STUDIO_OT_add_decal(bpy.types.Operator, ImportHelper):
             if image.source != 'FILE' or not all(image.size):
                 raise ValueError("Choose a readable still image.")
             image.pack()
-            layers.edit(context.object.active_material, 'ADD_DECAL', image=image)
-        except (RuntimeError, ValueError) as error:
+            obj = context.object
+            layers.edit(obj.active_material, self.layer_action, image=image)
+        except (RuntimeError, ValueError, OSError) as error:
             if image is not None and image.users == 0:
                 bpy.data.images.remove(image)
             self.report({'ERROR'}, str(error))
             return {'CANCELLED'}
         return {'FINISHED'}
+
+
+class TEXTURE_STUDIO_OT_add_decal(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_decal"
+    bl_label = "Add Decal"
+    bl_description = "Import and pack an image as a projected Base Color layer"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    layer_action = 'ADD_DECAL'
+
+
+class TEXTURE_STUDIO_OT_add_textured_path(_ProjectionImageImport, bpy.types.Operator, ImportHelper):
+    bl_idname = "texture_studio.add_textured_path"
+    bl_label = "Add Textured Path"
+    bl_description = "Import and pack an image for a surface stroke"
+    bl_options = {'REGISTER', 'UNDO'}
+    layer_action = 'ADD_PATH'
 
 
 def _active_decal(context):
@@ -1195,6 +1209,25 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
     bl_description = "Click the mesh to position the decal and align its projection to the surface"
     bl_options = {'UNDO'}
 
+    scale: bpy.props.BoolProperty(
+        name="Scale", description="Scale the layer uniformly within its projection plane",
+        options={'SKIP_SAVE'},
+    )
+    spin: bpy.props.BoolProperty(
+        name="Spin in Plane", description="Rotate the layer within its projection plane",
+        options={'SKIP_SAVE'},
+    )
+    preview: bpy.props.BoolProperty(
+        name="Live Preview", description="Move the layer along the visible mesh under the cursor",
+        options={'SKIP_SAVE'},
+    )
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.preview:
+            return "Move the layer over the mesh with the mouse, click to confirm, or press Esc to cancel"
+        return cls.bl_description
+
     @classmethod
     def poll(cls, context):
         return _active_decal(context) is not None and context.screen is not None and any(
@@ -1208,25 +1241,59 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
         self._workspace = context.workspace
         self._object = context.object
         self._layer = _active_decal(context)
-        self._workspace.status_text_set("Place Decal · Click the mesh · Esc to cancel")
+        self._original_rotation = Euler(self._layer.inputs["Decal Rotation"].default_value, 'XYZ')
+        self._original_position = tuple(self._layer.inputs["Decal Position"].default_value)
+        self._original_size = self._layer.inputs["Decal Size"].default_value
+        self._preview_changed = False
+        self._start_x = event.mouse_x
+        if self.scale:
+            instruction = "Scale Layer · Move the mouse horizontally · Click to confirm · Esc to cancel"
+        elif self.spin:
+            instruction = "Rotate Layer · Move the mouse horizontally · Click to confirm · Esc to cancel"
+        elif self.preview:
+            instruction = "Move Layer · Move over the mesh · Click to confirm · Esc to cancel"
+        else:
+            instruction = "Place Decal · Click the mesh · Esc to cancel"
+        self._workspace.status_text_set(instruction)
         context.window.cursor_modal_set('CROSSHAIR')
         context.window_manager.modal_handler_add(self)
         return {'RUNNING_MODAL'}
 
-    def cancel(self, context):
+    def _redraw(self, context):
+        if context.screen is not None:
+            for area in context.screen.areas:
+                if area.type in {'VIEW_3D', 'PROPERTIES'}:
+                    area.tag_redraw()
+
+    def _finish(self, context):
+        self._redraw(context)
         context.window.cursor_modal_restore()
         self._workspace.status_text_set(None)
 
+    def cancel(self, context):
+        if self._preview_changed:
+            try:
+                self._layer.inputs["Decal Rotation"].default_value = self._original_rotation
+                self._layer.inputs["Decal Position"].default_value = self._original_position
+                self._layer.inputs["Decal Size"].default_value = self._original_size
+            except ReferenceError:
+                pass  # The preview target was deleted.
+        self._finish(context)
+
     def modal(self, context, event):
         if (context.workspace != self._workspace or context.object != self._object
-                or _active_decal(context) != self._layer or self._view not in context.screen.areas[:]
+                or _active_decal(context) != self._layer or context.screen is None
+                or self._view not in context.screen.areas[:]
                 or self._view.type != 'VIEW_3D'
                 or (event.type in {'ESC', 'RIGHTMOUSE'} and event.value == 'PRESS')):
             self.cancel(context)
             return {'CANCELLED'}
-        if event.type != 'LEFTMOUSE' or event.value != 'PRESS':
+        confirm = event.type == 'LEFTMOUSE' and event.value == 'PRESS'
+        if not confirm and not ((self.preview or self.spin or self.scale) and event.type == 'MOUSEMOVE'):
             return {'PASS_THROUGH'}
-        region = next(item for item in self._view.regions if item.type == 'WINDOW')
+        region = next((item for item in self._view.regions if item.type == 'WINDOW'), None)
+        if region is None:
+            return {'PASS_THROUGH'}
         x, y = event.mouse_x - region.x, event.mouse_y - region.y
         if not (0 <= x < region.width and 0 <= y < region.height):
             return {'PASS_THROUGH'}
@@ -1236,6 +1303,21 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
                for item in self._view.regions):
             return {'PASS_THROUGH'}
 
+        if self.scale or self.spin:
+            delta = (event.mouse_x - self._start_x) * .01
+            if self.scale:
+                factor = exp(max(-10, min(delta, 10)))
+                self._layer.inputs["Decal Size"].default_value = max(.001, self._original_size * factor)
+            else:
+                spun = self._original_rotation.to_quaternion() @ Quaternion((0, 0, 1), delta)
+                self._layer.inputs["Decal Rotation"].default_value = spun.to_euler('XYZ', self._original_rotation)
+            if confirm:
+                self._finish(context)
+                return {'FINISHED'}
+            self._preview_changed = True
+            self._redraw(context)
+            return {'RUNNING_MODAL'}
+
         view = self._view.spaces.active.region_3d
         origin = view3d_utils.region_2d_to_origin_3d(region, view, (x, y))
         direction = view3d_utils.region_2d_to_vector_3d(region, view, (x, y))
@@ -1243,23 +1325,56 @@ class TEXTURE_STUDIO_OT_place_decal(bpy.types.Operator):
             context.evaluated_depsgraph_get(), origin, direction,
         )
         if not hit or obj != self._object:
-            self.report({'WARNING'}, "Click a visible face of the active mesh.")
+            if confirm:
+                self.report({'WARNING'}, "Click a visible face of the active mesh.")
             return {'RUNNING_MODAL'}
 
         local_point = matrix.inverted_safe() @ point
         local_normal = (matrix.to_3x3().transposed() @ normal).normalized()
         if not local_normal.length_squared:
-            self.report({'WARNING'}, "The projection direction is undefined on this face.")
+            if confirm:
+                self.report({'WARNING'}, "The projection direction is undefined on this face.")
             return {'RUNNING_MODAL'}
         rotation = self._layer.inputs["Decal Rotation"]
-        angles = Euler(rotation.default_value, 'XYZ')
-        current = angles.to_quaternion()
+        current = self._original_rotation.to_quaternion()
         forward = current @ Vector((0, 0, 1))
         aligned = forward.rotation_difference(local_normal) @ current
-        rotation.default_value = aligned.to_euler('XYZ', angles)
+        rotation.default_value = aligned.to_euler('XYZ', self._original_rotation)
         self._layer.inputs["Decal Position"].default_value = local_point
-        self.cancel(context)
-        return {'FINISHED'}
+        if confirm:
+            self._finish(context)
+            return {'FINISHED'}
+        self._preview_changed = True
+        self._redraw(context)
+        return {'RUNNING_MODAL'}
+
+
+class TEXTURE_STUDIO_OT_transform_projection(bpy.types.Operator):
+    bl_idname = "texture_studio.transform_projection"
+    bl_label = "Transform Projected Layer"
+    bl_description = "Move, scale, or rotate the active text or decal layer in the 3D Viewport"
+
+    action: bpy.props.EnumProperty(
+        name="Action", description="Transformation to apply to the active layer",
+        items=(('MOVE', "Move", "Move the layer over the mesh"),
+               ('SCALE', "Scale", "Change the projection size uniformly"),
+               ('ROTATE', "Rotate", "Rotate within the projection plane")),
+        options={'SKIP_SAVE'},
+    )
+
+    @classmethod
+    def poll(cls, context):
+        if (context.mode != 'OBJECT' or context.area is None or context.area.type != 'VIEW_3D'
+                or context.region is None or context.region.type != 'WINDOW'):
+            return False
+        return _active_decal(context) is not None
+
+    def invoke(self, context, event):
+        result = bpy.ops.texture_studio.place_decal(
+            'INVOKE_DEFAULT', preview=self.action == 'MOVE', scale=self.action == 'SCALE',
+            spin=self.action == 'ROTATE',
+        )
+        return {'FINISHED'} if 'RUNNING_MODAL' in result else {'CANCELLED'}
 
 
 class TEXTURE_STUDIO_OT_fix_decal_projection(bpy.types.Operator):
@@ -1347,8 +1462,15 @@ OPERATORS = (
     TEXTURE_STUDIO_OT_load_text_font,
     TEXTURE_STUDIO_OT_fix_decal_projection,
     TEXTURE_STUDIO_OT_place_decal,
+    TEXTURE_STUDIO_OT_transform_projection,
     TEXTURE_STUDIO_OT_spin_decal,
     TEXTURE_STUDIO_OT_add_decal,
+    TEXTURE_STUDIO_OT_add_textured_path,
+    path_tool.TEXTURE_STUDIO_OT_add_path,
+    path_tool.TEXTURE_STUDIO_OT_edit_path,
+    stack_cache.TEXTURE_STUDIO_OT_stack_cache_live,
+    path_tool.TEXTURE_STUDIO_OT_cache_path,
+    path_tool.TEXTURE_STUDIO_OT_cached_path_width,
     bucket_tool.TEXTURE_STUDIO_OT_bucket_fill,
     TEXTURE_STUDIO_OT_add_paint_layer,
     TEXTURE_STUDIO_OT_add_paint_mask,

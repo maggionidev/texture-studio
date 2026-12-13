@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bake Texture Studio channels on an evaluated mesh in a scratch scene."""
+"""Bake Maggioni Texture Studio channels on an evaluated mesh in a scratch scene."""
 
 from array import array
 from math import isfinite
@@ -193,6 +193,9 @@ def _rebuild(name, images, baked_relief):
 
 
 def bake(context, settings, *, preview=False, mask_name=None):
+    from . import stack_cache
+
+    stack_cache.restore_live()
     output_folder = settings.directory
     if not preview and not output_folder.strip():
         raise ValueError("Choose an existing output folder.")
@@ -285,12 +288,12 @@ def bake(context, settings, *, preview=False, mask_name=None):
         shader, emission, target = _prepare(scratch, shader.name, stack.name if stack else None,
                                             layer_name, groups, source_images, mask_name)
 
-        scene = bpy.data.scenes.new("Texture Studio PBR Bake")
+        scene = bpy.data.scenes.new("Maggioni Texture Studio PBR Bake")
         scene.render.engine = 'CYCLES'
         scene.cycles.device = 'CPU'
         scene.cycles.samples = settings.samples
         scene.view_settings.view_transform = 'Standard'
-        sample = bpy.data.objects.new("Texture Studio Bake Mesh", mesh)
+        sample = bpy.data.objects.new("Maggioni Texture Studio Bake Mesh", mesh)
         sample.matrix_world = evaluated.matrix_world.copy()
         scene.collection.objects.link(sample)
         view_layer = scene.view_layers[0]

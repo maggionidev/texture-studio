@@ -247,7 +247,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for area, region, size in ((inspector, region, 1.25), (view, sidebar, 1.75)):
         drawn.clear()
         with bpy.context.temp_override(area=area, region=region):
@@ -278,7 +278,7 @@ def gui(package, screenshots):
     view.spaces.active.region_3d.view_perspective = 'ORTHO'
     yield
     region = next(region for region in view.regions if region.type == 'UI')
-    region.active_panel_category = 'Texture Studio'
+    region.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(8):
         yield
     capture(window, screenshots / "04-layout.png")
@@ -320,9 +320,10 @@ def gui(package, screenshots):
     for _ in range(12):
         yield
     capture(window, screenshots / "05-cylinder-before.png")
-    with bpy.context.temp_override(area=view, region=sidebar):
-        assert bpy.ops.texture_studio.place_decal('INVOKE_DEFAULT') == {'RUNNING_MODAL'}
     x, y = region.x + region.width // 2, region.y + region.height // 2
+    window.event_simulate(type='G', value='PRESS', x=x, y=y)
+    window.event_simulate(type='G', value='RELEASE', x=x, y=y)
+    yield
     window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x, y=y)
     yield
     window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x, y=y)
@@ -334,11 +335,36 @@ def gui(package, screenshots):
     forward = Euler(layer.inputs["Decal Rotation"].default_value, 'XYZ').to_quaternion() @ Vector((0, 0, 1))
     assert forward.dot(position.normalized()) > .98, forward
     capture(window, screenshots / "06-cylinder-placed.png")
-    assert bpy.ops.texture_studio.spin_decal(angle=math.pi / 2) == {'FINISHED'}
-    for _ in range(8):
-        yield
+    rotation = layer.inputs["Decal Rotation"]
+    current = Euler(rotation.default_value).to_quaternion()
+    window.event_simulate(type='R', value='PRESS', x=x, y=y)
+    window.event_simulate(type='R', value='RELEASE', x=x, y=y)
+    yield
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 60, y=y)
+    yield
+    spun = Euler(rotation.default_value).to_quaternion()
+    assert .55 < current.rotation_difference(spun).angle < .65
+    assert (spun @ Vector((0, 0, 1)) - forward).length < .001
+    window.event_simulate(type='LEFTMOUSE', value='PRESS', x=x + 60, y=y)
+    window.event_simulate(type='LEFTMOUSE', value='RELEASE', x=x + 60, y=y)
+    yield
     capture(window, screenshots / "07-cylinder-spun.png")
-    print("DECAL_SURFACE_CLICK_AND_SPIN_OK", flush=True)
+
+    size = layer.inputs["Decal Size"]
+    initial_size = size.default_value
+    window.event_simulate(type='S', value='PRESS', x=x, y=y)
+    window.event_simulate(type='S', value='RELEASE', x=x, y=y)
+    yield
+    window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=x + 40, y=y)
+    yield
+    assert 1.45 < size.default_value / initial_size < 1.55
+    assert Vector(layer.inputs["Decal Position"].default_value) == position
+    capture(window, screenshots / "10-cylinder-scaling.png")
+    window.event_simulate(type='ESC', value='PRESS', x=x + 40, y=y)
+    window.event_simulate(type='ESC', value='RELEASE', x=x + 40, y=y)
+    yield
+    assert size.default_value == initial_size
+    print("DECAL_VIEWPORT_G_S_R_OK", flush=True)
     bpy.ops.wm.quit_blender()
 
 

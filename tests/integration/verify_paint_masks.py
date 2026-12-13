@@ -82,7 +82,7 @@ def workflow(package, screenshots):
         assert bpy.ops.view3d.view_axis(type='FRONT') == {'FINISHED'}
         assert bpy.ops.view3d.view_selected(use_all_regions=False) == {'FINISHED'}
     yield
-    region(view, 'UI').active_panel_category = 'Texture Studio'
+    region(view, 'UI').active_panel_category = 'Maggioni Texture Studio'
 
     with bpy.context.temp_override(window=window, area=inspector, region=region(inspector)):
         assert bpy.ops.texture_studio.add_paint_mask(slot='A', resolution='256') == {'FINISHED'}

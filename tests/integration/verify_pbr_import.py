@@ -230,7 +230,7 @@ def graphical(package, screenshots, paths):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     with bpy.context.temp_override(area=view, region=sidebar):
         result = bpy.ops.texture_studio.import_pbr('INVOKE_DEFAULT', folder=True, directory=str(ambiguous))
         assert result == {'RUNNING_MODAL'}

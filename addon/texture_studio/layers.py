@@ -4,11 +4,14 @@ from uuid import uuid4
 
 import bpy
 
-from . import blends, decals, filters, masks, materials, painting, pbr_maps, procedural, text
+from . import path_cache, blends, decals, filters, masks, materials, painting, pbr_maps, paths, procedural, text
 
 
 STACK_KEY = "texture_studio_stack_id"
 CHANNEL_ROUTING = "texture_studio_channel_routing"
+PREVIEW_PREFIX = "texture_studio_preview_prefix"
+PREVIEW_ANCHOR = "texture_studio_preview_anchor"
+PREVIEW_NORMAL = "texture_studio_preview_normal"
 LAYER_ID = "texture_studio_layer_id"
 LAYER_ORDER = "texture_studio_order"
 LAYER_GROUP = "texture_studio_is_group"
@@ -18,6 +21,7 @@ APPLIED_MERGE = "texture_studio_applied_merge"
 MERGED_NORMAL = "texture_studio_merged_normal"
 MERGED_SCHEMA = 3
 ACTIVE_INDEX = "texture_studio_active_layer"
+ACTIVE_ID = "texture_studio_active_layer_id"
 TEMPLATE_KEY = "texture_studio_fill_schema"
 LEGACY_FILL_SCHEMA = 1
 FILL_SCHEMA = 2
@@ -46,7 +50,7 @@ def _fill_template():
     if template is not None:
         return template
 
-    template = bpy.data.node_groups.new("Texture Studio Fill", 'ShaderNodeTree')
+    template = bpy.data.node_groups.new("Maggioni Texture Studio Fill", 'ShaderNodeTree')
     interface = template.interface
     interface.new_socket(
         "Visible", in_out='INPUT', socket_type='NodeSocketBool',
@@ -128,11 +132,41 @@ def ordered(tree):
     return sorted((node for node in tree.nodes if is_layer(node)), key=lambda node: node[LAYER_ORDER])
 
 
+def _selection_tree(material):
+    graph = material.node_tree
+    stack_id = material.get(STACK_KEY)
+    if graph is not None and stack_id:
+        for node in graph.nodes:
+            if node.type == 'GROUP' and node.node_tree and node.node_tree.get(STACK_KEY) == stack_id:
+                return node.node_tree
+    return None
+
+
 def active(material, tree):
+    if ACTIVE_ID in material:
+        layer_id = material[ACTIVE_ID]
+        return next((node for node in tree.nodes if node.get(LAYER_ID) == layer_id), None) if layer_id else None
     index = getattr(material, ACTIVE_INDEX)
-    if index < len(tree.nodes) and is_layer(tree.nodes[index]):
+    if 0 <= index < len(tree.nodes) and is_layer(tree.nodes[index]):
         return tree.nodes[index]
     return None
+
+
+def active_index(material, stored, _is_set):
+    if ACTIVE_ID not in material:
+        return stored
+    tree = _selection_tree(material)
+    node = active(material, tree) if tree is not None else None
+    return tree.nodes.find(node.name) if node is not None else 0
+
+
+def set_active_index(material, index, _stored, _is_set):
+    tree = _selection_tree(material)
+    if tree is not None and 0 <= index < len(tree.nodes):
+        node = tree.nodes[index]
+        if is_layer(node):
+            material[ACTIVE_ID] = node[LAYER_ID]
+    return index
 
 
 def paint_target(layer, target):
@@ -158,6 +192,7 @@ def paint_targets(layer):
 
 
 def _select(material, tree, node):
+    material[ACTIVE_ID] = node[LAYER_ID] if node is not None else ""
     setattr(material, ACTIVE_INDEX, tree.nodes.find(node.name) if node is not None else 0)
 
 
@@ -196,7 +231,7 @@ def _normal_is_processed(node):
         return False
     if is_merged(node):
         return bool(node.node_tree.get(MERGED_NORMAL))
-    return node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
+    return node.get(PREVIEW_NORMAL) or node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
 
 
 def _contributes(node, channel, incoming):
@@ -213,16 +248,24 @@ def _routes(node, channel, incoming, selective):
     return not node.get(MERGED_INTO) and (not selective or _contributes(node, channel, incoming))
 
 
-def _connections(tree, order):
+def _connections(tree, order, *, use_cache=True):
     source = next((node for node in tree.nodes if node.type == 'GROUP_INPUT' and node.get(STACK_KEY)), None)
     output = _stack_output(tree)
     if source is None or output is None or not output.get(STACK_KEY):
         raise ValueError("Layer stack inputs or output changed.")
     children = _hierarchy(order)
     selective = tree.get(CHANNEL_ROUTING)
+    cache = next((node for node in tree.nodes if PREVIEW_PREFIX in node), None) if use_cache else None
+    if cache is not None:
+        roots = children[""]
+        anchor = next((i for i, node in enumerate(roots) if node[LAYER_ID] == cache[PREVIEW_ANCHOR]), 0)
+        if not anchor or cache[PREVIEW_PREFIX] != "|".join(node[LAYER_ID] for node in roots[:anchor]):
+            cache = None
     for name in CHANNEL_NAMES:
         current = source.outputs[name]
         for node in children[""]:
+            if cache is not None and node[LAYER_ID] == cache[PREVIEW_ANCHOR]:
+                current = cache.outputs[name]
             yield current, node.inputs[f"Under {name}"]
             if is_group(node):
                 # Blend the children's result against the incoming value once.
@@ -310,7 +353,7 @@ def inspect(material):
 
 
 def _create_stack(material, shader):
-    tree = bpy.data.node_groups.new("Texture Studio Layers", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Layers", 'ShaderNodeTree')
     stack = None
     try:
         tree[STACK_KEY] = uuid4().hex
@@ -327,7 +370,7 @@ def _create_stack(material, shader):
         _sync(tree, [])
         stack = material.node_tree.nodes.new('ShaderNodeGroup')
         stack.node_tree = tree
-        stack.label = "Texture Studio Layers"
+        stack.label = "Maggioni Texture Studio Layers"
         stack.location = (shader.location.x - 260, shader.location.y)
         stack.width = 210
         for name in CHANNEL_NAMES:
@@ -361,6 +404,8 @@ def _setting_names(node):
     if is_group(node) or is_merged(node):
         return ("Visible", "Opacity", *flags)
     settings = ("Visible", "Opacity", *CHANNEL_NAMES, *flags)
+    if paths.is_path(node):
+        return (*settings, *(name for name, *_ in paths.SETTINGS if name in node.inputs))
     return (*settings, *decals.SETTINGS) if decals.is_decal(node) else settings
 
 
@@ -433,7 +478,7 @@ def replace_text_image(layer, image):
 def blend_layer(material, layer_id=""):
     _, stack, conflict = inspect(material)
     if conflict or stack is None:
-        raise ValueError(conflict or "Select a Texture Studio layer.")
+        raise ValueError(conflict or "Select a Maggioni Texture Studio layer.")
     tree = stack.node_tree
     node = (next((layer for layer in ordered(tree) if layer[LAYER_ID] == layer_id), None)
             if layer_id else active(material, tree))
@@ -467,7 +512,7 @@ def set_blend(material, channel, selected, *, layer_id=""):
         return
 
     variant = current.copy()
-    variant.name = f"Texture Studio Fill · {node.label}"
+    variant.name = f"Maggioni Texture Studio Fill · {node.label}"
     try:
         if schema == LEGACY_FILL_SCHEMA:
             blends.prepare(variant, materials.CHANNELS)
@@ -485,6 +530,8 @@ def needs_preview_optimization(tree):
     if not tree.get(CHANNEL_ROUTING):
         return True
     for node in ordered(tree):
+        if paths.needs_optimization(node):
+            return True
         if node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA and not node.node_tree.get(blends.LAZY_NORMAL):
             return True
         mask = masks.attached(node, node[LAYER_ID])
@@ -529,6 +576,16 @@ def optimize_preview(material):
     count = 0
     for node in ordered(stack.node_tree):
         current = node.node_tree
+        if paths.needs_optimization(node):
+            candidate = paths.optimized_template(node)
+            try:
+                _rebind_fill(node, candidate)
+            except Exception:
+                paths.discard(candidate)
+                raise
+            paths.discard(current)
+            count += 1
+            current = candidate
         if current.get(TEMPLATE_KEY) == FILL_SCHEMA and not current.get(blends.LAZY_NORMAL):
             if current not in replacements:
                 candidate = current.copy()
@@ -562,9 +619,13 @@ def _clone_node(tree, original, label, parent=""):
     template = original.node_tree
     if painting.image_node(original):
         template = painting.duplicate(template)
+    elif path_cache.cached(original) and original.id_data != tree:
+        template = path_cache.uncached_template(original)
     elif filters.kind(original) == 'RAMP':
         template = template.copy()
     node = _add_node(tree, template, label)
+    if original.get(path_cache.LIVE):
+        node[path_cache.LIVE] = True
     if original.get(APPLIED_MERGE):
         node[APPLIED_MERGE] = True
     mask = masks.attached(original, original[LAYER_ID])
@@ -609,11 +670,11 @@ def _validate_snapshot_source(node):
     pbr_maps.validate(imported, node)
     if pattern is not None and (error := procedural.inspect(pattern, node)):
         raise ValueError(error)
-    if (any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket)
-                                      or pbr_maps.owns_input(imported, socket))
-            for socket in _settings(node))
-            or (mask and any(socket.is_linked for socket in mask.inputs))):
+    if any(socket.is_linked and not (masks.owns_opacity(mask, socket) or procedural.owns_input(pattern, socket)
+                                    or pbr_maps.owns_input(imported, socket)) for socket in _settings(node)):
         raise ValueError("Layer snapshots require unlinked settings or managed masks, patterns and texture maps.")
+    if mask:
+        masks.validate_controls(mask)
 
 
 def merged_originals(tree, result):
@@ -622,7 +683,7 @@ def merged_originals(tree, result):
 
 def copy_to_material(source_material, target_material):
     if target_material is None or target_material == source_material:
-        raise ValueError("Choose another Texture Studio material.")
+        raise ValueError("Choose another Maggioni Texture Studio material.")
     _, source_stack, conflict = inspect(source_material)
     if conflict or source_stack is None:
         raise ValueError(conflict or "Select a layer or group to copy.")
@@ -667,18 +728,22 @@ def copy_to_material(source_material, target_material):
 
 
 def edit(material, action, destination="", *, resolution=1024, uv_name="", channel="Base Color", image=None, filter_kind="", top=False):
-    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
+    if action not in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP', 'DUPLICATE', 'REMOVE', 'UP', 'DOWN', 'REPARENT'}:
         raise ValueError("Unknown layer operation.")
     shader, stack, conflict = inspect(material)
     if conflict:
         raise ValueError(conflict)
-    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP'}
+    adding = action in {'ADD', 'ADD_PAINT', 'ADD_DECAL', 'ADD_PATH', 'ADD_TEXT', 'ADD_FILTER', 'ADD_GROUP'}
     if action == 'ADD_PAINT':
         if channel not in CHANNEL_NAMES:
             raise ValueError("Choose a supported paint channel.")
         if not uv_name or str(resolution) not in {key for key, *_ in painting.RESOLUTIONS}:
             raise ValueError("Choose a UV map and a supported image resolution.")
-    if action in {'ADD_DECAL', 'ADD_TEXT'}:
+    if action == 'ADD_PATH':
+        if image is not None and not all(image.size):
+            raise ValueError("Choose a readable path image.")
+        template = paths.make_template(_fill_template(), image)
+    elif action in {'ADD_DECAL', 'ADD_TEXT'}:
         if image is None or not all(image.size):
             raise ValueError("Choose a readable decal image.")
         template = decals.make_template(_fill_template(), image, tint=action == 'ADD_TEXT')
@@ -721,6 +786,8 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
                 number += 1
         elif action == 'ADD_DECAL':
             label = f"Decal · {image.name}"
+        elif action == 'ADD_PATH':
+            label = f"Path · {image.name}" if image else "Path"
         elif action == 'ADD_TEXT':
             label = text.label(image)
         elif action == 'ADD_FILTER':
@@ -770,7 +837,7 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             if mask is not None:
                 if not masks.owns_opacity(mask, node.inputs["Opacity"]):
                     raise ValueError("Mask wiring changed.")
-                masks.remove(material, node, mask)
+                masks.remove(material, node, mask, entire_stack=True)
             if source is not None:
                 procedural.remove(source)
             if imported is not None:
@@ -782,7 +849,10 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
                     del member[LAYER_PARENT]
                 entries[index:index] = former_members
             parent_group = next((entry for entry in children[""] if entry[LAYER_ID] == parent), None)
+            cached_template = node.node_tree if path_cache.cached(node) else None
             tree.nodes.remove(node)
+            if cached_template is not None:
+                paths.discard(cached_template)
             node = entries[min(index, len(entries) - 1)] if entries else parent_group
         elif action == 'REPARENT':
             target = next((entry for entry in children[""]

@@ -1,6 +1,6 @@
 # Guia do usuário
 
-Após [instalar a extensão](INSTALLATION.md), selecione uma malha no **Object Mode**. Pressione **N** na Viewport 3D e abra **Texture Studio > Layers**. Se a malha tiver vários slots, selecione o slot desejado em **Material Properties**. Use **Create PBR Material** para criar o material Texture Studio no slot ativo.
+Após [instalar a extensão](INSTALLATION.md), selecione uma malha no **Object Mode**. Pressione **N** na Viewport 3D e abra **Maggioni Texture Studio > Layers**. Se a malha tiver vários slots, selecione o slot desejado em **Material Properties**. Use **Create PBR Material** para criar o material Maggioni Texture Studio no slot ativo.
 
 | Canal | Controle |
 | --- | --- |
@@ -84,24 +84,24 @@ Selecione uma malha cujas faces usem o material ativo e cujo mapa UV de render t
 
 A imagem empacotada contém a cor composta sem iluminação. No **Image Editor**, selecione a imagem **Base Color Proof** e confira o detalhe. Para comparar a aparência no objeto, use a imagem com as mesmas UVs e mantenha a iluminação e os demais canais do material. Salve o `.blend` para conservar a imagem. [Bake no Cycles](https://docs.blender.org/manual/en/5.3/render/cycles/baking.html)
 
-## Workspace Texture Studio
+## Workspace Maggioni Texture Studio
 
-Em **Layout**, pressione **N** e abra **Texture Studio > Layers > Open Workspace**. O Blender adiciona a aba **Texture Studio** ao arquivo e ativa o layout. Nos próximos acessos, selecione a aba no topo ou use **Open Workspace** novamente.
+Em **Layout**, pressione **N** e abra **Maggioni Texture Studio > Layers > Open Workspace**. O Blender adiciona a aba **Maggioni Texture Studio** ao arquivo e ativa o layout. Nos próximos acessos, selecione a aba no topo ou use **Open Workspace** novamente.
 
 - Edite camadas, canais, máscaras e procedurais no inspetor à direita. Use **Base Material** para os valores de fundo e **Channels** para os canais e modos de mesclagem da camada selecionada. Na seleção de materiais com mais de um slot, a lista do inspetor alterna o slot ativo.
 - Use os controles nativos da viewport no topo e à esquerda. Pressione **Numpad .** para enquadrar o objeto selecionado, se necessário.
-- O **Asset Browser** inferior abre a biblioteca **Texture Studio Presets** quando está configurado para **Current File** na inicialização do Workspace. Use o seletor para navegar por outras bibliotecas locais. [Guia da biblioteca](LIBRARY.md)
+- O **Asset Browser** inferior abre a biblioteca **Maggioni Texture Studio Presets** quando está configurado para **Current File** na inicialização do Workspace. Use o seletor para navegar por outras bibliotecas locais. [Guia da biblioteca](LIBRARY.md)
 - Para liberar espaço, arraste as divisões entre os editores ou recolha as seções do inspetor. A barra **N** também pode ser aberta dentro do Workspace.
 
 O inspetor e a barra N refletem a mesma camada, máscara e material ativos quando mostram o mesmo objeto. Alterne para **Layout** a qualquer momento para continuar o trabalho. Salve o `.blend` para manter a organização dos editores e deixe **Load UI** habilitado ao reabrir. [Workspaces do Blender](https://docs.blender.org/manual/en/5.3/interface/window_system/workspaces.html)
 
 ## Paint Layers
 
-Em **Layers**, selecione um material gerenciado numa malha com UV. Clique em **Add Paint Layer**, escolha a resolução e confirme. O Texture Studio cria uma imagem transparente e seleciona o alvo. A viewport e a barra de ferramentas usam o modo **Texture Paint** do Blender. No inspetor do Workspace, a seção **Layers** aparece abaixo das opções nativas de pincel. A barra N oferece os mesmos controles.
+Em **Layers**, selecione um material gerenciado numa malha com UV. Clique em **Add Paint Layer**, escolha a resolução e confirme. O Maggioni Texture Studio cria uma imagem transparente e seleciona o alvo. A viewport e a barra de ferramentas usam o modo **Texture Paint** do Blender. No inspetor do Workspace, a seção **Layers** aparece abaixo das opções nativas de pincel. A barra N oferece os mesmos controles.
 
 Use **Brush** ou **Eraser** e ajuste cor, tamanho, força e falloff. A borracha reduz o alfa da imagem e revela a pilha abaixo. Para pintar no Editor de Imagens, clique em **Paint in 2D**. Se o Workspace estiver usando o Asset Browser inferior e ainda não houver um Editor de Imagens, esse botão usa a área inferior. Para retornar ao Asset Browser, escolha-o no seletor de tipo de editor.
 
-**Pack Image** empacota a imagem selecionada e mostra uma confirmação temporária no Blender. **Paint in 3D** e **Paint in 2D** também confirmam qual camada está pronta para pintar. Ao salvar o `.blend`, o Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.
+**Pack Image** empacota a imagem selecionada e mostra uma confirmação temporária no Blender. **Paint in 3D** e **Paint in 2D** também confirmam qual camada está pronta para pintar. Ao salvar o `.blend`, o Maggioni Texture Studio empacota as imagens de pintura. Use **Exit Texture Paint** para voltar às operações de organização das camadas.
 
 ## Máscaras pintáveis
 
@@ -143,10 +143,22 @@ Em **Object Mode**, selecione uma Paint Layer ou uma Paint Mask e abra **Bucket 
 
 A ferramenta compara cada pixel à cor e à transparência do ponto clicado. Com 0%, a região exige igualdade. Aumente a tolerância para incluir pixels próximos ao tom inicial. A seleção segue pelos lados dos pixels. Regiões separadas por uma barreira fora da tolerância permanecem intactas. Use **Ctrl+Z** e **Ctrl+Shift+Z** para desfazer e refazer. O preenchimento acompanha a imagem empacotada quando você salva.
 
+## Traçados na superfície
+
+Em **Layers**, abra **Add Path** no Lab ou na barra N e escolha **Free Draw / Edit Points**, **Rectangle**, **Triangle**, **Star** ou **Circle**. Use **Edit Path** para voltar a editar uma camada Path existente. As dicas de atalhos aparecem abaixo de **Edit Path**.
+
+Para continuar um traçado, selecione um ponto e clique na malha para adicionar o próximo. Em um ponto interno, o novo ponto entra logo depois do selecionado. Ao selecionar a primeira ponta de um traçado aberto, a extensão acontece por essa ponta. Use **Shift + clique** para subdividir o segmento mais próximo. O gizmo de navegação da viewport continua disponível durante a edição.
+
+Para ramificar, selecione um ponto, pressione **E** e clique na malha para posicionar a ponta do novo ramo. Continue clicando para prolongar o ramo. Para extrudar a partir de um segmento, crie primeiro um ponto com **Shift + clique**. Mover o ponto de junção move a origem dos ramos conectados. **Esc** cancela uma extrusão que ainda aguarda clique. **Ctrl+Z** e **Ctrl+Shift+Z** desfazem e refazem a criação do ramo dentro da sessão.
+
+Para usar uma forma pronta, clique e arraste sobre a malha para definir seu tamanho. Solte para editar a forma como um traçado comum. Arraste um ponto para ajustá-lo ou use **Alt + arrastar** para mover o traçado. Mantenha o contorno sobre a superfície visível do objeto. **Enter** aplica o novo traçado à camada e **Esc** preserva o anterior. A forma usa a cor, a espessura, a textura e os canais da camada ativa.
+
+Durante a edição, pressione **G** para mover o traçado inteiro ou **S** para redimensioná-lo a partir do centro. Mova o mouse e clique ou pressione **Enter** para confirmar a transformação. **Esc** durante a transformação devolve o traçado à posição e ao tamanho anteriores. Use **Ctrl+Z** para desfazer e **Ctrl+Shift+Z** para refazer edições nesta sessão. Pressione **Enter** no modo de edição para aplicar ao material.
+
 ## Decalques
 
-1. Em **Object Mode**, selecione a malha e use **Create PBR Material** se ela ainda não tiver um material do Texture Studio.
-2. Abra **Layers** no Workspace Texture Studio ou na barra N e use **Add Decal**. Escolha um PNG transparente e ligue **Material Preview**. A projeção inicial aponta para a frente local do objeto (−Y), com tamanho para as primitivas padrão.
+1. Em **Object Mode**, selecione a malha e use **Create PBR Material** se ela ainda não tiver um material do Maggioni Texture Studio.
+2. Abra **Layers** no Workspace Maggioni Texture Studio ou na barra N e use **Add Decal**. Escolha um PNG transparente e ligue **Material Preview**. A projeção inicial aponta para a frente local do objeto (−Y), com tamanho para as primitivas padrão.
 3. Use **Place on Surface** e clique na malha para reposicionar o decalque e alinhar a projeção à face clicada. Em objetos curvos, repita o clique ao mover a imagem para outro ponto. Use **Spin Decal** com um ângulo em graus para girar a imagem sobre a superfície. **Position** e **Projection Tilt** permitem ajustar a posição e a inclinação manualmente no espaço local. **Size** define a dimensão do lado mais longo da imagem. **Depth** limita a distância da superfície em relação ao plano da projeção, para os dois lados. A superfície também precisa estar voltada para a projeção. Em geometrias dobradas ou com várias peças no mesmo material, reduza **Depth** para isolar a região.
 4. Ajuste **Opacity** para misturar com as camadas inferiores. O alfa do PNG preserva o material nas áreas transparentes. Salve e reabra o .blend para testar a imagem empacotada.
 
@@ -154,7 +166,7 @@ Em decalques criados até a 0.13.1, use **Fix Projection** para aplicar o corte 
 
 A projeção é planar e pode apresentar compressão quando a imagem ocupa uma área de curvatura acentuada. Reduza **Size** para limitar a projeção à região próxima ao ponto clicado.
 
-Em um cubo e um cilindro padrão, o logotipo deve aparecer pela frente e o material de base deve permanecer visível no lado oposto. Teste as mesmas alterações no inspetor do Workspace e em **Layout > barra N > Texture Studio > Layers**.
+Em um cubo e um cilindro padrão, o logotipo deve aparecer pela frente e o material de base deve permanecer visível no lado oposto. Teste as mesmas alterações no inspetor do Workspace e em **Layout > barra N > Maggioni Texture Studio > Layers**.
 
 Expanda **Layers > Channels** na camada de decalque. Cada caixa ativa o canal correspondente dentro da região projetada, respeitando a opacidade, o alfa da imagem e as máscaras. **Base Color** usa a imagem importada. **Roughness**, **Metallic**, **AO**, **Emission**, **Strength** e **Alpha** usam valores uniformes escolhidos por camada. **Normal** aceita uma cor que codifica uma normal tangente OpenGL e segue a UV ativa de renderização da malha. Para iluminar somente o decalque, ative **Emission** e escolha uma cor. Ative **Strength** para sobrescrever também a intensidade.
 
@@ -162,7 +174,7 @@ Em um decalque novo, ative **Height** e ajuste **Amount**. A luminância da imag
 
 ## Textos personalizados
 
-1. Em **Layers**, no Workspace Texture Studio ou na barra N, clique em **Add Text**. Informe um número de série, como SN-204. Para inserir outra linha, digite **\n**. **Alignment** alinha as linhas entre si. **Character Spacing** e **Line Spacing** ajustam a distância entre caracteres e linhas.
+1. Em **Layers**, no Workspace Maggioni Texture Studio ou na barra N, clique em **Add Text**. Informe um número de série, como SN-204. Para inserir outra linha, digite **\n**. **Alignment** alinha as linhas entre si. **Character Spacing** e **Line Spacing** ajustam a distância entre caracteres e linhas.
 2. Use **Load Font** para aplicar um arquivo TTF ou OTF de até 16 MiB. A fonte é incorporada ao .blend. **Edit Text** reabre o conteúdo e oferece **Use Blender Font** para voltar à fonte padrão.
 3. Use **Place on Surface**, **Position** e **Spin Decal** para posicionar e girar o texto. **Size** define o comprimento do lado maior da projeção. **Opacity** mistura o texto com as camadas inferiores.
 4. Abra **Channels**. Ajuste **Base Color** para mudar a cor e ative **Roughness**, **Metallic** ou **Emission** conforme o acabamento desejado. Para relevo, ative **Height** e aumente **Amount**. Os canais atuam sobre os glifos.
@@ -172,7 +184,7 @@ Cada camada aceita até 256 caracteres. A imagem tem até 1024 pixels no lado ma
 
 ## Filtros por camada
 
-1. No Workspace Texture Studio ou na barra N, selecione a camada acima da qual deseja inserir o filtro. Clique em **Layers → Add Filter** e escolha o tipo e o canal. A camada processa o valor composto imediatamente abaixo dela.
+1. No Workspace Maggioni Texture Studio ou na barra N, selecione a camada acima da qual deseja inserir o filtro. Clique em **Layers → Add Filter** e escolha o tipo e o canal. A camada processa o valor composto imediatamente abaixo dela.
 2. Use **Brightness / Contrast** para clarear ou alterar o contraste, **Saturation** para ajustar a saturação HSV e **Invert** para inverter o canal. **Color Ramp** usa a luminância como posição da rampa; ajuste as cores e os pontos diretamente em Layers.
 3. **Remap** converte o intervalo **From Min/Max** no intervalo **To Min/Max** e limita o resultado aos extremos de saída. Em canais de cor, faz o cálculo em cada componente RGB. **Threshold** compara o valor escalar ou a luminância com o limiar. Aumente **Softness** para obter uma transição suave.
 4. Combine os filtros em camadas separadas. Use a ordem, o olho, **Opacity** e as máscaras de Layers para controlar a contribuição de cada filtro. Saturação e rampa estão disponíveis em **Base Color** e **Emission**. Os demais filtros também aceitam **Roughness**, **Metallic**, **Height**, **AO** e **Alpha**.
@@ -181,7 +193,7 @@ Eevee e Cycles usam os mesmos nós de filtro. A aparência final também depende
 
 ## Aplicar a máscara à camada
 
-1. Em **Object Mode**, selecione uma camada ou grupo com máscara e abra **Layers > Masks** no Workspace Texture Studio ou na barra N.
+1. Em **Object Mode**, selecione uma camada ou grupo com máscara e abra **Layers > Masks** no Workspace Maggioni Texture Studio ou na barra N.
 2. Clique em **Apply Mask**. A cobertura combinada de A e B continua a produzir a mesma aparência, incluindo áreas parciais. A opacidade da camada continua editável.
 3. Use **Preview Mask** para conferir a cobertura em cinza e **Restore Mask** para voltar a editar os slots originais. Se você ajustou a opacidade após aplicar, esse valor é mantido ao restaurar.
 
@@ -189,7 +201,7 @@ A cobertura aplicada usa o grafo nativo de máscara. Máscaras procedurais conti
 
 ## Mesclar camadas consecutivas
 
-1. No **Workspace Texture Studio** ou em **N → Texture Studio → Layers**, clique no nome de uma das extremidades. Segure **Shift** e clique no nome da outra extremidade. A lista destaca o intervalo inteiro.
+1. No **Workspace Maggioni Texture Studio** ou em **N → Maggioni Texture Studio → Layers**, clique no nome de uma das extremidades. Segure **Shift** e clique no nome da outra extremidade. A lista destaca o intervalo inteiro.
 2. Clique com o botão direito sobre uma camada selecionada e escolha **Merge Layers**. O botão **Merge Layers** também oferece o seletor **Through** para escolher a outra extremidade.
 3. Confira a **Merged Fill Layer**. A aparência deve permanecer igual com opacidade 1. A camada resultante tem controles próprios de visibilidade e opacidade, e seus canais continuam interagindo com as camadas abaixo.
 4. Selecione uma original indentada para editar seus parâmetros. Com a mesclagem ativa, ela fica fora da composição e suas edições ficam guardadas.

@@ -99,3 +99,7 @@
 | 2026-12-12 | 12C · 0.22.4 | Inicializar a biblioteca inferior quando ela aponta para Current File e adicionar Delete Preset à miniatura e aos painéis Library. | A biblioteca local é independente da criação de materiais na cena. | Preservar o layout dos editores e impedir a exclusão de presets vinculados ao arquivo aberto. |
 
 - 2026-12-12 · Migração V5. Usar os caminhos do modelo para gestão. As pastas genéricas `src/` e `test/` correspondem a `addon/texture_studio/` e `tests/`, usadas pelos scripts do produto. A etapa 00 ficou inaplicável para preservar a preparação aprovada na 01. A licença MIT do modelo pertence ao modelo. A licença do addon consta no manifesto e em `addon/texture_studio/LICENSE`.
+
+## 2026-12-12 · Nome oficial Maggioni Texture Studio
+
+A mudança permanente de nome para **Maggioni Texture Studio** foi solicitada explicitamente nesta conversa. O nome público passa a ser usado no manifesto, na interface, na biblioteca de presets e na documentação. O ID `texture_studio`, as chaves de propriedade, as referências de nós legadas e os identificadores de operadores são mantidos para atualizar sobre versões anteriores. Os nomes padrão dos Workspaces marcados pela extensão migram ao carregar o .blend. Os nomes personalizados e os registros históricos são preservados.

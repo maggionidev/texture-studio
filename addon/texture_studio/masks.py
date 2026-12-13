@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from uuid import uuid4
+
 import bpy
 
 from . import effect_capture, effect_masks, painting
@@ -10,6 +12,9 @@ OWNER = "texture_studio_mask_owner"
 ROLE = "texture_studio_mask_role"
 ARCHIVED_OWNER = "texture_studio_archived_mask_owner"
 APPLIED = "texture_studio_applied_mask"
+STACK_OWNER = "texture_studio_mask_stack_owner"
+ARCHIVE_ID = "texture_studio_mask_archive_id"
+PRIOR_COVERAGE = "Prior Coverage"
 SOURCE = "texture_studio_mask_source"
 STABLE_ROUTES = "texture_studio_stable_mask_routes"
 INSTANCE_GATES = 2
@@ -40,9 +45,51 @@ def attached(layer, owner):
 
 
 def archived(mask):
-    owner = mask.get(OWNER)
+    key = mask.get(ARCHIVE_ID) or mask.get(OWNER) or mask.get(STACK_OWNER)
     return next((node for node in mask.id_data.nodes if node.type == 'GROUP'
-                 and node.get(ARCHIVED_OWNER) == owner), None) if owner else None
+                 and node.get(ARCHIVED_OWNER) == key), None) if key else None
+
+
+def _prior_mask(mask):
+    socket = mask.inputs.get(PRIOR_COVERAGE)
+    if socket is None or not socket.is_linked:
+        return None
+    source = socket.links[0].from_node
+    owner = mask.get(OWNER) or mask.get(STACK_OWNER)
+    if (not owner or not is_applied(source) or source.get(STACK_OWNER) != owner
+            or socket.links[0].from_socket != source.outputs.get("Mask")):
+        raise ValueError("Mask stack wiring changed.")
+    return source
+
+
+def stack(mask):
+    members = []
+    owner = mask.get(OWNER)
+    while mask is not None:
+        if mask in members:
+            raise ValueError("Mask stack wiring changed.")
+        members.append(mask)
+        mask = _prior_mask(mask)
+    if owner and {node for node in members[1:]} != {
+        node for node in members[0].id_data.nodes if node.get(STACK_OWNER) == owner
+    }:
+        raise ValueError("Mask stack wiring changed.")
+    return members
+
+
+def stack_nodes(mask):
+    return {node for member in stack(mask)
+            for node in (member, archived(member) if is_applied(member) else None) if node}
+
+
+def validate_controls(mask):
+    for member in stack(mask):
+        source = archived(member) if is_applied(member) else None
+        if is_applied(member) and source is None:
+            raise ValueError("The original applied mask is missing.")
+        if (any(socket.is_linked and socket.name != PRIOR_COVERAGE for socket in member.inputs)
+                or (source and any(socket.is_linked for socket in source.inputs))):
+            raise ValueError("Mask stack needs intact masks with unlinked controls.")
 
 
 def is_applied(mask):
@@ -314,7 +361,7 @@ def _instance_gate(mask, controls, slot, enabled):
 
 
 def _make_mask():
-    tree = bpy.data.node_groups.new("Texture Studio Mask", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Mask", 'ShaderNodeTree')
     interface = tree.interface
     opacity = interface.new_socket(
         "Opacity", in_out='INPUT', socket_type='NodeSocketFloat',
@@ -365,19 +412,61 @@ def _make_mask():
 
 def add(layer, owner, source='NOISE'):
     opacity = layer.inputs["Opacity"]
-    if attached(layer, owner) or opacity.is_linked:
-        raise ValueError("This layer already has a mask or a linked opacity.")
+    previous = attached(layer, owner)
+    if previous:
+        if not is_applied(previous) or not owns_opacity(previous, opacity):
+            raise ValueError("Apply the editable mask before adding another one.")
+        validate_controls(previous)
+    elif opacity.is_linked:
+        raise ValueError("This layer has a linked opacity.")
     tree = layer.id_data
     mask_tree = _make_mask()
     mask = tree.nodes.new('ShaderNodeGroup')
     mask.node_tree = mask_tree
     mask[OWNER] = owner
-    mask.label = "Texture Studio Mask"
+    mask.label = "Maggioni Texture Studio Mask"
     mask.location = (layer.location.x, layer.location.y - 420)
-    mask.inputs["Opacity"].default_value = opacity.default_value
-    set_source(mask, "A", source)
-    tree.links.new(mask.outputs["Weight"], opacity)
+    mask.inputs["Opacity"].default_value = (
+        previous.inputs["Opacity"].default_value if previous else opacity.default_value
+    )
+    try:
+        optimize_routes(mask)
+        set_source(mask, "A", source)
+        _enable_stacking(mask)
+        if previous:
+            tree.links.new(previous.outputs["Mask"], mask.inputs[PRIOR_COVERAGE])
+        tree.links.new(mask.outputs["Weight"], opacity)
+    except Exception:
+        tree.nodes.remove(mask)
+        bpy.data.node_groups.remove(mask_tree)
+        raise
+    if previous:
+        previous[STACK_OWNER] = owner
+        del previous[OWNER]
+        # Keep an active preview on the whole mask stack when a new head is added.
+        output = next((node for node in tree.nodes if node.type == 'GROUP_OUTPUT' and node.is_active_output), None)
+        preview = output.inputs.get(PREVIEW_SOCKET) if output else None
+        if preview and preview.is_linked and preview.links[0].from_node == previous:
+            tree.links.new(mask.outputs["Mask"], preview)
     return mask
+
+
+def _enable_stacking(mask):
+    tree = mask.node_tree
+    socket = tree.interface.new_socket(PRIOR_COVERAGE, in_out='INPUT', socket_type='NodeSocketFloat')
+    socket.default_value = 1.0
+    socket.hide_value = True
+    mask.inputs[PRIOR_COVERAGE].default_value = 1.0
+    nodes = _nodes(mask)
+    output = nodes["Outputs"].inputs["Mask"]
+    weight = nodes["Weight"].inputs[0]
+    coverage = output.links[0].from_socket
+    combined = _new(tree, 'ShaderNodeMath', "Stacked Coverage", 620, -180)
+    combined.operation = 'MULTIPLY'
+    tree.links.new(coverage, combined.inputs[0])
+    tree.links.new(nodes["Controls"].outputs[PRIOR_COVERAGE], combined.inputs[1])
+    tree.links.new(combined.outputs[0], output)
+    tree.links.new(combined.outputs[0], weight)
 
 
 def set_source(mask, slot, mode):
@@ -513,29 +602,38 @@ def _copy_instance(mask, tree):
 
 def clone(mask, layer, owner, *, keep_applied=True):
     tree = layer.id_data
-    copy = _copy_instance(mask, tree)
-    copy[OWNER] = owner
-    if keep_applied and is_applied(mask):
-        source = archived(mask)
-        if source is None:
-            tree.nodes.remove(copy)
-            raise ValueError("The original applied mask is missing.")
-        try:
-            backup = _copy_instance(source, tree)
-        except Exception:
-            tree.nodes.remove(copy)
-            raise
-        backup[ARCHIVED_OWNER] = owner
-        copy[APPLIED] = True
-    tree.links.new(copy.outputs["Weight"], layer.inputs["Opacity"])
+    validate_controls(mask)
+    created = []
+    previous = None
+    try:
+        for member in reversed(stack(mask)):
+            copy = _copy_instance(member, tree)
+            created.append(copy)
+            if previous:
+                tree.links.new(previous.outputs["Mask"], copy.inputs[PRIOR_COVERAGE])
+            if is_applied(member) and (keep_applied or member != mask):
+                backup = _copy_instance(archived(member), tree)
+                created.append(backup)
+                key = uuid4().hex
+                backup[ARCHIVED_OWNER] = key
+                copy[ARCHIVE_ID] = key
+                copy[APPLIED] = True
+            copy[OWNER if member == mask else STACK_OWNER] = owner
+            previous = copy
+        tree.links.new(copy.outputs["Weight"], layer.inputs["Opacity"])
+    except Exception:
+        for node in reversed(created):
+            tree.nodes.remove(node)
+        raise
     return copy
 
 
 def apply(material, layer, mask):
     require_unapplied(mask)
     opacity = layer.inputs["Opacity"]
-    if not owns_opacity(mask, opacity) or any(socket.is_linked for socket in mask.inputs):
-        raise ValueError("Apply Mask needs an intact mask with unlinked controls.")
+    if not owns_opacity(mask, opacity):
+        raise ValueError("Apply Mask needs an intact mask.")
+    validate_controls(mask)
     if preview_owner(material) == mask[OWNER]:
         clear_preview(material)
 
@@ -546,7 +644,11 @@ def apply(material, layer, mask):
     coverage[APPLIED] = True
     coverage.label = "Applied Mask"
     tree.links.new(coverage.outputs["Weight"], opacity)
-    mask[ARCHIVED_OWNER] = owner
+    key = uuid4().hex
+    coverage[ARCHIVE_ID] = key
+    mask[ARCHIVED_OWNER] = key
+    if (prior := mask.inputs.get(PRIOR_COVERAGE)) and prior.is_linked:
+        tree.links.remove(prior.links[0])
     del mask[OWNER]
     mask.location.y -= 200
     return coverage
@@ -557,14 +659,15 @@ def restore(material, layer, mask):
     source = archived(mask) if is_applied(mask) else None
     if source is None or not owns_opacity(mask, opacity):
         raise ValueError("This layer has no restorable applied mask.")
-    if any(socket.is_linked for socket in mask.inputs) or any(socket.is_linked for socket in source.inputs):
-        raise ValueError("Restore Mask needs unlinked controls.")
+    validate_controls(mask)
     if preview_owner(material) == mask[OWNER]:
         clear_preview(material)
 
     source.inputs["Opacity"].default_value = mask.inputs["Opacity"].default_value
     source.location = mask.location
     tree = layer.id_data
+    if previous := _prior_mask(mask):
+        tree.links.new(previous.outputs["Mask"], source.inputs[PRIOR_COVERAGE])
     tree.links.new(source.outputs["Weight"], opacity)
     source[OWNER] = mask[OWNER]
     del source[ARCHIVED_OWNER]
@@ -572,14 +675,23 @@ def restore(material, layer, mask):
     return source
 
 
-def remove(material, layer, mask):
+def remove(material, layer, mask, *, entire_stack=False):
+    members = stack(mask)
     if preview_owner(material) == mask.get(OWNER):
         clear_preview(material)
-    layer.inputs["Opacity"].default_value = mask.inputs["Opacity"].default_value
+    opacity = layer.inputs["Opacity"]
+    opacity.default_value = mask.inputs["Opacity"].default_value
     tree = layer.id_data
-    if is_applied(mask) and (source := archived(mask)) is not None:
-        tree.nodes.remove(source)
-    tree.nodes.remove(mask)
+    if not entire_stack and len(members) > 1:
+        previous = members[1]
+        previous.inputs["Opacity"].default_value = opacity.default_value
+        tree.links.new(previous.outputs["Weight"], opacity)
+        previous[OWNER] = mask[OWNER]
+        del previous[STACK_OWNER]
+    for member in members if entire_stack else members[:1]:
+        if is_applied(member) and (source := archived(member)) is not None:
+            tree.nodes.remove(source)
+        tree.nodes.remove(member)
 
 
 def _preview_router(material):

@@ -65,7 +65,7 @@ def _paint_value(tree, texture, channel, maximum, y):
 
 def make_template(fill, resolution, uv_name, channel, maximum):
     tree = fill.copy()
-    tree.name = "Texture Studio Paint"
+    tree.name = "Maggioni Texture Studio Paint"
     del tree[blends.DEFAULT_TEMPLATE]
     image = None
     try:
@@ -73,11 +73,13 @@ def make_template(fill, resolution, uv_name, channel, maximum):
                           data=channel not in {"Base Color", "Emission"})
         texture = tree.nodes.new('ShaderNodeTexImage')
         texture.name = IMAGE_NODE
+        texture.label = "Maggioni Texture Studio Paint Image"
         texture[PAINT_CHANNEL] = channel
         texture.image = image
         texture.location = (-690, 530)
         uv = tree.nodes.new('ShaderNodeUVMap')
         uv.name = UV_NODE
+        uv.label = "Maggioni Texture Studio Paint UV"
         uv.uv_map = uv_name
         uv.location = (-910, 530)
         tree.links.new(uv.outputs["UV"], texture.inputs["Vector"])
@@ -143,7 +145,7 @@ def pack_on_save(_filepath):
             try:
                 pack(image)
             except RuntimeError as error:
-                print(f"Texture Studio could not pack {image.name}: {error}")
+                print(f"Maggioni Texture Studio could not pack {image.name}: {error}")
 
 
 def can_paint_mesh(obj):

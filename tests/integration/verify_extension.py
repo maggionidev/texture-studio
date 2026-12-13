@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import sys
+import tomllib
 import traceback
 from zipfile import ZipFile
 
@@ -19,6 +20,8 @@ def install(package):
         assert {"blender_manifest.toml", "__init__.py", "ui.py", "LICENSE"} <= names
         assert not any("__pycache__" in name or name.endswith(".pyc") for name in names)
 
+        manifest = tomllib.loads(archive.read("blender_manifest.toml").decode("utf-8"))
+
     repo = next(repo for repo in bpy.context.preferences.extensions.repos
                 if repo.module == "user_default")
     assert Path(repo.directory).resolve().is_relative_to(
@@ -27,7 +30,7 @@ def install(package):
     assert bpy.ops.extensions.package_install_files(
         filepath=str(package), repo=repo.module, enable_on_install=True,
     ) == {'FINISHED'}
-    module_name = f"bl_ext.{repo.module}.texture_studio"
+    module_name = f"bl_ext.{repo.module}.{manifest['id']}"
     assert addon_utils.check(module_name) == (True, True)
     module = sys.modules[module_name]
     assert Path(module.__file__).resolve().is_relative_to(Path(repo.directory).resolve())
@@ -68,7 +71,7 @@ def check_panels(module, enabled):
     assert tuple(panel.bl_order for panel in panels) == tuple(range(len(PANEL_LABELS)))
     for panel in panels:
         assert (panel.bl_space_type, panel.bl_region_type, panel.bl_category) == (
-            'VIEW_3D', 'UI', "Texture Studio",
+            'VIEW_3D', 'UI', "Maggioni Texture Studio",
         )
         assert panel.is_registered == enabled
         assert (getattr(bpy.types, panel.__name__, None) is panel) == enabled
@@ -120,10 +123,10 @@ def run_graphical(package, screenshots, baseline):
         run_lifecycle(module, baseline)
         area.tag_redraw()
         yield
-        sidebar.active_panel_category = "Texture Studio"
+        sidebar.active_panel_category = "Maggioni Texture Studio"
         area.tag_redraw()
         yield
-        assert sidebar.active_panel_category == "Texture Studio"
+        assert sidebar.active_panel_category == "Maggioni Texture Studio"
         capture_viewport(window, area, screenshots / "02-after-reactivation.png")
         bpy.ops.object.select_all(action='DESELECT')
         for object_name, color, roughness, metallic in (

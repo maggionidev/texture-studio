@@ -11,6 +11,7 @@ WEIGHT_NODES = (WEIGHTS, "Triplanar Object Normal", "Triplanar Surface")
 SAMPLERS = ("Sample X", "Sample Y", "Sample Z")
 MARKER = "texture_studio_triplanar"
 WIRING = "texture_studio_projection_wiring"
+SKIN_PATTERN = "texture_studio_skin_pattern"
 SETTINGS = (
     "noise_dimensions", "noise_type", "normalize", "voronoi_dimensions", "feature", "distance",
     "wave_type", "bands_direction", "rings_direction", "wave_profile", "gradient_type",
@@ -55,6 +56,8 @@ def intact(node):
 
 
 def copy_settings(source, target):
+    if source.type == 'GROUP':
+        target.node_tree = source.node_tree
     for name in SETTINGS:
         if hasattr(source, name):
             setattr(target, name, getattr(source, name))
@@ -120,8 +123,8 @@ def _evaluate(tree, sampler):
 
 
 def create(tree, texture, output_name):
-    sampler = bpy.data.node_groups.new("Texture Studio Pattern Sample", 'ShaderNodeTree')
-    evaluator = bpy.data.node_groups.new("Texture Studio Triplanar Pattern", 'ShaderNodeTree')
+    sampler = bpy.data.node_groups.new("Maggioni Texture Studio Pattern Sample", 'ShaderNodeTree')
+    evaluator = bpy.data.node_groups.new("Maggioni Texture Studio Triplanar Pattern", 'ShaderNodeTree')
     projected = None
     try:
         _socket(sampler, "Vector", 'INPUT')
@@ -151,15 +154,28 @@ def create(tree, texture, output_name):
 def duplicate(node):
     evaluator = node.node_tree.copy()
     sampler = evaluator.nodes[SAMPLERS[0]].node_tree.copy()
+    duplicate_skin(sampler.nodes["Texture"])
     for name in SAMPLERS:
         evaluator.nodes[name].node_tree = sampler
     node.node_tree = evaluator
 
 
+def duplicate_skin(node):
+    if node.type == 'GROUP' and node.node_tree.get(SKIN_PATTERN):
+        node.node_tree = node.node_tree.copy()
+
+
 def discard(group):
-    if group is not None and group.get(MARKER) and not group.users:
+    if group is None or group.users:
+        return
+    if group.get(SKIN_PATTERN):
+        bpy.data.node_groups.remove(group)
+    elif group.get(MARKER):
         samplers = {node.node_tree for node in group.nodes if node.type == 'GROUP'}
         bpy.data.node_groups.remove(group)
         for sampler in samplers:
             if sampler is not None and not sampler.users:
+                texture = sampler.nodes.get("Texture")
+                nested = texture.node_tree if texture and texture.type == 'GROUP' else None
                 bpy.data.node_groups.remove(sampler)
+                discard(nested)

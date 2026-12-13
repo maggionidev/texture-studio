@@ -1,4 +1,4 @@
-"""Exercise the Texture Studio workspace in a disposable graphical Blender."""
+"""Exercise the Maggioni Texture Studio workspace in a disposable graphical Blender."""
 
 import os
 from pathlib import Path
@@ -148,7 +148,7 @@ def workflow(package, screenshots):
     with ZipFile(package) as archive:
         assert "assets/workspace.blend" in archive.namelist()
     with bpy.data.libraries.load(str(Path(addon.__file__).parent / "assets" / "workspace.blend")) as (source, _):
-        assert source.workspaces == ["Texture Studio"]
+        assert source.workspaces == ["Maggioni Texture Studio"]
         assert not (source.scenes or source.objects or source.materials)
 
     viewport = next(area for area in window.screen.areas if area.type == 'VIEW_3D')
@@ -156,7 +156,7 @@ def workflow(package, screenshots):
     viewport.spaces.active.show_region_ui = True
     viewport.spaces.active.shading.type = 'MATERIAL'
     yield
-    sidebar.active_panel_category = "Texture Studio"
+    sidebar.active_panel_category = "Maggioni Texture Studio"
     for _ in range(10):
         yield
     capture(window, screenshots / "01-sidebar-before-workspace.png")
@@ -196,7 +196,7 @@ def workflow(package, screenshots):
     studio_sidebar = next(region for region in view.regions if region.type == 'UI')
     view.spaces.active.show_region_ui = True
     yield
-    studio_sidebar.active_panel_category = "Texture Studio"
+    studio_sidebar.active_panel_category = "Maggioni Texture Studio"
     inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
 
     def verify_live(label, surfaces=("sidebar", "workspace", "procedural")):
@@ -235,6 +235,21 @@ def workflow(package, screenshots):
     material = cube.active_material
     _, layer = selection(addon, material)
     assert addon.masks.is_applied(addon.masks.attached(layer, layer_key))
+    masks = addon.masks
+    for editor, edit_region in ((inspector, inspector_region), (view, studio_sidebar)):
+        with bpy.context.temp_override(window=window, area=editor, region=edit_region):
+            assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+            assert bpy.ops.texture_studio.edit_mask(action='APPLY') == {'FINISHED'}
+    head = masks.attached(layer, layer_key)
+    assert len(masks.stack(head)) == 3
+    seen.clear()
+    yield from verify_live("three applied masks in both surfaces")
+    capture(window, screenshots / "mask-stack-three-applied.png")
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        for _ in range(2):
+            assert bpy.ops.texture_studio.edit_mask(action='RESTORE') == {'FINISHED'}
+            assert bpy.ops.texture_studio.edit_mask(action='REMOVE') == {'FINISHED'}
+    print("WORKSPACE_THREE_MASK_STACK_OK", flush=True)
     yield from click(window, studio_sidebar, 193, 319)
     assert not addon.masks.is_applied(addon.masks.attached(layer, layer_key))
     yield from click(window, inspector_region, 67, 459)
@@ -250,6 +265,18 @@ def workflow(package, screenshots):
         assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='CHECKER') == {'FINISHED'}
     assert ui_state(addon, material)[4] == 'CHECKER'
     yield from verify_live("procedural edited in the N sidebar")
+
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=inspector, region=inspector_region):
+        assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='SKIN') == {'FINISHED'}
+    assert ui_state(addon, material)[4] == 'SKIN'
+    yield from verify_live("Skin selected in the inspector")
+    seen.clear()
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern='CHECKER') == {'FINISHED'}
+    assert ui_state(addon, material)[4] == 'CHECKER'
+    yield from verify_live("Skin replaced in the N sidebar")
+    print("WORKSPACE_SKIN_SYNC_OK", flush=True)
 
     seen.clear()
     yield from click(window, inspector_region, 124, 295)

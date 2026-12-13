@@ -15,7 +15,7 @@ O [propósito](PROJECT_VISION.md) orienta as interfaces e a composição nativa.
 
 A pilha é persistida por material. Os operadores da interface editam os mesmos datablocks. Consulte [decisões](../../logs/DECISIONS.md) e [testes](../../logs/TEST_LOG.md) por etapa ou módulo.
 
-O destino automático da importação PBR acrescenta uma Fill Layer ao material Texture Studio ativo. A criação de outro material nesse slot exige o destino explícito **New Material**. O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
+O destino automático da importação PBR acrescenta uma Fill Layer ao material Maggioni Texture Studio ativo. A criação de outro material nesse slot exige o destino explícito **New Material**. O grupo de mapas importados usa entradas por instância para escala e força. A projeção alterna as coordenadas internas e a projeção das imagens. O mapa normal tangente mantém UV. A atualização explícita de uma camada anterior insere os controles neutros em uma cópia do grupo e preserva as imagens empacotadas, a camada e suas ligações.
 
 ## Fundação implementada
 
@@ -47,7 +47,7 @@ A cópia usa novas instâncias de nós com UUIDs próprios e recria os vínculos
 
 ## Máscaras da versão 0.5.0
 
-`masks.py` insere um grupo auxiliar ligado à opacidade da camada. O nó refere-se ao UUID da camada e multiplica a opacidade pela máscara combinada. Com duas fontes, cada fonte passa pela própria inversão. A saída combinada permanece no intervalo de preto a branco. A máscara afeta a contribuição do conjunto de canais já escolhido pela camada, incluindo valores escalares como Roughness.
+`masks.py` insere um grupo auxiliar ligado à opacidade da camada. O nó refere-se ao UUID da camada e multiplica a opacidade pela máscara combinada. Com duas fontes, cada fonte passa pela própria inversão. A saída combinada permanece no intervalo de preto a branco. A máscara afeta a contribuição do conjunto de canais já escolhido pela camada, incluindo valores escalares como Roughness. Ao adicionar uma máscara após Apply Mask, o grupo editável multiplica sua cobertura pela saída Mask da aplicação anterior. A opacidade da camada entra uma vez no grupo ativo. A prévia e o PNG usam a cobertura acumulada, enquanto cada aplicação mantém sua cópia editável para restauração.
 
 Os nós de imagem usam UV e arquivos empacotados como Non-Color. O ruído usa coordenadas Generated. Duplicação e cópia criam grupos de máscara independentes e reutilizam somente a referência ao arquivo de imagem empacotado. A visualização isolada insere uma rota nativa de emissão em cinza que **Return to Material** remove.
 
@@ -81,7 +81,7 @@ Referência [Shader Value no código do Blender](https://projects.blender.org/bl
 | --- | --- |
 | `core/`, `properties/`, `utils/` | Modelo de dados, ciclo de vida, versionamento e utilitários de bpy |
 | `ui.py`, `operators.py` | Controles compartilhados entre Workspace e barra N. Operadores validam o contexto e delegam a edição |
-| `workspace.py`, `assets/workspace.blend` | Abertura e reutilização do layout nativo do Texture Studio |
+| `workspace.py`, `assets/workspace.blend` | Abertura e reutilização do layout nativo do Maggioni Texture Studio |
 | `materials/`, `layers/`, `masks/`, `procedural/` | Integração com material, composição de canais, máscaras e fontes procedurais |
 | `painting/`, `tools/`, `decals/`, `text/` | Imagens editáveis, ferramentas de pintura e fontes projetadas |
 | `library/`, `assets/`, `baking/` | Presets e recursos locais, consolidação e saída de mapas |
@@ -92,7 +92,7 @@ As etapas criam os módulos à medida que suas funcionalidades entram no escopo.
 
 - Persistir a pilha vinculada ao material no `.blend`, com versão de esquema e identificadores estáveis para camadas e grupos. Usar referências aos datablocks do Blender e definir migrações quando o esquema mudar.
 - Registrar classes e propriedades de forma reversível, e conectar undo/redo às operações de edição compatíveis. Manter imagens pintadas salvas ou empacotadas com o projeto.
-- Compor os canais com grupos de nós nativos e alimentar o Principled BSDF. Alterações de valores atualizam o grupo existente. Mudanças estruturais da pilha ficam restritas às conexões gerenciadas pelo Texture Studio.
+- Compor os canais com grupos de nós nativos e alimentar o Principled BSDF. Alterações de valores atualizam o grupo existente. Mudanças estruturais da pilha ficam restritas às conexões gerenciadas pelo Maggioni Texture Studio.
 - Preservar nós, conexões externas e materiais existentes. Operações que encontrem conflito com edição manual devem informar o usuário antes de substituir conexões. O material deve continuar renderizável com o addon desativado sempre que os recursos nativos permitirem.
 
 ## Canais e saída
@@ -103,7 +103,7 @@ Referências Blender: [Principled BSDF](https://docs.blender.org/manual/nb/lates
 
 ## Fontes procedurais da Fill Layer
 
-`procedural.py` usa um grupo nativo por camada, identificado na pilha pelo UUID da Fill Layer. A fonte liga a saída da Color Ramp a Base Color e, quando habilitada, liga o sinal escalar a Height. Os valores ficam nos nós e persistem no `.blend`. Ajustar escala, rampa, intensidade ou relevo altera os sockets existentes. Trocar o padrão substitui apenas o nó do padrão, e trocar a projeção altera a entrada do Mapping. A duplicação da camada copia o grupo de forma independente.
+`procedural.py` usa um grupo nativo por camada, identificado na pilha pelo UUID da Fill Layer. A fonte liga a saída da Color Ramp a Base Color e, quando habilitada, liga o sinal escalar a Height. Os valores ficam nos nós e persistem no `.blend`. Ajustar escala, rampa, intensidade ou relevo altera os sockets existentes. Trocar o padrão substitui apenas o nó do padrão, e trocar a projeção altera a entrada do Mapping. A duplicação da camada copia o grupo de forma independente. Skin encapsula os sulcos e a microtextura em um grupo nativo. O avaliador triplanar usa esse grupo como textura e a duplicação preserva a independência dos controles.
 
 O segundo padrão opcional combina os fatores em um Mix escalar com um nó Math para as operações aritméticas. O resultado segue pela rota original de contraste e intensidade antes de se dividir entre Color Ramp e Height. Adicionar e remover o segundo padrão preserva as configurações e o identificador existentes. Ajustar Amount escreve no socket do Mix sem reconstruir a rede. [Mix escalar](https://docs.blender.org/manual/sr/5.3/render/shader_nodes/utilities/math/mix.html) · [Nó Math](https://docs.blender.org/manual/en/5.3/render/shader_nodes/utilities/math/math.html)
 
@@ -121,7 +121,7 @@ A exportação de máscara reutiliza a cena temporária do bake PBR. A cópia da
 
 ## Workspace
 
-A extensão oferece um segundo Workspace, **Texture Studio Lab**, importado de `assets/workspace_lab.blend` e identificado por um marcador próprio. Ele usa a Viewport 3D, o Editor de Imagem, o Asset Browser e o mesmo inspetor, com comandos no cabeçalho 3D. O Workspace clássico continua usando o seu próprio arquivo e marcador. A troca de layout reutiliza a cena, o material, os operadores de pintura e a seleção de camada. A prévia de Base Color reutiliza o bake da pilha em 512 px, entrega somente a imagem empacotada ao Editor de Imagem e permite retornar à pintura com os operadores existentes.
+A extensão oferece um segundo Workspace, **Maggioni Texture Studio Lab**, importado de `assets/workspace_lab.blend` e identificado por um marcador próprio. Ele usa a Viewport 3D, o Editor de Imagem, o Asset Browser e o mesmo inspetor, com comandos no cabeçalho 3D. O Workspace clássico continua usando o seu próprio arquivo e marcador. A troca de layout reutiliza a cena, o material, os operadores de pintura e a seleção de camada. A prévia de Base Color reutiliza o bake da pilha em 512 px, entrega somente a imagem empacotada ao Editor de Imagem e permite retornar à pintura com os operadores existentes.
 
 `workspace.py` ativa um layout existente pelo marcador persistente ou importa `assets/workspace.blend` na primeira abertura. O arquivo de layout contém um Workspace e sua tela, sem objetos, cenas ou materiais. `ui.py` compartilha o código de Layers e Procedural entre a barra N e o inspetor. O inspetor usa o contexto **Active Tool** do editor Properties, que hospeda painéis nativos da região Tool da Viewport. Seleção de camada, controles e grafo continuam no material.
 
@@ -154,6 +154,22 @@ A imagem da camada registra seu canal. Arquivos com Paint Layers de Base Color d
 ## Flood Fill 2D por tolerância
 
 O balde converte a posição do cursor no Editor de Imagens para o texel da imagem. O Flood Fill visita sequências horizontais de pixels com quatro vizinhos e compara o alfa e os componentes RGB ponderados pelo alfa em relação ao ponto clicado. Essa ponderação evita barreiras de cor invisíveis em texels totalmente transparentes. O operador compartilha a escrita e o empacotamento dos modos geométricos. Os callbacks de desfazer e refazer reencontram o alvo apresentado no editor pelo material, camada e slot.
+## Path Layers
+
+`path_tool.py` usa o BVH da malha avaliada para receber os pontos e reprojetar as amostras na superfície. O operador modal edita pontos e desenha a largura do traçado com um lote GPU sobre a superfície. Ao confirmar, copia o grupo e atualiza a projeção nativa uma vez. Cancelar descarta os pontos e a prévia. `paths.py` guarda os pontos em coordenadas locais e gera um grupo de shader nativo. Os segmentos associam a coordenada da textura à distância acumulada e à posição lateral. A cobertura combina largura, proximidade e orientação da superfície, e alimenta os mesmos controles PBR e de máscara usados pelas outras camadas. A imagem fica empacotada no arquivo.
+
+Os presets são contornos em coordenadas da viewport. O operador reprojeta seus pontos na malha e os edita durante a sessão modal. O formato de persistência continua sendo a sequência de pontos locais, com o primeiro ponto repetido no final para fechar a forma.
+
+O modo de edição mantém um histórico de pontos em memória. Um arraste, uma colocação de forma ou uma transformação confirmada ocupa uma entrada. G e S reprojetam a posição dos pontos em relação à viewport; o material recebe a edição ao confirmar a sessão.
+
+A criação oferece o mesmo seletor de formas da edição. A posição de inserção usa o índice selecionado e continua a primeira ponta de um traçado aberto pelo início. O modo modal encaminha os cliques do gizmo de navegação ao Blender.
+
+As ramificações guardam listas ordenadas de índices em uma tabela de pontos da camada. Um índice compartilhado conecta os ramos à junção. Cada trecho é amostrado separadamente e tem distância UV própria. Camadas antigas sem topologia explícita são lidas como um traçado único.
+
+Paths sólidos calculam a união da cobertura dos segmentos com uma árvore balanceada de máximos. Paths texturizados usam a distância para selecionar a UV do segmento. **Optimize Preview** pode reconstruir a cobertura de um Path sólido legado a partir dos segmentos existentes. A troca preserva as conexões e os parâmetros da instância da camada.
+
+path_cache.py rasteriza a projeção no UV de renderização de uma malha estática com material exclusivo. A imagem float Non-Color guarda U e V nos canais vermelho e verde e a cobertura no azul. A textura artística, seus ajustes e os canais PBR continuam no grafo da camada. A projeção analítica fica guardada no grupo nativo para recuperar o material ao sair do cache ou quando mudarem a malha, as UVs ou o uso do material. O editor modal gera ou atualiza a projeção ao confirmar o traçado, salvo preferência persistente da camada pela projeção ao vivo. A largura de um Path cacheado recompõe sua imagem ao aplicar. São aceitos grupos de Geometry Nodes com operação de sombreamento e nós auxiliares permitidos, sem operações que modifiquem a superfície ou as UVs.
+
 ## Decal Layers
 
 O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da malha, desloca e gira a projeção antes de amostrar a imagem. O alfa multiplica a opacidade, a cobertura por profundidade e a orientação da normal geométrica. Os parâmetros vivem no nó de camada, portanto duplicatas podem compartilhar a imagem e ter transformações independentes. A imagem é empacotada ao importar. O material usa nós nativos e dispensa objetos de projeção.
@@ -163,6 +179,12 @@ O grupo em decals.py adapta o misturador da Fill Layer. Em coordenadas locais da
 `text.py` converte uma curva Text temporária em triângulos sem vinculá-la à cena. Rasteriza a cobertura com NumPy do Blender e empacota os pixels em uma imagem RGBA. Conteúdo, alinhamento e espaçamento acompanham a imagem. Uma fonte importada fica em um datablock Text interno referenciado pela imagem. A regeneração usa um arquivo temporário da fonte e remove os datablocks temporários da geometria.
 
 A camada reutiliza a projeção de `decals.py`. O alfa dos glifos controla a mistura de canais, enquanto Base Color usa o valor da camada. Height usa a silhueta para alimentar o Bump do material. A edição troca a imagem e atualiza a proporção da projeção. Se o grupo é compartilhado, a edição cria uma cópia do grupo e conserva os sockets, canais, máscaras, posição e ID da camada original.
+
+Text Layers e Decal Layers compartilham o operador modal de transformação em Object Mode. G usa o raio da viewport sobre a malha ativa, S ajusta o tamanho uniforme da projeção e R gira em torno do eixo Z local da projeção. As operações atualizam os sockets existentes da camada e o cancelamento restaura os valores iniciais.
+
+## Cache da pilha inferior
+
+stack_cache.py identifica a faixa abaixo da camada ativa na raiz da pilha e captura os sockets que entram nela. Um processo isolado do Blender usa Cycles e emissão para amostrar os valores PBR em imagens UV Non-Color. Altura e normal tangente são mantidas como canais separados. Os canais constantes mantêm seus valores sem uma textura. O cache troca apenas as conexões de prévia da faixa inferior durante o Material Preview e conserva as camadas originais. A chave inclui as entradas da faixa inferior, a geometria, o UV e as dependências das imagens. A edição de uma camada acima do ponto de corte não altera a chave. A sessão guarda até três resultados recentes em memória e restaura a pilha nativa ao salvar, renderizar, fazer bake, desfazer ou sair da prévia. A retirada do nó temporário mantém a camada selecionada pela referência do nó. Imagens estáticas editadas entram no bake por cópias empacotadas dos buffers atuais, sem alterações nos dados originais.
 
 ## Camadas de filtro
 

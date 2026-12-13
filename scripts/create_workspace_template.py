@@ -76,7 +76,7 @@ def build(output, experimental=False):
     params.display_size = 80
     assets.spaces.active.show_region_tool_props = False
 
-    workspace.name = "Texture Studio Lab" if experimental else "Texture Studio"
+    workspace.name = "Maggioni Texture Studio Lab" if experimental else "Maggioni Texture Studio"
     workspace["texture_studio_workspace"] = True
     if experimental:
         workspace["texture_studio_workspace_lab"] = True

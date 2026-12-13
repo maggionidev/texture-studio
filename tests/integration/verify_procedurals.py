@@ -84,6 +84,24 @@ def run(package, temp):
         assert difference(colors, [colors[0]] * len(colors)) > 0.04, key
         patterns[key] = colors
     assert difference(patterns['CHECKER'], patterns['NOISE']) > 0.2
+    assert difference(patterns['LEATHER'], patterns['SKIN']) > 0.04
+
+    assert edit(action='PATTERN', pattern='LEATHER') == {'FINISHED'}
+    assert edit(action='SECOND_PATTERN', pattern='SKIN') == {'FINISHED'}
+    tree = source.node_tree
+    scale = tree.nodes["Pattern"].inputs["Scale"]
+    assert scale.default_value == 65
+    scale.default_value = 48
+    assert edit(action='PROJECTION', projection='Triplanar') == {'FINISHED'}
+    native = addon.procedural.triplanar.native
+    leather = native(tree.nodes["Pattern"])
+    skin = native(tree.nodes[addon.procedural.SECOND_PATTERN])
+    assert leather.feature == 'DISTANCE_TO_EDGE' and leather.inputs["Scale"].default_value == 48
+    assert skin.type == 'GROUP' and skin.inputs["Scale"].default_value == 55
+    assert abs(skin.inputs["Micro Detail"].default_value - 0.14) < 0.001
+    assert edit(action='PROJECTION', projection='Generated') == {'FINISHED'}
+    assert tree.nodes["Pattern"].inputs["Scale"].default_value == 48
+    assert edit(action='REMOVE_SECOND') == {'FINISHED'}
 
     assert edit(action='PATTERN', pattern='GRADIENT') == {'FINISHED'}
     assert edit(action='SECOND_PATTERN', pattern='CHECKER') == {'FINISHED'}
@@ -246,7 +264,7 @@ def graphical(package, screenshots):
         addon = install(package)
         space.show_region_ui = True
         yield
-        sidebar.active_panel_category = "Texture Studio"
+        sidebar.active_panel_category = "Maggioni Texture Studio"
         scene = bpy.context.scene
         cube = scene.objects["Cube"]
         assert bpy.ops.texture_studio.create_material() == {'FINISHED'}
@@ -285,6 +303,15 @@ def graphical(package, screenshots):
         yield from click_sidebar(27, 325)
         yield from click_sidebar(27, 305)
         capture_viewport(window, area, screenshots / "03-mapping-and-ramp.png")
+        for key in ('LEATHER', 'SKIN'):
+            assert bpy.ops.texture_studio.edit_procedural(action='PATTERN', pattern=key) == {'FINISHED'}
+            if key == 'SKIN':
+                ramp.elements[0].color = (0.38, 0.19, 0.12, 1)
+                ramp.elements[1].color = (0.52, 0.28, 0.19, 1)
+                tree.nodes["Relief"].inputs[1].default_value = 0.025
+            for _ in range(12):
+                yield
+            capture_viewport(window, area, screenshots / f"{key.lower()}-relief.png")
         print("PROCEDURAL_VIEWPORT_OK", flush=True)
         bpy.ops.wm.quit_blender()
 

@@ -174,7 +174,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     panels = (addon.ui.TEXTURE_STUDIO_PT_workspace_layers, addon.ui.TEXTURE_STUDIO_PT_layers)
     drawn = {}
 
@@ -210,7 +210,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(item for item in view.regions if item.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(16):
         yield
     capture(window, screenshots / "04-filter-sidebar.png")

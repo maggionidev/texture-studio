@@ -1,4 +1,4 @@
-"""Build and validate the Texture Studio Blender extension."""
+"""Build and validate the Maggioni Texture Studio Blender extension."""
 
 import argparse
 from pathlib import Path

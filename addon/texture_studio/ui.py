@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 import bpy.utils.previews
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, path_cache, paths, procedural, stack_cache, text, workspace
 
 
 _section_icons = None
@@ -42,7 +42,7 @@ def _section_icon(name):
 class TextureStudioSection:
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'
-    bl_category = "Texture Studio"
+    bl_category = "Maggioni Texture Studio"
 
     def draw_header(self, context):
         self.layout.label(icon_value=_section_icon(self.section_name))
@@ -79,11 +79,14 @@ class TEXTURE_STUDIO_UL_fill_layers(bpy.types.UIList):
             icon = 'FILE_FOLDER'
         elif texture and text.settings(texture.image):
             icon = 'FONT_DATA'
+        elif paths.is_path(item):
+            icon = 'CURVE_DATA'
         elif filters.kind(item):
             icon = 'FILTER'
         elif texture or painting.image_node(item):
             icon = 'IMAGE_DATA'
-        selected = item[layers.LAYER_ID] in merge.selection(active_data)
+        selected = (index == getattr(active_data, active_propname)
+                    or item[layers.LAYER_ID] in merge.selection(active_data))
         row.operator_context = 'INVOKE_DEFAULT'
         row.operator("texture_studio.select_layer_row", text=item.label, icon=icon,
                      emboss=selected, depress=selected).layer_id = item[layers.LAYER_ID]
@@ -247,8 +250,16 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     if not masks.owns_opacity(mask, node.inputs["Opacity"]):
         body.label(text="Mask wiring changed.", icon='ERROR')
         return
+    try:
+        members = masks.stack(mask)
+    except ValueError as error:
+        body.label(text=str(error), icon='ERROR')
+        return
+    applied_count = len(members) - (not masks.is_applied(mask))
+    if applied_count:
+        label = "Mask applied to layer coverage" if applied_count == 1 else f"{applied_count} applied masks"
+        body.label(text=label, icon='CHECKMARK')
     if masks.is_applied(mask):
-        body.label(text="Mask applied to layer coverage", icon='CHECKMARK')
         row = body.row(align=True)
         if masks.preview_owner(material) != node[layers.LAYER_ID]:
             row.operator("texture_studio.edit_mask", text="Preview Mask", icon='HIDE_OFF').action = 'PREVIEW'
@@ -257,6 +268,10 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         restore.operator("texture_studio.edit_mask", text="Restore Mask", icon='LOOP_BACK').action = 'RESTORE'
         body.operator("texture_studio.export_mask", icon='EXPORT')
         body.operator("texture_studio.mask_to_fill_layer", icon='ADD')
+        row = body.row(align=True)
+        row.enabled = context.object.mode == 'OBJECT'
+        row.operator("texture_studio.edit_mask", text="Add Mask", icon='MOD_MASK').action = 'ADD'
+        row.operator("texture_studio.add_paint_mask", text="Add Paint Mask", icon='BRUSH_DATA').slot = 'A'
         return
     for slot in masks.SLOTS:
         column = body.column(align=True)
@@ -405,24 +420,58 @@ def _draw_stack(layout, context, material, stack, compact):
                 edit.operator("texture_studio.edit_text").create = False
                 edit.operator("texture_studio.load_text_font", icon='FILE_FOLDER')
                 _draw_channel(layout, node, "Base Color", label="Text Color")
-            actions = layout.row(align=True)
-            actions.operator_context = 'INVOKE_DEFAULT'
-            actions.operator("texture_studio.place_decal")
-            actions.operator("texture_studio.spin_decal")
+            layout.label(text="Use G to move, S to scale, R to rotate.")
             if decals.legacy_facing_gate(node) is not None:
                 layout.operator("texture_studio.fix_decal_projection", icon='FILE_REFRESH')
-            controls = layout.column(align=True)
-            controls.use_property_split = True
-            controls.use_property_decorate = False
-            position = node.inputs["Decal Position"]
-            for index, axis in enumerate("XYZ"):
-                controls.prop(position, "default_value", index=index, text=f"Position {axis}")
-            for name in decals.SETTINGS[1:]:
-                controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
+            header, content = layout.panel("texture_studio_decal_transform", default_closed=True)
+            header.label(text="Transform")
+            if content is not None:
+                controls = content.column(align=True)
+                controls.use_property_split = True
+                controls.use_property_decorate = False
+                position = node.inputs["Decal Position"]
+                for index, axis in enumerate("XYZ"):
+                    controls.prop(position, "default_value", index=index, text=f"Position {axis}")
+                for name in decals.SETTINGS[1:]:
+                    controls.prop(node.inputs[name], "default_value", text="Projection Tilt" if name == "Decal Rotation" else name.removeprefix("Decal "))
             header, content = layout.panel("texture_studio_decal_channels", default_closed=True)
             header.label(text="Channels")
             if content is not None:
                 _draw_channels(content, node, decal=True, text_layer=text_data is not None)
+        elif paths.is_path(node):
+            edit = layout.row()
+            edit.operator_context = 'INVOKE_DEFAULT'
+            edit.operator_menu_enum("texture_studio.edit_path", "shape", text="Edit Path", icon='CURVE_DATA')
+            is_cached = path_cache.cached(node)
+            cache_row = layout.row(align=True)
+            cache_row.operator("texture_studio.cache_path", icon='FILE_REFRESH').remove = False
+            if not node.get(path_cache.LIVE):
+                cache_row.operator("texture_studio.cache_path", text="Use Live Path", icon='LOOP_BACK').remove = True
+            hints = layout.box().column(align=True)
+            hints.label(text="Click: Continue from selection")
+            hints.label(text="Shift-click: Subdivide")
+            hints.label(text="E: Extrude from selected point")
+            hints.label(text="G: Move   S: Scale   C: Curve")
+            hints.label(text="Ctrl+Z: Undo   Ctrl+Shift+Z: Redo")
+            hints.label(text="Enter: Apply   Esc: Cancel")
+            textured = paths.image_node(node) is not None
+            if not textured:
+                _draw_channel(layout, node, "Base Color", label="Color")
+            controls = layout.column(align=True)
+            controls.use_property_split = True
+            controls.use_property_decorate = False
+            for name, *_ in paths.SETTINGS:
+                socket = node.inputs.get(name)
+                if socket is not None and not socket.is_linked:
+                    if name == "Width" and is_cached:
+                        controls.operator("texture_studio.cached_path_width",
+                                          text=f"Width  {socket.default_value:.4g}")
+                    else:
+                        controls.prop(socket, "default_value", text=name)
+            header, content = layout.panel("texture_studio_path_channels", default_closed=True)
+            header.label(text="Channels")
+            if content is not None:
+                _draw_channels(content, node, decal=textured, text_layer=not textured)
         elif selected_filter := filters.kind(node):
             _draw_filter(layout, node, selected_filter)
         elif not layers.is_group(node):
@@ -461,6 +510,10 @@ def _draw_add_layer_actions(layout):
     row.operator_context = 'INVOKE_DEFAULT'
     row.operator("texture_studio.add_decal", icon='IMAGE_DATA')
     row.operator("texture_studio.edit_text", text="Add Text", icon='FONT_DATA').create = True
+    row = layout.row(align=True)
+    row.operator_context = 'INVOKE_DEFAULT'
+    row.operator_menu_enum("texture_studio.add_path", "shape", text="Add Path", icon='CURVE_DATA')
+    row.operator("texture_studio.add_textured_path", text="", icon='IMAGE_DATA')
     layout.operator("texture_studio.add_filter", icon='FILTER')
 
 
@@ -557,7 +610,7 @@ def _draw_channel(layout, node, name, *, decal=False, label=None):
         value.label(text=label, icon='LINKED')
     else:
         if decal and name == "Base Color":
-            value.label(text="Decal Image")
+            value.label(text="Path Image" if paths.is_path(node) else "Decal Image")
         else:
             has_image_height = decal and name == "Height" and any(
                 entry.get(blends.SCALAR_SOURCE) == "Height" for entry in node.node_tree.nodes
@@ -606,11 +659,9 @@ class LayersPanel:
     def draw(self, context):
         layout = self.layout
         if not workspace.is_texture_studio(context.workspace):
-            launchers = layout.column(align=True)
             icon = _section_icon("workspace")
-            launchers.operator("texture_studio.open_workspace", text="Open Workspace", icon_value=icon)
-            launchers.operator("texture_studio.open_workspace", text="Open Texture Studio Lab",
-                               icon_value=icon).experimental = True
+            layout.operator("texture_studio.open_workspace", text="Open Workspace",
+                            icon_value=icon).experimental = True
         obj = context.object
         if not materials.can_edit(obj) and not (obj and obj.mode == 'TEXTURE_PAINT'):
             layout.label(text="Select an editable mesh in Object Mode.", icon='INFO')
@@ -641,6 +692,13 @@ class LayersPanel:
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
+            cache_row = layout.row(align=True)
+            if material.get(stack_cache.LIVE):
+                cache_row.operator("texture_studio.stack_cache_live", text="Cache Below", icon='FILE_REFRESH')
+            else:
+                cache_row.operator("texture_studio.stack_cache_live", text="Use Live Below", icon='LOOP_BACK')
+                if stack_cache.status(material, stack):
+                    cache_row.label(text="Below: Cached")
             _draw_stack(layout, context, material, stack, self.compact)
         if shader is not None and stack is None:
             layout.label(text="Base Material")
@@ -658,7 +716,10 @@ class LayersPanel:
 def _draw_pattern_controls(controls, tree, pattern):
     key = pattern["pattern"]
     native = procedural.triplanar.native(pattern)
-    for name in procedural.PATTERNS[key][3]:
+    names = procedural.PATTERNS[key][3]
+    if key == 'SKIN' and native.type == 'TEX_VORONOI':
+        names = ("Scale", "Detail", "Roughness", "Randomness")
+    for name in names:
         socket = native.inputs.get(name)
         if socket is not None and socket.enabled:
             controls.prop(socket, "default_value", text=name)
@@ -712,7 +773,7 @@ class ProceduralPanel:
         layout = self.layout
         obj = context.object
         if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
-            layout.label(text="Create a Texture Studio material in Layers.", icon='INFO')
+            layout.label(text="Create a Maggioni Texture Studio material in Layers.", icon='INFO')
             return
         material = obj.active_material
         _, stack, conflict = layers.inspect(material)
@@ -720,7 +781,7 @@ class ProceduralPanel:
         if not conflict and layers.is_merged(layer):
             layout.label(text="Merged procedural settings", icon='INFO')
             return
-        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or filters.kind(layer):
+        if conflict or layer is None or layers.is_group(layer) or painting.image_node(layer) or decals.is_decal(layer) or paths.is_path(layer) or filters.kind(layer):
             layout.label(text=conflict or "Select a Fill Layer in Layers.", icon='INFO')
             return
         source = procedural.attached(layer, layer[layers.LAYER_ID])
@@ -914,7 +975,7 @@ class BakePanel:
     def draw(self, context):
         obj = context.object
         if not materials.can_edit(obj) or not materials.is_managed(obj.active_material):
-            self.layout.label(text="Select a Texture Studio mesh.", icon='INFO')
+            self.layout.label(text="Select a Maggioni Texture Studio mesh.", icon='INFO')
             return
         self.layout.operator_context = 'INVOKE_DEFAULT'
         self.layout.operator("texture_studio.bake_pbr", icon='RENDER_STILL')

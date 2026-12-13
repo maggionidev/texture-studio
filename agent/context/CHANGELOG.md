@@ -1,5 +1,105 @@
 # Changelog
 
+## 2026-12-13 · 0.39.3 · Largura inicial do Path
+
+- Novos Paths sólidos e texturizados começam com Width de 0,02 em coordenadas locais. Paths existentes conservam seu valor.
+
+## 2026-12-13 · 0.39.2 · Seleção estável de camadas
+
+- A camada ativa usa seu identificador persistente. Remover nós temporários ou auxiliares preserva a seleção e os controles exibidos.
+- A lista mostra explicitamente a camada ativa e mantém a leitura da seleção de arquivos antigos.
+
+## 2026-12-13 · 0.39.1 · Seleção de camadas e cache de pintura
+
+- A camada recém-criada permanece selecionada ao trocar o cache da pilha inferior.
+- O cache automático aceita pinturas estáticas ainda não empacotadas. A geração usa uma cópia temporária do buffer de pixels, sem salvar a pintura original.
+
+## 2026-12-13 · 0.39.0 · Cache da pilha inferior
+
+- O Material Preview pode reutilizar imagens PBR da composição abaixo da camada ativa. O addon atualiza o cache automaticamente quando muda uma camada da faixa inferior.
+- **Use Live Below** volta à avaliação ao vivo do material; **Cache Below** reativa o cache.
+- A pilha nativa é restaurada ao salvar, renderizar ou executar bake.
+
+## 2026-12-13 · 0.38.1 · Cache automático ao confirmar um Path
+
+- Confirmar um Path gera sua imagem de cache quando a malha é compatível.
+- **Use Live Path** mantém a projeção ao vivo para a camada até reativar o cache com **Cache Paths**.
+- Smooth by Angle pode permanecer ativo. Modificadores que alteram a malha e shape keys continuam usando projeção ao vivo.
+
+## 2026-12-13 · 0.38.0 · Cache de projeção dos Paths
+
+- **Cache Paths** guarda a projeção dos Paths sólidos e texturizados do material em imagens de dados empacotadas.
+- O editor preserva os pontos e as ramificações e refaz o cache ao aplicar uma edição do traçado ou da largura.
+- **Use Live Path** recupera a projeção analítica. Malhas incompatíveis conservam essa projeção.
+
+## 2026-12-13 · 0.37.1 · Desempenho de Paths sólidos
+
+- Paths sólidos usam um shader nativo menor para calcular a cobertura.
+- **Optimize Preview** atualiza os Paths sólidos salvos no material selecionado, preservando segmentos, ramificações e parâmetros.
+
+## 2026-12-13 · 0.37.0 · Ramificações no Path
+
+- **E** extruda do ponto selecionado um ramo editável que compartilha a junção com o traçado original.
+- O histórico modal inclui as ramificações, e o material usa a projeção nativa para todos os trechos.
+
+## 2026-12-13 · 0.36.2 · Criação e edição do Path
+
+- **Add Path** abre a escolha entre desenho livre e formas prontas.
+- O desenho continua a partir do ponto selecionado. **Shift + clique** continua subdividindo segmentos.
+- O gizmo de navegação funciona durante a edição, e o painel mostra os atalhos do Path.
+
+## 2026-12-13 · 0.36.1 · Transformação e histórico do Path
+
+- **G** move o traçado e **S** altera a escala na Viewport 3D.
+- **Ctrl+Z** e **Ctrl+Shift+Z** percorrem o histórico da sessão de edição do Path.
+
+## 2026-12-13 · 0.36.0 · Formas prontas no Path
+
+- O menu **Edit Path** oferece retângulo, triângulo, estrela, círculo e edição livre por pontos.
+- As formas fechadas são posicionadas por arraste na viewport e usam os controles existentes da camada Path.
+
+## 2026-12-13 · 0.35.1 · Path sólido e edição na viewport
+
+- Add Path abre o editor para desenhar uma linha sólida com cor e largura ajustáveis. O Path texturizado fica disponível pelo botão de imagem.
+- O botão esquerdo arrasta pontos e Alt + arraste desloca o traçado inteiro sobre a malha. O desenho aparece como prévia gráfica durante a edição, e Enter aplica a nova projeção ao shader.
+
+## 2026-12-13 · 0.35.0 · Path
+
+- Nova camada Path, com edição direta na viewport, segmentos retos ou curvos, projeção de uma imagem ao longo do traçado e canais PBR. Os pontos continuam editáveis depois de salvar o arquivo.
+
+## 2026-12-13 · 0.34.0 · Pilha de máscaras na mesma camada
+
+- Depois de Apply Mask, a camada oferece Add Mask e Add Paint Mask. A cobertura das máscaras aplicadas é multiplicada pela máscara editável e o ciclo pode ser repetido na mesma camada.
+- Restore Mask reabre a aplicação mais recente. Remover a máscara editável recupera a cobertura anterior.
+
+## 2026-12-13 · 0.33.1 · Revisão do Skin procedural
+
+- Skin passa a gerar sulcos entrecruzados e grão fino, com controles de largura dos sulcos e microtextura. Selecionar Skin novamente atualiza o padrão em uma Fill Layer que usa o Skin da 0.33.0.
+
+## 2026-12-13 · 0.33.0 · Couro e pele procedurais
+
+- As Fill Layers oferecem os padrões Leather e Skin no painel Procedural. Leather cria grão celular com vincos, e Skin cria poros finos. Ambos reutilizam a rampa de cor, o relevo opcional e a projeção do painel.
+
+## 2026-12-12 · 0.32.1 · Controles de transformação recolhidos
+
+- Text Layer e Decal Layer agrupam posição, inclinação, tamanho e profundidade na seção Transform, fechada por padrão.
+
+## 2026-12-12 · 0.32.0 · Transformação de texto e decal
+
+- G, S e R movem, escalonam e giram Text Layers e Decal Layers na Viewport 3D. O painel Layers mostra a dica de teclado no lugar dos botões de transformação.
+
+## 2026-12-12 · 0.31.0 · Atalhos para Text Layer
+
+- G move o texto sobre a malha e R gira o texto no plano da projeção quando a Text Layer está ativa na Viewport 3D.
+
+## 2026-12-12 · 0.30.0 · Mover texto na Viewport 3D
+
+- O botão Move Text move a Text Layer sobre a malha com prévia em tempo real, confirmação por clique e cancelamento por Esc.
+
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- O ZIP inclui o ajuste aprovado que exibe somente Open Workspace em Layers e abre o Maggioni Texture Studio Lab.
+
 ## 2026-12-12 · Migração documental V5
 
 Política de contexto e especificações consolidadas em `agent/`, com histórico preservado. A versão do produto permanece 0.22.4.
@@ -10,6 +110,13 @@ Política de contexto e especificações consolidadas em `agent/`, com históric
 - Importar materiais PBR de pasta ou ZIP para criar materiais, Fill Layers ou máscaras. Exportar os mapas de uma camada ou da pilha composta em ZIP PBR reimportável. [Roadmap](ROADMAP.md)
 
 - Após a etapa 18, ampliar a biblioteca em três entregas com variações de concreto, ferrugem e madeira, efeitos de desgaste e padrões repetíveis. [Etapa 19](../prompts/19-ETAPA.txt)
+
+## 0.29.0 · Maggioni Texture Studio · 2026-12-12
+
+- O pacote passa a usar o ID `maggioni_texture_studio`. O Blender o instala separadamente do pacote com o ID anterior.
+
+- Adota Maggioni Texture Studio como nome oficial da extensão, dos Workspaces e da biblioteca de presets. Atualiza a documentação e os manuais ilustrados.
+- Preserva a identidade técnica da extensão, os dados gravados e os presets existentes. Os nomes padrão de Workspaces antigos marcados pela extensão são atualizados ao abrir o arquivo.
 
 ## 0.28.8 · Organização de Layers · 2026-12-12
 

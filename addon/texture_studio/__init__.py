@@ -4,13 +4,34 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, library, operators, painting, preset_drag, ui
+from . import bucket_tool, layers, library, operators, painting, path_cache, path_tool, preset_drag, stack_cache, ui, workspace
+
+
+_projection_keymap_items = []
+
+
+def _register_projection_shortcuts():
+    keyconfig = bpy.context.window_manager.keyconfigs.addon
+    if keyconfig is None or _projection_keymap_items:
+        return
+    keymap = keyconfig.keymaps.new(name='Object Mode')
+    for key, action in (('G', 'MOVE'), ('S', 'SCALE'), ('R', 'ROTATE')):
+        item = keymap.keymap_items.new("texture_studio.transform_projection", key, 'PRESS', head=True)
+        _projection_keymap_items.append((keymap, item))
+        item.properties.action = action
+
+
+def _unregister_projection_shortcuts():
+    while _projection_keymap_items:
+        keymap, item = _projection_keymap_items.pop()
+        keymap.keymap_items.remove(item)
 
 
 def _active_layer_changed(material, context):
     obj = getattr(context, "object", None)
     if obj is None or obj.active_material != material:
         return
+    stack_cache.selection_changed(material)
     editors = tuple(painting.paint_editors(context.screen))
     if obj.mode == 'TEXTURE_PAINT' or editors:
         _, stack, conflict = layers.inspect(material)
@@ -28,7 +49,8 @@ def register():
                 registered.append(cls)
         if not hasattr(bpy.types.Material, layers.ACTIVE_INDEX):
             setattr(bpy.types.Material, layers.ACTIVE_INDEX,
-                    bpy.props.IntProperty(min=0, update=_active_layer_changed))
+                    bpy.props.IntProperty(min=0, get_transform=layers.active_index,
+                                          set_transform=layers.set_active_index, update=_active_layer_changed))
         if painting.pack_on_save not in bpy.app.handlers.save_pre:
             bpy.app.handlers.save_pre.append(painting.pack_on_save)
         bucket_tool.register_history()
@@ -44,7 +66,17 @@ def register():
         bpy.types.VIEW3D_HT_header.append(ui.draw_workspace_header)
         bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
         bpy.types.IMAGE_HT_header.prepend(ui.draw_workspace_image_header)
+        if not bpy.app.timers.is_registered(workspace.rename_default_workspaces):
+            bpy.app.timers.register(workspace.rename_default_workspaces, first_interval=0)
+        if workspace.rename_default_workspaces not in bpy.app.handlers.load_post:
+            bpy.app.handlers.load_post.append(workspace.rename_default_workspaces)
+        _register_projection_shortcuts()
+        path_cache.register()
+        stack_cache.register()
     except Exception:
+        stack_cache.unregister()
+        path_cache.unregister()
+        _unregister_projection_shortcuts()
         for cls in reversed(registered):
             bpy.utils.unregister_class(cls)
         if icons_loaded:
@@ -53,6 +85,12 @@ def register():
 
 
 def unregister():
+    stack_cache.unregister()
+    path_cache.unregister()
+    path_tool.clear_draw_handlers()
+    _unregister_projection_shortcuts()
+    if workspace.rename_default_workspaces in bpy.app.handlers.load_post:
+        bpy.app.handlers.load_post.remove(workspace.rename_default_workspaces)
     bpy.types.IMAGE_HT_header.remove(ui.draw_workspace_image_header)
     bpy.types.VIEW3D_HT_header.remove(ui.draw_workspace_header)
     bpy.types.ASSETBROWSER_MT_context_menu.remove(library.draw_preset_context_menu)

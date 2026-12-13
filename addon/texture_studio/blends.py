@@ -97,7 +97,7 @@ def _reorient(tree, frame, base, detail):
 
 def _normal_mixer(tree, base_color, detail_color, weight, output, location):
     frame = tree.nodes.new('NodeFrame')
-    frame.label = "Texture Studio · Tangent Normal"
+    frame.label = "Maggioni Texture Studio · Tangent Normal"
     frame.location = location
 
     def decode(color):

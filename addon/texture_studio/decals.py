@@ -43,7 +43,7 @@ def image_aspect(image):
 
 def make_template(template, image, *, tint=False):
     tree = template.copy()
-    tree.name = "Texture Studio Decal"
+    tree.name = "Maggioni Texture Studio Decal"
     del tree[blends.DEFAULT_TEMPLATE]
     tree[KEY] = True
     nodes, link = tree.nodes, tree.links.new

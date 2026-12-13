@@ -90,7 +90,7 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
             self._dragging = max(abs(dx), abs(dy)) >= context.preferences.inputs.drag_threshold_mouse
             if self._dragging:
                 if context.area is not None:
-                    message = ("Drop over a Texture Studio mesh to add a Fill Layer · Esc cancels"
+                    message = ("Drop over a Maggioni Texture Studio mesh to add a Fill Layer · Esc cancels"
                                if self._kind == 'MATERIAL' else "Apply this preset from the Library panel")
                     context.area.header_text_set(message)
                 context.window.cursor_modal_set('PAINT_BRUSH')
@@ -121,8 +121,8 @@ class TEXTURE_STUDIO_OT_drag_preset(bpy.types.Operator):
 
 class TEXTURE_STUDIO_OT_preset_press_listener(bpy.types.Operator):
     bl_idname = "texture_studio.preset_press_listener"
-    bl_label = "Listen for Texture Studio Preset Press"
-    bl_description = "Enable drag-and-drop from the Texture Studio Asset Browser."
+    bl_label = "Listen for Maggioni Texture Studio Preset Press"
+    bl_description = "Enable drag-and-drop from the Maggioni Texture Studio Asset Browser."
     bl_options = {'INTERNAL'}
 
     def execute(self, context):

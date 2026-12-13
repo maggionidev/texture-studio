@@ -388,3 +388,129 @@ O teste de ciclo de vida passou a conferir a coleção de ícones. [Resultados](
 O pedido autorizou agrupar os controles de Layers seguindo a aparência de Library. A rotina compartilhada de `ui.py` divide o painel em pilha, ações e opacidade da camada ativa, e criação de camadas. Máscaras, canais e material base continuam nos painéis existentes. Os atalhos e operadores continuam compartilhados entre o inspetor, a barra N e o menu do Lab. O cabeçalho do Lab usa o ícone fornecido pelo próprio painel popover.
 
 Entrega de teste na branch `codex/test-panel-styling`. [Resultados](TEST_LOG.md).
+
+## 2026-12-12 · Extensão da etapa 02 · Maggioni Texture Studio
+
+O nome oficial da versão 0.29.0 foi aplicado ao manifesto, à interface, aos modelos dos Workspaces e aos 13 presets de fábrica. A biblioteca com o nome padrão antigo é renomeada ao ser aberta, usando a mesma pasta e sem duplicar a entrada. Workspaces antigos com nomes padrão migram em memória, sem recriar seus editores.
+
+Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [em inglês](../docs/manual-maggioni-texture-studio-en.pdf) foram reemitidos com novas capturas do cubo e as referências históricas identificadas. A alteração fica na branch `codex/maggioni-texture-studio`. [Decisão de identidade](DECISIONS.md).
+
+## 2026-12-12 · Etapa 02 · ID da extensão
+
+- O manifesto usa `maggioni_texture_studio`. O build nomeia o ZIP a partir do manifesto e o teste de instalação resolve o módulo a partir do manifesto do ZIP. O README orienta a desativar a instalação anterior antes de ativar a nova. A versão permanece 0.29.0 para atualizar o release solicitado.
+
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- A branch já continha o ajuste de interface de `7e916cb`. O manifesto, o README e a visão foram sincronizados em 0.29.1. O build manteve o ID `maggioni_texture_studio` para atualização da instalação.
+
+## 2026-12-12 · Etapa 10 · Mover texto na Viewport 3D
+
+- `operators.py` reutiliza o raio do posicionamento de decalques para atualizar a projeção da Text Layer durante o movimento do cursor. O cancelamento restaura posição e rotação. `ui.py` expõe Move Text nos controles compartilhados do inspetor e da barra N.
+- `verify_text.py` cobre prévia, confirmação, cancelamento, desfazer/refazer e reabertura. O manifesto e a documentação foram atualizados para 0.30.0.
+
+## 2026-12-12 · Etapa 10 · Atalhos para Text Layer
+
+- `__init__.py` registra G e R na configuração de teclas da extensão em Object Mode. `operators.py` exige uma Text Layer ativa e o cursor na região de trabalho da Viewport 3D. G reutiliza o movimento de superfície. R usa o deslocamento horizontal do mouse para girar o texto no plano da projeção, em torno do próprio centro.
+- Atualizados o teste gráfico `verify_text.py`, o manifesto 0.31.0 e as instruções de uso.
+
+## 2026-12-12 · Etapas 09 e 10 · Transformação de texto e decal
+
+- `operators.py` compartilha o modo interativo entre textos e decals e adiciona a escala uniforme ao socket de tamanho. `__init__.py` registra G, S e R em Object Mode. `ui.py` apresenta a dica em inglês no lugar dos botões. Os campos numéricos continuam acessíveis para ajustes precisos.
+- Atualizados o manifesto para 0.32.0 e os testes gráficos de texto e decal.
+
+## 2026-12-12 · Etapas 09 e 10 · Painel Transform recolhido
+
+- `ui.py` reúne os controles numéricos de projeção no painel Transform, recolhido por padrão na interface compartilhada. Manifesto, README e visão sincronizados na versão 0.32.1.
+
+## 2026-12-13 · Extensão da etapa 06 · Leather e Skin
+
+- Adicionados dois padrões ao registro compartilhado de Procedural. Leather usa a distância até as bordas do Voronoi com detalhe em duas escalas. Skin usa a distância ao ponto mais próximo para produzir poros menores. A cor e o relevo usam o fluxo existente da Fill Layer. A conversão triplanar já preserva os parâmetros do nó Voronoi.
+- Alterações em `procedural.py`, no manifesto e em `tests/integration/verify_procedurals.py`. Build e validação do ZIP com `scripts/build.py`, usando Blender 5.3.0 no Windows.
+
+## 2026-12-13 · Revisão da extensão da etapa 06 · Skin
+
+- Rejeição parcial da 0.33.0. O usuário considerou Leather bom e enviou três referências para revisar a aparência de Skin.
+- Skin usa um grupo nativo com coordenadas alongadas e deformadas, perfil suave dos sulcos e ruído fino. Os controles ficam no mesmo painel Procedural. A projeção triplanar copia os parâmetros e a duplicação da Fill Layer mantém uma cópia independente do grupo.
+- Skin da 0.33.0 mantém o aspecto salvo até que o artista escolha Skin novamente. A ação reutiliza a cor e o relevo da pilha e inicia o novo padrão com seus valores padrão.
+- Build e validação do ZIP 0.33.1 com `scripts/build.py` no Blender 5.3.0.
+
+## 2026-12-13 · Extensão da etapa 14 · Pilha de máscaras
+
+- A camada recebe outra máscara ou Paint Mask após Apply Mask. A nova máscara usa a cobertura anterior como entrada multiplicativa. Os modos A/B continuam disponíveis na máscara ativa. Uma aplicação armazena a versão editável e a camada identifica o início da pilha por seu UUID.
+- Restaurar abre a aplicação mais recente. Remover a máscara ativa volta à cobertura anterior. Duplicação, exportação, biblioteca e mesclagem passam a processar a pilha. Máscaras aplicadas em versões anteriores são aceitas como a primeira cobertura.
+- Mudanças em `masks.py`, nos operadores e no painel compartilhado, e na integração com Layers, Library e Merge. Build, instalação e testes no Blender 5.3.0.
+
+## 2026-12-13 · Extensão da etapa 09 · Path
+
+- Adicionados o grupo nativo de projeção `paths.py`, o operador modal `path_tool.py`, Add Path e os controles compartilhados de camadas. O traçado usa amostras da malha avaliada e mantém os pontos no grupo do material.
+- A coordenada longitudinal segue o comprimento acumulado do traçado. A coordenada transversal usa a largura da camada. A camada combina a cobertura e o alfa da imagem com a opacidade e os canais PBR do misturador da pilha.
+- O editor suporta até 48 pontos por traçado. O material segue as transformações do objeto. Após mudanças na geometria, Edit Path seguido de Enter reprojeta o traçado na malha atual.
+- O roteiro `verify_paths.py` foi integrado ao runner para testes de render, bake, reabertura e viewport. A validação de snapshots da camada também passou a aceitar os links internos das máscaras empilhadas, para copiar ou mesclar um Path mascarado.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Path sólido
+
+- Add Path cria uma camada sólida em cor ajustável e abre o editor, sem seletor de arquivos. Add Textured Path mantém a criação de traçados com imagem.
+- Arrastar um ponto conserva o deslocamento inicial do cursor. Alt + arraste reprojeta todos os pontos juntos. A área de seleção e os marcadores dos pontos foram ampliados.
+- A prévia de largura e cor usa triângulos desenhados na viewport, sem reconstruir os nós do material a cada evento. Enter atualiza o grupo nativo e Esc descarta o rascunho.
+
+## 2026-12-13 · Extensão da etapa 09 · Formas prontas no Path (0.36.0)
+
+- A autorização para adicionar formas prontas mantendo o desenho livre foi registrada em CURRENT_STATE antes da alteração.
+- `path_tool.py` usa o arraste na viewport para projetar os pontos das formas sobre a malha. Enter aplica o contorno à camada ativa e Esc descarta a edição. `ui.py` compartilha o menu Edit Path entre Lab e barra N. `paths.py` reúne subdivisões contíguas, colineares e coplanares na projeção nativa para reduzir a compilação desnecessária em superfícies planas.
+- ZIP validado pelo Blender em `dist/maggioni_texture_studio-0.36.0.zip`. SHA-256 `367BB28A220A04BF2D015789ED69421F0D81DE10BE3801EE0B9E8E2E119CDE44`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Transformação e histórico do Path (0.36.1)
+
+- Em `path_tool.py`, G traduz e S redimensiona os pontos pela viewport. Cada transformação confirmada, arraste ou edição pontual é um passo no histórico modal. Esc pode cancelar uma transformação sem sair do modo de edição.
+- A prévia continua separada da atualização do grupo de nós. O grupo e os pontos locais são gravados ao aplicar a sessão.
+- O Blender validou `dist/maggioni_texture_studio-0.36.1.zip`, SHA-256 `3A6AFD65C17966B78BD1CCFED11DF43934835ED5B32EA0B9DE29214C4E4C5611`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Criação e edição do Path (0.36.2)
+
+- `path_tool.py` conserva a seleção para inserir a partir do ponto ativo. Na primeira ponta de um traçado aberto, os novos pontos entram pelo início. Shift + clique mantém a seleção de segmento mais próximo para subdivisão. A criação encaminha a forma diretamente ao editor modal.
+- O problema de navegação ocorria porque cliques do gizmo eram consumidos pelo editor modal. O clique agora é encaminhado ao Blender na área dos controles de navegação, considerando a sobreposição do cabeçalho e da barra N. [Implementação do gizmo no Blender](https://github.com/blender/blender/blob/main/source/blender/editors/space_view3d/view3d_gizmo_navigate.cc).
+- O painel compartilhado em `ui.py` oferece o seletor em Add Path e mostra os atalhos ao selecionar a camada. A versão foi empacotada em `dist/maggioni_texture_studio-0.36.2.zip`. SHA-256 `9EEC91D60F32756AB92679048DA8FCD687517E455825C971ACC712AD9DB4A4D6`.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Extrude no Path (0.37.0)
+
+- A aprovação da 0.36.2 foi registrada em APPROVALS antes da revisão. A instrução da 0.37.0 autorizou iniciar ramos por um ponto selecionado.
+- `path_tool.py` oferece E, posicionamento na malha e edição do ramo na sessão existente. O histórico preserva os pontos e a topologia. `paths.py` persiste a junção e converte trechos separados em um único material nativo. A parametrização UV do traçado original continua independente da extensão do ramo.
+- O Blender validou `dist/maggioni_texture_studio-0.37.0.zip`, SHA-256 `1C6A8B857C8C50E4D6F23959A8B68E4B24377EA01179EBCC6A95FAEFDF041631`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão de desempenho da etapa 09 · 0.37.1
+
+- Simplificada a cobertura dos Paths sólidos em paths.py. Os traçados texturizados mantêm a seleção da UV pelo segmento mais próximo.
+- O operador Optimize Preview foi conectado à atualização de Paths sólidos salvos via layers.py. A atualização lê a geometria dos segmentos existentes e preserva conexões e configurações da camada. Confirmar uma edição de um Path sólido também adota o grupo novo.
+
+## 2026-12-13 · Revisão de cache da etapa 09 · 0.38.0
+
+- Na branch codex/path-image-cache, path_cache.py rasteriza as coordenadas do traçado e a cobertura calculada por segmento. O shader usa uma amostragem da imagem Non-Color empacotada, com filtragem Closest para evitar misturar coordenadas de ramos adjacentes.
+- Cache Paths está disponível em Layers ao selecionar um Path. A operação compartilha a rasterização das UVs entre as camadas cacheadas do material. Use Live Path remove o cache da camada selecionada. Path e largura podem ser editados, com atualização ao aplicar.
+- Malhas com modificadores, shape keys, materiais compartilhados, UV ausente ou inválida ficam com a projeção ao vivo. Uma assinatura da superfície invalida caches quando a geometria ou UV muda com a extensão ativa. Cópia de camada para outro material usa a projeção ao vivo.
+
+## 2026-12-13 · Revisão de cache automático de Paths da etapa 09 · 0.38.1
+
+- path_tool.py gera o cache no Enter da edição de Paths válidos. Use Live Path persiste na camada ao salvar, reabrir ou duplicar. Cache Paths retoma o cache da camada solicitada e respeita a escolha das demais.
+- path_cache.py distingue o Smooth by Angle por operações de nós permitidas. Outros grupos e modificadores geométricos mantêm a projeção ao vivo.
+- O cache das camadas abaixo da ativa permanece pendente para a revisão vinculada ao prompt 14. A análise identificou que o bake atual produz material/arquivos completos e precisa de uma origem nova que capture as entradas Under da camada ativa por canal, preserve a composição de normal e altura e invalide somente a faixa afetada.
+
+## 2026-12-13 · Revisão do cache da pilha inferior da etapa 14 · 0.39.0
+
+- stack_cache.py integra o cache no Material Preview com base na camada ativa no nível raiz. stack_cache_bake.py gera mapas PBR de 512 × 512 num processo Blender descartável, enquanto o material permanece ao vivo.
+- A faixa inferior continua na pilha original, com ligações substituídas somente na prévia. A assinatura cobre as dependências avaliadas e permite reutilização ao editar a camada ativa ou de cima. A troca de seleção libera o trecho necessário para editar.
+- Use Live Below e Cache Below controlam a preferência por material. Grupos podem contribuir como unidades do trecho inferior. Selecionar uma camada interna do grupo, animar a cena, usar geometria ou UV incompatível ou um shader dependente da vista mantém o modo ao vivo.
+
+## 2026-12-13 · Correção de seleção e cache da etapa 14 · 0.39.1
+
+- O índice da camada recém-adicionada podia mudar quando a troca de seleção removia o nó de cache que estava antes dela. stack_cache.py preserva o nó selecionado e repõe seu índice depois da remoção.
+- Na Suzanne da sessão do usuário, os quatro Paths estavam cacheados. O cache inferior rejeitava uma imagem gerada de Paint Layer com edições pendentes. O preparo do bake duplica e empacota o buffer atual de imagens estáticas modificadas para o processo isolado, sem salvar a imagem original.
+
+## 2026-12-13 · Segunda correção de seleção da etapa 14 · 0.39.2
+
+- A cena aberta confirmou a versão 0.39.1, o uso do Lab e o cache inferior ativo. O usuário relatou que precisava clicar na camada nova para ver os controles.
+- layers.py guarda o identificador persistente da camada ativa. O índice exibido passa a ser calculado da coleção atual, e Blender lê o índice original ao abrir arquivos sem o identificador. A lista destaca a camada ativa sem modificar a seleção de mesclagem.
+- stack_cache.py usa a seleção estável durante a retirada do nó temporário. Uma disputa de arquivo temporário do worker no Windows, observada ao testar cliques sucessivos, passou a ser tratada sem encerrar o timer.
+
+## 2026-12-13 · Largura padrão de Path da etapa 09 · 0.39.3
+
+- paths.py define 0,02 na interface de Width. Os operadores de Paths sólidos e texturizados usam esse padrão, sem sobrescrever a largura conforme o tamanho do objeto. Nenhuma migração de camadas existentes.

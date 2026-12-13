@@ -150,7 +150,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     with bpy.context.temp_override(area=view, region=sidebar):
         assert bpy.ops.texture_studio.apply_preset(preset=key) == {'FINISHED'}
     new.inputs["Base Color"].default_value = (.5, .1, .4, 1)

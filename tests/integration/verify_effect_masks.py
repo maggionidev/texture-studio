@@ -187,7 +187,7 @@ def gui(package, screenshots):
     inspector_region = next(region for region in inspector.regions if region.type == 'WINDOW')
     yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(14):
         yield
     yield from click(window, inspector_region, 34, 448)
@@ -242,7 +242,7 @@ def gui(package, screenshots):
     view.spaces.active.show_region_ui = True
     yield
     sidebar = next(region for region in view.regions if region.type == 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(14):
         yield
     capture(window, screenshots / "04-layout.png")

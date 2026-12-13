@@ -12,7 +12,8 @@ import bpy
 from . import decals, filters, layers, masks, materials, painting, workspace
 
 
-LIBRARY_NAME = "Texture Studio Presets"
+LIBRARY_NAME = "Maggioni Texture Studio Presets"
+_LEGACY_LIBRARY_NAME = "Texture Studio Presets"
 PRESET_KEY = "texture_studio_material_preset"
 SCHEMA = 1
 KIND_KEY = "texture_studio_preset_kind"
@@ -139,10 +140,8 @@ def _active_layer(material):
 def _source_mask(layer):
     mask = masks.attached(layer, layer[layers.LAYER_ID])
     if not masks.owns_opacity(mask, layer.inputs["Opacity"]):
-        raise ValueError("Select a layer with an intact Texture Studio mask.")
-    backup = masks.archived(mask) if masks.is_applied(mask) else None
-    if any(socket.is_linked for node in (mask, backup) if node for socket in node.inputs):
-        raise ValueError("Mask presets require unlinked mask controls.")
+        raise ValueError("Select a layer with an intact Maggioni Texture Studio mask.")
+    masks.validate_controls(mask)
     return mask
 
 
@@ -189,7 +188,7 @@ def _snapshot(source, title, kind='MATERIAL', category=""):
     asset.preview_render_type = 'SPHERE'
     asset.asset_mark()
     asset.asset_data.tags.new(kind.title())
-    asset.asset_data.description = f"Texture Studio {kind.lower()} preset. Apply it from the Library panel."
+    asset.asset_data.description = f"Maggioni Texture Studio {kind.lower()} preset. Apply it from the Library panel."
     _set_category(asset, category)
     return asset
 
@@ -237,15 +236,15 @@ def _load(path):
     try:
         with bpy.data.libraries.load(str(path), assets_only=True) as (source, target):
             if len(source.materials) != 1 or getattr(source, "libraries", ()):
-                raise ValueError("Choose a self-contained Texture Studio preset file.")
+                raise ValueError("Choose a self-contained Maggioni Texture Studio preset file.")
             title, = source.materials
             target.materials = source.materials
         asset = target.materials[0]
         if asset is None or asset.get(PRESET_KEY) != SCHEMA:
-            raise ValueError("This Texture Studio preset version is unsupported.")
+            raise ValueError("This Maggioni Texture Studio preset version is unsupported.")
         kind = asset.get(KIND_KEY, 'MATERIAL')
         if not isinstance(kind, str) or kind not in FOLDERS:
-            raise ValueError("This Texture Studio preset type is unsupported.")
+            raise ValueError("This Maggioni Texture Studio preset type is unsupported.")
         _, stack, conflict = layers.inspect(asset)
         if conflict or stack is None:
             raise ValueError(conflict or "The preset has no layer stack.")
@@ -297,7 +296,7 @@ def _apply(material, key, kind='MATERIAL'):
 def _apply_to_object(obj, key):
     material = obj.active_material
     if not materials.is_managed(material):
-        raise ValueError("Use a mesh with a Texture Studio material in its active slot.")
+        raise ValueError("Use a mesh with a Maggioni Texture Studio material in its active slot.")
     if material.is_editable:
         _apply(material, key)
         return
@@ -307,7 +306,7 @@ def _apply_to_object(obj, key):
     slot = obj.material_slots[obj.active_material_index]
     if (slot.link != 'OBJECT' or material.library is None or material.get(PRESET_KEY) != SCHEMA
             or Path(bpy.path.abspath(material.library.filepath)).parent not in {directory(), _factory_folder()}):
-        raise ValueError("The active Texture Studio material is read-only.")
+        raise ValueError("The active Maggioni Texture Studio material is read-only.")
     candidates = set()
     for name, record in obj.items():
         if name.startswith("texture_studio_slot_") and record.get("index") == slot.slot_index:
@@ -315,7 +314,7 @@ def _apply_to_object(obj, key):
             if materials.editable_group(original) is not None and materials._slot_key(original) == name:
                 candidates.add(original)
     if len(candidates) != 1:
-        raise ValueError("Could not identify the original Texture Studio material for this slot.")
+        raise ValueError("Could not identify the original Maggioni Texture Studio material for this slot.")
     original, = candidates
     _apply(original, key)
     slot.material = original
@@ -340,6 +339,17 @@ def _open_library(context):
     entry = next((item for item in libraries if not item.use_remote_url and Path(item.path) == folder), None)
     if entry is None:
         entry = libraries.new(name=LIBRARY_NAME, directory=str(folder))
+    elif entry.name == _LEGACY_LIBRARY_NAME:
+        legacy_browsers = []
+        for screen in bpy.data.screens:
+            for browser in screen.areas:
+                if browser.type == 'FILE_BROWSER' and browser.ui_type == 'ASSETS':
+                    params = browser.spaces.active.params
+                    if params is not None and params.asset_library_reference == entry.name:
+                        legacy_browsers.append(params)
+        entry.name = LIBRARY_NAME
+        for params in legacy_browsers:
+            params.asset_library_reference = entry.name
     area = min(_browser_areas(context), key=lambda browser: browser.y)
     if area.spaces.active.params.asset_library_reference != entry.name:
         area.spaces.active.params.asset_library_reference = entry.name
@@ -383,12 +393,12 @@ def _refresh_preset_browsers():
 class TEXTURE_STUDIO_OT_delete_preset(bpy.types.Operator):
     bl_idname = "texture_studio.delete_preset"
     bl_label = "Delete Preset"
-    bl_description = "Permanently remove a saved preset from the local Texture Studio library"
+    bl_description = "Permanently remove a saved preset from the local Maggioni Texture Studio library"
 
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     preset: bpy.props.EnumProperty(
         name="Preset",
-        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+        description="Select a saved preset from the local Maggioni Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
     )
 
     def draw(self, _context):
@@ -447,7 +457,7 @@ def draw_preset_context_menu(self, context):
 class TEXTURE_STUDIO_OT_show_presets(bpy.types.Operator):
     bl_idname = "texture_studio.show_presets"
     bl_label = "Show Local Presets"
-    bl_description = "Show the local Texture Studio library in this workspace's Asset Browser"
+    bl_description = "Show the local Maggioni Texture Studio library in this workspace's Asset Browser"
 
     @classmethod
     def poll(cls, context):
@@ -558,7 +568,7 @@ class TEXTURE_STUDIO_OT_apply_preset(bpy.types.Operator):
     kind: bpy.props.EnumProperty(name="Type", items=KINDS, options={'HIDDEN', 'SKIP_SAVE'})
     preset: bpy.props.EnumProperty(
         name="Preset",
-        description="Select a saved preset from the local Texture Studio library.", items=_choices,
+        description="Select a saved preset from the local Maggioni Texture Studio library.", items=_choices,
     )
 
     @classmethod
@@ -619,7 +629,7 @@ class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     preset: bpy.props.EnumProperty(
         name="Preset",
-        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+        description="Select a saved preset from the local Maggioni Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
     )
     title: bpy.props.StringProperty(
         name="New Name",
@@ -688,7 +698,7 @@ class TEXTURE_STUDIO_OT_preset_manage(bpy.types.Operator):
 class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
     bl_idname = "texture_studio.preset_transfer"
     bl_label = "Transfer Preset"
-    bl_description = "Import or export a local Texture Studio preset."
+    bl_description = "Import or export a local Maggioni Texture Studio preset."
 
     ACTION_ITEMS = (
         ('EXPORT', "Export", "Save a standalone copy of the preset as a Blender file."),
@@ -699,7 +709,7 @@ class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
     key: bpy.props.StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
     preset: bpy.props.EnumProperty(
         name="Preset",
-        description="Select a saved preset from the local Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
+        description="Select a saved preset from the local Maggioni Texture Studio library.", items=_library_choices, options={'SKIP_SAVE'},
     )
     filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
     filter_glob: bpy.props.StringProperty(default="*.blend", options={'HIDDEN', 'SKIP_SAVE'})
@@ -730,7 +740,7 @@ class TEXTURE_STUDIO_OT_preset_transfer(bpy.types.Operator):
         try:
             if self.action == 'IMPORT':
                 if path.suffix.lower() != ".blend" or not path.is_file():
-                    raise ValueError("Choose a Texture Studio preset .blend file.")
+                    raise ValueError("Choose a Maggioni Texture Studio preset .blend file.")
                 with _load(path) as (asset, _, _, title):
                     _validate_title(title)
                     _validate_category(asset.get(CATEGORY_KEY, ""))

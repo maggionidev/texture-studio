@@ -15,7 +15,7 @@ SIZE = 1024
 CAPTURE_SIZE = 768
 
 
-def _uv_samples(mesh, uv, transform, slot):
+def _uv_samples(mesh, uv, transform, slot, *, size=SIZE, face_normals=False):
     mesh.calc_loop_triangles()
     positions = np.array([tuple(transform @ vert.co) for vert in mesh.vertices])
     normal_matrix = transform.to_3x3().inverted_safe().transposed()
@@ -24,20 +24,20 @@ def _uv_samples(mesh, uv, transform, slot):
     if not np.isfinite(coords).all() or (coords < -1e-6).any() or (coords > 1.000001).any():
         raise ValueError("Use render UVs inside the 0–1 tile.")
 
-    pixels = np.zeros((SIZE, SIZE, 3))
+    pixels = np.zeros((size, size, 3))
     directions = np.zeros_like(pixels)
-    covered = np.zeros((SIZE, SIZE), dtype=bool)
+    covered = np.zeros((size, size), dtype=bool)
     for triangle in mesh.loop_triangles:
         if mesh.polygons[triangle.polygon_index].material_index != slot:
             continue
         loops = list(triangle.loops)
-        p = coords[loops] * SIZE
+        p = coords[loops] * size
         a, b = p[1:] - p[0]
         determinant = a[0] * b[1] - a[1] * b[0]
         if abs(determinant) < 1e-8:
             raise ValueError("The render UV has a face with no area.")
         left, bottom = np.maximum(np.ceil(p.min(axis=0) - .5).astype(int), 0)
-        right, top = np.minimum(np.floor(p.max(axis=0) - .5).astype(int), SIZE - 1)
+        right, top = np.minimum(np.floor(p.max(axis=0) - .5).astype(int), size - 1)
         if right < left or top < bottom:
             continue
         y, x = np.mgrid[bottom:top + 1, left:right + 1]
@@ -53,7 +53,7 @@ def _uv_samples(mesh, uv, transform, slot):
             raise ValueError("Separate overlapping render UV islands before capturing the mask.")
         covered[y, x] = True
         pixels[y, x] = point
-        directions[y, x] = weights @ normals[loops]
+        directions[y, x] = normal_matrix @ triangle.normal if face_normals else weights @ normals[loops]
 
     if not covered.any():
         raise ValueError("The render UV has no area at the capture resolution.")
@@ -63,7 +63,7 @@ def _uv_samples(mesh, uv, transform, slot):
 
 
 def _capture_material(effect):
-    material = bpy.data.materials.new("Texture Studio Mask Capture")
+    material = bpy.data.materials.new("Maggioni Texture Studio Mask Capture")
     material.use_nodes = True
     tree = material.node_tree
     tree.nodes.clear()
@@ -128,7 +128,7 @@ def capture(context, effect, kind):
         raise ValueError("Disconnect externally driven effect controls before capturing.")
     source = context.object
     depsgraph = context.evaluated_depsgraph_get()
-    scene = bpy.data.scenes.new("Texture Studio Effect Capture")
+    scene = bpy.data.scenes.new("Maggioni Texture Studio Effect Capture")
     meshes, objects, materials = [], [], []
     camera = image = None
     success = False
@@ -146,7 +146,7 @@ def capture(context, effect, kind):
             mesh.materials.append(blocker)
             for polygon, selected in zip(mesh.polygons, selected_faces, strict=True):
                 polygon.material_index = 0 if selected else 1
-        copy = bpy.data.objects.new("Texture Studio Capture Mesh", mesh)
+        copy = bpy.data.objects.new("Maggioni Texture Studio Capture Mesh", mesh)
         objects.append(copy)
         scene.collection.objects.link(copy)
         copy.matrix_world = evaluated.matrix_world
@@ -184,7 +184,7 @@ def capture(context, effect, kind):
         scene.render.image_settings.file_format = 'OPEN_EXR'
         scene.render.image_settings.color_mode = 'RGBA'
         scene.render.image_settings.color_depth = '32'
-        camera = bpy.data.cameras.new("Texture Studio Effect Camera")
+        camera = bpy.data.cameras.new("Maggioni Texture Studio Effect Camera")
         camera.type = 'ORTHO'
         camera.ortho_scale = span
         camera.clip_start = span * .001

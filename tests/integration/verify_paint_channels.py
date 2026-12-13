@@ -137,7 +137,7 @@ def workflow(package, screenshots):
         assert bpy.ops.view3d.view_selected(use_all_regions=False) == {'FINISHED'}
     yield
     sidebar = region(view, 'UI')
-    sidebar.active_panel_category = 'Texture Studio'
+    sidebar.active_panel_category = 'Maggioni Texture Studio'
     for _ in range(6):
         yield
     capture(window, screenshots / "01-before-channel.png")

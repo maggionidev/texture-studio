@@ -565,4 +565,168 @@ O Blender aberto carregava a cópia instalada sem a validação do commit 6c2423
 
 O exercício Atlas 07 foi executado no Blender 5.3.0 Windows, OpenGL, com o ZIP 0.28.8 instalado em perfil temporário. A cena de teste gerou e reimportou Base Color, Roughness, Metallic e Normal. O .blend foi reaberto e a imagem de Base Color exportada foi conferida empacotada no Editor de Imagens. As capturas do exercício e as referências do repositório são identificadas no manual.
 
-O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As páginas foram rasterizadas para revisão visual e os 25 destinos internos de navegação foram conferidos. [PDF em português](../docs/manual-texture-studio-pt-br.pdf) · [PDF em inglês](../docs/manual-texture-studio-en.pdf) · [Cubo de exemplo](../output/pdf/cubo-atlas-07.blend).
+O PDF em português brasileiro tem 26 páginas A4 e 23 capítulos ilustrados. As páginas foram rasterizadas para revisão visual e os 25 destinos internos de navegação foram conferidos. [PDF em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) · [PDF em inglês](../docs/manual-maggioni-texture-studio-en.pdf) · [Cubo de exemplo](../output/pdf/cubo-atlas-07.blend).
+
+## 2026-12-12 · Extensão da etapa 02 · Maggioni Texture Studio 0.29.0
+
+- Blender 5.3.0 no Windows, OpenGL em perfis temporários. O ZIP passou na validação do manifesto e do pacote, no ciclo de vida de ativação e nos renders iniciais Eevee/Cycles.
+- Atualização gráfica do cubo 0.28.8 para 0.29.0 confirmou migração do nome padrão do Lab, abertura do Workspace clássico, barra N, reaproveitamento de biblioteca com nome anterior, pintura e recorte empacotados. Um Workspace com nome personalizado foi salvo e reaberto com o mesmo nome. [Antes](screenshots/layers-layout/after-workspace.png) · [Lab atualizado](screenshots/maggioni-brand/01-lab-upgrade.png) · [Workspace e barra N](screenshots/maggioni-brand/02-workspace-sidebar.png).
+- Os testes gráficos isolados de Lab e da coleção inicial passaram. Os dois nomes antigos dos Workspaces foram exercitados na reabertura. Os 13 presets de fábrica foram regravados com a identidade nova, e as miniaturas, filtro, arraste e aplicação pela barra N foram verificados. A suíte de máscaras passou em segundo plano.
+- Recapturado o exercício Atlas 07 com o pacote 0.29.0. O cubo foi salvo e reaberto, e exportação e reimportação de Base Color, Roughness, Metallic e Normal foram exercitadas. Os dois PDFs de 26 páginas foram rasterizados e revisados, com 25 destinos internos cada. Capturas de referência históricas mantêm a interface da versão registrada.
+- `scripts/test.py --screenshots logs/screenshots/maggioni-brand/suite` parou no teste preexistente `verify_pbr_bake.py` que invoca o Bake PBR sem pasta de saída. Os testes posteriores da suíte não foram executados nessa chamada. As instalações e gravações não usaram o perfil aberto do usuário.
+- SHA-256 do ZIP `35FDA8F3522264A868BBE38D492D2A6C684E01F354B18737F4FD0F3C1555795C`.
+
+## 2026-12-12 · Etapa 02 · ID da extensão
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou o manifesto e o ZIP. `scripts/test.py` instalou o novo ID, verificou desativação, reativação e registro dos painéis e passou pelos testes de materiais em Eevee e Cycles. A suíte parou na falha preexistente de pasta de saída obrigatória em `verify_pbr_bake.py`. As verificações posteriores e a inspeção gráfica não foram executadas. Saída local em `dist/artifacts/maggioni-extension-id-tests.log`.
+- Em dois perfis temporários, foi salvo um material gerenciado criado pelo ZIP com ID `texture_studio` e reaberto com o ZIP `maggioni_texture_studio`. O nome do material, as ligações e a disponibilidade do operador de restauração foram confirmados (`LEGACY_ID_BLEND_REOPEN_OK`).
+
+## 2026-12-12 · 0.29.1 · Botão único do Workspace
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou o manifesto e o ZIP. SHA-256: `6447CD2609843A9141533D2ECA1D64A20AEE5481DD5F4F91D3700CA6D44BDCC5`.
+- Em perfil temporário, o Blender instalou e ativou o ZIP. A chamada ao desenho de Layers com UILayout simulado confirmou uma única chamada de operador com o rótulo Open Workspace e `experimental=True` (`SINGLE_LAB_LAUNCHER_OK`).
+- `verify_workspace_lab.py`, executado via `run_blender` em OpenGL, confirmou a abertura do Lab, troca e reutilização de Workspace e reabertura do material e da imagem empacotada (`WORKSPACE_LAB_LAYOUT_PAINT_REUSE_REOPEN_OK`). [Capturas](screenshots/open-workspace-0.29.1/).
+- O botão foi verificado pelo desenho do painel e o Lab foi aberto pelo operador no teste gráfico. O clique direto fica para a validação manual. A suíte completa, incluindo `scripts/test.py --screenshots`, ficou fora do escopo de testes breves solicitado.
+
+## 2026-12-12 · Etapa 10 · Mover texto na Viewport 3D
+
+- `scripts/build.py` validou e gerou o ZIP 0.30.0. SHA-256 `8B276574022AEDAE6871E6BDE92865B8700040CE64121F7A53493979885D84A6`.
+- `verify_text.py` via `run_blender` instalou o ZIP final em perfil isolado no Windows com Blender 5.3.0 e OpenGL. Confirmou movimento em prévia sobre o cubo, posição sincronizada nos dois painéis, restauração da transformação por Esc, clique de confirmação, desfazer/refazer, troca para Layout e reabertura do material (`TEXT_MOVE_PREVIEW_CANCEL_CONFIRM_REOPEN_OK`). O operador foi iniciado com o contexto do inspetor e da barra N, e a viewport recebeu eventos de mouse e teclado simulados. [Capturas](screenshots/move-text/).
+- `scripts/test.py --screenshots logs/screenshots/move-text-suite --gpu-backend opengl` passou pelo ciclo de instalação, PBR em EEVEE/Cycles, texto com fonte empacotada e bake de prova, e decalques sobre cubo e cilindro. Interrompido pela falha preexistente em `verify_pbr_bake.py:83` (pasta de saída ausente). Os cenários posteriores ficaram pendentes. Essa execução começou antes do ajuste do ícone, que foi verificado no ZIP final pelo teste gráfico de texto.
+- O MCP confirmou Blender 5.3.0 na instância do usuário. A validação, a execução Python e as capturas foram feitas em instâncias de teste separadas, sem intervenção na cena aberta. O clique no próprio botão e o movimento de texto em outras geometrias ficam para o teste manual.
+
+## 2026-12-12 · Etapa 10 · Atalhos para Text Layer
+
+- `scripts/build.py` validou fonte e ZIP 0.31.0. SHA-256 `BE2C63F18E893A66E6AA03A1CC2606BE96955BF48FC20350C4154C4AFBAD9A79`.
+- `verify_text.py` em Blender 5.3.0/OpenGL e perfil separado instalou o ZIP final e enviou G e R como eventos de teclado no Lab. Verificou movimento, giro no plano sem mudar o eixo normal ou transformar o objeto e confirmação por clique (`TEXT_VIEWPORT_G_AND_R_OK)). Passaram também a movimentação pelo inspetor, o cancelamento, desfazer/refazer do movimento, troca para Layout e a reabertura da posição. [Capturas](screenshots/text-shortcuts/).
+- A suíte completa ficou fora do escopo por pedido do usuário. A verificação foi feita em uma cena de cubo com os atalhos padrão da instância de teste.
+
+## 2026-12-12 · Etapas 09 e 10 · Transformação de texto e decal
+
+- `scripts/build.py` validou e gerou o ZIP 0.32.0. SHA-256 `485D5F6DC82373933723FE9A3DB7B1CD2282A0547492CF6C13FD87F6F140B1E4`.
+- `verify_text.py` e `verify_decals.py` passaram via `run_blender` em duas instâncias de teste com Blender 5.3.0, Windows e OpenGL. Foram simulados G, S e R em texto sobre um cubo e decal sobre um cilindro. Confirmados o tamanho do texto ao reabrir e a restauração da escala inicial do decal por Esc. A dica em inglês foi inspecionada no Lab e na barra N. [Capturas](screenshots/projection-shortcuts/).
+- A suíte completa ficou fora do escopo conforme pedido.
+
+## 2026-12-12 · Etapas 09 e 10 · Painel Transform recolhido
+
+- `scripts/build.py` validou o ZIP 0.32.1. SHA-256 `90483FE0056E31E36A75852D1EB555252AFEAA3035B2F08E0367A3E77D9ABE4E`.
+- `verify_text.py` e `verify_decals.py` passaram em perfis isolados no Blender 5.3.0 com OpenGL. As capturas mostram Transform fechado e a dica G/S/R visível em [texto no Lab](screenshots/collapsed-transform/text/03-workspace.png) e [decal na barra N](screenshots/collapsed-transform/decals/04-layout.png). Os três atalhos passaram em ambas as camadas.
+- A suíte completa e o clique de expansão ficaram fora da validação breve.
+
+## 2026-12-13 · Extensão da etapa 06 · Leather e Skin (0.33.0)
+
+- Blender 5.3.0 no Windows, com perfis e cenas de teste separados. `scripts/build.py` validou o manifesto e o ZIP. `verify_procedurals.py` passou em background e em OpenGL. A integração confirmou saídas renderizadas distintas para Leather e Skin, combinação dos dois como padrões primário e secundário e preservação da escala e do tipo de Voronoi na projeção triplanar. O roteiro existente também cobriu relevo, cópia, reabertura e renderização da pilha com a extensão desativada.
+- A execução gráfica da integração confirmou o clique em Relief e mostrou Leather e Skin na barra N com os controles esperados. As capturas em `logs/screenshots/leather-skin/procedural/` usam a mesma rampa de teste para comparar o grão e os poros.
+- `scripts/test.py --screenshots logs/screenshots/leather-skin` passou pelos testes iniciais e parou na falha já registrada de `verify_pbr_bake.py`, que chama Bake PBR sem pasta de saída. As etapas seguintes desse comando, incluindo o teste de sincronização gráfica do Workspace, ficaram pendentes. O bake específico de couro e pele também ficou sem validação.
+- O MCP confirmou Blender 5.3.0, Eevee na sessão aberta e execução Python. A API de captura existe nessa sessão e a simulação de eventos foi executada no Blender de teste iniciado com `--enable-event-simulate`.
+
+## 2026-12-13 · Revisão da extensão da etapa 06 · Skin (0.33.1)
+
+- Build e instalação do ZIP validados no Blender 5.3.0 no Windows. `verify_procedurals.py` passou em background e em OpenGL, com comparação renderizada dos padrões, combinação e projeção triplanar. A [captura revisada](screenshots/skin-revision/skin-relief.png) mostra o relevo com uma rampa de teste em tons próximos. A [captura de 0.33.0](screenshots/leather-skin/procedural/skin-relief.png) usa a rampa azul e laranja da rodada anterior.
+- Teste isolado abriu um .blend salvo no Skin triplanar da 0.33.0, preservou o padrão e a escala antigos, aplicou o novo Skin por seleção explícita e verificou relevo, combinação, duplicação independente, reabertura e remoção do grupo sem órfãos.
+- `verify_workspace.py` confirmou atualização de Skin do inspetor para a barra N e a troca de volta na direção inversa. O roteiro avançou pela troca para o Workspace convencional e parou na verificação da reativação do Workspace dedicado. A checagem de persistência do layout após essa etapa ficou pendente.
+- `scripts/test.py --screenshots logs/screenshots/skin-revision/suite` parou na falha conhecida de `verify_pbr_bake.py`, que chama Bake PBR sem pasta de saída. As verificações posteriores da suíte e o bake específico do novo Skin ficaram pendentes.
+
+## 2026-12-13 · Extensão da etapa 14 · Pilha de máscaras (0.34.0)
+
+- Manifesto, build e instalação do ZIP validados no Blender 5.3.0 no Windows em perfis de teste. `verify_masks.py` confirmou três aplicações na mesma camada, preservação da opacidade, multiplicação no PNG exportado, duplicação independente, restauração, remoção e persistência no .blend.
+- Também passaram as integrações focadas de mesclagem, biblioteca e importação PBR. Em provas isoladas, uma máscara aplicada na 0.33.1 aceitou uma Paint Mask na 0.34.0 e a máscara antiga pôde ser restaurada. Uma pilha de três máscaras também passou por preset e por Mask to Fill Layer.
+- `verify_workspace.py` confirmou a sincronização do contador e a edição nos dois sentidos, incluindo Apply Mask, undo e redo. [Antes](screenshots/mask-stack/apply-mask-01-editable.png) e [três máscaras aplicadas](screenshots/mask-stack/mask-stack-three-applied.png). O teste avançou pela troca para o Workspace convencional e parou na checagem de reativação do Workspace dedicado, falha observada também na 0.33.1. As verificações posteriores desse roteiro ficaram pendentes.
+- A suíte `scripts/test.py --screenshots logs/screenshots/mask-stack` passou pelas regressões de máscara e parou na falha conhecida de `verify_pbr_bake.py`, que chama Bake PBR sem pasta de saída. As etapas gráficas posteriores desse comando e o bake PBR dedicado de uma pilha de três máscaras ficaram pendentes. A exportação isolada da cobertura em PNG passou.
+
+## 2026-12-13 · Extensão da etapa 09 · Path (0.35.0)
+
+- `scripts/build.py` validou o ZIP e a instalação foi testada no Blender 5.3.0 no Windows, em perfis e cenas separados. `verify_paths.py` confirmou recorte e cor do traçado, contribuição de Roughness, escala, repetição, orientação, duplicação, bake de prova de Base Color, persistência dos pontos e imagem, e renderização no Cycles com a extensão desativada.
+- No OpenGL, o teste gráfico clicou, arrastou, inseriu e removeu pontos, alternou reta/curva e cancelou uma edição. Editou pelo inspetor do Workspace e voltou ao Workspace convencional. A prova na esfera verificou o traçado repetido sobre a geometria curva. [Antes](screenshots/path/01-empty-path.png), [edição](screenshots/path/02-editing-path.png), [Workspace](screenshots/path/04-workspace-path.png) e [esfera](screenshots/path/05-path-on-sphere.png).
+- A regressão isolada de Decal Layers passou. `scripts/test.py --screenshots logs/screenshots/path/suite` executou o teste de Path em background e parou na falha conhecida de `verify_pbr_bake.py`, que chama Bake PBR sem pasta de saída. O roteiro gráfico de Path foi rodado separadamente. O bake PBR de todos os canais de Path e a validação em outras plataformas não foram executados.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Path sólido (0.35.1)
+
+- `scripts/build.py` validou o ZIP instalável. `verify_paths.py` testou em Blender 5.3.0 no Windows o preenchimento em cor sólida sem imagem, a projeção texturizada, Roughness, o bake de prova de Base Color e a persistência dos pontos.
+- Na execução OpenGL, o roteiro validou o arraste de um ponto e Alt + arraste do traçado inteiro. Os pontos foram conferidos após Enter. A identidade e os dados do grupo original foram conferidos durante os cliques e arrastes. Esc descartou alterações sem tocar no traçado persistido. O inspetor do Workspace e a barra N foram exercitados. [Prévia](screenshots/path-solid/02-editing-path.png) e [traçado aplicado](screenshots/path-solid/03-confirmed-path.png).
+- O teste de atualização abriu material com Path texturizado da 0.35.0 na 0.35.1 e confirmou imagem, repetição, pontos e chamada do operador anterior com caminho explícito. A prévia gráfica mostra o rascunho enquanto o material anterior permanece aplicado até Enter.
+- A suíte com `scripts/test.py --screenshots logs/screenshots/path-solid/suite` passou pelo Path em background e parou na falha conhecida de Bake PBR sem pasta de saída. As etapas posteriores da suíte e o bake PBR de todos os canais do Path ficaram pendentes. Os testes gráficos de Path passaram separadamente com o ZIP final.
+
+## 2026-12-13 · Extensão da etapa 09 · Formas prontas no Path (0.36.0)
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou a pasta da extensão e o ZIP. `verify_paths.py` instalou o pacote em perfis temporários. Em background verificou projeção nativa, canais PBR, Path texturizado, bake e reabertura de um .blend.
+- A execução gráfica isolada de `verify_paths.py` simulou cliques e arrastes. Passaram os quatro presets, fechamento e ajuste do vértice da emenda, preservação de espessura, cancelamento sem troca do shader e edição livre pela viewport e pelo Lab com retorno ao Workspace convencional. Em plano, a quantidade de segmentos do shader correspondeu ao número de arestas de cada preset. O teste gráfico também capturou um traçado livre sobre esfera. [Capturas](screenshots/path-presets-0.36.0/path).
+- Inspeção visual da prévia e do material final na estrela. O menu Edit Path apareceu alinhado com os controles do Path na barra N. A seleção dos presets foi acionada pelo operador modal no teste, com entradas de mouse e teclado pela viewport.
+- `scripts/test.py --screenshots` foi executado. A suíte geral interrompeu em `verify_pbr_bake.py` após o operador rejeitar um bake sem pasta de saída válida. A falha também ocorreu com o ZIP 0.35.1 em perfil novo, e os testes posteriores do orquestrador dependem de resolver essa falha. A regressão gráfica do Path foi executada separadamente.
+- MCP confirmou Blender 5.3.0 e sessão ativa com alterações não salvas. A validação gráfica usou outra instância. Compatibilidade fora do Windows e atualização da instalação ativa não foram verificadas.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Transformação e histórico do Path (0.36.1)
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou fonte e ZIP. A regressão focada em background verificou projeção, aparência PBR, imagem empacotada e persistência.
+- A regressão gráfica em perfil isolado simulou G, S, cliques, Enter, Esc, Ctrl+Z e Ctrl+Shift+Z; comparou a posição dos pontos antes e depois de mover, desfazer escala, cancelar movimento e refazer. Validou a emenda fechada e preservação do material até aplicar, além da edição livre, presets, Lab e retorno ao Workspace convencional. Capturas [antes](screenshots/path-transform-0.36.1/07-star-confirmed.png) e [depois](screenshots/path-transform-0.36.1/08-star-scaled-with-s.png).
+- Atualização em perfil isolado: instalou 0.36.0, salvou uma camada Path, reinstalou com o ZIP 0.36.1 e reabriu o .blend. A nova versão reconheceu o traçado, os pontos originais e o grupo nativo.
+- `scripts/test.py --screenshots` passou pela regressão de Path em background e parou em `verify_pbr_bake.py` com «Choose an existing output folder». Trata-se da falha reproduzida anteriormente na 0.35.1. As verificações seguintes do orquestrador ficaram pendentes; o teste gráfico de Path foi executado diretamente. Outros sistemas operacionais e a instalação ativa do usuário ficaram fora da validação.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Criação e edição do Path (0.36.2)
+
+- Blender 5.3.0 no Windows. `scripts/build.py` validou o ZIP; `verify_paths.py` instalou o pacote em perfil isolado e passou nos testes em background e na viewport.
+- O teste gráfico clicou no ícone nativo e verificou a mudança de ortográfica para perspectiva com o editor modal ativo. Criou retângulo diretamente e verificou o contorno fechado. Conferiu as coordenadas e a ordem do traçado ao continuar por um ponto interno e pela primeira ponta. Shift + clique, atalhos G e S, histórico, Lab e retorno ao Workspace convencional passaram na regressão. O teste acionou as opções de Add Path pela API do operador. A inspeção das capturas conferiu o texto e o alinhamento das dicas na barra N. [Capturas](screenshots/path-create-0.36.2).
+- `scripts/test.py --screenshots` voltou a parar em `verify_pbr_bake.py` com «Choose an existing output folder». Os testes gráficos do Path foram executados diretamente. A atualização da instalação ativa e outros sistemas operacionais não foram testados.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Extrude no Path (0.37.0)
+
+- Windows e Blender 5.3.0. `scripts/build.py` validou e empacotou a extensão. `verify_paths.py` verificou em background a quantidade de segmentos, coordenadas UV independentes, persistência e duplicação de uma camada ramificada, além dos testes existentes de Path texturizado, Eevee, Cycles e material com a extensão desativada.
+- Na instância gráfica isolada, o teste selecionou um ponto interno, cancelou uma extrusão com Esc, criou um ramo com E, prolongou o ramo por clique e desfez e refez as duas edições. Confirmou as coordenadas do traçado original e os índices compartilhados antes e depois de aplicar. Também rodou a regressão de desenho livre, formas, G, S, gizmo e troca de Workspace. Capturas [antes](screenshots/path-extrude-0.37.0/10-extrude-before.png), [prévia](screenshots/path-extrude-0.37.0/11-extrude-preview.png) e [aplicado](screenshots/path-extrude-0.37.0/12-extrude-confirmed.png).
+- Atualização em perfil isolado da 0.36.2 para a 0.37.0: reabriu o .blend criado com a versão anterior e verificou pontos, leitura da topologia legada e integridade do grupo nativo. A instalação ativa do usuário e outros sistemas operacionais ficaram fora dessa validação.
+- `scripts/test.py --screenshots` passou pelos testes de Path em background e voltou a parar em `verify_pbr_bake.py` com «Choose an existing output folder». A regressão gráfica do Path foi executada diretamente.
+
+## 2026-12-13 · Revisão de desempenho da etapa 09 · 0.37.1
+
+- Blender 5.3.0 no Windows. scripts/build.py validou fonte e ZIP. SHA-256 do ZIP final: 9FD6D2B5478D4D123059A9BE8D1AE608B34E74194800393FD916EC0DEAC8887F.
+- Medição em Eevee, em background, no mesmo plano com dois Paths sólidos de 24 segmentos, exportando a comparação de imagem em EXR. Optimize Preview reduziu cada grupo principal da fita de 104 para 54 nós. Primeira renderização após adicionar Fill Layer: 2,595 s no grafo legado e 1,268 s no otimizado. Renderização após ajustar opacidade: 0,187 s e 0,094 s, respectivamente. A operação de adição levou 0,002 s nos dois casos. Diferença máxima dos canais do EXR: 0. A medição inclui o custo de renderização e não mede FPS da viewport.
+- verify_paths.py passou em perfil isolado com o ZIP final. Cobriu projeção PBR texturizada, atualização de Path sólido legado pelo operador, igualdade da imagem, bake, duplicação, UV de ramificações, persistência e renderização com a extensão desativada. Um segundo teste instalou os ZIPs 0.37.0 e 0.37.1 em perfis separados, criou um .blend ramificado na 0.37.0, aplicou Optimize Preview na 0.37.1 e conferiu pontos, índices dos ramos, largura e integridade após salvar e reabrir.
+- Regressão gráfica de verify_paths.py em perfil separado passou com prévia na esfera, edição em dois Workspaces, presets, histórico e extrusão. [Capturas da viewport e do Workspace](screenshots/path-performance-0.37.1/path). A conexão MCP confirmou Blender 5.3.0 e capacidades de execução e captura. Validação e capturas feitas em instância isolada, sem intervenção na sessão ativa.
+- scripts/test.py --screenshots logs/screenshots/path-performance-0.37.1 passou pelo teste de Path em background e parou em verify_pbr_bake.py com «Choose an existing output folder», falha já registrada na 0.37.0. Os testes posteriores do orquestrador ficaram pendentes. A instalação ativa e outros sistemas operacionais ficaram fora da validação.
+
+## 2026-12-13 · Revisão de cache da etapa 09 · 0.38.0
+
+- Windows, Blender 5.3.0. scripts/build.py validou a fonte e o ZIP final. SHA-256: 7FB5E7BA35E3C7FC197A34E7A2755F07F715365644DC213FE4459E77DF207EB0.
+- Comparação na mesma instância gráfica em Material Preview, com quatro Paths sólidos e quatro texturizados de 46 segmentos cada. Cada amostra mede três chamadas de redesenho e troca de buffer (wm.redraw_timer, DRAW_WIN_SWAP). Após adicionar Fill Layer, 492 ms ao vivo e 36 ms com cache. Após ajustar opacidade, 376 ms e 26 ms. Após remover Fill Layer, 498 ms e 25 ms. A criação inicial dos oito caches levou 4,496 s. A operação adicionando a camada levou 7 ms ao vivo e 4 ms no grupo cacheado, medida independentemente do redesenho.
+- verify_paths.py passou em background com o ZIP final instalado. Verificou render em Eevee, largura reeditável, ramificação e imagem empacotada após reabrir, duplicação, e aparência em Cycles com a extensão desligada. A comparação complementar em sete posições de uma faixa de pixels do Path curvo texturizado em Eevee mostrou diferença máxima de 0,00171 por canal de cor em escala linear. É uma comparação amostral, com possíveis diferenças nas bordas em zoom alto. No teste de persistência do cache, as mesmas amostras foram iguais após reabrir.
+- Em uma cena isolada complementar, atribuir o mesmo material a outro objeto ou remover o mapa UV fez a validação restaurar a projeção original e preservar os pontos.
+- Regressão gráfica com o ZIP final em perfil isolado passou. Exercitou cache ativo na barra N e no Workspace, cancelamento sem substituir o cache, edição confirmada com reconstrução e preservação dos quatro pontos após invalidar a malha. Também verificou presets, controles modais e prévia na esfera. [Barra N](screenshots/path-cache-0.38.0/path/03-confirmed-path.png) e [Workspace](screenshots/path-cache-0.38.0/path/04-workspace-path.png).
+- scripts/test.py --screenshots logs/screenshots/path-cache-0.38.0/suite executou as regressões de Path em background e parou em verify_pbr_bake.py com «Choose an existing output folder», falha preexistente. Os testes posteriores do orquestrador ficaram pendentes. A validação não usou a instalação ativa do usuário e não cobriu outros sistemas operacionais.
+
+## 2026-12-13 · Revisão de cache automático de Paths da etapa 09 · 0.38.1
+
+- Windows, Blender 5.3.0. scripts/build.py validou fonte e ZIP final. SHA-256: 98656C2C6762F83F83532DD8A4CB7763D176E4C55E2ED2B48F3A4005F548D835.
+- verify_paths.py passou em background com o ZIP instalado. Confirmou o grafo oficial Smooth by Angle dos assets do Blender, igualdade da projeção de referência dentro da tolerância e reaproveitamento da mesma imagem ao alternar a visibilidade do modificador. Confirmou recusa com Subdivision Surface sem perder a preferência da camada. Use Live Path sobreviveu à duplicação e à reabertura do arquivo.
+- verify_paths.py passou na instância gráfica isolada. Confirmou cache ao pressionar Enter, preservação da imagem ao cancelar, reconstrução ao editar no Workspace e projeção ao vivo após desativar e editar de novo. [Barra N](screenshots/path-cache-0.38.1/path/03-confirmed-path.png) e [Workspace](screenshots/path-cache-0.38.1/path/04-workspace-path.png). A sessão ativa do usuário e outros sistemas operacionais não foram usados.
+- scripts/test.py --screenshots logs/screenshots/path-cache-0.38.1/suite passou pelas regressões de Path e parou em verify_pbr_bake.py com «Choose an existing output folder», falha preexistente. Os testes posteriores do orquestrador ficaram pendentes. A regressão gráfica do Path foi executada em separado.
+
+## 2026-12-13 · Revisão do cache da pilha inferior da etapa 14 · 0.39.0
+
+- Blender 5.3.0 no Windows. scripts/build.py validou a fonte e o ZIP final. SHA-256: 6CFFC2664FFF7C21E4A770E64F72AA1B2B0A8DB9EA72F3BB04C4042DC089DC3A.
+- verify_stack_cache.py em background instalou o ZIP em perfil isolado e comparou amostras internas de Base Color, Roughness e Normal em Eevee, com tolerância de 0,025 por canal. Alterar a opacidade da camada ativa preservou a chave. Alterar Roughness abaixo da ativa invalidou a chave. Selecionar uma camada abaixo removeu a cobertura do cache para edição.
+- O teste alterou a rugosidade inferior após criar o cache e confirmou que o render final leu o novo valor pelo grafo ao vivo. Também conferiu o retorno aos nós nativos ao salvar e reabrir, com todas as camadas originais preservadas. O worker usa Cycles para gravar as entradas PBR por emissão. O cache da pilha é exclusivo da prévia e dura a sessão.
+- Regressão gráfica com o ZIP final em perfil isolado e malha visível em Material Preview. Comparação de três redesenhos após ajuste de opacidade da camada ativa, com quatro Paths e uma Fill Layer abaixo: 93,3 ms no modo ao vivo e 22,5 ms com cache. O teste confirmou a regeneração automática após editar a camada inferior e a reutilização ao voltar de Use Live Below. [Ao vivo](screenshots/stack-cache-0.39.0/stack/01-stack-live.png) e [Com cache](screenshots/stack-cache-0.39.0/stack/02-stack-cached.png).
+- scripts/test.py --screenshots logs/screenshots/stack-cache-0.39.0/suite executou as regressões de Path e cache inferior em background. Parou em verify_pbr_bake.py com «Choose an existing output folder», falha preexistente, e deixou as verificações seguintes pendentes. A regressão gráfica de cache foi executada separadamente. A instalação ativa do usuário e outros sistemas operacionais ficaram fora da validação.
+
+## 2026-12-13 · Correção de seleção e cache da etapa 14 · 0.39.1
+
+- Blender 5.3.0 no Windows. scripts/build.py validou a fonte e o ZIP. SHA-256: 0BB84AFAE49A07D6A25E32AEEF402EFB8E319241240379B20EC58168D87D6024.
+- A sessão ativa foi inspecionada em leitura. A Suzanne tinha Smooth by Angle, quatro Paths com cache e uma imagem gerada de Paint Layer com pixels editados ainda não empacotados. A versão 0.39.0 estava em Material Preview, com o cache inferior automático habilitado e bloqueado por esse buffer.
+- Em cópia isolada dessa cena, com os pixels de pintura da sessão, a 0.39.1 ativou o cache inferior automaticamente para oito camadas e cinco canais dinâmicos. Ao adicionar uma Fill Layer pelo operador, ela ficou selecionada antes e depois de o cache reconstruir. O buffer original da cópia permaneceu editado e os quatro Paths continuaram cacheados. A cena ativa não foi alterada. A cópia descartável foi removida após o teste.
+- verify_stack_cache.py passou em background comparando Base Color, Roughness e Normal com pintura não empacotada, preservando os pixels e o estado da imagem de origem. A regressão gráfica confirmou que adicionar Fill Layer com cache já ativo seleciona a camada criada. [Captura da prévia](screenshots/stack-cache-0.39.1/stack/02-stack-cached.png).
+- verify_paths.py passou na instância gráfica isolada, com geração automática ao confirmar o Path, reconstrução ao editar no Workspace e respeito à opção Use Live Path. [Path cacheado no Workspace](screenshots/stack-cache-0.39.1/path/04-workspace-path.png).
+- scripts/test.py --screenshots logs/screenshots/stack-cache-0.39.1/suite passou pelas regressões de Path e cache de pilha em background. A suíte parou em verify_pbr_bake.py com «Choose an existing output folder», falha preexistente. Os testes posteriores do orquestrador ficaram pendentes, e os testes gráficos focados foram concluídos separadamente.
+
+## 2026-12-13 · Segunda correção de seleção da etapa 14 · 0.39.2
+
+- Blender 5.3.0 no Windows. scripts/build.py validou fonte e ZIP final. SHA-256: AFFB361CD87C061E35FB1E104FE903ED8DA0224147C1A0657E41CA1964ED71A1.
+- Em instância isolada, cliques reais no + do painel Layers e no botão Fill do cabeçalho do Lab criaram e selecionaram as Fill Layers imediatamente, com opções visíveis e linha destacada. A seleção permaneceu após reconstruir o cache inferior. [Antes](screenshots/layer-selection-0.39.2/lab/lab-before.png), [após usar + e reconstruir o cache](screenshots/layer-selection-0.39.2/lab/lab-after.png) e [após usar Fill](screenshots/layer-selection-0.39.2/lab/lab-header.png). A sessão ativa do usuário foi inspecionada e preservada.
+- verify_stack_cache.py passou em background. A regressão remove um nó anterior à nova camada, confirma o deslocamento do índice e verifica que a mesma camada continua ativa. Verificou também seleção legada e troca para outra camada. verify_procedurals.py passou com atualização de arquivo criado pelo ZIP 0.6.2.
+- A regressão gráfica da barra N confirmou seleção imediata ao adicionar Fill Layer com cache inferior ativo. Os testes dirigidos de cache permaneceram válidos. [Captura na barra N](screenshots/layer-selection-0.39.2/sidebar/02-stack-cached.png).
+- scripts/test.py --screenshots logs/screenshots/layer-selection-0.39.2/suite passou por seleção, cache de pilha, Paths e atualização legada. Parou no verify_pbr_bake.py com «Choose an existing output folder», falha preexistente. As verificações posteriores do orquestrador ficaram pendentes. A validação cobriu Blender 5.3.0 no Windows e usou perfis separados da instalação ativa.
+- verify_paths.py passou na instância gráfica isolada com o ZIP final, incluindo geração automática de cache, confirmação e cancelamento no editor, alternância de Workspace, presets, extrusão e prévia em malha curva.
+
+## 2026-12-13 · Largura padrão de Path da etapa 09 · 0.39.3
+
+- Blender 5.3.0 no Windows, ZIP instalado em perfil isolado. Os operadores Add Path e Add Textured Path criaram camadas com Width 0,02, e um valor existente de 0,1639 foi preservado. O cenário texturizado usou um objeto com escala diferente da inicial.
+- scripts/build.py validou fonte e ZIP. SHA-256: 01AED682A4968C2B8FF33BE83826F137D95B6264FD0E755F9E2C98F53AEC9C71.
+- A suíte completa e as capturas gráficas foram omitidas conforme o pedido de teste reduzido para a mudança de valor padrão.

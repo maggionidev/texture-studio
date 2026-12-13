@@ -69,7 +69,7 @@ def endpoints(stack, anchor):
 
 
 def _template(members, selective):
-    tree = bpy.data.node_groups.new("Texture Studio Merged Fill", 'ShaderNodeTree')
+    tree = bpy.data.node_groups.new("Maggioni Texture Studio Merged Fill", 'ShaderNodeTree')
     try:
         tree[layers.TEMPLATE_KEY] = layers.MERGED_SCHEMA
         interface = tree.interface
@@ -193,9 +193,7 @@ def apply_merge(material):
     for original in originals:
         owner = original[layers.LAYER_ID]
         if mask := masks.attached(original, owner):
-            retired.add(mask)
-            if archive := masks.archived(mask):
-                retired.add(archive)
+            retired.update(masks.stack_nodes(mask))
         if pattern := procedural.attached(original, owner):
             retired.add(pattern)
         if imported := pbr_maps.attached(original, owner):
