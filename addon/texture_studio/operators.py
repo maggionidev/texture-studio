@@ -858,7 +858,7 @@ class TEXTURE_STUDIO_OT_add_paint_mask(bpy.types.Operator):
             return {'CANCELLED'}
         try:
             material, _, layer, mask = _mask_context(context)
-            created = mask is None
+            created = mask is None or masks.is_applied(mask)
             if self.eraser and (created or obj.mode != 'OBJECT'):
                 raise ValueError("Select an active mask in Object Mode.")
             if created:

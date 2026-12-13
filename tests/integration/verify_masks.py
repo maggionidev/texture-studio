@@ -238,6 +238,65 @@ def run(package, temp):
     scene.cycles.samples = 2
     assert_contrast(sample_row(scene, temp))
     print("MASK_IMAGE_NOISE_COMBINE_PREVIEW_COPY_REOPEN_OK", flush=True)
+    addon_utils.enable(extension.__name__, default_set=True)
+    verify_stacked_masks(extension, scene, material, layer, temp)
+
+
+def verify_stacked_masks(extension, scene, material, layer, temp):
+    api, masks = extension.layers, extension.masks
+    edit = bpy.ops.texture_studio.edit_mask
+    owner = layer[api.LAYER_ID]
+    first = masks.attached(layer, owner)
+    first.inputs["Opacity"].default_value = 0.7
+    quarter = temp / "stack-quarter.png"
+    write_gray_png(quarter, [128] * 16)
+
+    for count in (2, 3):
+        assert edit(action='PREVIEW') == {'FINISHED'}
+        assert edit(action='ADD') == {'FINISHED'}
+        head = masks.attached(layer, owner)
+        assert len(masks.stack(head)) == count
+        assert abs(head.inputs["Opacity"].default_value - 0.7) < 0.001
+        assert bpy.ops.texture_studio.load_mask_image(slot='A', filepath=str(quarter)) == {'FINISHED'}
+        assert edit(action='APPLY') == {'FINISHED'}
+        assert all(masks.is_applied(member) for member in masks.stack(masks.attached(layer, owner)))
+
+    exported = temp / "stacked-mask.png"
+    assert bpy.ops.texture_studio.export_mask(filepath=str(exported), resolution='512') == {'FINISHED'}
+    image = bpy.data.images.load(str(exported), check_existing=False)
+    image.colorspace_settings.name = "Non-Color"
+    for x, expected in ((128, 0), (384, (128 / 255) ** 2)):
+        assert abs(image.pixels[4 * (256 * 512 + x)] - expected) < 0.005
+    bpy.data.images.remove(image)
+
+    duplicate = api.edit(material, 'DUPLICATE')
+    duplicate_mask = masks.attached(duplicate, duplicate[api.LAYER_ID])
+    original_stack = masks.stack(masks.attached(layer, owner))
+    assert len(masks.stack(duplicate_mask)) == 3
+    assert all(copy.node_tree != original.node_tree
+               for copy, original in zip(masks.stack(duplicate_mask), original_stack, strict=True))
+    assert edit(action='RESTORE') == {'FINISHED'}
+    assert edit(action='REMOVE') == {'FINISHED'}
+    duplicate_mask = masks.attached(duplicate, duplicate[api.LAYER_ID])
+    assert len(masks.stack(duplicate_mask)) == 2
+    assert abs(duplicate_mask.inputs["Opacity"].default_value - 0.7) < 0.001
+    retired = {member.name for member in masks.stack_nodes(duplicate_mask)}
+    graph = duplicate.id_data
+    assert bpy.ops.texture_studio.edit_layers(action='REMOVE') == {'FINISHED'}
+    assert retired.isdisjoint(graph.nodes.keys())
+
+    saved = temp / "stacked-masks.blend"
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(saved)) == {'FINISHED'}
+    assert bpy.ops.wm.open_mainfile(filepath=str(saved), load_ui=False) == {'FINISHED'}
+    material = bpy.context.object.active_material
+    _, stack, conflict = api.inspect(material)
+    assert not conflict
+    layer = api.active(material, stack.node_tree)
+    assert len(masks.stack(masks.attached(layer, owner))) == 3
+    assert edit(action='RESTORE') == {'FINISHED'}
+    assert edit(action='REMOVE') == {'FINISHED'}
+    assert len(masks.stack(masks.attached(layer, owner))) == 2
+    print("MASK_STACK_MULTIPLY_EXPORT_COPY_RESTORE_REOPEN_OK", flush=True)
 
 
 if __name__ == "__main__":

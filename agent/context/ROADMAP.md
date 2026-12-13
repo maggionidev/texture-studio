@@ -103,6 +103,7 @@ O Workspace Texture Studio acompanha todas as etapas seguintes. Novos fluxos de 
 
 - [x] Ferramentas antecipadas da etapa 14, aprovadas em 2026-12-11
   - [x] Apply Mask — aprovada em 2026-12-11 (0.20.0)
+  - [ ] Extensão da etapa 14 — pilha de máscaras na mesma camada após Apply Mask — aguardando aprovação da entrega (0.34.0).
   - [x] Mesclar camadas consecutivas — aprovada em 2026-12-11 (0.21.2)
 
 ### 17 · Estabilidade

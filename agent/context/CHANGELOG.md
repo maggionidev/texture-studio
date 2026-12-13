@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.34.0 · Pilha de máscaras na mesma camada
+
+- Depois de Apply Mask, a camada oferece Add Mask e Add Paint Mask. A cobertura das máscaras aplicadas é multiplicada pela máscara editável e o ciclo pode ser repetido na mesma camada.
+- Restore Mask reabre a aplicação mais recente. Remover a máscara editável recupera a cobertura anterior.
+
 ## 2026-12-13 · 0.33.1 · Revisão do Skin procedural
 
 - Skin passa a gerar sulcos entrecruzados e grão fino, com controles de largura dos sulcos e microtextura. Selecionar Skin novamente atualiza o padrão em uma Fill Layer que usa o Skin da 0.33.0.

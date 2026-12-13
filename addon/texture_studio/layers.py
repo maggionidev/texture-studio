@@ -770,7 +770,7 @@ def edit(material, action, destination="", *, resolution=1024, uv_name="", chann
             if mask is not None:
                 if not masks.owns_opacity(mask, node.inputs["Opacity"]):
                     raise ValueError("Mask wiring changed.")
-                masks.remove(material, node, mask)
+                masks.remove(material, node, mask, entire_stack=True)
             if source is not None:
                 procedural.remove(source)
             if imported is not None:

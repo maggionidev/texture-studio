@@ -1,5 +1,7 @@
 # Estado atual
 
+- **Extensão da etapa 14 · Pilha de máscaras — Aguardando aprovação da entrega (0.34.0).** Especificação-base em `agent/prompts/14-ETAPA.txt`. Em 2026-12-13 nesta conversa (identificador indisponível), o usuário confirmou preservar a cobertura aplicada ao adicionar uma nova máscara e autorizou «sim, e quero que seja possivel empilhar mais de duas masks». ZIP em `dist/maggioni_texture_studio-0.34.0.zip`. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).
+
 - **Revisão da extensão da etapa 06 · Skin — Aguardando aprovação da entrega (0.33.1).** Especificação-base em `agent/prompts/06-ETAPA.txt`. Correção solicitada em 2026-12-13 nesta conversa (identificador indisponível): «o couro ficou bom,. o skin nao. vou te mandar referencias de pele humana». As três fotos anexadas servem de referência visual. ZIP em `dist/maggioni_texture_studio-0.33.1.zip`. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).
 
 - **Extensão da etapa 06 · Couro e pele — Rejeitada parcialmente (0.33.0). A revisão solicitada se limita a Skin.** Especificação-base em `agent/prompts/06-ETAPA.txt`. Escopo adicional autorizado em 2026-12-13 nesta conversa (identificador indisponível): «fca imediatamente, adicione couro e pele, para eu usar com procedural nos fill layers. aprovo». ZIP em `dist/maggioni_texture_studio-0.33.0.zip`. Validação focada concluída no Blender 5.3.0. Autorização operacional encerrada na entrega. [Testes](../../logs/TEST_LOG.md).

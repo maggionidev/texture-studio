@@ -47,7 +47,7 @@ A cópia usa novas instâncias de nós com UUIDs próprios e recria os vínculos
 
 ## Máscaras da versão 0.5.0
 
-`masks.py` insere um grupo auxiliar ligado à opacidade da camada. O nó refere-se ao UUID da camada e multiplica a opacidade pela máscara combinada. Com duas fontes, cada fonte passa pela própria inversão. A saída combinada permanece no intervalo de preto a branco. A máscara afeta a contribuição do conjunto de canais já escolhido pela camada, incluindo valores escalares como Roughness.
+`masks.py` insere um grupo auxiliar ligado à opacidade da camada. O nó refere-se ao UUID da camada e multiplica a opacidade pela máscara combinada. Com duas fontes, cada fonte passa pela própria inversão. A saída combinada permanece no intervalo de preto a branco. A máscara afeta a contribuição do conjunto de canais já escolhido pela camada, incluindo valores escalares como Roughness. Ao adicionar uma máscara após Apply Mask, o grupo editável multiplica sua cobertura pela saída Mask da aplicação anterior. A opacidade da camada entra uma vez no grupo ativo. A prévia e o PNG usam a cobertura acumulada, enquanto cada aplicação mantém sua cópia editável para restauração.
 
 Os nós de imagem usam UV e arquivos empacotados como Non-Color. O ruído usa coordenadas Generated. Duplicação e cópia criam grupos de máscara independentes e reutilizam somente a referência ao arquivo de imagem empacotado. A visualização isolada insere uma rota nativa de emissão em cinza que **Return to Material** remove.
 

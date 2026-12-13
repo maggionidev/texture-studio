@@ -235,6 +235,21 @@ def workflow(package, screenshots):
     material = cube.active_material
     _, layer = selection(addon, material)
     assert addon.masks.is_applied(addon.masks.attached(layer, layer_key))
+    masks = addon.masks
+    for editor, edit_region in ((inspector, inspector_region), (view, studio_sidebar)):
+        with bpy.context.temp_override(window=window, area=editor, region=edit_region):
+            assert bpy.ops.texture_studio.edit_mask(action='ADD') == {'FINISHED'}
+            assert bpy.ops.texture_studio.edit_mask(action='APPLY') == {'FINISHED'}
+    head = masks.attached(layer, layer_key)
+    assert len(masks.stack(head)) == 3
+    seen.clear()
+    yield from verify_live("three applied masks in both surfaces")
+    capture(window, screenshots / "mask-stack-three-applied.png")
+    with bpy.context.temp_override(window=window, area=view, region=studio_sidebar):
+        for _ in range(2):
+            assert bpy.ops.texture_studio.edit_mask(action='RESTORE') == {'FINISHED'}
+            assert bpy.ops.texture_studio.edit_mask(action='REMOVE') == {'FINISHED'}
+    print("WORKSPACE_THREE_MASK_STACK_OK", flush=True)
     yield from click(window, studio_sidebar, 193, 319)
     assert not addon.masks.is_applied(addon.masks.attached(layer, layer_key))
     yield from click(window, inspector_region, 67, 459)

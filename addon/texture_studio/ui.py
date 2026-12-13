@@ -247,8 +247,16 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
     if not masks.owns_opacity(mask, node.inputs["Opacity"]):
         body.label(text="Mask wiring changed.", icon='ERROR')
         return
+    try:
+        members = masks.stack(mask)
+    except ValueError as error:
+        body.label(text=str(error), icon='ERROR')
+        return
+    applied_count = len(members) - (not masks.is_applied(mask))
+    if applied_count:
+        label = "Mask applied to layer coverage" if applied_count == 1 else f"{applied_count} applied masks"
+        body.label(text=label, icon='CHECKMARK')
     if masks.is_applied(mask):
-        body.label(text="Mask applied to layer coverage", icon='CHECKMARK')
         row = body.row(align=True)
         if masks.preview_owner(material) != node[layers.LAYER_ID]:
             row.operator("texture_studio.edit_mask", text="Preview Mask", icon='HIDE_OFF').action = 'PREVIEW'
@@ -257,6 +265,10 @@ def _draw_masks(layout, context, material, node, mask, *, compact):
         restore.operator("texture_studio.edit_mask", text="Restore Mask", icon='LOOP_BACK').action = 'RESTORE'
         body.operator("texture_studio.export_mask", icon='EXPORT')
         body.operator("texture_studio.mask_to_fill_layer", icon='ADD')
+        row = body.row(align=True)
+        row.enabled = context.object.mode == 'OBJECT'
+        row.operator("texture_studio.edit_mask", text="Add Mask", icon='MOD_MASK').action = 'ADD'
+        row.operator("texture_studio.add_paint_mask", text="Add Paint Mask", icon='BRUSH_DATA').slot = 'A'
         return
     for slot in masks.SLOTS:
         column = body.column(align=True)

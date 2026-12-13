@@ -141,9 +141,7 @@ def _source_mask(layer):
     mask = masks.attached(layer, layer[layers.LAYER_ID])
     if not masks.owns_opacity(mask, layer.inputs["Opacity"]):
         raise ValueError("Select a layer with an intact Maggioni Texture Studio mask.")
-    backup = masks.archived(mask) if masks.is_applied(mask) else None
-    if any(socket.is_linked for node in (mask, backup) if node for socket in node.inputs):
-        raise ValueError("Mask presets require unlinked mask controls.")
+    masks.validate_controls(mask)
     return mask
 
 

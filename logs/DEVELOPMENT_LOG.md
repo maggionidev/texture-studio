@@ -433,3 +433,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - Skin usa um grupo nativo com coordenadas alongadas e deformadas, perfil suave dos sulcos e ruído fino. Os controles ficam no mesmo painel Procedural. A projeção triplanar copia os parâmetros e a duplicação da Fill Layer mantém uma cópia independente do grupo.
 - Skin da 0.33.0 mantém o aspecto salvo até que o artista escolha Skin novamente. A ação reutiliza a cor e o relevo da pilha e inicia o novo padrão com seus valores padrão.
 - Build e validação do ZIP 0.33.1 com `scripts/build.py` no Blender 5.3.0.
+
+## 2026-12-13 · Extensão da etapa 14 · Pilha de máscaras
+
+- A camada recebe outra máscara ou Paint Mask após Apply Mask. A nova máscara usa a cobertura anterior como entrada multiplicativa. Os modos A/B continuam disponíveis na máscara ativa. Uma aplicação armazena a versão editável e a camada identifica o início da pilha por seu UUID.
+- Restaurar abre a aplicação mais recente. Remover a máscara ativa volta à cobertura anterior. Duplicação, exportação, biblioteca e mesclagem passam a processar a pilha. Máscaras aplicadas em versões anteriores são aceitas como a primeira cobertura.
+- Mudanças em `masks.py`, nos operadores e no painel compartilhado, e na integração com Layers, Library e Merge. Build, instalação e testes no Blender 5.3.0.
