@@ -172,6 +172,20 @@ def graphical(package, screenshots):
         layer.inputs["Width"].default_value = 0.22
         original_shader = layer.node_tree
         yield
+        scale = bpy.context.preferences.system.ui_scale
+        axis_center = 10 + bpy.context.preferences.view.gizmo_size_navigate_v3d / 2
+        gizmo_x = round(sidebar.x - 22.5 * scale)
+        tool_header = next(region for region in area.regions if region.type == 'TOOL_HEADER')
+        gizmo_y = round(tool_header.y - (axis_center * 2.2 + 90) * scale)
+        window.event_simulate(type='MOUSEMOVE', value='NOTHING', x=gizmo_x, y=gizmo_y)
+        yield
+        for value in ('PRESS', 'RELEASE'):
+            window.event_simulate(type='LEFTMOUSE', value=value, x=gizmo_x, y=gizmo_y)
+        for _ in range(10):
+            yield
+        assert view.view_perspective == 'PERSP', view.view_perspective
+        view.view_perspective = 'ORTHO'
+        yield
         for point in ((-.65, -.4), (0, .15), (.58, -.28)):
             yield from click(point)
         yield from click((-.35, .02), shift=True)
@@ -359,6 +373,34 @@ def graphical(package, screenshots):
         assert_position(extension.paths.points(active()), (0, 0), scale=1.4)
         capture_viewport(window, area, screenshots / "08-star-scaled-with-s.png")
         print("PATH_MODAL_G_S_UNDO_REDO_AND_CANCEL_OK", flush=True)
+
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.add_path('INVOKE_DEFAULT', shape='RECTANGLE') == {'FINISHED'}
+        yield
+        mouse('LEFTMOUSE', 'PRESS', (-.45, -.4))
+        yield
+        mouse('MOUSEMOVE', 'NOTHING', (.45, .4))
+        yield
+        mouse('LEFTMOUSE', 'RELEASE', (.45, .4))
+        yield
+        mouse('RET', 'PRESS', (.45, .4))
+        yield
+        preset = extension.paths.points(active())
+        assert len(preset) == 5 and preset[0][:3] == preset[-1][:3]
+        capture_viewport(window, area, screenshots / "09-path-shortcuts.png")
+
+        with bpy.context.temp_override(window=window, area=area, region=region):
+            assert bpy.ops.texture_studio.add_path('INVOKE_DEFAULT', shape='FREE') == {'FINISHED'}
+        yield
+        for point in ((-.65, 0), (0, 0), (.65, 0), (0, 0), (.05, .4), (-.65, 0), (-.85, -.35)):
+            yield from click(point)
+        mouse('RET', 'PRESS', (-.85, -.35))
+        yield
+        continued = extension.paths.points(active())
+        expected = ((-.85, -.35), (-.65, 0), (0, 0), (.05, .4), (.65, 0))
+        for point, target in zip(continued, expected, strict=True):
+            assert (Vector(point[:2]) - Vector(target)).length < .04, continued
+        print("PATH_CREATE_PRESET_CONTINUE_SELECTED_AND_NATIVE_GIZMO_OK", flush=True)
 
         area.spaces.active.overlay.show_overlays = False
         area.spaces.active.shading.type = 'MATERIAL'

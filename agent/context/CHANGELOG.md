@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 · 0.36.2 · Criação e edição do Path
+
+- **Add Path** abre a escolha entre desenho livre e formas prontas.
+- O desenho continua a partir do ponto selecionado. **Shift + clique** continua subdividindo segmentos.
+- O gizmo de navegação funciona durante a edição, e o painel mostra os atalhos do Path.
+
 ## 2026-12-13 · 0.36.1 · Transformação e histórico do Path
 
 - **G** move o traçado e **S** altera a escala na Viewport 3D.

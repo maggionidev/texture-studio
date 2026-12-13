@@ -464,3 +464,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - Em `path_tool.py`, G traduz e S redimensiona os pontos pela viewport. Cada transformação confirmada, arraste ou edição pontual é um passo no histórico modal. Esc pode cancelar uma transformação sem sair do modo de edição.
 - A prévia continua separada da atualização do grupo de nós. O grupo e os pontos locais são gravados ao aplicar a sessão.
 - O Blender validou `dist/maggioni_texture_studio-0.36.1.zip`, SHA-256 `3A6AFD65C17966B78BD1CCFED11DF43934835ED5B32EA0B9DE29214C4E4C5611`. Entrega aguardando aprovação.
+
+## 2026-12-13 · Revisão da extensão da etapa 09 · Criação e edição do Path (0.36.2)
+
+- `path_tool.py` conserva a seleção para inserir a partir do ponto ativo. Na primeira ponta de um traçado aberto, os novos pontos entram pelo início. Shift + clique mantém a seleção de segmento mais próximo para subdivisão. A criação encaminha a forma diretamente ao editor modal.
+- O problema de navegação ocorria porque cliques do gizmo eram consumidos pelo editor modal. O clique agora é encaminhado ao Blender na área dos controles de navegação, considerando a sobreposição do cabeçalho e da barra N. [Implementação do gizmo no Blender](https://github.com/blender/blender/blob/main/source/blender/editors/space_view3d/view3d_gizmo_navigate.cc).
+- O painel compartilhado em `ui.py` oferece o seletor em Add Path e mostra os atalhos ao selecionar a camada. A versão foi empacotada em `dist/maggioni_texture_studio-0.36.2.zip`. SHA-256 `9EEC91D60F32756AB92679048DA8FCD687517E455825C971ACC712AD9DB4A4D6`.

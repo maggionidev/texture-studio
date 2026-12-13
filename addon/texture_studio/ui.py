@@ -441,6 +441,12 @@ def _draw_stack(layout, context, material, stack, compact):
             edit = layout.row()
             edit.operator_context = 'INVOKE_DEFAULT'
             edit.operator_menu_enum("texture_studio.edit_path", "shape", text="Edit Path", icon='CURVE_DATA')
+            hints = layout.box().column(align=True)
+            hints.label(text="Click: Continue from selection")
+            hints.label(text="Shift-click: Subdivide")
+            hints.label(text="G: Move   S: Scale   C: Curve")
+            hints.label(text="Ctrl+Z: Undo   Ctrl+Shift+Z: Redo")
+            hints.label(text="Enter: Apply   Esc: Cancel")
             textured = paths.image_node(node) is not None
             if not textured:
                 _draw_channel(layout, node, "Base Color", label="Color")
@@ -495,7 +501,7 @@ def _draw_add_layer_actions(layout):
     row.operator("texture_studio.edit_text", text="Add Text", icon='FONT_DATA').create = True
     row = layout.row(align=True)
     row.operator_context = 'INVOKE_DEFAULT'
-    row.operator("texture_studio.add_path", icon='CURVE_DATA')
+    row.operator_menu_enum("texture_studio.add_path", "shape", text="Add Path", icon='CURVE_DATA')
     row.operator("texture_studio.add_textured_path", text="", icon='IMAGE_DATA')
     layout.operator("texture_studio.add_filter", icon='FILTER')
 

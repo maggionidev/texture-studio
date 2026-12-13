@@ -145,7 +145,9 @@ A ferramenta compara cada pixel à cor e à transparência do ponto clicado. Com
 
 ## Traçados na superfície
 
-Em **Layers**, use **Add Path** para começar a desenhar por pontos. Em uma camada Path selecionada, abra **Edit Path** no Lab ou na barra N. Escolha **Free Draw / Edit Points**, **Rectangle**, **Triangle**, **Star** ou **Circle**.
+Em **Layers**, abra **Add Path** no Lab ou na barra N e escolha **Free Draw / Edit Points**, **Rectangle**, **Triangle**, **Star** ou **Circle**. Use **Edit Path** para voltar a editar uma camada Path existente. As dicas de atalhos aparecem abaixo de **Edit Path**.
+
+Para continuar um traçado, selecione um ponto e clique na malha para adicionar o próximo. Em um ponto interno, o novo ponto entra logo depois do selecionado. Ao selecionar a primeira ponta de um traçado aberto, a extensão acontece por essa ponta. Use **Shift + clique** para subdividir o segmento mais próximo. O gizmo de navegação da viewport continua disponível durante a edição.
 
 Para usar uma forma pronta, clique e arraste sobre a malha para definir seu tamanho. Solte para editar a forma como um traçado comum. Arraste um ponto para ajustá-lo ou use **Alt + arrastar** para mover o traçado. Mantenha o contorno sobre a superfície visível do objeto. **Enter** aplica o novo traçado à camada e **Esc** preserva o anterior. A forma usa a cor, a espessura, a textura e os canais da camada ativa.
 

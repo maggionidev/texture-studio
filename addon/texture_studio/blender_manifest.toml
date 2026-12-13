@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "maggioni_texture_studio"
-version = "0.36.1"
+version = "0.36.2"
 name = "Maggioni Texture Studio"
 tagline = "Offline, non-destructive texturing in the 3D Viewport"
 maintainer = "Maggioni Texture Studio"

@@ -70,6 +70,7 @@ class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
     bl_options = {'UNDO'}
 
     filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'HIDDEN', 'SKIP_SAVE'})
+    shape: bpy.props.EnumProperty(name="Shape", items=_SHAPES, default='FREE', options={'SKIP_SAVE'})
 
     @classmethod
     def poll(cls, context):
@@ -92,7 +93,7 @@ class TEXTURE_STUDIO_OT_add_path(bpy.types.Operator):
     def invoke(self, context, event):
         result = self.execute(context)
         if result == {'FINISHED'} and bpy.ops.texture_studio.edit_path.poll():
-            bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape='FREE')
+            bpy.ops.texture_studio.edit_path('INVOKE_DEFAULT', shape=self.shape)
         return result
 
 
@@ -242,6 +243,46 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 closest = (distance, index)
         return closest[1]
 
+    def _continuation_index(self):
+        if self._selected is None:
+            return len(self._points)
+        if self._selected == 0 and len(self._points) > 1 and self._points[0][:3] != self._points[-1][:3]:
+            return 0
+        return self._selected + 1
+
+    def _over_navigation_gizmo(self, context, mouse):
+        space = self._area.spaces.active
+        if not (space.show_gizmo and space.show_gizmo_navigate):
+            return False
+        preferences = context.preferences.view
+        scale = context.preferences.system.ui_scale
+        right, top = self._region.width - 1, self._region.height - 1
+        for region in self._area.regions:
+            offset_x = region.x - self._region.x
+            offset_y = region.y - self._region.y
+            if region.type == 'UI' and region.width > 1 and offset_x > self._region.width / 2:
+                right = min(right, offset_x)
+            if (region.type in {'HEADER', 'TOOL_HEADER'} and region.height > 1
+                    and offset_y > self._region.height / 2):
+                top = min(top, offset_y)
+        from_corner = Vector((right - mouse.x, top - mouse.y)) / scale
+        if min(from_corner) < 0:
+            return False
+        # Blender places the navigation buttons relative to the visible viewport corner.
+        axis_center = 10 + preferences.gizmo_size_navigate_v3d / 2
+        if preferences.mini_axis_type == 'GIZMO':
+            if (from_corner - Vector((axis_center, axis_center))).length <= axis_center - 6:
+                return True
+            first_button = axis_center * 2.2
+        elif preferences.mini_axis_type == 'MINIMAL':
+            first_button = 40 + preferences.mini_axis_size * 1.6
+        else:
+            first_button = 22.5
+        return preferences.show_gizmo and any(
+            (from_corner - Vector((22.5, first_button + 30 * index))).length <= 14
+            for index in range(4)
+        )
+
     def _refresh(self):
         self._samples = paths.sample(self._points, self._surface)
         self._preview_batch = None
@@ -346,7 +387,8 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
         x, y = event.mouse_x, event.mouse_y
         mouse = Vector((x - self._region.x, y - self._region.y))
         inside = (0 <= mouse.x < self._region.width and 0 <= mouse.y < self._region.height
-                  and not any(region.type in {'UI', 'TOOLS'} and region.width > 1
+                  and not any(region.type in {'UI', 'TOOLS', 'HEADER', 'TOOL_HEADER'}
+                              and min(region.width, region.height) > 1
                               and region.x <= x < region.x + region.width
                               and region.y <= y < region.y + region.height for region in self._area.regions))
         try:
@@ -386,6 +428,9 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 self._shape_origin = None
                 self._restore_points(self._original_points)
                 return {'RUNNING_MODAL'}
+            return {'PASS_THROUGH'}
+        if (event.type == 'LEFTMOUSE' and self._shape_origin is None
+                and self._over_navigation_gizmo(context, mouse)):
             return {'PASS_THROUGH'}
         if self._placing_shape:
             return self._place_shape(event, mouse)
@@ -427,8 +472,9 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 if all(position is not None for position in screen):
                     self._stroke_drag = (mouse, screen)
                 return {'RUNNING_MODAL'}
-            self._selected = self._nearest_point(mouse, context.preferences.system.ui_scale)
-            if self._selected is not None and not event.shift:
+            nearest = self._nearest_point(mouse, context.preferences.system.ui_scale)
+            if nearest is not None and not event.shift:
+                self._selected = nearest
                 self._dragging = True
                 self._drag_offset = self._screen_point(self._points[self._selected]) - mouse
                 self._area.tag_redraw()
@@ -437,7 +483,7 @@ class TEXTURE_STUDIO_OT_edit_path(bpy.types.Operator):
                 if len(self._points) >= paths.MAX_POINTS:
                     self.report({'WARNING'}, f"A path supports up to {paths.MAX_POINTS} control points.")
                     return {'RUNNING_MODAL'}
-                index = self._insertion_index(mouse) if event.shift else len(self._points)
+                index = self._insertion_index(mouse) if event.shift else self._continuation_index()
                 if 0 < index < len(self._points):
                     point[6] = self._points[index - 1][6]
                 self._points.insert(index, point)
