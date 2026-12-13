@@ -15,7 +15,7 @@ import bpy
 import numpy as np
 from bpy.app.handlers import persistent
 
-from . import effect_capture, layers, materials, path_cache
+from . import effect_capture, layers, materials, painting, path_cache
 
 LIVE = "texture_studio_stack_preview_live"
 RESOLUTION = 512
@@ -122,10 +122,10 @@ def _state(tree, sockets, memo):
                              [[(tuple(point.location), point.handle_type) for point in curve.points]
                               for curve in mapping.curves]))
         if image := getattr(node, "image", None):
-            if image.is_dirty or image.source not in {'FILE', 'GENERATED'}:
-                raise ValueError("Changing images use live preview.")
+            if image.source not in {'FILE', 'GENERATED'}:
+                raise ValueError("Animated or tiled images use live preview.")
             settings.append(("image", image.as_pointer(), image.filepath, tuple(image.size),
-                             image.colorspace_settings.name, image.alpha_mode,
+                             image.colorspace_settings.name, image.alpha_mode, image.is_dirty,
                              _image_updates.get(image.as_pointer(), 0)))
         if node.type == 'GROUP' and node.node_tree:
             output = next((entry for entry in node.node_tree.nodes
@@ -184,6 +184,35 @@ def prefix_for(obj):
     return Prefix(obj, material, stack, active, ids, uv.name, slot, sources, constants, key)
 
 
+def _snapshot_images(tree, groups, images, memo, *, copy_tree):
+    """Replace edited image buffers only in the worker's copy of the shader."""
+    if copy_tree and tree in memo:
+        return memo[tree]
+    replacements = {}
+    for node in tree.nodes:
+        if node.type == 'TEX_IMAGE' and node.image:
+            image = node.image
+            if image.source in {'FILE', 'GENERATED'} and (
+                image.is_dirty or (image.source == 'GENERATED' and not image.packed_file)
+            ):
+                if image not in images:
+                    images[image] = painting.duplicate_image(image)
+                replacements[node.name] = ("image", images[image])
+        elif node.type == 'GROUP' and node.node_tree:
+            group = _snapshot_images(node.node_tree, groups, images, memo, copy_tree=True)
+            if group != node.node_tree:
+                replacements[node.name] = ("node_tree", group)
+    candidate = tree
+    if replacements and copy_tree:
+        candidate = tree.copy()
+        groups.append(candidate)
+    for name, (property_name, value) in replacements.items():
+        setattr(candidate.nodes[name], property_name, value)
+    if copy_tree:
+        memo[tree] = candidate
+    return candidate
+
+
 def _write_input(prefix, path):
     original = prefix.stack.node_tree
     group = original.copy()
@@ -193,6 +222,7 @@ def _write_input(prefix, path):
     mesh = bpy.data.meshes.new_from_object(prefix.obj.evaluated_get(depsgraph),
                                           preserve_all_data_layers=True, depsgraph=depsgraph)
     obj = bpy.data.objects.new("Maggioni Texture Studio Cache Input", mesh)
+    groups, images = [], {}
     try:
         keep = {node.name for node in _upstream(prefix.sources.values(), _inputs(original))}
         mesh.materials.clear()
@@ -217,6 +247,8 @@ def _write_input(prefix, path):
                           if entry.identifier == socket.identifier)
             group.links.new(copied, output.inputs[f"Cache {index}"])
 
+        _snapshot_images(group, groups, images, {}, copy_tree=False)
+
         material.use_nodes = True
         material.node_tree.nodes.clear()
         source = material.node_tree.nodes.new('ShaderNodeGroup')
@@ -232,6 +264,10 @@ def _write_input(prefix, path):
         bpy.data.scenes.remove(scene)
         bpy.data.materials.remove(material)
         bpy.data.node_groups.remove(group)
+        for copied in reversed(groups):
+            bpy.data.node_groups.remove(copied)
+        for image in images.values():
+            bpy.data.images.remove(image)
 
 
 def _start(prefix):
@@ -319,12 +355,15 @@ def _detach():
     global _attached
     if _attached is None:
         return
-    tree, name, _, _ = _attached
+    tree, name, _, _, material = _attached
     _attached = None
     try:
         node = tree.nodes.get(name)
         if node is not None:
+            active = layers.active(material, tree)
             _remove_node(tree, node)
+            if active is not None and tree.nodes.find(active.name) != getattr(material, layers.ACTIVE_INDEX):
+                layers._select(material, tree, active)
     except ReferenceError:
         pass
 
@@ -333,7 +372,7 @@ def _attach(prefix, group):
     global _attached
     anchor = prefix.anchor[layers.LAYER_ID]
     tree = prefix.stack.node_tree
-    if _attached is not None and _attached[2:] == (prefix.key, anchor):
+    if _attached is not None and _attached[2:4] == (prefix.key, anchor):
         node = tree.nodes.get(_attached[1])
         if node is not None and node.node_tree == group:
             return
@@ -345,7 +384,7 @@ def _attach(prefix, group):
     node[layers.PREVIEW_PREFIX] = prefix.ids
     node[layers.PREVIEW_ANCHOR] = anchor
     node[layers.PREVIEW_NORMAL] = group[layers.PREVIEW_NORMAL]
-    _attached = tree, node.name, prefix.key, anchor
+    _attached = tree, node.name, prefix.key, anchor, prefix.material
     layers._sync(tree, layers.ordered(tree))
 
 

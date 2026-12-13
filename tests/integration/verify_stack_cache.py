@@ -1,5 +1,6 @@
 """Check automatic lower-layer caching and native rendering fallback."""
 
+from array import array
 import math
 import os
 from pathlib import Path
@@ -46,7 +47,17 @@ def background(package, temporary):
     bpy.context.view_layer.objects.active = obj
     scene.render.image_settings.file_format = 'OPEN_EXR'
     scene.render.image_settings.color_depth = '32'
-    material, base, active = material_with_paths(extension, obj, 1)
+    material, base, _ = material_with_paths(extension, obj, 1)
+    paint = api.edit(material, 'ADD_PAINT', resolution=256, uv_name="UVMap", channel="Base Color")
+    image = extension.painting.image_node(paint).image
+    pixels = array('f', (.1, .65, .3, .45)) * (image.size[0] * image.size[1])
+    image.pixels.foreach_set(pixels)
+    image.update()
+    assert image.is_dirty
+    packed_before = bool(image.packed_file)
+    active = api.edit(material, 'ADD')
+    active.inputs["Opacity"].default_value = .19
+    active.inputs["Base Color"].default_value = (.4, .9, .3, 1)
     _, stack, conflict = api.inspect(material)
     assert not conflict
 
@@ -57,13 +68,15 @@ def background(package, temporary):
 
     reference = {channel: render(channel) for channel in ("Base Color", "Roughness", "Normal")}
     prefix = cache.prefix_for(obj)
-    assert prefix and len(prefix.ids.split("|")) == 2
+    assert prefix and len(prefix.ids.split("|")) == 4
     job = cache._start(prefix)
     try:
         assert job.process.wait(timeout=50) == 0, (Path(job.directory.name) / "worker.log").read_text()
         group = cache._finish(job, prefix)
     finally:
         job.directory.cleanup()
+    assert image.is_dirty and bool(image.packed_file) == packed_before
+    assert abs(image.pixels[1] - .65) < .01
     cache._attach(prefix, group)
     assert cache.status(material) and not api.inspect(material)[2]
     for channel, initial in reference.items():
@@ -105,7 +118,7 @@ def background(package, temporary):
             bpy.app.handlers.save_pre.remove(cache._save)
     material = bpy.context.object.active_material
     _, stack, conflict = api.inspect(material)
-    assert not conflict and len(api.ordered(stack.node_tree)) == 3
+    assert not conflict and len(api.ordered(stack.node_tree)) == 5
     assert not any(api.PREVIEW_PREFIX in node for node in stack.node_tree.nodes)
     print("STACK_CACHE_CHANNELS_INVALIDATION_AND_NATIVE_SAVE_OK", flush=True)
 
@@ -179,7 +192,13 @@ def graphical(package, screens):
         for _ in range(12):
             yield
         assert cache.status(material) and cache._job is None
+        count = len(extension.layers.ordered(stack.node_tree))
+        assert bpy.ops.texture_studio.edit_layers(action='ADD') == {'FINISHED'}
+        order = extension.layers.ordered(stack.node_tree)
+        assert len(order) == count + 1
+        assert extension.layers.active(material, stack.node_tree) == order[-1]
         print("STACK_CACHE_AUTOMATIC_REBUILD_AND_REUSE_OK", flush=True)
+        print("STACK_CACHE_LAYER_ADD_SELECTS_NEW_LAYER_OK", flush=True)
         bpy.ops.wm.quit_blender()
 
     trial = steps()

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 · 0.39.1 · Seleção de camadas e cache de pintura
+
+- A camada recém-criada permanece selecionada ao trocar o cache da pilha inferior.
+- O cache automático aceita pinturas estáticas ainda não empacotadas. A geração usa uma cópia temporária do buffer de pixels, sem salvar a pintura original.
+
 ## 2026-12-13 · 0.39.0 · Cache da pilha inferior
 
 - O Material Preview pode reutilizar imagens PBR da composição abaixo da camada ativa. O addon atualiza o cache automaticamente quando muda uma camada da faixa inferior.

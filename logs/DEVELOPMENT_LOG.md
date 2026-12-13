@@ -499,3 +499,8 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - stack_cache.py integra o cache no Material Preview com base na camada ativa no nível raiz. stack_cache_bake.py gera mapas PBR de 512 × 512 num processo Blender descartável, enquanto o material permanece ao vivo.
 - A faixa inferior continua na pilha original, com ligações substituídas somente na prévia. A assinatura cobre as dependências avaliadas e permite reutilização ao editar a camada ativa ou de cima. A troca de seleção libera o trecho necessário para editar.
 - Use Live Below e Cache Below controlam a preferência por material. Grupos podem contribuir como unidades do trecho inferior. Selecionar uma camada interna do grupo, animar a cena, usar geometria ou UV incompatível ou um shader dependente da vista mantém o modo ao vivo.
+
+## 2026-12-13 · Correção de seleção e cache da etapa 14 · 0.39.1
+
+- O índice da camada recém-adicionada podia mudar quando a troca de seleção removia o nó de cache que estava antes dela. stack_cache.py preserva o nó selecionado e repõe seu índice depois da remoção.
+- Na Suzanne da sessão do usuário, os quatro Paths estavam cacheados. O cache inferior rejeitava uma imagem gerada de Paint Layer com edições pendentes. O preparo do bake duplica e empacota o buffer atual de imagens estáticas modificadas para o processo isolado, sem salvar a imagem original.
