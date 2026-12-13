@@ -135,3 +135,6 @@ Os caminhos `prompts/...` nas manifestações anteriores são históricos. As es
 | 2026-12-12 | Etapa 02 · Nome Maggioni Texture Studio | 0.29.0 · fd51297 | «aprovo todas as mudancas» nesta conversa | **APROVADA** | Aprovação da versão completa e autorização para publicar a release. |
 | 2026-12-12 | Etapa 02 · ID da extensão | 0.29.0 · `ff03072` | «aprovo» nesta conversa, em resposta à entrega | **APROVADA** | ID `maggioni_texture_studio` publicado no ZIP do release v0.29.0. |
 | 2026-12-12 | Etapa 02 · ZIP com botão único do Workspace | 0.29.1 · `b57e315` | «aprovado.» nesta conversa, em resposta à entrega | **APROVADA** | Open Workspace abre o Maggioni Texture Studio Lab. |
+| 2026-12-12 | 10 · Mover texto na viewport | 0.30.0 · `4ad1fa2` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
+| 2026-12-12 | 10 · Atalhos para Text Layer | 0.31.0 · `35fc1d7` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
+| 2026-12-12 | 09 e 10 · Atalhos de transformação | 0.32.0 · `9dca2d9` | «pode aprovar todas as alteracoes» nesta conversa | **APROVADA** | Aprovação conjunta das entregas relacionadas à transformação de texto e decal. |
