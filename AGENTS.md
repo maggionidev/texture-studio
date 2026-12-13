@@ -44,4 +44,6 @@ Identificar versão do software, capacidades MCP e operações de leitura/escrit
 ## 7. Documentação e entrega
 Seguir `agent/CONTEXT_POLICY.md` para mapa de documentos e campos obrigatórios. Manter registros cronológicos, factuais e rastreáveis; atualizar documentos afetados, não gerar mudanças artificiais. Correções triviais admitem registros concisos de entrega e testes; não criar entradas de decisão, bug ou arquitetura sem fato relevante. Manter transições, aprovações e evidências obrigatórias. Modelos iniciais e .gitkeep são exceções intencionais à regra de evitar arquivos vazios. Preservar histórico, inclusive entregas rejeitadas.
 
+Os manuais em PDF em `docs/` só podem ser atualizados, regenerados ou substituídos mediante pedido explícito do usuário para alterar os PDFs.
+
 Entregar: etapa, versão, commit (ou bloqueio), estado, funcionalidades/correções, arquivos alterados, decisões relevantes, testes realizados/resultados/evidências e testes omitidos/motivo. Fornecer roteiro manual com cenários, resultados esperados e limitações. Se aplicável, distribuir ZIP com caminho, SHA-256, instalação/atualização e requisitos; não gerar ZIP sem necessidade. Encerrar entregas com **ESTADO: AGUARDANDO APROVAÇÃO DO USUÁRIO**; se bloqueado, declarar bloqueio real, não fingir conclusão. Somente o usuário aprova. Após aprovação, registrar e aguardar nova autorização.
