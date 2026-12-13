@@ -9,6 +9,9 @@ from . import path_cache, blends, decals, filters, masks, materials, painting, p
 
 STACK_KEY = "texture_studio_stack_id"
 CHANNEL_ROUTING = "texture_studio_channel_routing"
+PREVIEW_PREFIX = "texture_studio_preview_prefix"
+PREVIEW_ANCHOR = "texture_studio_preview_anchor"
+PREVIEW_NORMAL = "texture_studio_preview_normal"
 LAYER_ID = "texture_studio_layer_id"
 LAYER_ORDER = "texture_studio_order"
 LAYER_GROUP = "texture_studio_is_group"
@@ -196,7 +199,7 @@ def _normal_is_processed(node):
         return False
     if is_merged(node):
         return bool(node.node_tree.get(MERGED_NORMAL))
-    return node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
+    return node.get(PREVIEW_NORMAL) or node.node_tree.get(TEMPLATE_KEY) == FILL_SCHEMA
 
 
 def _contributes(node, channel, incoming):
@@ -213,16 +216,24 @@ def _routes(node, channel, incoming, selective):
     return not node.get(MERGED_INTO) and (not selective or _contributes(node, channel, incoming))
 
 
-def _connections(tree, order):
+def _connections(tree, order, *, use_cache=True):
     source = next((node for node in tree.nodes if node.type == 'GROUP_INPUT' and node.get(STACK_KEY)), None)
     output = _stack_output(tree)
     if source is None or output is None or not output.get(STACK_KEY):
         raise ValueError("Layer stack inputs or output changed.")
     children = _hierarchy(order)
     selective = tree.get(CHANNEL_ROUTING)
+    cache = next((node for node in tree.nodes if PREVIEW_PREFIX in node), None) if use_cache else None
+    if cache is not None:
+        roots = children[""]
+        anchor = next((i for i, node in enumerate(roots) if node[LAYER_ID] == cache[PREVIEW_ANCHOR]), 0)
+        if not anchor or cache[PREVIEW_PREFIX] != "|".join(node[LAYER_ID] for node in roots[:anchor]):
+            cache = None
     for name in CHANNEL_NAMES:
         current = source.outputs[name]
         for node in children[""]:
+            if cache is not None and node[LAYER_ID] == cache[PREVIEW_ANCHOR]:
+                current = cache.outputs[name]
             yield current, node.inputs[f"Under {name}"]
             if is_group(node):
                 # Blend the children's result against the incoming value once.

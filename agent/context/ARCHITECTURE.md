@@ -182,6 +182,10 @@ A camada reutiliza a projeção de `decals.py`. O alfa dos glifos controla a mis
 
 Text Layers e Decal Layers compartilham o operador modal de transformação em Object Mode. G usa o raio da viewport sobre a malha ativa, S ajusta o tamanho uniforme da projeção e R gira em torno do eixo Z local da projeção. As operações atualizam os sockets existentes da camada e o cancelamento restaura os valores iniciais.
 
+## Cache da pilha inferior
+
+stack_cache.py identifica a faixa abaixo da camada ativa na raiz da pilha e captura os sockets que entram nela. Um processo isolado do Blender usa Cycles e emissão para amostrar os valores PBR em imagens UV Non-Color. Altura e normal tangente são mantidas como canais separados. Os canais constantes mantêm seus valores sem uma textura. O cache troca apenas as conexões de prévia da faixa inferior durante o Material Preview e conserva as camadas originais. A chave inclui as entradas da faixa inferior, a geometria, o UV e as dependências das imagens. A edição de uma camada acima do ponto de corte não altera a chave. A sessão guarda até três resultados recentes em memória e restaura a pilha nativa ao salvar, renderizar, fazer bake, desfazer ou sair da prévia.
+
 ## Camadas de filtro
 
 `filters.py` recebe o canal já composto pelo socket Under correspondente, passa-o pelos nós nativos do filtro e liga o resultado ao misturador da Fill Layer. Os demais canais seguem pelo roteamento já existente. O misturador usa os mesmos sinais de visibilidade, opacidade e máscara das demais camadas. Os parâmetros numéricos vivem nos sockets de cada instância. Na duplicação e na cópia entre materiais, a Color Ramp recebe um grupo próprio para que seus pontos possam ser editados independentemente.

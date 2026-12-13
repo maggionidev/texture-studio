@@ -193,6 +193,9 @@ def _rebuild(name, images, baked_relief):
 
 
 def bake(context, settings, *, preview=False, mask_name=None):
+    from . import stack_cache
+
+    stack_cache.restore_live()
     output_folder = settings.directory
     if not preview and not output_folder.strip():
         raise ValueError("Choose an existing output folder.")

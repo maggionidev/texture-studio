@@ -103,6 +103,8 @@ def main():
     )
     path_tests = integration.with_name("verify_paths.py")
     run_blender(args.blender, path_tests, [str(package.resolve())], scratch, background=True)
+    stack_cache_tests = integration.with_name("verify_stack_cache.py")
+    run_blender(args.blender, stack_cache_tests, [str(package.resolve())], scratch, background=True)
     channel_tests = integration.with_name("verify_paint_channels.py")
     run_blender(args.blender, channel_tests, [str(package.resolve())], scratch, background=True)
     bucket_tests = integration.with_name("verify_bucket.py")
@@ -183,6 +185,10 @@ def main():
         )
         run_blender(
             args.blender, path_tests, [str(package.resolve()), str(screenshots / "path")],
+            scratch, background=False, gpu_backend=args.gpu_backend,
+        )
+        run_blender(
+            args.blender, stack_cache_tests, [str(package.resolve()), str(screenshots / "stack-cache")],
             scratch, background=False, gpu_backend=args.gpu_backend,
         )
         workspace_screens = screenshots / "workspace"

@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 import bpy.utils.previews
 
-from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, path_cache, paths, procedural, text, workspace
+from . import bake_pbr, bake_proof, blends, bucket_tool, decals, filters, layers, masks, materials, merge, operators, painting, pbr_maps, path_cache, paths, procedural, stack_cache, text, workspace
 
 
 _section_icons = None
@@ -691,6 +691,13 @@ class LayersPanel:
         else:
             if layers.needs_preview_optimization(stack.node_tree):
                 layout.operator("texture_studio.optimize_preview", icon='FILE_REFRESH')
+            cache_row = layout.row(align=True)
+            if material.get(stack_cache.LIVE):
+                cache_row.operator("texture_studio.stack_cache_live", text="Cache Below", icon='FILE_REFRESH')
+            else:
+                cache_row.operator("texture_studio.stack_cache_live", text="Use Live Below", icon='LOOP_BACK')
+                if stack_cache.status(material, stack):
+                    cache_row.label(text="Below: Cached")
             _draw_stack(layout, context, material, stack, self.compact)
         if shader is not None and stack is None:
             layout.label(text="Base Material")

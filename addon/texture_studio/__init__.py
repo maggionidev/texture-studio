@@ -4,7 +4,7 @@ from importlib import reload
 
 import bpy
 
-from . import bucket_tool, layers, library, operators, painting, path_cache, path_tool, preset_drag, ui, workspace
+from . import bucket_tool, layers, library, operators, painting, path_cache, path_tool, preset_drag, stack_cache, ui, workspace
 
 
 _projection_keymap_items = []
@@ -31,6 +31,7 @@ def _active_layer_changed(material, context):
     obj = getattr(context, "object", None)
     if obj is None or obj.active_material != material:
         return
+    stack_cache.selection_changed(material)
     editors = tuple(painting.paint_editors(context.screen))
     if obj.mode == 'TEXTURE_PAINT' or editors:
         _, stack, conflict = layers.inspect(material)
@@ -70,7 +71,9 @@ def register():
             bpy.app.handlers.load_post.append(workspace.rename_default_workspaces)
         _register_projection_shortcuts()
         path_cache.register()
+        stack_cache.register()
     except Exception:
+        stack_cache.unregister()
         path_cache.unregister()
         _unregister_projection_shortcuts()
         for cls in reversed(registered):
@@ -81,6 +84,7 @@ def register():
 
 
 def unregister():
+    stack_cache.unregister()
     path_cache.unregister()
     path_tool.clear_draw_handlers()
     _unregister_projection_shortcuts()

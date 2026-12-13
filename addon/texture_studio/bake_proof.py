@@ -30,6 +30,9 @@ def _prepare_material(material, group, image):
 
 
 def proof(context, resolution):
+    from . import stack_cache
+
+    stack_cache.restore_live()
     obj = context.object
     if not bpy.app.build_options.cycles:
         raise ValueError("Cycles is required for the bake proof.")

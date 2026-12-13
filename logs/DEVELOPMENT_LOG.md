@@ -493,3 +493,9 @@ Os [manuais em português](../docs/manual-maggioni-texture-studio-pt-br.pdf) e [
 - path_tool.py gera o cache no Enter da edição de Paths válidos. Use Live Path persiste na camada ao salvar, reabrir ou duplicar. Cache Paths retoma o cache da camada solicitada e respeita a escolha das demais.
 - path_cache.py distingue o Smooth by Angle por operações de nós permitidas. Outros grupos e modificadores geométricos mantêm a projeção ao vivo.
 - O cache das camadas abaixo da ativa permanece pendente para a revisão vinculada ao prompt 14. A análise identificou que o bake atual produz material/arquivos completos e precisa de uma origem nova que capture as entradas Under da camada ativa por canal, preserve a composição de normal e altura e invalide somente a faixa afetada.
+
+## 2026-12-13 · Revisão do cache da pilha inferior da etapa 14 · 0.39.0
+
+- stack_cache.py integra o cache no Material Preview com base na camada ativa no nível raiz. stack_cache_bake.py gera mapas PBR de 512 × 512 num processo Blender descartável, enquanto o material permanece ao vivo.
+- A faixa inferior continua na pilha original, com ligações substituídas somente na prévia. A assinatura cobre as dependências avaliadas e permite reutilização ao editar a camada ativa ou de cima. A troca de seleção libera o trecho necessário para editar.
+- Use Live Below e Cache Below controlam a preferência por material. Grupos podem contribuir como unidades do trecho inferior. Selecionar uma camada interna do grupo, animar a cena, usar geometria ou UV incompatível ou um shader dependente da vista mantém o modo ao vivo.

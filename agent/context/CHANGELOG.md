@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 · 0.39.0 · Cache da pilha inferior
+
+- O Material Preview pode reutilizar imagens PBR da composição abaixo da camada ativa. O addon atualiza o cache automaticamente quando muda uma camada da faixa inferior.
+- **Use Live Below** volta à avaliação ao vivo do material; **Cache Below** reativa o cache.
+- A pilha nativa é restaurada ao salvar, renderizar ou executar bake.
+
 ## 2026-12-13 · 0.38.1 · Cache automático ao confirmar um Path
 
 - Confirmar um Path gera sua imagem de cache quando a malha é compatível.
